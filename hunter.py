@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QGraphicsOpac
 import game
 import scan
 import splash
-from macro import Macro
+from macro import FPS, Macro
 from check import JOINED, Check, Halt
 from pictures import Pictures
 
@@ -952,6 +952,14 @@ class Main(QWidget):
         self.motion.toggled.connect(self.change_motion)
         bottom.addWidget(self.motion)
         bottom.addSpacing(14)
+        self.fps = QComboBox(toolTip="Wie oft das Macro pro Sekunde hinschaut. Mehr hält den Fisch besser, kostet aber Leistung. Nimm 30, wenn das Spiel ruckelt.")
+        for n in FPS:
+            self.fps.addItem(f"{n} FPS", n)
+        self.fps.setCurrentIndex(max(0, self.fps.findData(self.settings.get("macro_fps", 60))))
+        self.fps.currentIndexChanged.connect(self.save_settings)
+        bottom.addWidget(QLabel("Macro"))
+        bottom.addWidget(self.fps)
+        bottom.addSpacing(14)
         bottom.addWidget(QLabel("Theme"))
         bottom.addWidget(self.theme)
         lay = QVBoxLayout(self)
@@ -1226,7 +1234,8 @@ class Main(QWidget):
         self.macro_catches = 0
         self.macro_btn.setText("Macro beenden (F6)")
         self.overlay.show()
-        self.macro = Macro(self.macro_ended.emit, self.settings.get("reel", {}).get(self.rod))
+        self.macro = Macro(self.macro_ended.emit, self.settings.get("reel", {}).get(self.rod), self.fps.currentData(), DATA / "macro.log")
+        (DATA / "macro.log").write_text(f"{VERSION}, {self.rod or 'rod not read yet'}, {self.fps.currentText()}\n", encoding="utf-8")
         self.tell_macro()
         QTimer.singleShot(300, self.macro.start)  # Roblox may still be coming to the front
 
@@ -1254,7 +1263,7 @@ class Main(QWidget):
         self.overlay.tell_keys()
 
     def watch(self):
-        if self.busy or self.check or not game.active():
+        if self.busy or self.check or self.macro and self.macro.reeling or not game.active():
             return
         self.busy = True
         img = game_screen().grabWindow(0).toImage()
@@ -1526,7 +1535,7 @@ class Main(QWidget):
     def save_settings(self):
         p = self.overlay.pos()
         saved = {"overlay": [p.x(), p.y()], "theme": self.theme.currentText(),
-                 "motion": self.motion.isChecked(), "reel": self.settings.get("reel", {})}
+                 "motion": self.motion.isChecked(), "reel": self.settings.get("reel", {}), "macro_fps": self.fps.currentData()}
         (DATA / "settings.json").write_text(json.dumps(saved), encoding="utf-8")
 
     def closeEvent(self, _):

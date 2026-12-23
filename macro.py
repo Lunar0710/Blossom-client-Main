@@ -3,11 +3,14 @@
 It only sees the screen and only sends mouse and keyboard input, see game.py. Angler decides and knows neither, so it
 can be tested with made-up bars and a made-up clock; Macro is the thread that connects it to the game.
 """
+import ctypes
 import threading
 import time
 from collections import namedtuple
+from concurrent.futures import ThreadPoolExecutor
 
 import mss
+import mss.tools
 import numpy as np
 
 import game
@@ -15,6 +18,8 @@ import game
 # In 1080p: the track spans x 585-1362 and y 908-940; the bar is a little taller, the fish's line taller still.
 # ponytail: other window sizes are scaled from that; if Fisch places its UI differently there, search for the track.
 LEFT, TOP, WIDTH, HEIGHT = 585, 904, 777, 48
+POWER = 760, 380, 420, 400  # left, top, width, height of where the power bar can be next to you
+FPS = (30, 60, 120)
 Reel = namedtuple("Reel", "bar fish width")  # centre of the bar, x of the fish or None, width of the bar
 
 
@@ -32,10 +37,9 @@ def runs(mask, gap=0):
 
 def read(img):
     """img: (HEIGHT, WIDTH, 3). None when no reel is on screen. Rods recolour the bar, so only contrast counts."""
-    px = img.astype(np.int16)
-    light = px.max(axis=2)
-    inner = np.median(light[8:34], axis=0)
-    track = np.percentile(inner, 12)
+    # Seven rows of the inside, the middle value of each column; a full median takes too long for 120 looks a second.
+    inner = np.sort(img[9:34:4].max(axis=2), axis=0)[3].astype(np.int16)
+    track = np.partition(inner, WIDTH // 8)[WIDTH // 8]
     if track > 105:
         return None
     lit = inner > max(track + 45, 1.6 * track)
@@ -47,7 +51,7 @@ def read(img):
     if lit[a:b].mean() < 0.62 or (outside.size > 20 and (outside > track + 45).mean() > 0.12):
         return None
     # On the bar the fish is a narrow line of another colour. The arrows are too, but they do not reach the bar's edge.
-    band = px[34:38, a:b].mean(axis=0)
+    band = img[34:38, a:b].mean(axis=0)
     usual = np.median(band, axis=0)
     off = np.abs(band - usual).max(axis=1)
     odd = off > 26
@@ -58,21 +62,56 @@ def read(img):
         m = max(marks, key=lambda r: off[r[0]:r[1]].sum())
         fish = a + (m[0] + m[1]) / 2
     else:
-        for r in runs(np.median(light[10:32], axis=0) > track + 22):  # off the bar: a lighter line on the track
+        for r in runs(inner > track + 22):  # off the bar: a lighter line on the track
             if 3 <= r[1] - r[0] <= 22 and (r[1] < a - 3 or r[0] > b + 3):
                 fish = (r[0] + r[1]) / 2
     return Reel((a + b) / 2, fish, b - a)
 
 
+def power(img, near=None):
+    """How full the power bar is (0-1) and its x, or None. A thin box: black outline, green mark on top, white fill."""
+    x0 = 0 if near is None else max(0, near - 40)
+    part = img[:, x0:] if near is None else img[:, x0:near + 40]
+    dark = part[::3].max(axis=2) < 48
+    n = np.zeros(dark.shape[1], np.int16)
+    best, end = n.copy(), n.copy()
+    for y, row in enumerate(dark):  # the longest dark stretch of every column
+        n = (n + 1) * row
+        more = n > best
+        best[more], end[more] = n[more], y
+    lines = np.flatnonzero((best >= 24) & (best < 90))
+    if len(lines) > 60:  # dark everywhere: no use, and slow
+        return None
+    for x in lines:
+        for r in lines[(lines > x + 4) & (lines < x + 14)]:
+            if abs(best[x] - best[r]) > 5 or abs(end[x] - end[r]) > 2 or best[x + 2:r - 1].max(initial=0) > 0.7 * best[x]:
+                continue
+            bottom, top = 3 * int(end[x]), 3 * int(end[x] - best[x] + 1)
+            if not 9 < (bottom - top) / (r - x) < 32:
+                continue
+            mark = part[max(0, top - 12):top + 3, x + 3:r - 1].astype(np.int16)
+            if (mark[..., 1] - np.maximum(mark[..., 0], mark[..., 2])).max(initial=0) < 25:
+                continue
+            white = np.median(part[top:bottom, x + 3:r - 1].min(axis=2), axis=1) > 135
+            up = np.flatnonzero(~white[:-6])
+            return (1 - (up[-1] + 1) / len(white) if len(up) else 1.0), x0 + int(x)
+    return None
+
+
 class Angler:
     """cast -> wait -> reel -> rest -> cast. step() returns what to do: "down", "up", "enter", "stop"."""
-    CAST, REST = 0.42, 0.7       # hold this long, the power bar is about full; pause after a catch
+    CAST, CAST_MAX = 0.8, 1.5    # the power bar fills in 0.78 s; hold this long when it cannot be read, at most when it can
+    PERFECT, FILL = 0.99, 1.25   # let go so that it stops there; how much it fills per second
+    REST = 0.3                   # pause after a catch
     SHAKE_AFTER, SHAKE = 1.5, 0.06  # an instant bite shows its reel about 1.1 s after the cast; later it is a shake
-    NO_BITE, TRIES = 25, 4       # cast again after this long; give up after so many in a row
+    NO_BITE, TRIES = 15, 4       # cast again after this long; give up after so many in a row
     LOST, LONGEST = 0.45, 90     # the reel is over once unseen for this long; no fish takes longer than that
-    LEAD, MIN_HOLD = 0.09, 0.05  # screen and input delay to make up for; Fisch ignores shorter taps
+    SMOOTH = 0.012
+    MIN_HOLD = 0.05              # Fisch ignores shorter taps
 
-    def __init__(self, now, speeds=None):
+    def __init__(self, now, speeds=None, fps=60):
+        self.lead = 0.07 + 2.5 / fps  # screen and input delay to make up for, tried out in the simulation
+        self.fps, self.notes = fps, []  # what happened, for the log
         self.held, self.held_at, self.freed_at = False, now, now
         self.push, self.pull = speeds or (3.0, 1.9)  # how fast the bar speeds up, track widths per s², learned while reeling
         self.empty, self.reels = 0, 0
@@ -80,6 +119,7 @@ class Angler:
 
     def enter(self, state, now):
         self.state, self.since, self.good, self.last = state, now, 0, None
+        self.fill, self.looks, self.on = 0.0, 0, 0
 
     def hold(self, on, now):
         if on == self.held or (not on and self.state == "reel" and now - self.held_at < self.MIN_HOLD):
@@ -91,12 +131,17 @@ class Angler:
             self.freed_at = now
         return ["down" if on else "up"]
 
-    def step(self, now, reel):
-        return getattr(self, "_" + self.state)(now, reel, now - self.since)
+    def step(self, now, seen):
+        """seen: what read() says, while casting what power() says of the bar (0-1), or None."""
+        return getattr(self, "_" + self.state)(now, seen, now - self.since)
 
-    def _cast(self, now, _reel, passed):
-        if passed < self.CAST:
+    def _cast(self, now, fill, passed):
+        if fill is not None:
+            self.good, self.fill = self.good + 1, fill
+        full = self.good >= 3 and fill is not None and fill + self.FILL * (0.03 + 0.5 / self.fps) >= self.PERFECT
+        if not full and passed < (self.CAST_MAX if self.good >= 3 else self.CAST):
             return self.hold(True, now)
+        self.notes.append(f"cast after {passed:.2f} s, " + (f"bar at {self.fill:.0%}" if self.good >= 3 else "bar not seen"))
         self.enter("wait", now)
         self.shaken = now
         return self.hold(False, now)
@@ -109,9 +154,12 @@ class Angler:
             self.enter("reel", now)
             self.width, self.seen, self.fish = reel.width, now, reel.fish
             self.bar_v = self.fish_v = 0.0
+            self.strange = 0
+            self.notes.append(f"reel after {passed:.2f} s, bar {reel.width} px")
             return []
         if passed > self.NO_BITE:
             self.empty += 1
+            self.notes.append("no bite")
             if self.empty >= self.TRIES:
                 return ["stop"]
             self.enter("cast", now)
@@ -128,15 +176,22 @@ class Angler:
             if now - self.seen < self.LOST and passed < self.LONGEST:
                 return self.hold(False, now)
             self.empty, self.reels = 0, self.reels + 1
+            self.notes.append(f"reel over after {passed:.1f} s, fish on the bar {self.on / max(1, self.looks):.0%}, {self.looks / max(0.1, passed):.0f} looks/s")
             self.enter("rest", now)
             return self.hold(False, now)
         self.seen, self.width = now, 0.9 * self.width + 0.1 * reel.width
-        fish = self.fish = self.fish if reel.fish is None else reel.fish
+        if reel.fish is not None:
+            self.strange = self.strange + 1 if abs(reel.fish - self.fish) > 60 else 0
+            if self.strange in (0, 3):  # a leap in a single picture is an arrow taken for the fish
+                self.fish, self.strange = reel.fish, 0
+        fish = self.fish
+        self.looks, self.on = self.looks + 1, self.on + (abs(fish - reel.bar) <= reel.width / 2)
         if self.last and now > self.last[0]:
             t, bar, before = self.last
             dt, old = now - t, self.bar_v
-            self.bar_v += 0.5 * ((reel.bar - bar) / dt - self.bar_v)
-            self.fish_v += 0.5 * ((fish - before) / dt - self.fish_v)
+            trust = 1 - 2 ** (-dt / self.SMOOTH)  # fewer looks: rely more on each
+            self.bar_v += trust * ((reel.bar - bar) / dt - self.bar_v)
+            self.fish_v += trust * ((fish - before) / dt - self.fish_v)
             self.learn((self.bar_v - old) / dt / WIDTH, reel, now)
         self.last = now, reel.bar, fish
         if not 0.06 < fish / WIDTH < 0.94:  # at a wall there is nothing to overshoot
@@ -144,7 +199,7 @@ class Angler:
         # Where both are once the input arrives, and where the bar would stop if it braked from then on.
         speed = self.bar_v - self.fish_v
         brake = (self.pull if speed > 0 else self.push) * WIDTH
-        gap = fish - reel.bar - speed * self.LEAD - speed * abs(speed) / (2 * brake)
+        gap = fish - reel.bar - speed * self.lead - speed * abs(speed) / (2 * brake)
         return self.hold(gap > 0, now) if abs(gap) > max(2, 0.04 * reel.width) else []
 
     def learn(self, speedup, reel, now):
@@ -161,34 +216,62 @@ class Angler:
         return []
 
 
+def take(screen, area):
+    img = np.asarray(screen.grab(area))[:, :, :3]
+    return time.perf_counter(), img
+
+
 class Macro(threading.Thread):
     """Fishes until stop() is called, Roblox is not in front any more or nothing bites. Then calls done(why)."""
 
-    def __init__(self, done, speeds=None):
+    def __init__(self, done, speeds=None, fps=60, log=None):
         super().__init__(daemon=True)
-        self.done, self.speeds, self.ended = done, speeds, threading.Event()
+        self.done, self.speeds, self.fps, self.log, self.ended = done, speeds, fps, log, threading.Event()
+        self.reeling = False
 
     def stop(self):
         self.ended.set()
+
+    def write(self, line):
+        if self.log:
+            with open(self.log, "a", encoding="utf-8") as f:
+                f.write(f"{time.strftime('%H:%M:%S')} {line}\n")
 
     def run(self):
         why = "Macro aus."
         try:
             x, y, w, h = game.client()
             game.move(x + w / 2, y + h * 0.4)  # away from the overlay, or the clicks would land on it
+            ctypes.windll.kernel32.SetThreadPriority(ctypes.c_void_p(-2), 2)  # this thread may not wait for the text recognition
+            left, top, wide, high = POWER
+            power_area = {"left": x + round(left * w / 1920), "top": y + round(top * h / 1080),
+                          "width": round(wide * w / 1920), "height": round(high * h / 1080)}
+            near = None
             area = {"left": x + round(LEFT * w / 1920), "top": y + round(TOP * h / 1080),
                     "width": round(WIDTH * w / 1920), "height": round(HEIGHT * h / 1080)}
             rows = np.arange(HEIGHT) * area["height"] // HEIGHT
             columns = np.arange(WIDTH) * area["width"] // WIDTH
-            angler = Angler(time.perf_counter(), self.speeds)
-            with mss.MSS() as screen:
+            angler = Angler(time.perf_counter(), self.speeds, self.fps)
+            # A picture takes until the screen's next refresh. At 120 the next one is on its way while this one is read.
+            with mss.MSS() as screen, ThreadPoolExecutor(1) as camera:
+                shot = None
                 while not self.ended.is_set():
                     begun = time.perf_counter()
                     if not game.active():
                         why = "Macro aus, weil Roblox nicht mehr vorne ist."
                         break
-                    img = np.asarray(screen.grab(area))[rows][:, columns, :3]
-                    todo = angler.step(time.perf_counter(), read(img))
+                    casting = angler.state == "cast"
+                    want = power_area if casting else area
+                    now, img = shot[1].result() if shot and shot[0] is want else take(screen, want)
+                    shot = (want, camera.submit(take, screen, want)) if self.fps > 60 else None
+                    if casting:
+                        found = power(img, near)
+                        near = found and found[1]
+                        seen = found and found[0]
+                    else:
+                        seen = read(img[rows][:, columns])
+                    todo = angler.step(now, seen)
+                    self.reeling = angler.state == "reel"
                     for what in todo:
                         if what in ("down", "up"):
                             game.hold(what == "down")
@@ -197,11 +280,18 @@ class Macro(threading.Thread):
                     if "stop" in todo:
                         why = f"Macro aus: {Angler.TRIES} Mal nichts gebissen. Hast du die Rod in der Hand und stehst am Wasser?"
                         break
-                    self.ended.wait(max(0.001, 1 / 90 - (time.perf_counter() - begun)))
+                    for note in angler.notes:
+                        self.write(note)
+                        if note == "no bite" and self.log:  # to see afterwards what was in the way
+                            full = camera.submit(screen.grab, screen.monitors[0]).result()
+                            mss.tools.to_png(full.rgb, full.size, output=str(self.log.with_name("macro_no_bite.png")))
+                    angler.notes.clear()
+                    time.sleep(max(0.001, 1 / self.fps - (time.perf_counter() - begun)))  # finer than Event.wait
                 if angler.reels:
                     self.speeds = [round(angler.push, 2), round(angler.pull, 2)]
         except Exception as e:
             why = f"Macro aus, Fehler: {e}"
         finally:
             game.hold(False)
+            self.write(why)
             self.done(why)

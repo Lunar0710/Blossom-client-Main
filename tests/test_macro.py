@@ -10,7 +10,7 @@ from PySide6.QtGui import QImage
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from macro import HEIGHT, WIDTH, Angler, Reel, read  # noqa: E402
+from macro import FPS, HEIGHT, WIDTH, Angler, Reel, power, read  # noqa: E402
 
 
 def picture(name):
@@ -20,7 +20,7 @@ def picture(name):
 
 def simulate(fish_at, accel=(2400, 1500), bar=157, seconds=12, fps=90):
     """Share of the time the fish is on the bar. The macro sees one frame late and its input lands one frame later."""
-    rnd, a = random.Random(1), Angler(0)
+    rnd, a = random.Random(1), Angler(0, fps=fps)
     a.enter("wait", 0)
     for _ in range(3):
         a.step(0, Reel(WIDTH / 2, WIDTH / 2, bar))
@@ -55,14 +55,27 @@ class See(unittest.TestCase):
         self.assertTrue(none is None or abs(none.bar - WIDTH / 2) > 0.06 * WIDTH)
 
 
+    def test_power_bar(self):
+        for name, fill in (("power_38.png", 0.38), ("power_full.png", 0.99)):
+            img = QImage(str(ROOT / "tests" / name)).convertToFormat(QImage.Format_RGB888)
+            px = np.frombuffer(img.constBits(), np.uint8).reshape(img.height(), img.bytesPerLine())[:, :3 * img.width()]
+            px = px.reshape(img.height(), img.width(), 3)
+            found = power(px)
+            self.assertAlmostEqual(found[0], fill, delta=0.04)
+            self.assertEqual(power(px, found[1]), found)
+        self.assertIsNone(power(np.zeros((400, 420, 3), np.uint8)))
+
+
 class Reeling(unittest.TestCase):
     def test_stays_on_the_fish(self):
         middle = WIDTH / 2
         slow = lambda t: middle + 250 * math.sin(t * 0.7) + 60 * math.sin(t * 2.3)
         fast = lambda t: middle + 300 * math.sin(t * 1.6) * math.cos(t * 0.45) + 40 * math.sin(t * 5)
-        self.assertGreater(simulate(slow), 0.95)
-        self.assertGreater(simulate(fast), 0.85)
-        self.assertGreater(simulate(slow, accel=(1500, 2200)), 0.9)
+        for fps in FPS:
+            with self.subTest(fps=fps):
+                self.assertGreater(simulate(slow, fps=fps), 0.95)
+                self.assertGreater(simulate(fast, fps=fps), 0.65 if fps == 30 else 0.9)
+                self.assertGreater(simulate(slow, accel=(1500, 2200), fps=fps), 0.9)
         self.assertGreater(simulate(lambda t: 20), 0.95)
         self.assertGreater(simulate(lambda t: WIDTH - 20), 0.95)
 
@@ -85,6 +98,15 @@ class Cycle(unittest.TestCase):
         self.run_until(a, 3.3, 3.6)
         self.assertEqual((a.state, a.held, a.reels), ("rest", False, 1))
         self.assertIn("down", self.run_until(a, 3.6, 4.5))
+
+    def test_perfect_cast(self):
+        for fps in FPS:  # the bar shows up 0.1 s after the press and is full 0.78 s later
+            a, n = Angler(0, fps=fps), 0
+            while a.state == "cast":
+                n += 1
+                t = n / fps
+                a.step(t, (t - 0.1) * 1.28 if t > 0.1 else None)
+            self.assertAlmostEqual((t + 0.04 - 0.1) * 1.28, 1, delta=0.06)
 
     def test_no_enter_before_an_instant_bite(self):
         self.assertNotIn("enter", self.run_until(Angler(0), 0, Angler.CAST + 1.4))
