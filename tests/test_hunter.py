@@ -44,16 +44,24 @@ class Keys(unittest.TestCase):
     def test_only_the_owners_keys_work_and_they_end(self):
         mine, other = keys.Ed25519PrivateKey.generate(), keys.Ed25519PrivateKey.generate()
         public = keys._raw_public(mine)
+        here, there = "ABCD-EFGH", "ABCD-EFG2"
+        check = lambda key, code=here: keys.problem(key, public, code)
         for _, seconds in keys.SPANS:
-            self.assertTrue(keys.valid(keys.make(mine, seconds), public))
-            self.assertFalse(keys.valid(keys.make(other, seconds), public))
-        week = keys.make(mine, 7 * keys.DAY)
-        self.assertAlmostEqual(keys.end_of(week, public) - time.time(), 7 * keys.DAY, delta=2)
-        self.assertTrue(keys.valid(f" {week[:50]}\n{week[50:]} ", public))  # broken by a chat
-        self.assertFalse(keys.valid(keys.make(mine, keys.DAY, now=time.time() - 2 * keys.DAY), public))
+            self.assertEqual(check(keys.make(mine, seconds, "abcd efgh")), "")
+            self.assertIn("anderen PC", check(keys.make(mine, seconds, there)))
+            self.assertIn("stimmt nicht", check(keys.make(other, seconds, here)))
+        week = keys.make(mine, 7 * keys.DAY, here)
+        self.assertAlmostEqual(keys.opened(week, public)[0] - time.time(), 7 * keys.DAY, delta=2)
+        self.assertEqual(check(f" {week[:50]}\n{week[50:]} "), "")  # broken by a chat
+        self.assertIn("abgelaufen", check(keys.make(mine, keys.DAY, here, now=time.time() - 2 * keys.DAY)))
         longer = week[:5] + ("A" if week[5] != "A" else "B") + week[6:]  # another end under the same signature
-        for bad in (longer, week[:-4], "", "MH-", "ä" * 98, "hallo"):
-            self.assertFalse(keys.valid(bad, public), bad)
+        first = keys.struct.pack(">BI4s", 1, 0, b"abcd")  # as 0.2.0 made them, good for any PC
+        first = "MH-" + keys.base64.urlsafe_b64encode(first + mine.sign(first)).decode()
+        for bad in (longer, first, week[:-4], "", "MH-", "ä" * 98, "hallo"):
+            self.assertIn("stimmt nicht", check(bad), bad)
+        self.assertEqual((keys.pc(), len(keys._pc_bytes(keys.pc()))), (keys.pc(), 5))
+        for bad in ("", "ABCD", "ABCD-EFG1", "ABCD-EFGHI"):
+            self.assertIsNone(keys._pc_bytes(bad))
 
     def test_nobody_else_is_owner(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -1,16 +1,19 @@
 """Licence keys. The app only opens with a key, and only the owner can make keys.
 
-A key is signed: 1 byte version, 4 bytes end (0 = never), 4 random bytes, 64 bytes Ed25519 signature. The app knows only the
+A key is signed: 1 byte version, 4 bytes end (0 = never), 4 random bytes, 5 bytes PC code, 64 bytes Ed25519 signature. It only
+works on the PC with that code; version 1 had none and is no longer accepted. The app knows only the
 public half, so nothing in it can be used to make keys. The private half is owner.key in the owner's data folder.
 Once, for a new owner: python keys.py --new-owner, then put the printed line into PUBLIC. All older keys stop working then.
 """
 import base64
+import hashlib
 import json
 import os
 import re
 import struct
 import sys
 import time
+import winreg
 from datetime import datetime
 from pathlib import Path
 
@@ -39,28 +42,47 @@ def owner(folder=DATA, public=None):
     return private if _raw_public(private) == (public or PUBLIC) else None
 
 
-def make(private, seconds, now=None):
-    """A new key that ends so many seconds from now; 0 = never."""
-    data = struct.pack(">BI4s", 1, int((now or time.time()) + seconds) if seconds else 0, os.urandom(4))
+def pc():
+    """This PC's code, "ABCD-EFGH": from the id Windows gives itself when installed, which cannot be read back out of it."""
+    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Cryptography", 0, winreg.KEY_READ | winreg.KEY_WOW64_64KEY) as k:
+        guid = winreg.QueryValueEx(k, "MachineGuid")[0]
+    code = base64.b32encode(hashlib.sha256(b"MasterlineHunter" + guid.encode()).digest()[:5]).decode()
+    return f"{code[:4]}-{code[4:]}"
+
+
+def _pc_bytes(code):
+    """The five bytes of a PC code, or None if it is not one."""
+    code = re.sub(r"[\s-]", "", code).upper()
+    return base64.b32decode(code) if re.fullmatch("[A-Z2-7]{8}", code) else None
+
+
+def make(private, seconds, code, now=None):
+    """A new key for the PC with this code that ends so many seconds from now; 0 = never."""
+    data = struct.pack(">BI4s5s", 2, int((now or time.time()) + seconds) if seconds else 0, os.urandom(4), _pc_bytes(code))
     return "MH-" + base64.urlsafe_b64encode(data + private.sign(data)).decode().rstrip("=")
 
 
-def end_of(key, public=None):
-    """When a key ends (0 = never), or None if the owner did not make it."""
+def opened(key, public=None):
+    """(end, PC bytes) of a key, end 0 = never; None if the owner did not make it."""
     key = re.sub(r"\s", "", key).removeprefix("MH-")  # chats break long lines
     try:
         raw = base64.b64decode(key + "=" * (-len(key) % 4), altchars=b"-_", validate=True)
-        version, end, _ = struct.unpack(">BI4s", raw[:9])
-        Ed25519PublicKey.from_public_bytes(bytes.fromhex(public or PUBLIC)).verify(raw[9:], raw[:9])
+        version, end, _, device = struct.unpack(">BI4s5s", raw[:14])
+        Ed25519PublicKey.from_public_bytes(bytes.fromhex(public or PUBLIC)).verify(raw[14:], raw[:14])
     except (ValueError, struct.error, InvalidSignature):
         return None
-    return end if version == 1 else None
+    return (end, device) if version == 2 else None
 
 
-def valid(key, public=None):
+def problem(key, public=None, code=None):
+    """Why a key does not open the app, or "" if it does."""
     # ponytail: trusts the computer's clock and knows no recall of single keys; both would need a server.
-    end = end_of(key, public)
-    return end is not None and (end == 0 or time.time() < end)
+    found = opened(key, public)
+    if not found:
+        return "Dieser Key stimmt nicht. Kopiere ihn komplett, er fängt mit MH- an."
+    if found[1] != _pc_bytes(code or pc()):
+        return "Dieser Key gehört zu einem anderen PC."
+    return "Dieser Key ist abgelaufen." if found[0] and found[0] <= time.time() else ""
 
 
 def until(end):
@@ -75,7 +97,7 @@ def saved(folder=DATA):
 
 
 def allowed():
-    return bool(owner()) or valid(saved())
+    return bool(owner()) or not problem(saved())
 
 
 class Ask(QDialog):
@@ -87,9 +109,14 @@ class Ask(QDialog):
         self.setFixedWidth(460)
         title = QLabel("Key eingeben")
         title.setStyleSheet("font: 18pt 'Bahnschrift'")
-        old = end_of(saved())
-        self.note = QLabel("Dein Key ist abgelaufen. Mit einem neuen geht es weiter." if old else
-                           "Ohne Key startet der Hunter nicht. Du bekommst ihn von Lunar.", wordWrap=True, objectName="muted")
+        self.note = QLabel(problem(saved()) if saved() else "Schick Lunar deinen PC-Code, dann bekommst du einen Key für diesen PC.",
+                           wordWrap=True, objectName="muted")
+        code, copy = QLabel(pc(), textInteractionFlags=Qt.TextSelectableByMouse), QPushButton("PC-Code kopieren", autoDefault=False)
+        code.setStyleSheet("font: 16pt 'Bahnschrift'")
+        copy.clicked.connect(lambda: (QApplication.clipboard().setText(pc()), copy.setText("Kopiert")))
+        mine = QHBoxLayout()
+        mine.addWidget(code, 1)
+        mine.addWidget(copy)
         self.field = QLineEdit(placeholderText="MH-…", clearButtonEnabled=True, accessibleName="Key")
         go, leave = QPushButton("Freischalten", objectName="main"), QPushButton("Beenden", objectName="quiet", autoDefault=False)
         go.setDefault(True)
@@ -102,17 +129,20 @@ class Ask(QDialog):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(24, 20, 24, 20)
         lay.setSpacing(12)
-        for w in (title, self.note, self.field):
-            lay.addWidget(w)
+        lay.addWidget(title)
+        lay.addWidget(self.note)
+        lay.addLayout(mine)
+        lay.addWidget(self.field)
         lay.addLayout(row)
 
     def enter(self):
         key = self.field.text()
-        if valid(key):
+        wrong = problem(key)
+        if not wrong:
             (DATA / "key.txt").write_text(key.strip(), encoding="utf-8")
             self.accept()
         else:
-            self.note.setText("Dieser Key ist abgelaufen." if end_of(key) else "Dieser Key stimmt nicht. Kopiere ihn komplett, er fängt mit MH- an.")
+            self.note.setText(wrong)
 
 
 class Maker(QDialog):
@@ -129,17 +159,18 @@ class Maker(QDialog):
             self.spans.addButton(b, n)
             row.addWidget(b, 1)
         self.name = QLineEdit(placeholderText="Für wen? (nur für dich, steht nicht im Key)", accessibleName="Für wen")
+        self.code = QLineEdit(placeholderText="PC-Code, zeigt der Hunter beim Start an (ABCD-EFGH)", accessibleName="PC-Code")
         make_btn = QPushButton("Key erstellen und kopieren", objectName="main")
         make_btn.setDefault(True)
         make_btn.clicked.connect(self.create)
-        self.note = QLabel("Die Zeit läuft ab dem Erstellen.", objectName="muted", wordWrap=True)
+        self.note = QLabel("Jeder Key geht nur auf dem PC mit diesem Code. Die Zeit läuft ab dem Erstellen.", objectName="muted", wordWrap=True)
         self.list = QListWidget(wordWrap=True)
         self.list.itemClicked.connect(self.copy)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(24, 20, 24, 20)
         lay.setSpacing(12)
         lay.addLayout(row)
-        for w in (self.name, make_btn, self.note):
+        for w in (self.code, self.name, make_btn, self.note):
             lay.addWidget(w)
         lay.addWidget(self.list, 1)
         self.show_made()
@@ -154,19 +185,25 @@ class Maker(QDialog):
         self.list.clear()
         self.keys = self.made()[::-1]
         for k in self.keys:
-            end = end_of(k["key"])
-            state = "ungültig" if end is None else "abgelaufen" if end and end < time.time() else until(end)
+            found = opened(k["key"])
+            end = found and found[0]
+            state = "alter Key, geht nicht mehr" if end is None else "abgelaufen" if end and end < time.time() else until(end)
             self.list.addItem(f"{k['name'] or 'Ohne Namen'}: {k['span']}, {state}")
 
     def create(self):
         label, seconds = SPANS[self.spans.checkedId()]
-        key = make(self.private, seconds)
+        if not _pc_bytes(self.code.text()):
+            self.note.setText("Trag zuerst den PC-Code ein. Er hat acht Zeichen, zum Beispiel ABCD-EFGH.")
+            self.code.setFocus()
+            return
+        key = make(self.private, seconds, self.code.text())
         (DATA / "keys_made.json").write_text(json.dumps(
             self.made() + [{"key": key, "name": self.name.text().strip(), "span": label}], ensure_ascii=False, indent=1), encoding="utf-8")
         self.name.clear()
+        self.code.clear()
         self.show_made()
         QApplication.clipboard().setText(key)
-        self.note.setText(f"Key für {label} kopiert, {until(end_of(key))}. Mit Strg+V verschicken.")
+        self.note.setText(f"Key für {label} kopiert, {until(opened(key)[0])}. Mit Strg+V verschicken.")
 
     def copy(self, item):
         QApplication.clipboard().setText(self.keys[self.list.row(item)]["key"])
