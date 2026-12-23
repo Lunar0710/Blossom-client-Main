@@ -31,6 +31,8 @@ def read(img):
 DATA = json.loads((ROOT / "data.json").read_text(encoding="utf-8"))
 NAMES = {"fish": {}, "rod": {}}
 for i in DATA["items"]:
+    if i["kind"] == "rod" and not i["required"]:
+        continue
     NAMES[i["kind"]].setdefault(i["location"], []).append(i["name"])
 NAMES["fish"].update({r: [n for p in parts for n in NAMES["fish"][p]] for r, parts in JOINED.items()})
 FISH, MUT = {scan.key(n): n for r in NAMES["fish"].values() for n in r}, {scan.key(n): n for n in DATA["mutations"]}
@@ -99,6 +101,12 @@ class Bestiary(unittest.TestCase):
         for file in ("skycrest", "skycrest2"):
             self.assertEqual(self.page(file).gifts, {"Pineapple Pufferfish"})
         self.assertEqual(self.page("the_deep").gifts | self.page("rods").gifts | self.page("moosewood").gifts, set())
+
+    def test_rods_in_dark_or_tiny_letters(self):
+        first, second = set(self.page("rods_dark").places), set(self.page("rods_dark2").places)
+        self.assertLessEqual({"Olympian Godbreaker", "Plaguereaver", "Precision Rod", "Random Rod"}, first)
+        self.assertEqual(second, {"Summit Rod", "Sunken Rod", "Sweet-Stinger", "Tempest Rod", "Thalassar's Ruin", "The Boom Ball",
+                                  "The Lost Rod", "Toxic Spire Rod", "Toxinburst Rod"})
 
     def test_the_deep_is_not_the_depths(self):
         page = self.page("the_deep")

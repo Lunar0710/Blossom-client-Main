@@ -39,7 +39,8 @@ def ocr(img, k=0):
         for word in line.words:
             r = word.bounding_rect
             x, y, w, h = r.x / k, r.y / k, r.width / k, r.height / k
-            if prev and x - (prev[1] + prev[3]) < 1.2 * max(h, prev[4]):
+            # Chat text shines through the menu; it must not become the beginning of a search field.
+            if prev and x - (prev[1] + prev[3]) < 1.2 * max(h, prev[4]) and not key(word.text).startswith("search"):
                 top = min(prev[2], y)
                 prev[:] = [prev[0] + " " + word.text, prev[1], top, x + w - prev[1], max(prev[2] + prev[4], y + h) - top]
             else:
@@ -90,6 +91,14 @@ def pink(img, rect):
     raw, step = bytes(part.constBits()), part.bytesPerLine()
     dots = [raw[y * step + 3 * x:y * step + 3 * x + 3] for y in range(part.height()) for x in range(part.width())]
     return sum(r > 180 and g < 90 and 40 < b < 160 for r, g, b in dots) / max(1, len(dots))
+
+
+def unclaimed(img, rect):
+    """How much of a spot has the colour of the dot on rods whose reward was not collected; only owned ones have it."""
+    part = img.copy(rect).convertToFormat(QImage.Format_RGB888)
+    raw, step = bytes(part.constBits()), part.bytesPerLine()
+    dots = [raw[y * step + 3 * x:y * step + 3 * x + 3] for y in range(part.height()) for x in range(part.width())]
+    return sum(r > 200 and 70 < g < 150 and 70 < b < 150 for r, g, b in dots) / max(1, len(dots))
 
 
 def bright(img, rect):
@@ -185,7 +194,9 @@ def _read(img, names, dx, dy):
             corner = QRect(int(left + (int(column) + 0.74) * cell), int(gy - 0.77 * cell), int(0.2 * cell), int(0.22 * cell))
             if corner.top() > top and pink(img, corner) > 0.12:
                 gifts.add(name)
-    if line and percentage(line[1]) != 100:
+    if kind == "rod":
+        places.update(_tiles(img, places, columns, sorted(everything.values(), key=str.lower), left, top, bottom, cell))
+    elif line and percentage(line[1]) != 100:
         # The longest names are too tiny to read, but the page is sorted: an unreadable name between two known ones is the
         # entry the list has between them. "???" is nearly black (up to 48 of 255), real names are bright (from 140).
         rows, order, cells = [], [n for n in dict.fromkeys(names[kind].get(region, ()))], {}
@@ -221,6 +232,53 @@ def _read(img, names, dx, dy):
     spot = lambda fx, fy: (dx + x2 + fx * unit, dy + y + fy * unit)
     return Page(kind, places, gifts, region, percentage(line[1]) if line else None, sidebar,
                 {"fish": spot(2.14, -0.17), "rod": spot(2.5, -0.17), "all": (dx + x + 0.4 * unit, dy + y + 0.2 * unit)}, (dx + x + 0.4 * unit, dy + y + unit), spot(1, 1), bottom - top)
+
+
+def _tiles(img, places, columns, order, left, top, bottom, cell):
+    """The rods the look at the whole page missed: {name: y}. Every tile is read on its own, enlarged and brightened,
+    because names in dark colours or tiny letters are lost otherwise."""
+    if not places:
+        return {}
+    first = min(places.values())
+    shifts = sorted((gy - first + cell / 2) % cell - cell / 2 for gy in places.values())
+    row = first + shifts[len(shifts) // 2]
+    row -= cell * int((row - top) / cell)
+    tiles, lookup, new = [], {key(n): n for n in order}, {}
+    while row < bottom - 0.15 * cell:
+        for column in range(4):
+            name = next((n for n, gy in places.items() if columns.get(n) == column and abs(gy - row) < 0.3 * cell), None)
+            strip = QRect(int(left + column * cell), int(row - 0.05 * cell), int(0.99 * cell), int(0.26 * cell))
+            light = bright(img, strip) if not name and row > top + 0.2 * cell else 0
+            for k in (4, 3, 6) if light > 45 else ():  # "???" is nearly black
+                name = best(" ".join(g[0] for g in sorted(ocr(_framed(img.copy(strip), k, light), 1), key=lambda g: g[1])), lookup, 0.75)[1]
+                if name:
+                    new[name] = row
+                    break
+            dot = QRect(int(left + (column + 0.1) * cell), int(row - 0.85 * cell), int(0.25 * cell), int(0.3 * cell))
+            tiles.append((name, row, light > 90 or light and dot.top() > top and unclaimed(img, dot) > 0.03))
+        row += cell
+    # The page is sorted. Where as many tiles as rods lie between two names, a coloured one in between is known by its place.
+    # Not in the lower part, where the game shows what was just caught.
+    named = [(n, order.index(t[0])) for n, t in enumerate(tiles) if t[0]]
+    for (a, i), (b, j) in zip(named, named[1:]):
+        for n in range(a + 1, b) if b - a == j - i else ():
+            if tiles[n][2] and tiles[n][1] < top + 0.7 * (bottom - top):
+                new[order[i + n - a]] = tiles[n][1]
+    return new
+
+
+def _framed(img, k, light):
+    """Enlarged, as bright as if its text were white, with a black border: that is how single words are read best."""
+    big = padded(img, k).convertToFormat(QImage.Format_RGB32)
+    if light < 130:
+        big = QImage(bytes(big.constBits()).translate(bytes(min(255, v * 230 // light) for v in range(256))),
+                     big.width(), big.height(), big.bytesPerLine(), QImage.Format_RGB32).copy()
+    frame = QImage(big.width() + 80, big.height() + 80, QImage.Format_RGB32)
+    frame.fill(0xFF000000)
+    p = QPainter(frame)
+    p.drawImage(40, 40, big)
+    p.end()
+    return frame
 
 
 def place(text, regions):

@@ -841,6 +841,8 @@ class Main(QWidget):
         self.store, self.rows, self.current = store, [], None
         self.names = {"fish": {}, "rod": {}}
         for i in store.items:
+            if i["kind"] == "rod" and not i["required"]:  # not in the journal, only good for mixing names up
+                continue
             self.names[i["kind"]].setdefault(i["location"], []).append(i["name"])
         self.names["fish"].update({r: [n for p in parts for n in self.names["fish"][p]] for r, parts in JOINED.items()})
         self.settings = load(DATA / "settings.json", {})
