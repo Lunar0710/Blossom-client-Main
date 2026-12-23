@@ -1,0 +1,190 @@
+"""Builds data.json from public pages of the Fisch wiki (fischipedia.org, CC BY-NC-SA 4.0).
+
+Run again after a Fisch update:  python build_data.py
+"""
+import html
+import json
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+BASE = "https://fischipedia.org/wiki/"
+# Masterline Rod journal hint: these don't count. Relics neither: the percentages in the game leave them out.
+FISH_OPTIONAL = {"secret", "apex", "divine-secret", "event", "limited-plus", "special", "extinct", "relic"}
+RODS_OPTIONAL = {"Brick Rod", "Crew Rod", "Dave Rod", "Shady Rod", "Moonlit Rod", "Masterline Rod"}
+
+
+def page(name):
+    req = urllib.request.Request(BASE + name, headers={"User-Agent": "MasterlineHunter data build"})
+    return urllib.request.urlopen(req, timeout=60).read().decode("utf-8")
+
+
+def text(fragment):
+    fragment = re.sub(r'<span style="display: ?none;">.*?</span>', "", fragment, flags=re.S)
+    fragment = re.sub(r"<style.*?</style>", "", fragment, flags=re.S)
+    fragment = re.sub(r"<[^>]+>", " ", fragment)
+    out = " ".join(html.unescape(fragment).split())
+    out = re.sub(r"File:.*?\.(?:png|gif|webp|jpe?g)\s*", "", out)  # pictures missing in the wiki
+    return "" if out in ("—", "-") else re.sub(r"\s+([,)])", r"\1", out).replace("( ", "(")
+
+
+def rod_page(name):
+    """A rod's own page, kept in build/wiki so a rebuild does not fetch 170 pages again (delete the folder to refresh)."""
+    file = Path("build/wiki") / (urllib.parse.quote(name, safe="") + ".html")
+    if not file.exists():
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(page(name), encoding="utf-8")
+        time.sleep(0.5)
+    return file.read_text(encoding="utf-8")
+
+
+def obtaining(src):
+    """How to get a rod: the lines of the page's Obtainment section, the items it takes, level and price."""
+    part = re.search(r'<h2[^>]*id="Obtainment".*?</h2>(.*?)(?:<h2|<div class="mw-heading mw-heading2")', src, flags=re.S)
+    part = part[1] if part else ""
+    part = re.sub(r"<(style|figure|script)\b.*?</\1>", "", part, flags=re.S)
+    part = re.sub(r'<div class="(?:thumb|gallery)[^>]*>.*?</div>', "", part, flags=re.S)
+    lines = [text(x) for x in re.split(r"<br[^>]*>|</?(?:p|li|ul|ol|div|tr|dd|dl|h3|h4)\b[^>]*>", part)]
+    lines = [x for x in lines if x and x not in ("???", "Journal Hint", "Location context") and "in the Rod Journal" not in x]
+    level = re.search(r"Level (?:Requirement: ?)?([\d,]+)", " ".join(lines))
+    price = re.search(r"(?:for|Price:) ([\d,]{3,})\s*C\$", " ".join(lines))  # others are rewards
+    number = lambda m: int(m[1].replace(",", "")) if m else 0
+    return {"how": lines, "needs": [x for x in lines if re.search(r"×\s*\d", x) and len(x) < 90], "level": number(level), "price": number(price)}
+
+
+def item_source(name, fish, muts):
+    """Where a crafting item comes from: a fish (maybe with a mutation), or what its own page says."""
+    known = {i["name"]: i for i in fish}
+    base = next((n for n in sorted(known, key=len, reverse=True) if name == n or name.endswith(" " + n) and name[:-len(n) - 1] in muts), None)
+    if base:
+        i = known[base]
+        extra = "" if base == name else f"{base} mit Mutation {name[:-len(base) - 1]}, "
+        return extra + ", ".join(x for x in (i["location"], i["source"]) if x)
+    try:
+        src = rod_page(name.replace(" ", "_"))
+    except urllib.error.HTTPError:  # no page of its own
+        return ""
+    for row in re.findall(r"<tr\b.*?</tr>", src, flags=re.S):  # most items share one page with a big table: name, source
+        c = [text(x) for x in cells(row)]
+        if name in c[:1] and len(c) > 1 and c[1]:
+            return c[1][:260]
+    title = text(re.search(r"<h1[^>]*>(.*?)</h1>", src, flags=re.S)[1])
+    if title != name:
+        return f"Zutat aus {title}, Details im Wiki" if title != "Items" else ""
+    lines = [x for x in obtaining(src)["how"] if len(x) > 12]
+    if not lines:  # short pages only have the box: "Source"
+        box = re.search(r">\s*(?:Source|Obtainment)\s*<.*?(?:<td|<div)[^>]*>(.*?)</(?:td|div)>", src, flags=re.S)
+        lines = [text(box[1])] if box else []
+    return " ".join(lines[:2])[:260]
+
+
+def route(region):
+    """How to get to a region: coordinates, the larger place it lies in, and what the wiki writes about the way."""
+    try:
+        src = rod_page(region.replace(" ", "_"))
+    except urllib.error.HTTPError:
+        return {}
+    body = src[src.find("mw-parser-output"):]
+    title = text(re.search(r"<h1[^>]*>(.*?)</h1>", src, flags=re.S)[1])
+    prose = lambda part: [t for t in (text(x) for x in re.findall(r"<(?:p|li)\b[^>]*>(.*?)</(?:p|li)>", part, flags=re.S)) if len(t) > 30]
+    intro = prose(body[:body.find('id="mw-toc-heading"')] if 'id="mw-toc-heading"' in body else body[:20000])[:3]
+    own = re.search(r'<h[2-4][^>]*id="' + re.escape(html.escape(region.replace(" ", "_"))) + r'".*?</h[2-4]>(.*?)<h[2-4]', body, flags=re.S)
+    section = prose(own[1])[:4] if own else []
+    if title != region and not section:  # a smaller place that is only mentioned
+        section = [t for t in prose(body) if region in t][:3]
+    gps = re.search(r"GPS (-?\d+, ?-?\d+, ?-?\d+)", text(body[:60000]))
+    return {"in": title if title != region else "", "gps": gps[1] if gps else "", "way": list(dict.fromkeys(section + intro))}
+
+
+def link(fragment):
+    m = re.search(r'href="/wiki/([^"]+)"', fragment)
+    return html.unescape(m[1]) if m else ""
+
+
+def cells(row):
+    return re.findall(r"<td[^>]*>(.*?)</td>", row, flags=re.S)
+
+
+def fish(src, more):
+    """src: "All Fish" (every fish), more: "Fish" (same rows, plus sources and exact spots)."""
+    extra = {text(c[0]): c[5] for c in map(cells, re.findall(r'<tr class="[^"]*rarity-.*?</tr>', more, flags=re.S)) if len(c) > 5}
+    for rarity, row in re.findall(r'<tr class="[^"]*rarity-([a-z-]+)[^"]*">(.*?)</tr>', src, flags=re.S):
+        c = cells(row)
+        hidden = [html.unescape(h) for h in re.findall(r'<span style="display: ?none;">(.*?)</span>', extra.get(text(c[0]), ""), flags=re.S)]
+        spots = [s.strip().replace("/", ": ") for h in hidden if "source-" not in h for s in h.split(";")]
+        area = text(c[5])
+        yield {
+            "kind": "fish", "name": text(c[0]), "page": link(c[0]), "rarity": rarity,
+            "weather": text(c[1]), "time": text(c[2]), "season": text(c[3]), "bait": text(c[4]),
+            "location": area, "spots": sorted({s for s in spots if s and s != area}), "gps": text(c[6]),
+            "source": ", ".join(s.replace("-", " ").title() for h in hidden for s in re.findall(r"source-([a-z-]+)", h)),
+            "required": rarity not in FISH_OPTIONAL,
+        }
+
+
+def rods(src):
+    for row in re.findall(r'<tr><td class="name">.*?</tr>', src, flags=re.S):
+        c = cells(row)
+        name, area = text(c[0]), re.sub(r"\s*\(.*", "", text(c[1]))
+        xp = re.search(r"([\d,]+) ?XP", text(c[1]))
+        obtainable = bool(re.search(r'class="obtainable[^"]*"[^>]*title="Yes"', row))
+        way = obtaining(rod_page(link(c[0].split("item-text")[-1]))) if obtainable else {"how": [], "needs": [], "level": 0, "price": 0}
+        level = re.search(r"Level ([\d,]+)", text(c[2]))
+        price = re.search(r"([\d,]{3,})\s*C\$", text(c[2]))  # the big table is the better source for both
+        way["level"] = int(level[1].replace(",", "")) if level else way["level"]
+        way["price"] = int(price[1].replace(",", "")) if price else way["price"]
+        yield {
+            **way, "colours": colours(c[0]), "xp": int(xp[1].replace(",", "")) if xp else 0, "kind": "rod", "name": name, "page": link(c[0].split("item-text")[-1]), "location": area, "source": text(c[2]),
+            "lure": text(c[3]), "luck": text(c[4]), "control": text(c[5]), "resilience": text(c[6]), "max_kg": text(c[7]),
+            "obtainable": obtainable,
+            "required": obtainable and area not in ("Limited", "Removed") and name not in RODS_OPTIONAL,
+        }
+
+
+def colours(fragment):
+    """The colours the wiki writes a name in: one, or several for a gradient. A nearly black one comes with its light outline."""
+    style = re.search(r"--text-(?:color|gradient):[^\"]*", fragment)
+    if not style:
+        return []
+    inside, _, stroke = style[0].partition("--text-stroke-color:")
+    found = re.findall(r"#[0-9a-fA-F]{6}\b", inside)
+    if stroke and found and sum(int(found[0][n:n + 2], 16) for n in (1, 3, 5)) < 150:
+        found = re.findall(r"#[0-9a-fA-F]{6}\b", stroke)[:1]
+    return found
+
+
+def mutations(src, tints):
+    """name -> value multiplier, e.g. {"Chilled": "6×"}"""
+    table = src[src.index('id="mutation-table-1"'):]
+    table = table[:table.index("</table>")]
+    out = {}
+    for row in re.findall(r"<tr>.*?</tr>", table, flags=re.S):
+        name = re.search(r'<td class="name">(.*?)</td>', row, flags=re.S)
+        value = re.search(r'<td class="value"[^>]*>(?:<span class="sortkey".*?</span>)?(.*?)</td>', row, flags=re.S)
+        if name:
+            out[text(name[1])] = text(value[1]) if value else ""
+            tints[text(name[1])] = colours(name[1])
+    for attribute in ("Shiny", "Sparkling", "Big", "Giant", "Alpha", "Glitched", "Possessed"):
+        out.setdefault(attribute, "")
+    return out
+
+
+if __name__ == "__main__":
+    items = list(fish(page("All_Fish"), page("Fish"))) + list(rods(page("Fishing_Rods")))
+    n = {k: sum(i["kind"] == k and i["required"] for i in items) for k in ("fish", "rod")}
+    assert n["fish"] > 900 and n["rod"] > 120, f"wiki layout changed? {n}"
+    assert sum(bool(i.get("source")) for i in items if i["kind"] == "fish") > 900, "no sources found"
+    muts = mutations(page("Mutations"), tints := {})
+    assert len(muts) > 100 and "Chilled" in muts, f"mutations: {len(muts)}"
+    base = lambda x: re.sub(r"\s*×.*", "", x)
+    needed = sorted({base(x) for i in items if i["kind"] == "rod" for x in i["needs"]})
+    sources = {n: item_source(n, [i for i in items if i["kind"] == "fish"], muts) for n in needed}
+    routes = {r: route(r) for r in sorted({i["location"] for i in items if i["kind"] == "fish" and i["required"]})}
+    print("regions without a way:", [r for r, w in routes.items() if not w.get("way")])
+    print("items without a source:", [n for n, s in sources.items() if not s])
+    with open("data.json", "w", encoding="utf-8") as f:
+        json.dump({"items": items, "mutations": muts, "colours": tints, "sources": sources, "routes": routes}, f, ensure_ascii=False, indent=0)
+    print(len(items), "entries, required:", n, len(muts), "mutations")

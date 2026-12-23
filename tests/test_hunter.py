@@ -1,0 +1,516 @@
+"""python -m unittest discover -s tests"""
+import json
+import os
+import sys
+import tempfile
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+os.environ["APPDATA"] = tempfile.mkdtemp()  # never touch the real progress
+os.environ["QT_QPA_PLATFORM"] = "offscreen"  # no windows popping up over a game
+from PySide6.QtCore import QRect, Qt  # noqa: E402
+from PySide6.QtGui import QColor, QFont, QImage, QPainter  # noqa: E402
+from PySide6.QtWidgets import QApplication  # noqa: E402
+
+import hunter  # noqa: E402
+import scan  # noqa: E402
+from check import JOINED, Check  # noqa: E402
+
+app = QApplication([])
+hunter.winsound.PlaySound = lambda *_: None
+POOL = ThreadPoolExecutor(1)  # like the app: text recognition must not run on the window thread
+
+
+def read(img):
+    return POOL.submit(scan.read, img, NAMES).result()
+
+
+DATA = json.loads((ROOT / "data.json").read_text(encoding="utf-8"))
+NAMES = {"fish": {}, "rod": {}}
+for i in DATA["items"]:
+    NAMES[i["kind"]].setdefault(i["location"], []).append(i["name"])
+NAMES["fish"].update({r: [n for p in parts for n in NAMES["fish"][p]] for r, parts in JOINED.items()})
+FISH, MUT = {scan.key(n): n for r in NAMES["fish"].values() for n in r}, {scan.key(n): n for n in DATA["mutations"]}
+
+
+class Bestiary(unittest.TestCase):
+    """tests/bestiary.png: the real menu at 1080p, page "All", everything on it caught."""
+
+    def screen(self, w=1920, h=1080, scale=1.0):
+        menu = QImage(str(ROOT / "tests" / "bestiary.png"))
+        menu = menu.scaled(int(menu.width() * scale), int(menu.height() * scale), Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+        img = QImage(w, h, QImage.Format_RGB32)
+        img.fill(QColor(70, 110, 160))
+        p = QPainter(img)
+        p.drawImage((w - menu.width()) // 2, (h - menu.height()) // 2, menu)
+        p.end()
+        scan._window = None
+        return img
+
+    def test_real_menu(self):
+        page = read(self.screen())
+        self.assertEqual((page.kind, page.region, page.percent), ("fish", "All", 95.6))
+        self.assertLessEqual({"Regionless", "Ancient Isle", "Ancient Archives", "Astral Observatory"}, {s[0] for s in page.sidebar})
+        x, y = page.tabs["rod"]
+        self.assertTrue(1220 < x < 1290 and 295 < y < 325, (x, y))
+
+    def test_sizes(self):
+        for w, h, scale in ((1920, 1080, 1.0), (2560, 1440, 1.33), (3840, 2160, 2.0)):
+            self.assertGreaterEqual(len(read(self.screen(w, h, scale)).places), 10, (w, h))
+
+    def test_region_pages(self):
+        for file, region, percent, names in (("moosewood", "Moosewood", 100, {"Anchovy", "Trout"}),
+                                             ("frozen_furnace", "Frozen Furnace", 72.7, {"Kokanee Salmon", "Dry Ice"}),
+                                             ("drylands", "Drylands", 73.9, {"Ancient Coelacanth", "Terrosunder Skull"})):
+            scan._window = None
+            page = read(QImage(str(ROOT / "tests" / f"{file}.jpg")))
+            self.assertEqual(page.region, region)
+            self.assertLess(abs(page.percent - percent), 0.95)
+            self.assertLessEqual(names, set(page.places))
+
+    def page(self, file):
+        scan._window = None
+        return read(QImage(str(ROOT / "tests" / f"{file}.jpg")))
+
+    def test_hole_in_the_region_list(self):  # there the first look misses Drylands
+        self.assertIn("Drylands", {s[0] for s in self.page("no_drylands").sidebar})
+
+    def test_rod_in_hand(self):
+        img = QImage(1920, 1080, QImage.Format_RGB32)
+        img.fill(QColor(40, 60, 90))
+        p = QPainter(img)
+        p.drawImage(640, 1000, QImage(str(ROOT / "tests" / "hotbar.png")))
+        p.end()
+        scan._slots = 9
+        rods = [n for r in NAMES["rod"].values() for n in r]
+        self.assertEqual(POOL.submit(scan.rod_in_hand, img, rods).result(), "Fabulous Rod")
+
+    def test_tiny_names(self):
+        found = set(self.page("ocean").places) | set(self.page("ocean2").places)
+        self.assertIn("Great Hammerhead Shark", found)
+        self.assertEqual(found & {"Megamouth Shark", "Fin Whale", "Humpback Whale", "Sei Whale"}, set())  # the "???" ones
+
+    def test_gift_icon(self):
+        for file in ("skycrest", "skycrest2"):
+            self.assertEqual(self.page(file).gifts, {"Pineapple Pufferfish"})
+        self.assertEqual(self.page("the_deep").gifts | self.page("rods").gifts | self.page("moosewood").gifts, set())
+
+    def test_the_deep_is_not_the_depths(self):
+        page = self.page("the_deep")
+        self.assertEqual(page.region, "The Deep")
+        self.assertIn(page.percent, (None, 85.5))
+        self.assertNotIn("The Depths", {s[0] for s in page.sidebar})
+        self.assertEqual(self.page("rods").kind, "rod")
+
+    def test_search_left_in_the_menu(self):
+        img = self.screen()
+        p = QPainter(img)
+        p.fillRect(QRect(700, 340, 440, 30), QColor(12, 12, 14))
+        p.setPen(QColor(230, 230, 230))
+        p.setFont(QFont("Segoe UI", 12))
+        p.drawText(708, 361, "cod")
+        p.end()
+        page = read(img)
+        self.assertEqual(page.kind, "search")
+        (x, y), (x2, y2) = page.tabs["side"], page.tabs["grid"]  # fields at 464-672 and 692-1165, shifted by the test screen
+        self.assertTrue(470 < x < 660 and 700 < x2 < 1100 and 340 < y < 372 and y == y2, page.tabs)
+
+    def test_misread_regions(self):
+        regions = {scan.key(r): r for r in NAMES["fish"]}
+        for text, want in (("Crand Reee", "Grand Reef"), ("erjlands", "Drylands"), ("Mariana's Veil", None), ("The Deep", "The Deep"), ("The Depths", "The Depths"), ("*ken Depths", "Sunken Depths"),
+                           ("Moosewood Island", "Moosewood"), ("Northern Expedition", None), ("Atlantis", None)):
+            self.assertEqual(scan.place(text, regions), want, text)
+
+    def test_exact_spot(self):
+        angel = next(i for i in DATA["items"] if i["name"] == "Sea Angel")
+        self.assertEqual(hunter.spots(angel), "Everturn Forest - Astral Cavern")
+
+    def test_percentage(self):
+        for text, want in (("9S.6Y Completed", 95.6), ("95.68 Completed", 95.6), ("100% Completed", 100), ("1008 Completed", 100),
+                           ("87.5% Completed", 87.5), ("9'+.7% Completed", 94.7), ("0% Completed", 0)):
+            self.assertEqual(scan.percentage(text), want, text)
+
+    def test_no_bestiary(self):
+        img = QImage(800, 600, QImage.Format_RGB32)
+        img.fill(0)
+        self.assertIsNone(read(img))
+
+
+class Catch(unittest.TestCase):
+    def test_real_misreadings(self):  # rows as Windows read them from recordings of the game
+        for row, want in (
+            ("Yoo)ust caoght a Chilled Iceoerg Isopod at I 7kg! (2.900/0)", ("Chilled", "Iceberg Isopod")),
+            ("Yoo)ust caught a Negative Poiar Prowler at 1,189.9kg!", ("Negative", "Polar Prowler")),
+            ("YOU just caoght a Sparkling Chillf10 Chmaera at 2,337.3 kg!", ("Sparkling", "Chillfin Chimaera")),
+            ("You)ust caught a Celestiaf Pe\ufffdarl Danio at O.lkg!", ("", "Celestial Pearl Danio")),
+            ("Youjust caught a Chilled Fr,ostsc\ufffdle Fangtooth at 3 Skg!", ("Chilled", "Frostscale Fangtooth")),
+            ("just caoght a Chilled \ufffdBiefangtooth at kg! (1.530/0)", None),
+            ("Yoo)ust caoght a Chilled Fr;ostsi\ufffdl\ufffd Fangtooth 3.S at kg!", None),
+            ("you)ust caoght a Fa \ufffdt{oth at 3fokg! (j.53%)", None),
+            ("Your hook still has the Luminous Larva on it...", None),
+        ):
+            self.assertEqual(scan.parse_catch(row, FISH, MUT), want, row)
+
+
+class FakeGame:
+    """A Bestiary of 3 regions, 8 fish each (4 visible at a time), driven by the same clicks and wheel turns."""
+
+    def __init__(self, items):
+        by = {}
+        for i in items:
+            if i["kind"] == "fish" and i["required"]:
+                by.setdefault(i["location"], []).append(i["name"])
+        self.fish = {r: by[r] for r in ("Moosewood", "Blue Moon", "Calm Zone")}
+        self.open, self.kind, self.region, self.top, self.over = False, "fish", "Moosewood", 0, "grid"
+        self.dead, self.all = 1, False
+        self.typed = True  # "cod" is still in the search field
+        self.scrolled, self.side = set(), 1  # the list of regions starts scrolled down: Moosewood is out of sight
+
+    def focus(self):
+        return True
+
+    def press_h(self):
+        self.open = True
+
+    def clear_field(self, x, y):
+        self.typed = self.typed and x < 200
+
+    def move(self, x, y):
+        self.over = "side" if x < 100 else "grid"
+
+    def click(self, x, y):
+        self.move(x, y)
+        if x > 900:
+            self.all, self.kind, self.top = False, ("fish" if x < 950 else "rod"), 0
+        elif y < 10:
+            self.all = True
+        elif y > 10 and self.dead:  # the first click on a region does nothing
+            self.dead -= 1
+        elif y > 10:
+            self.all, self.region, self.top = False, list(self.fish)[int(y // 100) - 1 + self.side], 0
+
+    def wheel(self, n):
+        if self.over == "side":
+            self.side = max(0, min(self.side - n, 1))
+        if self.over == "grid" and self.kind == "fish":
+            self.scrolled.add(self.region)
+        if self.over == "grid":
+            self.top = max(0, min(self.top - n, len(self.fish[self.region]) - 4))
+
+    def page(self, missing):
+        if not self.open:
+            return None
+        if self.typed:
+            return scan.Page("search", {}, set(), None, None, [], {"side": (100, 5), "grid": (500, 5)}, None, None, 0)
+        names = self.fish[self.region]
+        shown = names[self.top:self.top + 4] if self.kind == "fish" else ["Carbon Rod"]
+        have = 100 * sum(n not in missing for n in names) / len(names)
+        return scan.Page(self.kind, {n: 100 * k for k, n in enumerate(shown) if n not in missing},
+                         set(), "All" if self.all else self.region if self.kind == "fish" else "Moosewood",
+                         (95.6 if self.kind == "fish" else 40.0) if self.all else have if self.kind == "fish" else 12.5,
+                         [("All", 50, 5)] + [(r, 50, 100 * (k + 1)) for k, r in enumerate(list(self.fish)[self.side:self.side + 2])],
+                         {"fish": (920, 5), "rod": (980, 5), "all": (50, 5)}, (50, 200), (500, 200), 400)
+
+
+class AutoCheck(unittest.TestCase):
+    def test_reads_everything_and_agrees_with_the_game(self):
+        game = FakeGame(DATA["items"])
+        everything = [n for names in game.fish.values() for n in names]
+        missing, state = {everything[2], everything[-1]}, {}  # Moosewood and Calm Zone; Blue Moon is at 100 %
+        check = Check(game, DATA["items"], lambda i: state.get(i["name"]), lambda i, caught: state.update({i["name"]: caught}),
+                      lambda kind, percent: totals.update({kind: percent}))
+        totals = {}
+        walk, page, looks = check.steps(), None, 0
+        with self.assertRaises(StopIteration):
+            for _ in range(2000):
+                walk.send(page)
+                page = game.page(missing)
+                looks += 1
+                if page and looks % 3 == 0:  # as in the real menu: the line with region and percentage is not always readable
+                    page = page._replace(region=None, percent=None)
+                if page and page.kind != "search":
+                    state.update(dict.fromkeys(page.places, True))
+        self.assertEqual({n for n in everything if state.get(n) is False}, missing)
+        self.assertIn("Drylands", check.hidden)  # has no page in this small Bestiary
+        self.assertTrue(all(n in state for n in everything + ["Carbon Rod"]))
+        self.assertEqual(totals, {"fish": 95.6, "rod": 40.0})
+        self.assertEqual(game.scrolled, {"Moosewood", "Calm Zone"})
+        fish = [r for r in check.report if r["kind"] == "fish"]
+        self.assertEqual((sorted({r["region"] for r in fish}), all(r["sure"] for r in fish)), (["Blue Moon", "Calm Zone", "Moosewood"], True))
+
+
+class Chest(unittest.TestCase):
+    def test_announcement(self):
+        for text, want in (("A Sunken Chest has been spotted near Roslit Bay!", "Roslit Bay"), ("Sonken Treasure at Moosewood", "Moosewood"),
+                           ("A Sonken (hest has spawned near Mushgrove Swarnp", "Mushgrove Swamp"), ("Sunken Chests have appeared", ""),
+                           ("A Sei Whale is skimming the surface...", None), ("caught in the Sunken Depths near Moosewood", None)):
+            self.assertEqual(scan.chest_in(text, hunter.CHESTS), want, text)
+
+    def test_alert(self):
+        w = hunter.Main(hunter.Store(Path(tempfile.mkdtemp())))
+        w.live.stop()
+        w.chest = {"at": 0, "place": ""}
+        w.on_chest("Roslit Bay")
+        self.assertIn("Roslit Bay", w.overlay.alert.text())
+        self.assertIn("-1179, 130, 565", w.overlay.alert.text())
+        w.chest["at"] -= 4200 - 100
+        w.show_chest()
+        self.assertIn("Nächste", w.overlay.alert.text())
+        w.store.state.update({"rod:Dead Man's Rod": True, "rod:Auric Rod": True})
+        w.show_chest()
+        self.assertEqual(w.overlay.alert.text(), "")
+
+
+class Way(unittest.TestCase):
+    def test_reading_the_gps(self):
+        img = QImage(1920, 1080, QImage.Format_RGB32)
+        img.fill(QColor(60, 90, 70))
+        p = QPainter(img)
+        p.drawImage(820, 960, QImage(str(ROOT / "tests" / "gps.png")))  # the wiki's picture of it
+        p.end()
+        self.assertEqual(POOL.submit(scan.position, img).result(), (2958.6, 4267.6, 3042.7))
+        for text, want in (("XYZ: -1179.0, 130.2, 565.4 | 12.0 s/s", (-1179.0, 130.2, 565.4)), ("XYZ: —36.5, 13O.1, —l2.0 | 0", (-36.5, 130.1, -12.0)),
+                           ("Current Bait: Worm", None)):
+            self.assertEqual(scan.position_in(text), want)
+
+    def test_arrow(self):
+        w = hunter.Main(hunter.Store(Path(tempfile.mkdtemp())))
+        w.live.stop()
+        w.chest = {"at": 0, "place": ""}
+        w.on_chest("Roslit Bay")
+        w.on_position((-1179, 130, 1565))
+        self.assertIsNone(w.overlay.arrow.turn)
+        w.on_position((-1179, 130, 1465))  # going north, the nearest spot lies straight ahead
+        self.assertAlmostEqual(w.overlay.arrow.turn, 0)
+        self.assertEqual(w.overlay.arrow.line, "900 Studs nach Norden")
+        w.on_position((-1079, 130, 1465))  # turned east: now it is to the left
+        self.assertLess(w.overlay.arrow.turn % 360 - 360, -85)
+        w.on_position((-1179, 130, 566))
+        self.assertEqual(w.overlay.arrow.line, "Du bist da")
+        w.on_position((-1179, 130, 560))  # looked there: on to the next one
+        self.assertIn("Studs", w.overlay.arrow.line)
+        for z in (1500, 2500, 3000):
+            w.on_position((-1179, 130, z))
+        w.on_received()  # bait from fishing, far away from any chest
+        self.assertIn("Sunken Chest", w.overlay.alert.text())
+        w.here = (-1179, 130, 570)
+        w.on_received()
+        self.assertEqual(w.overlay.alert.text(), "")
+        self.assertTrue(w.overlay.arrow.isHidden())  # nothing else is being looked for here
+        for _ in range(5):
+            w.on_position(None)
+        self.assertTrue(w.overlay.arrow.isHidden())
+
+
+class Colours(unittest.TestCase):
+    def test_as_in_the_wiki(self):
+        hunter.T.update(hunter.THEMES["Schwarz"])
+        hunter.Store(Path(tempfile.mkdtemp()))
+        self.assertIn("#9425d9", hunter.tinted_mutations("Noxious"))
+        both = hunter.tinted_mutations("Shiny Chilled")
+        self.assertIn("#ace8e8", both)
+        self.assertIn("Shiny", both)
+        gradient = next(n for n, c in DATA["colours"].items() if len(c) > 1)
+        self.assertGreater(hunter.tinted_mutations(gradient).count("<span"), 2)
+        hunter.T.update(hunter.THEMES["Masterline"])
+        self.assertNotIn("#ace8e8", hunter.tinted_mutations("Chilled"))  # too pale for a light ground
+        hunter.T.update(hunter.THEMES["Schwarz"])
+
+
+class Items(unittest.TestCase):
+    def test_counter(self):
+        w = hunter.Main(hunter.Store(Path(tempfile.mkdtemp())))
+        w.live.stop()
+        rod = w.rods["Riptide Rod"]
+        item, total = next((x, n) for x, n in hunter.parts(rod) if x == "Atlantean Driftwood")
+        w.store.set(rod, False)
+        w.kind.setCurrentIndex(1)
+        w.select(w.rows.index(rod))
+        w.count_item("+" + item)
+        self.assertIn(f"1/{total}", w.overlay.body.text())
+        w.on_caught([("Atlantean", "Driftwood")])  # a caught one counts by itself
+        self.assertEqual(w.store.have(rod, item), 2)
+        self.assertIn(f"Atlantean Driftwood für Riptide Rod: 2/{total}", w.overlay.catch.text())
+        w.on_caught([("Chilled", "Driftwood")])  # the wrong mutation does not
+        self.assertEqual(w.store.have(rod, item), 2)
+        for _ in range(9):
+            w.count_item("+" + item)
+        self.assertEqual(w.store.have(rod, item), total)
+        w.count_item("−" + item)
+        self.assertEqual(w.store.have(rod, item), total - 1)
+
+
+class Update(unittest.TestCase):
+    def test_from_check_to_helper(self):
+        import hashlib
+        import zipfile
+        import updater
+        web, started, steps = Path(tempfile.mkdtemp()), [], []
+        with zipfile.ZipFile(web / "a.zip", "w") as z:
+            z.writestr("MasterlineHunter.exe", b"new")
+        entry = {"version": "0.2.0-beta", "file": "a.zip", "sha256": hashlib.sha256((web / "a.zip").read_bytes()).hexdigest()}
+        (web / "version.json").write_text(json.dumps(entry))
+        old_url, old_popen = updater.DIST_URL, updater.subprocess.Popen
+        updater.DIST_URL, updater.subprocess.Popen = web.as_uri() + "/", lambda *a, **k: started.append(a[0][-1])
+        try:
+            self.assertIsNone(updater.check("0.2.0-beta"))
+            self.assertIsNone(updater.check("0.2.0"))  # a finished version beats its beta
+            updater.install(updater.check("0.1.0-beta"), steps.append, "C:/O'Brien/App")
+            self.assertEqual(steps[-1], 100)
+            script = Path(started[0]).read_text("utf-8-sig")
+            self.assertIn("O''Brien", script)
+            with self.assertRaises(ValueError):  # damaged download: nothing is started
+                updater.install({**entry, "sha256": "0" * 64}, steps.append, "C:/App")
+            self.assertEqual(len(started), 1)
+            updater.DIST_URL = (web / "missing").as_uri() + "/"
+            self.assertIsNone(updater.check("0.1.0"))
+        finally:
+            updater.DIST_URL, updater.subprocess.Popen = old_url, old_popen
+
+
+class NewRod(unittest.TestCase):
+    def test_messages(self):
+        rods = [n for r in NAMES["rod"].values() for n in r]
+        for rows, want in ((["You obtained the Voyager Rod!"], "Voyager Rod"), (["New Rod", "Voyager Rod"], "Voyager Rod"),
+                           (["Successfully crafted", "Riptlde Rod"], "Riptide Rod"), (["Purchase Voyager Rod for 5,000C$?"], None),
+                           (["Voyager Rod"], None), (["You just caught a Void Wood at 5.2kg!"], None), (["Craft", "Voyager Rod", "Received x4 Maggot!"], None)):
+            self.assertEqual(scan.new_rod_in(rows, rods), want, rows)
+
+    def test_made(self):
+        w = hunter.Main(hunter.Store(Path(tempfile.mkdtemp())))
+        w.live.stop()
+        rod = w.rods["Voyager Rod"]
+        w.store.set(rod, False)
+        w.kind.setCurrentIndex(1)
+        w.select(w.rows.index(rod))
+        self.assertNotIn("Gecraftet", w.overlay.body.text())
+        for item, total in hunter.parts(rod):
+            for _ in range(total):
+                w.count_item("+" + item)
+        self.assertIn("Gecraftet", w.overlay.body.text())
+        w.count_item("made")
+        self.assertTrue(w.store.get(rod))
+
+    def test_signs_are_no_fish(self):
+        self.assertEqual(scan.best("- !", {scan.key("🦑"): "🦑"}, 0.8), (0, None))
+
+
+class SameFishTwice(unittest.TestCase):
+    def test_told_apart_by_weight(self):
+        w = hunter.Main(hunter.Store(Path(tempfile.mkdtemp())))
+        w.live.stop()
+        rod = w.rods["Voyager Rod"]  # needs 3 Void Wood
+        have = lambda: w.store.have(rod, "Void Wood")
+        for kg in ("52", "", "52", "52"):  # one message, read four times
+            w.on_caught([("", "Void Wood", kg)])
+        self.assertEqual(have(), 1)
+        for kg in ("61", "61", "61"):  # the next one right after it
+            w.on_caught([("", "Void Wood", "52"), ("", "Void Wood", kg)])
+        self.assertEqual(have(), 2)
+        w.on_caught([("", "Void Wood", "87")])  # a single odd reading changes nothing
+        self.assertEqual(have(), 2)
+
+    def test_weight(self):
+        for row, want in (("You just caught a Polar Prowler at 1,189.9kg! (0.24%)", "11899"), ("caught a Void Wood at S.2k9!", "52"),
+                          ("Yoo)ust caoght a Chilled Fangtooth", "")):
+            self.assertEqual(scan.weight(row), want)
+
+
+class Percent(unittest.TestCase):
+    def test_the_game_decides(self):
+        w = hunter.Main(hunter.Store(Path(tempfile.mkdtemp())))
+        w.live.stop()
+        w.on_total("fish", 95.6)
+        self.assertEqual(w.share.text(), "95,6 %")
+        w.store.state["base:fish"] = 0
+        w.store.set(next(i for i in w.store.items if i["name"] == "Carp"), True)
+        w.refresh()
+        self.assertEqual(w.share.text(), "95,7 %")  # one more of 978
+
+
+class Motion(unittest.TestCase):
+    def test_switch(self):
+        w = hunter.Main(hunter.Store(Path(tempfile.mkdtemp())))
+        w.live.stop()
+        w.motion.setChecked(True)
+        w.motion.setChecked(False)
+        w.bar.show()
+        w.bar.set(0.5)
+        self.assertEqual(w.bar.shown, 0.5)  # no animation: there at once
+        self.assertFalse(json.loads((hunter.DATA / "settings.json").read_text())["motion"])
+        w.motion.setChecked(True)
+        w.bar.tick()
+        self.assertFalse(w.bar.grab().isNull())
+
+
+class Gifts(unittest.TestCase):
+    def test_owned_but_not_in_the_percentage(self):  # Scoria Reach as in the game: 14 named, 2 of them gifts, 57.1 %
+        items = [i for i in DATA["items"] if i["kind"] == "fish" and i["required"] and i["location"] == "Scoria Reach"]
+        have = {i["name"] for i in items[:14]}
+        check = Check(None, DATA["items"], lambda i: i["name"] in have or None, lambda i, caught: None)
+        check.percents = {57.1}
+        page = scan.Page("fish", {}, set(), "Scoria Reach", 57.1, [], {}, None, None, 0)
+        self.assertFalse(check.agrees(page))
+        check.gifts = {i["name"] for i in items[:2]}
+        self.assertTrue(check.agrees(page))
+
+
+class OnlyRods(unittest.TestCase):
+    def test_stops_after_the_rods(self):
+        game, state = FakeGame(DATA["items"]), {}
+        check = Check(game, DATA["items"], lambda i: state.get(i["name"]), lambda i, caught: state.update({i["name"]: caught}), only_rods=True)
+        walk, page = check.steps(), None
+        with self.assertRaises(StopIteration):
+            for _ in range(500):
+                walk.send(page)
+                page = game.page(set())
+                if page:
+                    state.update(dict.fromkeys(page.places, True))
+        self.assertEqual([r["kind"] for r in check.report], ["rod"])
+        self.assertEqual((state["Carbon Rod"], state["Cryolash"]), (True, False))
+        self.assertFalse(check.hidden)
+
+
+class App(unittest.TestCase):
+    def test_flow(self):
+        store = hunter.Store(Path(tempfile.mkdtemp()))
+        w = hunter.Main(store)
+        w.live.stop()
+        store.merge("fish", ["Trout"])
+        for i in store.items:
+            if i["name"] in ("Carp", "Pike"):
+                store.set(i, False)
+        w.refresh()
+        self.assertEqual({i["name"] for i in w.rows}, {"Carp", "Pike"})
+        w.select(next(n for n, i in enumerate(w.rows) if i["name"] == "Carp"))
+        w.on_caught([("Chilled", "Carp")])  # the one being hunted: ticked by itself, on to the next
+        self.assertIn("Gesuchten Fisch gefangen", w.overlay.catch.text())
+        self.assertEqual(w.current["name"], "Pike")
+        self.assertTrue(store.state["fish:Carp"])
+        self.assertIn("Chilled", w.overlay.catch.text())
+        self.assertIn("Neu!", w.overlay.catch.text())
+        w.on_caught([("Chilled", "Carp")])  # same message still on screen
+        self.assertIn("Neu!", w.overlay.catch.text())
+        self.assertEqual([i["name"] for i in w.rows], ["Pike"])
+        w.tick()
+        self.assertEqual(w.rows, [])
+        self.assertEqual(hunter.Store(store.path.parent).state, store.state)
+        w.on_rod("Scurvy Rod")
+        self.assertIsNone(store.state.get("rod:Scurvy Rod"))  # seen once is not enough
+        w.on_rod("Scurvy Rod")
+        self.assertTrue(store.state["rod:Scurvy Rod"])
+        self.assertIn("Scurvy Rod", w.overlay.catch.text())
+        hard = {i["name"]: hunter.effort(i)[0] for i in store.items if i["kind"] == "rod" and i["obtainable"]}
+        self.assertEqual([hard[n] for n in ("Carbon Rod", "Scurvy Rod", "Tranquility Rod", "Auric Rod", "Dead Man's Rod")], [0, 0, 3, 3, 3])
+        w.overlay.tabs[1].click()
+        self.assertEqual(w.kind.currentData(), "rod")
+        w.status.setCurrentIndex(1)
+        self.assertGreater(len(w.rows), 100)
+        self.assertTrue(all(i["obtainable"] for i in w.rows))
+
+
+if __name__ == "__main__":
+    unittest.main()
