@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Masterline Hunter</title>
+<meta name="description" content="Kostenloses Windows-Overlay für Roblox Fisch: zeigt, welche Fische und Rods dir für die Masterline Rod noch fehlen, wo du sie findest und womit du sie fängst.">
+<meta property="og:title" content="Masterline Hunter">
+<meta property="og:description" content="Zeigt dir in Roblox Fisch, welche Fische und Rods noch fehlen und wo du sie findest.">
+<meta property="og:image" content="https://lunar0710.github.io/Crystal/hunter-app.webp">
+<link rel="icon" href="hunter-rod.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Geist:wght@300..700&display=swap">
+<style>
+  :root { color-scheme: dark; --ground: #04080b; --ink: #eef6fa; --muted: #9db0bb; --ice: #7fd6f8; --copper: #ffb98a; --line: rgba(143, 220, 251, .16);
+    --display: "Archivo", "Arial Black", system-ui, sans-serif; --spring: cubic-bezier(.22, 1, .36, 1); }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); font: 400 17px/1.6 "Geist", system-ui, sans-serif; background: var(--ground);
+    background-image: radial-gradient(60rem 44rem at 100% -8%, rgba(255, 157, 97, .2), transparent 70%), radial-gradient(66rem 52rem at -12% 30%, rgba(47, 169, 214, .22), transparent 70%); background-repeat: no-repeat; }
+  a { color: inherit; }
+  img { max-width: 100%; height: auto; display: block; }
+  .page { max-width: 1160px; margin-inline: auto; padding-inline: 24px; }
+  h1, h2 { margin: 0; font-family: var(--display); font-stretch: 122%; letter-spacing: -.025em; text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--ice); outline-offset: 4px; border-radius: 6px; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 22px; }
+  .top a { text-decoration: none; color: var(--muted); font-size: 15px; padding: 8px 0; }
+  .top a:hover { color: var(--ink); }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 24px; align-items: center; min-height: min(660px, 82svh); }
+  .hero h1 { font-size: clamp(40px, 6.4vw, 82px); line-height: .98; font-weight: 850; }
+  .hero p { max-width: 33em; margin: 24px 0 0; color: var(--muted); font-size: 19px; }
+  .rod { justify-self: center; position: relative; width: min(100%, 290px); display: grid; place-items: center; }
+  .rod::before { content: ""; position: absolute; width: 380px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(111, 208, 247, .3), transparent 65%); }
+  .rod img { position: relative; width: 235px; rotate: 16deg; filter: drop-shadow(0 0 26px rgba(111, 208, 247, .35)); animation: hover-rod 7s ease-in-out infinite alternate; }
+  @keyframes hover-rod { to { rotate: 23deg; translate: 0 -12px; } }
+
+  .get { display: inline-flex; align-items: center; margin-top: 34px; padding: 16px 28px; border-radius: 8px; color: #06222e; font-weight: 650; font-size: 18px; text-decoration: none;
+    background: linear-gradient(95deg, #7fd6f8, #c4ecfb 62%, #ffd2b0); transition: transform .5s var(--spring), box-shadow .5s var(--spring); box-shadow: 0 14px 44px -16px rgba(127, 214, 248, .7); }
+  .get:hover { transform: translateY(-2px); box-shadow: 0 20px 54px -14px rgba(127, 214, 248, .9); }
+  .small { font-size: 15px; color: var(--muted); }
+  .hero .small { margin-top: 14px; font-size: 15px; }
+
+  .shots { position: relative; margin-block: 40px 120px; padding-right: 9%; }
+  .shots .app { border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 60px 120px -40px #000; }
+  .shots .over { position: absolute; right: 0; bottom: -56px; width: 29%; min-width: 210px; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .8)); }
+
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; margin: 0; }
+  .facts div { padding: 26px 0; border-top: 1px solid var(--line); }
+  .facts dt { font-family: var(--display); font-stretch: 112%; font-weight: 700; font-size: 21px; }
+  .facts dd { margin: 8px 0 0; color: var(--muted); }
+
+  section { margin-block: 110px; }
+  h2 { font-size: clamp(30px, 4vw, 48px); line-height: 1.05; font-weight: 800; margin-bottom: 30px; }
+  .steps { margin: 0; padding: 0; list-style: none; counter-reset: s; max-width: 46em; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 54px 1fr; padding-block: 16px; }
+  .steps li::before { content: counter(s); font: 800 34px/1 var(--display); color: var(--ice); }
+  .steps b { font-weight: 650; }
+  .notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 56px; }
+  .notes h3 { margin: 0 0 8px; font: 700 19px/1.3 var(--display); }
+  .notes p { margin: 0; color: var(--muted); }
+  footer { padding-block: 40px calc(40px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+
+  @media (max-width: 800px) {
+    .hero { grid-template-columns: 1fr; padding-top: 20px; }
+    .rod { grid-row: 1; width: 100%; height: 300px; } .rod img { width: 112px; } .rod::before { width: 280px; }
+    .facts, .notes { grid-template-columns: 1fr; }
+    .shots { padding-right: 0; margin-bottom: 60px; } .shots .over { position: static; width: min(100%, 300px); margin: 24px auto 0; }
+    section { margin-block: 76px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .rod img { animation: none; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="page top"><a href="./">Zurück zu Nexora</a><a href="https://discord.gg/Jj5AK7eD7" target="_blank" rel="noopener">Discord</a></header>
+<main class="page">
+  <div class="hero">
+    <div>
+      <h1>Welche Fische fehlen dir noch zur Masterline?</h1>
+      <p>Masterline Hunter liest in Roblox Fisch dein Bestiary aus und zeigt dir im Overlay, was noch fehlt, wo es das gibt und womit du es fängst.</p>
+      <a class="get" href="https://github.com/Lunar0710/Crystal/raw/masterline-hunter-dist/MasterlineHunter-Setup.exe">Installer für Windows laden</a>
+      <p class="small">Kostenlose Beta für Windows 10 und 11. Hält sich nach der Installation selbst aktuell.</p>
+    </div>
+    <div class="rod"><img src="hunter-rod.webp" alt="Die Masterline Rod aus Fisch" width="336" height="856"></div>
+  </div>
+
+  <div class="shots">
+    <img class="app" src="hunter-app.webp" alt="Das App-Fenster: Liste der fehlenden Fische nach Schwierigkeit, rechts die Details zum gewählten Fisch" width="1180" height="780">
+    <img class="over" src="hunter-overlay.webp" alt="Das Overlay im Spiel: gerade gefangener Fisch mit Mutation und der nächste gesuchte Fisch" width="350" height="454">
+  </div>
+
+  <dl class="facts">
+    <div><dt>Jeder fehlende Fisch</dt><dd>Mit Ort, genauer Stelle, Lieblingsköder, Wetter, Uhrzeit und Jahreszeit. Leichte zuerst oder nach Ort sortiert.</dd></div>
+    <div><dt>Rods mit Bauplan</dt><dd>Level, Preis, Quest und alle Items samt Herkunft. Was du schon gesammelt hast, zählt mit.</dd></div>
+    <div><dt>Was du gerade gefangen hast</dt><dd>Fisch und Mutation in den Farben aus dem Wiki. Gesuchte Fische hakt die App selbst ab.</dd></div>
+    <div><dt>Pfeil zum Ziel</dt><dd>Mit dem GPS in der Hand zeigt dir ein Pfeil den Weg zu Orten und Sunken Chests.</dd></div>
+  </dl>
+
+  <section>
+    <h2>So startest du</h2>
+    <ol class="steps">
+      <li><span><b>Installer öffnen.</b> Meldet Windows „Der Computer wurde geschützt“, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“. Die Meldung kommt, weil die App nicht signiert ist.</span></li>
+      <li><span><b>In Fisch F2 drücken</b> und Maus und Tastatur loslassen. Die App öffnet das Bestiary und geht es einmal durch, das dauert ein paar Minuten.</span></li>
+      <li><span><b>Losfischen.</b> Mit F7 springst du zum nächsten Ziel, F10 blendet das Overlay aus.</span></li>
+    </ol>
+  </section>
+
+  <section class="notes">
+    <div><h3>Was die App im Spiel macht</h3><p>Sie liest nur den Bildschirm. Auf den Spielspeicher greift sie nicht zu und Spieldateien ändert sie nicht. Nur beim Bestiary-Check bewegt sie Maus und Mausrad.</p></div>
+    <div><h3>Was noch Beta ist</h3><p>Am besten läuft sie bei 1920 × 1080 im Vollbild. Der Alarm für Sunken Chests und der Pfeil sind neu und noch wenig getestet. Fehler gern im Discord melden.</p></div>
+  </section>
+</main>
+<footer class="page">Daten und Bilder aus dem <a href="https://fischipedia.org" target="_blank" rel="noopener">Official Fisch Wiki</a>, CC BY-NC-SA 4.0. Ein Fanprojekt, nicht mit Fisch oder Roblox verbunden.</footer>
+</body>
+</html>
