@@ -70,6 +70,12 @@ class Keys(unittest.TestCase):
             self.assertIsNone(keys.owner(Path(folder)))
 
 
+class OnlyOne(unittest.TestCase):
+    def test_the_second_start_gives_way(self):
+        self.assertTrue(hunter.first_one("HunterTest"))
+        self.assertFalse(hunter.first_one("HunterTest"))
+
+
 class Bestiary(unittest.TestCase):
     """tests/bestiary.png: the real menu at 1080p, page "All", everything on it caught."""
 

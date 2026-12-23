@@ -1479,8 +1479,27 @@ class Main(QWidget):
         QApplication.quit()
 
 
+def first_one(name="MasterlineHunter"):
+    """Only one at a time, from the start screen on: False if one is already open, and that one comes to the front."""
+    kernel, user = ctypes.WinDLL("kernel32", use_last_error=True), ctypes.windll.user32
+    kernel.CreateMutexW(None, False, "Local\\" + name)  # Windows takes it back when this process ends, even after a crash
+    if ctypes.get_last_error() != 183:  # ERROR_ALREADY_EXISTS
+        return True
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, ctypes.c_void_p, wintypes.LPARAM)
+    def visit(hwnd, _):
+        title, hwnd = ctypes.create_unicode_buffer(64), ctypes.c_void_p(hwnd)
+        user.GetWindowTextW(hwnd, title, 64)
+        if re.fullmatch(r"Masterline Hunter( \d.*)?", title.value) and user.IsWindowVisible(hwnd):
+            user.ShowWindow(hwnd, 9 if user.IsIconic(hwnd) else 5)
+            user.SetForegroundWindow(hwnd)
+        return True
+    user.EnumWindows(visit, 0)
+    return False
+
+
 def close_older():
-    """Only one at a time: the newest start wins and asks any other Masterline Hunter to close, as its X would."""
+    """Versions before 0.2.1 do not know first_one(): asks them to close, as their X would."""
     user = ctypes.windll.user32
 
     def others():
@@ -1503,6 +1522,8 @@ def close_older():
 
 
 if __name__ == "__main__":
+    if not first_one():
+        sys.exit()
     close_older()
     ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x4000)  # below normal: the game always goes first
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Lunar.MasterlineHunter")  # own icon in the taskbar
