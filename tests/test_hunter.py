@@ -1,12 +1,15 @@
 """python -m unittest discover -s tests"""
+import http.server
 import json
 import os
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -44,24 +47,50 @@ class Keys(unittest.TestCase):
     def test_only_the_owners_keys_work_and_they_end(self):
         mine, other = keys.Ed25519PrivateKey.generate(), keys.Ed25519PrivateKey.generate()
         public = keys._raw_public(mine)
-        here, there = "ABCD-EFGH", "ABCD-EFG2"
-        check = lambda key, code=here: keys.problem(key, public, code)
+        check = lambda key: keys.problem(key, public)
         for _, seconds in keys.SPANS:
-            self.assertEqual(check(keys.make(mine, seconds, "abcd efgh")), "")
-            self.assertIn("anderen PC", check(keys.make(mine, seconds, there)))
-            self.assertIn("stimmt nicht", check(keys.make(other, seconds, here)))
-        week = keys.make(mine, 7 * keys.DAY, here)
-        self.assertAlmostEqual(keys.opened(week, public)[0] - time.time(), 7 * keys.DAY, delta=2)
+            self.assertEqual(check(keys.make(mine, seconds)), "")
+            self.assertIn("stimmt nicht", check(keys.make(other, seconds)))
+        week = keys.make(mine, 7 * keys.DAY)
+        self.assertAlmostEqual(keys.opened(week, public) - time.time(), 7 * keys.DAY, delta=2)
         self.assertEqual(check(f" {week[:50]}\n{week[50:]} "), "")  # broken by a chat
-        self.assertIn("abgelaufen", check(keys.make(mine, keys.DAY, here, now=time.time() - 2 * keys.DAY)))
+        self.assertIn("abgelaufen", check(keys.make(mine, keys.DAY, now=time.time() - 2 * keys.DAY)))
         longer = week[:5] + ("A" if week[5] != "A" else "B") + week[6:]  # another end under the same signature
-        first = keys.struct.pack(">BI4s", 1, 0, b"abcd")  # as 0.2.0 made them, good for any PC
-        first = "MH-" + keys.base64.urlsafe_b64encode(first + mine.sign(first)).decode()
-        for bad in (longer, first, week[:-4], "", "MH-", "ä" * 98, "hallo"):
+        signed = lambda data: "MH-" + keys.base64.urlsafe_b64encode(data + mine.sign(data)).decode().rstrip("=")
+        self.assertEqual(check(signed(keys.struct.pack(">BI4s5s", 2, 0, b"abcd", b"12345"))), "")  # 0.2.0 to 0.2.2, with a PC code
+        for bad in (longer, signed(keys.struct.pack(">BI4s", 1, 0, b"abcd")), week[:-4], "", "MH-", "ä" * 98, "hallo"):
             self.assertIn("stimmt nicht", check(bad), bad)
-        self.assertEqual((keys.pc(), len(keys._pc_bytes(keys.pc()))), (keys.pc(), 5))
-        for bad in ("", "ABCD", "ABCD-EFG1", "ABCD-EFGHI"):
-            self.assertIsNone(keys._pc_bytes(bad))
+
+    def test_a_key_belongs_to_the_first_pc(self):
+        """Against a stand-in for server/index.js; server/test.py runs the real one."""
+        mine, first = keys.Ed25519PrivateKey.generate(), {}
+        public = keys._raw_public(mine)
+
+        class Server(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                ask = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": first.setdefault(ask["key"], ask["pc"]) == ask["pc"], "why": "other"}).encode())
+
+            def log_message(self, *_):
+                pass
+        server = http.server.HTTPServer(("127.0.0.1", 0), Server)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        at, key = f"http://127.0.0.1:{server.server_port}", keys.make(mine, 0)
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(keys, "DATA", Path(folder)), mock.patch.object(keys, "owner", lambda: None):
+            with mock.patch.object(keys, "pc", lambda: "AAAA-AAAA"):
+                (Path(folder) / "key.txt").write_text(key)  # saved, but never bound
+                self.assertFalse(keys.allowed(public))
+                self.assertIn("nicht erreichbar", keys.redeem(key, public, "http://127.0.0.1:9"))
+                self.assertEqual(keys.redeem(f"{key[:40]}\n{key[40:]}", public, at), "")
+                self.assertTrue(keys.allowed(public))
+                self.assertEqual(keys.redeem(key, public, at), "")  # again on the same PC
+            with mock.patch.object(keys, "pc", lambda: "BBBB-BBBB"):
+                self.assertFalse(keys.allowed(public))  # the copied folder
+                self.assertIn("anderen PC", keys.redeem(key, public, at))
+        server.shutdown()
+        server.server_close()
 
     def test_nobody_else_is_owner(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -389,6 +418,27 @@ class Items(unittest.TestCase):
         self.assertEqual(w.store.have(rod, item), total)
         w.count_item("−" + item)
         self.assertEqual(w.store.have(rod, item), total - 1)
+
+    def test_relics_of_the_exalted_one(self):
+        w = hunter.Main(hunter.Store(Path(tempfile.mkdtemp())))
+        w.live.stop()
+        rod = w.rods["Rod Of The Exalted One"]
+        self.assertEqual(len(hunter.parts(rod)), 7)
+        w.store.set(rod, False)
+        w.kind.setCurrentIndex(1)
+        w.select(w.rows.index(rod))
+        self.assertIn("Trident Rod, 30 % (fehlt dir noch)", w.overlay.body.text())
+        w.store.set(w.rods["Dead Man's Rod"], True)  # the weaker one, but yours
+        w.on_select()
+        self.assertIn("Dead Man's Rod, 20 %", w.overlay.body.text())
+        self.assertNotIn("Vineweaver", hunter.way_to(w.rods["Vineweaver Rod"], "Vined Driftwood"))  # not from itself
+        w.on_caught([("Hexed", "Enchant Relic")])
+        w.on_caught([("Mythical", "Enchant Relic")])  # no pedestal for that one
+        self.assertEqual([w.store.have(rod, x) for x, _ in hunter.parts(rod)], [1, 0, 0, 0, 0, 0, 0])
+        self.assertEqual(hunter.spot_of(" ".join(rod["how"])), (2730, 130, -825))
+        for item, _ in hunter.parts(rod)[1:]:
+            w.count_item("+" + item)
+        self.assertIn("Hab sie, weiter", w.overlay.body.text())
 
 
 class Update(unittest.TestCase):

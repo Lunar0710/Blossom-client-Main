@@ -32978,7 +32978,9 @@
 "Obtained by harnessing the power of a Living Lotus.",
 "The Bloomspire: Blooming Splendor can be obtained by using a Living Lotus after having purchased the Bloomspire . The player must be at least Level 350 and have completed 100% of the Living Garden Bestiary. The Living Lotus can be obtained from planting a Living Seed in the Living Garden."
 ],
-"needs": [],
+"needs": [
+"Living Lotus ×1"
+],
 "level": 350,
 "price": 0,
 "colours": [
@@ -33025,7 +33027,9 @@
 "Obtained by harnessing the power of a Toxic Lotus.",
 "The Bloomspire: Twisted Toxins can be obtained by using a Toxic Lotus after having purchased the Bloomspire . The player must be at least Level 150 and have completed 100% of the Toxic Grove Bestiary. The Toxic Lotus can be obtained from planting a Rotted Seed in the Living Garden ."
 ],
-"needs": [],
+"needs": [
+"Toxic Lotus ×1"
+],
 "level": 150,
 "price": 0,
 "colours": [
@@ -36495,7 +36499,11 @@
 "The Nevermoor is obtained through completing Yorick 's questline, who is found at Nevermoor inside Northern Expedition .",
 "After obtaining the Nevermoor, the player is awarded with ? XP ."
 ],
-"needs": [],
+"needs": [
+"Nevermoor Cloak ×1",
+"Skull of Nevermoor ×1",
+"FrostFormed Spinal-cord ×1"
+],
 "level": 0,
 "price": 0,
 "colours": [
@@ -37695,9 +37703,18 @@
 "Cyan - Atlantean",
 "Magenta - Fossilized",
 "Pink - Mosaic",
-"It is recommended for the player to use the Scavenger enchantment on the rods that could provide these Mutations, for a higher chance of catching Enchant Relics ."
+"It is recommended for the player to use the Scavenger enchantment on the rods that could provide these Mutations, for a higher chance of catching Enchant Relics .",
+"Eingang: ein andersfarbiger Felsen hinten im Mushgrove Swamp, durch den du durchlaufen kannst (GPS 2730, 130, -825). Der Aufzug dahinter führt zu den sieben Sockeln."
 ],
-"needs": [],
+"needs": [
+"Hexed Enchant Relic ×1",
+"Crystalized Enchant Relic ×1",
+"Greedy Enchant Relic ×1",
+"Translucent Enchant Relic ×1",
+"Atlantean Enchant Relic ×1",
+"Fossilized Enchant Relic ×1",
+"Mosaic Enchant Relic ×1"
+],
 "level": 150,
 "price": 0,
 "colours": [
@@ -41619,7 +41636,310 @@
 "Vined Driftwood": "Driftwood mit Mutation Vined, Regionless, Fishing Rod, Crab Cage, Ollie Otter",
 "Vined Mauve Pearl": "Mauve Pearl mit Mutation Vined, Roslit Bay, Clam",
 "Violet Lotus": "Growing Violet Seed from Flowers (8%) in Garden Beds",
-"Void Wood": "Keepers Altar, Fishing Rod"
+"Void Wood": "Keepers Altar, Fishing Rod",
+"Hexed Enchant Relic": "Enchant Relic mit Mutation Hexed, für den roten Sockel",
+"Crystalized Enchant Relic": "Enchant Relic mit Mutation Crystalized, für den orangen Sockel",
+"Greedy Enchant Relic": "Enchant Relic mit Mutation Greedy, für den gelben Sockel",
+"Translucent Enchant Relic": "Enchant Relic mit Mutation Translucent, für den grünen Sockel",
+"Atlantean Enchant Relic": "Enchant Relic mit Mutation Atlantean, für den cyanfarbenen Sockel",
+"Fossilized Enchant Relic": "Enchant Relic mit Mutation Fossilized, für den magentafarbenen Sockel",
+"Mosaic Enchant Relic": "Enchant Relic mit Mutation Mosaic, für den rosa Sockel",
+"Living Lotus": "Living Seed im Living Garden pflanzen",
+"Toxic Lotus": "Rotted Seed im Living Garden pflanzen",
+"Nevermoor Cloak": "Quest von Yorick in Nevermoor",
+"Skull of Nevermoor": "Quest von Yorick in Nevermoor",
+"FrostFormed Spinal-cord": "Quest von Yorick in Nevermoor"
+},
+"ways": {
+"Atlantean": [
+[
+"Trident Rod",
+30.0,
+false
+],
+[
+"Dead Man's Rod",
+20.0,
+false
+]
+],
+"Crystalized": [
+[
+"Crystalized Rod",
+30.0,
+false
+]
+],
+"Cursed Touch": [
+[
+"Great Dreamer Rod",
+50.0,
+false
+]
+],
+"Fossilized": [
+[
+"Voyager Rod",
+40.0,
+false
+],
+[
+"",
+0.15,
+false
+]
+],
+"Frozen": [
+[
+"Arctic Rod",
+100.0,
+false
+],
+[
+"Fallen Snowblade",
+70.0,
+false
+],
+[
+"Summit Rod",
+40.0,
+true
+],
+[
+"Cryolash",
+40.0,
+false
+],
+[
+"",
+20.0,
+false
+],
+[
+"",
+0.36,
+false
+]
+],
+"Greedy": [
+[
+"Rod Of The Eternal King",
+60.0,
+false
+],
+[
+"Dead Man's Rod",
+20.0,
+false
+],
+[
+"Noctone",
+20.0,
+false
+],
+[
+"Scurvy Rod",
+15.0,
+false
+],
+[
+"Champions Rod",
+10.0,
+false
+],
+[
+"",
+0.05,
+false
+]
+],
+"Hexed": [
+[
+"No-Life Rod",
+50.0,
+false
+],
+[
+"Original No-Life Rod",
+20.0,
+false
+],
+[
+"Rod Of The Depths",
+15.0,
+false
+],
+[
+"",
+0.55,
+false
+]
+],
+"Lunar": [
+[
+"Moonlit Rod",
+100.0,
+false
+],
+[
+"Astral Rod",
+5.0,
+false
+],
+[
+"Event Horizon Rod",
+5.0,
+false
+],
+[
+"",
+0.63,
+false
+]
+],
+"Marrow": [
+[
+"Marrow Rod",
+35.0,
+false
+]
+],
+"Mosaic": [
+[
+"Spirit of the Forest",
+2.55,
+true
+],
+[
+"",
+0.36,
+false
+]
+],
+"Mourned": [
+[
+"Tidemourner",
+35.0,
+false
+]
+],
+"Mythical": [],
+"Petrified": [
+[
+"Ancient Idol Rod",
+100.0,
+true
+],
+[
+"",
+0.065,
+false
+]
+],
+"Poisoned": [
+[
+"Bloomspire: Twisted Toxins",
+10.0,
+false
+],
+[
+"",
+0.17,
+false
+]
+],
+"Putrid": [
+[
+"Enchantment Putrid",
+2.0,
+false
+]
+],
+"Shrouded": [
+[
+"Elder Mossripper",
+20.0,
+false
+],
+[
+"Vineweaver Rod",
+15.0,
+false
+],
+[
+"",
+0.03,
+false
+]
+],
+"Spirit": [
+[
+"Spiritbinder",
+100.0,
+false
+],
+[
+"Spiritbinder",
+100.0,
+false
+],
+[
+"SOULREAPER",
+100.0,
+false
+],
+[
+"Tranquility Rod",
+15.0,
+false
+],
+[
+"Spiritbinder",
+10.0,
+false
+],
+[
+"",
+0.05,
+false
+]
+],
+"Squalled": [
+[
+"Abaia's Spite",
+75.0,
+false
+]
+],
+"Translucent": [
+[
+"Enchantment Ghastly",
+100.0,
+false
+],
+[
+"Spiritbinder",
+90.0,
+false
+],
+[
+"",
+0.721,
+false
+]
+],
+"Vined": [
+[
+"Vineweaver Rod",
+30.0,
+false
+],
+[
+"",
+0.14,
+false
+]
+]
 },
 "routes": {
 "Above The Clouds": {

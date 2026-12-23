@@ -27,7 +27,7 @@ import splash
 from check import JOINED, Check, Halt
 from pictures import Pictures
 
-VERSION = "0.2.2-beta"
+VERSION = "0.2.3-beta"
 HERE = Path(__file__).resolve().parent
 DATA = Path(os.environ["APPDATA"]) / "MasterlineHunter"
 WIKI = "https://fischipedia.org/wiki/"
@@ -48,7 +48,7 @@ THEMES = {
                         box=("rgba(22,30,78,240)", "rgba(12,15,36,240)", "rgba(54,26,72,240)")),
 }
 T = dict(THEMES["Schwarz"])
-WIKI_INFO = {"sources": {}, "routes": {}, "hidden": set(), "colours": {}, "have": lambda i, item: 0}  # filled by Store: where items come from, ways, "???" places
+WIKI_INFO = {"sources": {}, "routes": {}, "hidden": set(), "colours": {}, "have": lambda i, item: 0, "ways": {}, "own": lambda rod: False, "obtainable": set()}  # filled by Store: where items come from, ways, "???" places
 # Sunken Chests: every 70 minutes for 10 minutes. The wiki's coordinates of where they can lie.
 CHESTS = {
     "Moosewood": ("936, 130, -159", "693, 130, -362", "613, 130, 498", "285, 130, 564", "283, 130, -159"),
@@ -218,6 +218,20 @@ def parts(i):
     return [(m[1], int(m[2])) for m in found if m]
 
 
+def way_to(i, item):
+    """The best way to an item's mutation: a rod you have or an enchantment, else a rod you could get, else luck."""
+    mutation = re.search(r"mit Mutation ([^,]+)", WIKI_INFO["sources"].get(item, ""))
+    ways = WIKI_INFO["ways"].get(mutation[1], []) if mutation else []
+    mine = [w for w in ways if w[0].startswith("Enchantment ") or WIKI_INFO["own"](w[0])]
+    others = [w for w in ways if w[0] in WIKI_INFO["obtainable"] and w[0] != i["name"]]  # crafting it cannot need itself
+    found = mine or others or [w for w in ways if not w[0]]
+    if not found:
+        return ""
+    name, chance, at_best = found[0]
+    chance = f"{'bis ' if at_best else ''}{chance:g} %".replace(".", ",")
+    return f"{name or 'Glück mit jeder Rod'}, {chance}" + (" (fehlt dir noch)" if name and not mine else "")
+
+
 def needs_rows(i, have, sources=False):
     """The items of a rod with a counter each; + and − are links the labels hand to Main.count_item."""
     lines = []
@@ -225,12 +239,13 @@ def needs_rows(i, have, sources=False):
         n = min(have(i, item), total)
         plus, minus = (f"<a href='{sign}{item}' style='color:{T['strong']}; text-decoration:none; font: 700 14pt Bahnschrift'>&nbsp;{sign}&nbsp;</a>" for sign in "+−")
         name = f"<b>{item}</b>" if n < total else f"<span style='color:{T['muted']}'>✓ {item}</span>"
-        source = WIKI_INFO["sources"].get(item, "") if sources else ""
+        source = "<br>".join(x for x in (WIKI_INFO["sources"].get(item, "") if sources else "", way_to(i, item) if n < total else "") if x)
         lines.append(f"{name}&nbsp; {n}/{total} {plus if n < total else ''}{minus if n else ''}"
                      + (f"<br><span style='color:{T['muted']}'>{source}</span>" if source else ""))
     if lines and all(have(i, item) >= total for item, total in parts(i)):
-        lines.append(f"<b style='color:{T['warm']}'>Alles da, du kannst sie craften.</b><br>"
-                     f"<a href='made' style='color:{T['strong']}; font: 700 11pt Bahnschrift'>Gecraftet, weiter</a>")
+        craft = "craft" in i["source"].lower()
+        lines.append(f"<b style='color:{T['warm']}'>Alles da, du kannst sie {'craften' if craft else 'holen'}.</b><br>"
+                     f"<a href='made' style='color:{T['strong']}; font: 700 11pt Bahnschrift'>{'Gecraftet' if craft else 'Hab sie'}, weiter</a>")
     return "<br>".join(lines)
 
 
@@ -250,7 +265,7 @@ def facts(i):
         rows = [("Variante", f"Zählt im Journal extra. Du brauchst zuerst die normale <b>{variant_of(i)}</b>." if variant_of(i) else ""),
                 ("Ort", i["location"]), ("Level", f"ab {i['level']}" if i["level"] else ""), ("Preis", money(i)),
                 ("Du brauchst", needs_rows(i, WIKI_INFO["have"])),
-                ("So geht's", how if len(how) < 260 else how[:250].rsplit(" ", 1)[0] + " …")]
+                ("So geht's", "" if len(parts(i)) > 4 else how if len(how) < 260 else how[:250].rsplit(" ", 1)[0] + " …")]
     return [r for r in rows if r[1]]
 
 
@@ -269,6 +284,7 @@ def details(i):
 
 def html_rows(rows):
     return "<table cellspacing=0 cellpadding=4>" + "".join(
+        f"<tr><td colspan=2><span style='color:{T['muted']}'>{a}</span><br>{b}</td></tr>" if a == "Du brauchst" else  # lists need the width
         f"<tr><td style='color:{T['muted']};padding-right:12px'>{a}</td><td>{b}</td></tr>" for a, b in rows if b) + "</table>"
 
 
@@ -291,7 +307,7 @@ class Store(QObject):
         self.path = folder / "progress.json"
         data = json.loads((HERE / "data.json").read_text(encoding="utf-8"))
         self.items, self.mutations, self.skins = data["items"], data["mutations"], data["skins"]
-        WIKI_INFO.update(sources=data["sources"], routes=data["routes"], colours=data["colours"], have=self.have)
+        WIKI_INFO.update(sources=data["sources"], ways=data["ways"], obtainable={i["name"] for i in self.items if i.get("obtainable")}, own=lambda rod: self.state.get(f"rod:{rod}") is True, routes=data["routes"], colours=data["colours"], have=self.have)
         self.state = load(self.path, {})
         self.places()
 
@@ -1549,7 +1565,7 @@ if __name__ == "__main__":
             return
         if not keys.allowed():
             intro.hide()
-            if not keys.Ask().exec():
+            if not keys.unlock():
                 app.quit()
                 return
         window = Main(Store())
@@ -1560,7 +1576,7 @@ if __name__ == "__main__":
             guard.stop()
             window.hide()
             window.overlay.hide()
-            if not keys.Ask().exec():
+            if not keys.unlock():
                 window.close()
                 return
             window.show()

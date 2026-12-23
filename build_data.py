@@ -16,6 +16,22 @@ BASE = "https://fischipedia.org/wiki/"
 FISH_OPTIONAL = {"secret", "apex", "divine-secret", "event", "limited-plus", "special", "extinct", "relic"}
 RODS_OPTIONAL = {"Brick Rod", "Crew Rod", "Dave Rod", "Shady Rod", "Moonlit Rod", "Masterline Rod"}
 
+# What the wiki only says in sentences: rod -> its items. The colours are the pedestals in The Keeper's Secret.
+PEDESTALS = {"Hexed": "roten", "Crystalized": "orangen", "Greedy": "gelben", "Translucent": "grünen", "Atlantean": "cyanfarbenen", "Fossilized": "magentafarbenen", "Mosaic": "rosa"}
+NEEDS = {
+    "Rod Of The Exalted One": [f"{m} Enchant Relic ×1" for m in PEDESTALS],
+    "Bloomspire: Blooming Splendor": ["Living Lotus ×1"],
+    "Bloomspire: Twisted Toxins": ["Toxic Lotus ×1"],
+    "Nevermoor": ["Nevermoor Cloak ×1", "Skull of Nevermoor ×1", "FrostFormed Spinal-cord ×1"],
+}
+SOURCES = {
+    **{f"{m} Enchant Relic": f"Enchant Relic mit Mutation {m}, für den {c} Sockel" for m, c in PEDESTALS.items()},
+    "Living Lotus": "Living Seed im Living Garden pflanzen", "Toxic Lotus": "Rotted Seed im Living Garden pflanzen",
+    "Nevermoor Cloak": "Quest von Yorick in Nevermoor", "Skull of Nevermoor": "Quest von Yorick in Nevermoor", "FrostFormed Spinal-cord": "Quest von Yorick in Nevermoor",
+}
+# Where a rod is handed out, if its page only links there; the arrow leads to it.
+PLACES = {"Rod Of The Exalted One": "Eingang: ein andersfarbiger Felsen hinten im Mushgrove Swamp, durch den du durchlaufen kannst (GPS 2730, 130, -825). Der Aufzug dahinter führt zu den sieben Sockeln."}
+
 
 def page(name):
     req = urllib.request.Request(BASE + name, headers={"User-Agent": "MasterlineHunter data build"})
@@ -136,6 +152,8 @@ def rods(src):
         price = re.search(r"([\d,]{3,})\s*C\$", text(c[2]))  # the big table is the better source for both
         way["level"] = int(level[1].replace(",", "")) if level else way["level"]
         way["price"] = int(price[1].replace(",", "")) if price else way["price"]
+        way["needs"] = way["needs"] or NEEDS.get(name, [])
+        way["how"] += [PLACES[name]] if name in PLACES else []
         yield {
             **way, "colours": colours(c[0]), "xp": int(xp[1].replace(",", "")) if xp else 0, "kind": "rod", "name": name, "page": link(c[0].split("item-text")[-1]), "location": area, "source": text(c[2]),
             "lure": text(c[3]), "luck": text(c[4]), "control": text(c[5]), "resilience": text(c[6]), "max_kg": text(c[7]),
@@ -172,6 +190,21 @@ def mutations(src, tints):
     return out
 
 
+def ways(mutation, rods):
+    """What gives a mutation: [name, percent, only at best], the best first. Name "" is by luck with any rod."""
+    out = []
+    part = re.search(r'id="Obtainment".*?</h2>(.*?)<h2', rod_page(mutation.replace(" ", "_")), flags=re.S)
+    for li in re.findall(r"<li>(.*?)</li>", part[1] if part else "", flags=re.S):
+        line = text(li)
+        chance = re.search(r"([\d.]+) ?%", line)
+        name = "" if "naturally" in line else next((n for n in sorted(rods, key=len, reverse=True) if line.startswith(n)), None)
+        if name is None and "Enchantment" in line:
+            name = "Enchantment " + line.split()[0]
+        if chance and name is not None:
+            out.append([name, float(chance[1]), "when" in line])
+    return sorted(out, key=lambda w: -w[1])
+
+
 def skins(src, names):
     """skin -> its rod. Names that belong to several rods, or are a rod themselves, say nothing."""
     out = {}
@@ -191,12 +224,15 @@ if __name__ == "__main__":
     assert len(muts) > 100 and "Chilled" in muts, f"mutations: {len(muts)}"
     base = lambda x: re.sub(r"\s*×.*", "", x)
     needed = sorted({base(x) for i in items if i["kind"] == "rod" for x in i["needs"]})
-    sources = {n: item_source(n, [i for i in items if i["kind"] == "fish"], muts) for n in needed}
+    sources = {n: item_source(n, [i for i in items if i["kind"] == "fish"], muts) for n in needed} | SOURCES
+    wanted = sorted({m[1] for s in sources.values() if (m := re.search(r"mit Mutation ([^,]+)", s))})
+    gives = {m: ways(m, [i["name"] for i in items if i["kind"] == "rod"]) for m in wanted}
+    print("mutations without a way:", [m for m, w in gives.items() if not w])
     routes = {r: route(r) for r in sorted({i["location"] for i in items if i["kind"] == "fish" and i["required"]})}
     print("regions without a way:", [r for r, w in routes.items() if not w.get("way")])
     print("items without a source:", [n for n, s in sources.items() if not s])
     looks = skins(page("Skins"), {i["name"] for i in items if i["kind"] == "rod"})
     assert len(looks) > 400, f"skins: {len(looks)}"
     with open("data.json", "w", encoding="utf-8") as f:
-        json.dump({"items": items, "mutations": muts, "colours": tints, "sources": sources, "routes": routes, "skins": looks}, f, ensure_ascii=False, indent=0)
+        json.dump({"items": items, "mutations": muts, "colours": tints, "sources": sources, "ways": gives, "routes": routes, "skins": looks}, f, ensure_ascii=False, indent=0)
     print(len(items), "entries, required:", n, len(muts), "mutations")
