@@ -553,6 +553,11 @@ class App(unittest.TestCase):
         self.assertIn("Scurvy Rod", w.overlay.catch.text())
         hard = {i["name"]: hunter.effort(i)[0] for i in store.items if i["kind"] == "rod" and i["obtainable"]}
         self.assertEqual([hard[n] for n in ("Carbon Rod", "Scurvy Rod", "Tranquility Rod", "Auric Rod", "Dead Man's Rod")], [0, 0, 3, 3, 3])
+        rods = {i["name"]: i for i in store.items if i["kind"] == "rod"}
+        plain, variant = rods["Bloomspire"], rods["Bloomspire: Twisted Toxins"]
+        self.assertLess(hunter.effort(plain), hunter.effort(variant))  # first the plain rod
+        self.assertIn("zuerst die normale <b>Bloomspire</b>", dict(hunter.facts(variant))["Variante"])
+        self.assertNotIn("Variante", dict(hunter.facts(plain)))
         w.overlay.tabs[1].click()
         self.assertEqual(w.kind.currentData(), "rod")
         w.status.setCurrentIndex(1)

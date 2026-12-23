@@ -166,6 +166,12 @@ def look(app, theme="Schwarz"):
 LEVELS = ("Leicht", "Mittel", "Schwer", "Sehr schwer")
 
 
+def variant_of(i):
+    """"Bloomspire" for "Bloomspire: Twisted Toxins": an own entry in the journal, but only for who has the plain rod."""
+    base, colon, _ = i["name"].partition(": ")
+    return base if colon and i["kind"] == "rod" else ""
+
+
 def effort(i):
     """(difficulty 0-3, finer order within it)"""
     if i["kind"] == "fish":
@@ -174,6 +180,8 @@ def effort(i):
         return min(3, (0, 0, 0, 1, 1, 2, 2, 2, 2, 2)[rank] if rank < 10 else 3), rank
     if i["name"] == "Masterline Rod":  # the goal itself
         return 3, float("inf")
+    if variant_of(i):  # after the plain rod, and only with a full bestiary of its region
+        return 3, i["xp"] * 100 + i["level"] * 5000
     by_level = sum(i["level"] > x for x in (100, 400, 800))
     by_price = sum(i["price"] > x for x in (100_000, 1_000_000, 5_000_000))
     by_xp = sum(i["xp"] > x for x in (500, 2500, 6000))  # what the Rod Journal pays: the game's own idea of effort
@@ -239,7 +247,8 @@ def facts(i):
             rows.insert(1, ("Noch „???“", f"<b>{i['location']}</b> hast du noch nicht entdeckt.<br>" + shorten(directions(i, 1), 340)))
     else:
         how = i["how"][-1] if len(i["how"]) == 2 else i["how"][0] if i["how"] else ""
-        rows = [("Ort", i["location"]), ("Level", f"ab {i['level']}" if i["level"] else ""), ("Preis", money(i)),
+        rows = [("Variante", f"Zählt im Journal extra. Du brauchst zuerst die normale <b>{variant_of(i)}</b>." if variant_of(i) else ""),
+                ("Ort", i["location"]), ("Level", f"ab {i['level']}" if i["level"] else ""), ("Preis", money(i)),
                 ("Du brauchst", needs_rows(i, WIKI_INFO["have"])),
                 ("So geht's", how if len(how) < 260 else how[:250].rsplit(" ", 1)[0] + " …")]
     return [r for r in rows if r[1]]
