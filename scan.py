@@ -60,12 +60,13 @@ def padded(img, k):
 _slots = 9  # how many slots the hotbar has; it is centred, so this decides where the first one is
 
 
-def rod_in_hand(img, rods):
-    """The rod in the first hotbar slot, without its enchantments ("Starforged Spirit Fabulous Rod"), or None."""
+def rod_in_hand(img, rods, skins={}):
+    """The rod in the first hotbar slot, without its enchantments ("Starforged Spirit Fabulous Rod"), or None.
+    skins: skin -> rod, in case the slot carries the name of the skin."""
     global _slots
     s = img.height() / 1080
     slot = img.copy(int(img.width() / 2 - _slots * 34.5 * s), int(1022 * s), int(68 * s), int(46 * s))
-    lookup = {key(r): r for r in rods}
+    lookup = {key(s): r for s, r in skins.items()} | {key(r): r for r in rods}
     for k in (3, 4):
         big = padded(slot, k)
         frame = QImage(big.width() + 120, big.height() + 120, QImage.Format_RGB32)

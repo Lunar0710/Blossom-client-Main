@@ -87,6 +87,8 @@ class Bestiary(unittest.TestCase):
         scan._slots = 9
         rods = [n for r in NAMES["rod"].values() for n in r]
         self.assertEqual(POOL.submit(scan.rod_in_hand, img, rods).result(), "Fabulous Rod")
+        rods.remove("Fabulous Rod")  # the slot carries the name of a skin
+        self.assertEqual(POOL.submit(scan.rod_in_hand, img, rods, {"Fabulous Rod": "Masterline Rod"}).result(), "Masterline Rod")
 
     def test_tiny_names(self):
         found = set(self.page("ocean").places) | set(self.page("ocean2").places)

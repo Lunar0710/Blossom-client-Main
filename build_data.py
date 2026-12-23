@@ -172,6 +172,16 @@ def mutations(src, tints):
     return out
 
 
+def skins(src, names):
+    """skin -> its rod. Names that belong to several rods, or are a rod themselves, say nothing."""
+    out = {}
+    for row in re.findall(r"<tr.*?</tr>", src, flags=re.S):
+        c = [text(x) for x in re.findall(r"<t[dh][^>]*>(.*?)(?=<t[dh]|</tr)", row, flags=re.S)]
+        if len(c) > 9 and c[3] in names and c[1] not in names:
+            out.setdefault(c[1], set()).add(c[3])
+    return {s: min(r) for s, r in sorted(out.items()) if len(r) == 1}
+
+
 if __name__ == "__main__":
     items = list(fish(page("All_Fish"), page("Fish"))) + list(rods(page("Fishing_Rods")))
     n = {k: sum(i["kind"] == k and i["required"] for i in items) for k in ("fish", "rod")}
@@ -185,6 +195,8 @@ if __name__ == "__main__":
     routes = {r: route(r) for r in sorted({i["location"] for i in items if i["kind"] == "fish" and i["required"]})}
     print("regions without a way:", [r for r, w in routes.items() if not w.get("way")])
     print("items without a source:", [n for n, s in sources.items() if not s])
+    looks = skins(page("Skins"), {i["name"] for i in items if i["kind"] == "rod"})
+    assert len(looks) > 400, f"skins: {len(looks)}"
     with open("data.json", "w", encoding="utf-8") as f:
-        json.dump({"items": items, "mutations": muts, "colours": tints, "sources": sources, "routes": routes}, f, ensure_ascii=False, indent=0)
+        json.dump({"items": items, "mutations": muts, "colours": tints, "sources": sources, "routes": routes, "skins": looks}, f, ensure_ascii=False, indent=0)
     print(len(items), "entries, required:", n, len(muts), "mutations")
