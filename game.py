@@ -10,7 +10,7 @@ user32 = ctypes.WinDLL("user32")
 kernel32 = ctypes.WinDLL("kernel32")
 for f in (user32.GetForegroundWindow, user32.MonitorFromWindow, kernel32.OpenProcess):
     f.restype = ctypes.c_void_p
-KEY_ENTER, KEY_H, WHEEL, LEFT_DOWN, LEFT_UP, MOVE = 0x1C, 0x23, 0x0800, 0x0002, 0x0004, 0x0001
+KEY_H, WHEEL, LEFT_DOWN, LEFT_UP, MOVE = 0x23, 0x0800, 0x0002, 0x0004, 0x0001
 
 
 class _Mouse(ctypes.Structure):
@@ -72,15 +72,6 @@ def monitor():
     return info.area.left, info.area.top
 
 
-def client():
-    """(left, top, width, height) of what the game draws, in real pixels."""
-    hwnd, r, p = ctypes.c_void_p(window()), wintypes.RECT(), wintypes.POINT()
-    if not user32.GetClientRect(hwnd, ctypes.byref(r)) or not r.right:
-        raise OSError("Roblox-Fenster nicht gefunden")
-    user32.ClientToScreen(hwnd, ctypes.byref(p))
-    return p.x, p.y, r.right, r.bottom
-
-
 def focus():
     hwnd = window()
     if hwnd:
@@ -106,14 +97,6 @@ def _press(scan, hold=0.03, extended=0):
 
 def press_h():
     _press(KEY_H)
-
-
-def press_enter():
-    _press(KEY_ENTER, hold=0.015)
-
-
-def hold(down):
-    _mouse(LEFT_DOWN if down else LEFT_UP)
 
 
 def clear_field(x, y):

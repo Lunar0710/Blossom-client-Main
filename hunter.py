@@ -23,7 +23,6 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QGraphicsOpac
 import game
 import scan
 import splash
-from macro import FPS, Macro
 from check import JOINED, Check, Halt
 from pictures import Pictures
 
@@ -112,7 +111,7 @@ def color(i, other="strong"):
     return pair[0 if T["dark"] else 1] if pair else T[other]
 
 
-KEYS = {1: (0, 0x71), 2: (0, 0x76), 3: (4, 0x76), 4: (0, 0x79), 5: (0, 0x75)}  # F2 scan, F7 next, Shift+F7 back, F10 overlay, F6 macro
+KEYS = {1: (0, 0x71), 2: (0, 0x76), 3: (4, 0x76), 4: (0, 0x79)}  # F2 scan, F7 next, Shift+F7 back, F10 overlay
 STYLE = """
 QWidget {{ color: {ink}; font: 10pt 'Segoe UI'; }}
 QLabel, QCheckBox {{ background: transparent; }}
@@ -657,7 +656,6 @@ class Overlay(QWidget):
         lay.addWidget(self.keys)
         self.setFixedWidth(350)
         self.drag = self.item = None
-        self.macro, self.entry = "", False
 
     def show_item(self, i, pos, total):
         exact = spots(i, 2) if i["kind"] == "fish" else ""
@@ -707,15 +705,9 @@ class Overlay(QWidget):
         self.finish(False)
 
     def finish(self, entry):
-        self.entry = entry
-        self.tell_keys()
+        self.keys.setText("F7 weiter    F10 ausblenden" if entry else "F2 Check starten oder beenden    F10 ausblenden")
         for w in (*self.buttons, self.foot, self.marks, self.picture):
             w.setVisible(entry)
-        self.fit()
-
-    def tell_keys(self):
-        keys = "F6 Macro    " + ("F7 weiter    F10 ausblenden" if self.entry else "F2 Check    F10 ausblenden")
-        self.keys.setText(self.macro + "<br>" + keys.replace("  ", "&nbsp; ") if self.macro else keys)
         self.fit()
 
     def fit(self):
@@ -840,7 +832,6 @@ class Main(QWidget):
     chest_seen = Signal(str)
     rod_seen = Signal(str)
     rod_told = Signal(str)
-    macro_ended = Signal(str)
     moved = Signal(object)
     got_something = Signal()
 
@@ -856,17 +847,13 @@ class Main(QWidget):
         self.pictures = Pictures(DATA / "pictures", online=os.environ.get("QT_QPA_PLATFORM") != "offscreen")
         self.pool, self.busy, self.seen = ThreadPoolExecutor(1), False, set()
         self.setWindowTitle(f"Masterline Hunter {VERSION}")
-        self.resize(1240, 780)
-        self.setMinimumSize(1204, 560)
+        self.resize(1180, 780)
+        self.setMinimumSize(860, 560)
 
         self.scan_btn = QPushButton("Check Bestiary (F2)", objectName="main")
         self.scan_btn.clicked.connect(self.toggle_scan)
         overlay_btn = QPushButton("Overlay (F10)", objectName="quiet")
         overlay_btn.clicked.connect(self.toggle_overlay)
-        self.macro_btn = QPushButton("Macro (F6)", objectName="quiet", toolTip="Angelt von allein. Rod in die Hand, ans Wasser stellen, F6.")
-        self.macro_btn.clicked.connect(self.toggle_macro)
-        self.macro, self.macro_catches = None, 0
-        self.macro_ended.connect(self.on_macro_ended)
         self.kind = QComboBox()
         self.kind.addItem("Fische", "fish")
         self.kind.addItem("Rods", "rod")
@@ -904,7 +891,6 @@ class Main(QWidget):
         rod.addWidget(self.share)
         rod.addStretch(1)
         rod.addWidget(overlay_btn)
-        rod.addWidget(self.macro_btn)
         rod.addWidget(self.scan_btn)
         rod.addSpacing(16)
         for sign, name, act in (("–", "Minimieren", self.showMinimized), ("✕", "Schließen", self.close)):
@@ -952,14 +938,6 @@ class Main(QWidget):
         self.motion.toggled.connect(self.change_motion)
         bottom.addWidget(self.motion)
         bottom.addSpacing(14)
-        self.fps = QComboBox(toolTip="Wie oft das Macro pro Sekunde hinschaut. Mehr hält den Fisch besser, kostet aber Leistung. Nimm 30, wenn das Spiel ruckelt.")
-        for n in FPS:
-            self.fps.addItem(f"{n} FPS", n)
-        self.fps.setCurrentIndex(max(0, self.fps.findData(self.settings.get("macro_fps", 60))))
-        self.fps.currentIndexChanged.connect(self.save_settings)
-        bottom.addWidget(QLabel("Macro"))
-        bottom.addWidget(self.fps)
-        bottom.addSpacing(14)
         bottom.addWidget(QLabel("Theme"))
         bottom.addWidget(self.theme)
         lay = QVBoxLayout(self)
@@ -989,7 +967,7 @@ class Main(QWidget):
         self.got_something.connect(self.on_received)
         self.overlay.alert.linkActivated.connect(self.chest_done)
         self.here, self.heading, self.lost, self.visited = None, None, 0, set()
-        self.last_rod = self.rod = ""
+        self.last_rod = ""
         self.rods = {i["name"]: i for i in store.items if i["kind"] == "rod"}
         self.chest_timer = QTimer(self, interval=5000, timeout=self.show_chest)
         self.chest_timer.start()
@@ -1099,7 +1077,6 @@ class Main(QWidget):
         if self.check:
             self.stop_check("Check abgebrochen.")
             return
-        self.stop_macro()
         self.seen, self.shots = set(), 0
         self.search.clear()
         only = "rod:" if self.kind.currentData() == "rod" else ""  # what is missing is found out anew
@@ -1220,50 +1197,8 @@ class Main(QWidget):
         self.advance(page)
 
     # ---- live catches ----
-    # ---- the fishing macro ----
-    def toggle_macro(self):
-        if self.macro:
-            self.macro.stop()
-            return
-        if self.check:
-            self.message.setText("Erst den Check beenden, dann das Macro starten.")
-            return
-        if not game.active() and not game.focus():
-            self.message.setText("Roblox ist nicht offen. Rod in die Hand, ans Wasser stellen, dann F6.")
-            return
-        self.macro_catches = 0
-        self.macro_btn.setText("Macro beenden (F6)")
-        self.overlay.show()
-        self.macro = Macro(self.macro_ended.emit, self.settings.get("reel", {}).get(self.rod), self.fps.currentData(), DATA / "macro.log")
-        (DATA / "macro.log").write_text(f"{VERSION}, {self.rod or 'rod not read yet'}, {self.fps.currentText()}\n", encoding="utf-8")
-        self.tell_macro()
-        QTimer.singleShot(300, self.macro.start)  # Roblox may still be coming to the front
-
-    def stop_macro(self):
-        """Stops it and waits until the mouse button is up again."""
-        if self.macro:
-            self.macro.stop()
-            if self.macro.is_alive():
-                self.macro.join(1)
-
-    def tell_macro(self):
-        if self.macro:
-            self.overlay.macro = f"Macro läuft{' mit ' + self.rod if self.rod else ''}, {self.macro_catches} gefangen"
-            self.overlay.tell_keys()
-
-    def on_macro_ended(self, why):
-        if self.rod and self.macro and self.macro.speeds:  # how this rod's bar moves, for a good start next time
-            self.settings.setdefault("reel", {})[self.rod] = self.macro.speeds
-            self.save_settings()
-        self.macro = None
-        self.macro_btn.setText("Macro (F6)")
-        text = f"{why} {self.macro_catches} gefangen."
-        self.message.setText(text)
-        self.overlay.macro = text
-        self.overlay.tell_keys()
-
     def watch(self):
-        if self.busy or self.check or self.macro and self.macro.reeling or not game.active():
+        if self.busy or self.check or not game.active():
             return
         self.busy = True
         img = game_screen().grabWindow(0).toImage()
@@ -1320,8 +1255,6 @@ class Main(QWidget):
             return
         again, self.last_rod = name == self.last_rod, name
         if again:
-            self.rod = name
-            self.tell_macro()
             self.new_rod(name)
 
     def new_rod(self, name):
@@ -1453,11 +1386,6 @@ class Main(QWidget):
             new, item = not self.store.get(i), self.caught_item(mutation, name)
             if new:
                 self.store.set(i, True)
-            if self.macro:
-                self.macro_catches += 1
-                self.tell_macro()
-                if new and i is target:
-                    self.macro.stop()
             if (mutation, name) == result[-1][:2]:  # the lowest message is the newest
                 self.overlay.show_catch(mutation, self.store.mutations.get(mutation), i, new, new and i is target, item)
         if fresh:
@@ -1530,16 +1458,15 @@ class Main(QWidget):
         self.overlay.setVisible(not self.overlay.isVisible())
 
     def hotkey(self, k):
-        {1: self.toggle_scan, 2: lambda: self.step(1), 3: lambda: self.step(-1), 4: self.toggle_overlay, 5: self.toggle_macro}[k]()
+        {1: self.toggle_scan, 2: lambda: self.step(1), 3: lambda: self.step(-1), 4: self.toggle_overlay}[k]()
 
     def save_settings(self):
         p = self.overlay.pos()
         saved = {"overlay": [p.x(), p.y()], "theme": self.theme.currentText(),
-                 "motion": self.motion.isChecked(), "reel": self.settings.get("reel", {}), "macro_fps": self.fps.currentData()}
+                 "motion": self.motion.isChecked()}
         (DATA / "settings.json").write_text(json.dumps(saved), encoding="utf-8")
 
     def closeEvent(self, _):
-        self.stop_macro()
         self.save_settings()
         QApplication.quit()
 
