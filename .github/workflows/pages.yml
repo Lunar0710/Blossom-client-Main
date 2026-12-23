@@ -27,8 +27,9 @@ jobs:
         run: |
           git fetch origin gh-pages
           git worktree add _site origin/gh-pages
-          cp website/index.html website/icon.png website/*.jpg _site/
-          # The Lunar Optimizer downloads (built and tested on Windows by optimizer.yml).
+          cp website/index.html website/icon.png _site/
+          rm -f _site/lunar-optimizer.jpg _site/lunar-fishing.jpg
+          # No longer shown on the page; kept so installed Lunar Optimizers still find updates.
           if git fetch origin optimizer-dist; then
             mkdir -p _site/optimizer
             git archive origin/optimizer-dist | tar -x -C _site/optimizer
