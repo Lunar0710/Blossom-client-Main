@@ -27,7 +27,7 @@ import splash
 from check import JOINED, Check, Halt
 from pictures import Pictures
 
-VERSION = "0.2.1-beta"
+VERSION = "0.2.2-beta"
 HERE = Path(__file__).resolve().parent
 DATA = Path(os.environ["APPDATA"]) / "MasterlineHunter"
 WIKI = "https://fischipedia.org/wiki/"
