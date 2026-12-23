@@ -21,13 +21,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # site.html is the page without its <head> wrapper (the Artifact preview
-      # uses it); index.html is the full page, so only that and the icon go out.
+      # site.html is the old Nexora page (not published); index.html is the
+      # page, its pictures, fonts and script are in blossom/.
       - name: Update gh-pages
         run: |
           git fetch origin gh-pages
           git worktree add _site origin/gh-pages
           cp website/index.html website/hunter.html website/icon.png website/*.webp _site/
+          cp -r website/blossom _site/
           rm -f _site/lunar-optimizer.jpg _site/lunar-fishing.jpg
           # No longer shown on the page; kept so installed Lunar Optimizers still find updates.
           if git fetch origin optimizer-dist; then
