@@ -39,30 +39,30 @@ def read(img):
     """img: (HEIGHT, WIDTH, 3). None when no reel is on screen. Rods recolour the bar, so only contrast counts."""
     # Seven rows of the inside, the middle value of each column; a full median takes too long for 120 looks a second.
     inner = np.sort(img[9:34:4].max(axis=2), axis=0)[3].astype(np.int16)
-    track = np.partition(inner, WIDTH // 8)[WIDTH // 8]
-    if track > 105:
+    levels = np.sort(inner)
+    track, bright = levels[WIDTH // 8], levels[WIDTH * 85 // 100]  # the bar is always more than 15 % wide
+    if track > 125 or bright - track < 32:
         return None
-    lit = inner > max(track + 45, 1.6 * track)
+    lit = inner > (track + bright) / 2
     wide = [r for r in runs(lit, gap=46) if 0.07 * WIDTH < r[1] - r[0] < 0.92 * WIDTH]  # arrows and line cut into it
     if len(wide) != 1:
         return None
     a, b = wide[0]
-    outside = np.concatenate((inner[:max(0, a - 4)], inner[b + 4:]))
-    if lit[a:b].mean() < 0.62 or (outside.size > 20 and (outside > track + 45).mean() > 0.12):
+    outside = np.concatenate((lit[:max(0, a - 4)], lit[b + 4:]))
+    if lit[a:b].mean() < 0.62 or (outside.size > 20 and outside.mean() > 0.12):
         return None
-    # On the bar the fish is a narrow line of another colour. The arrows are too, but they do not reach the bar's edge.
-    band = img[34:38, a:b].mean(axis=0)
-    usual = np.median(band, axis=0)
-    off = np.abs(band - usual).max(axis=1)
-    odd = off > 26
+    # On the bar the fish is a line of another colour from top to bottom. Arrows and ornaments do not go all the way.
+    rows = img[18:39:4, a:b].astype(np.int16)
+    off = np.sort(np.abs(rows - np.median(rows[:, ::4], axis=1)[:, None]).max(axis=2), axis=0)[1]
+    odd = off > 18
     odd[:7] = odd[-7:] = False
-    marks = [r for r in runs(odd, gap=3) if 3 <= r[1] - r[0] <= 22]
+    marks = [r for r in runs(odd, gap=3) if 3 <= r[1] - r[0] <= 26]
     fish = None
     if marks:
         m = max(marks, key=lambda r: off[r[0]:r[1]].sum())
         fish = a + (m[0] + m[1]) / 2
     else:
-        for r in runs(inner > track + 22):  # off the bar: a lighter line on the track
+        for r in runs(np.abs(inner - track) > 22):  # off the bar: a line on the track
             if 3 <= r[1] - r[0] <= 22 and (r[1] < a - 3 or r[0] > b + 3):
                 fish = (r[0] + r[1]) / 2
     return Reel((a + b) / 2, fish, b - a)
@@ -98,8 +98,73 @@ def power(img, near=None):
     return None
 
 
+ARC = 205  # the strip that is looked at while reeling starts this far above the metronome's middle, which is at y 909
+_turn = np.radians(np.arange(1, 180, 2))
+_ring = [((ARC - r * np.sin(_turn)).round().astype(int), (WIDTH / 2 - r * np.cos(_turn)).round().astype(int)) for r in (137, 145, 153)]
+
+
+class Metronome:
+    """Lullaby: a pendulum over the reel. A click counts while it is over a light section of the black arc, else it costs.
+
+    It swings like a real one, angle = 90 - 90 cos(phase). So from where it crosses the black, its beat is worked out and
+    the click goes to the middle of its time over a section, as far from a miss as possible.
+    """
+    LAG = 0.04  # until a click arrives
+    TURN = 2 * np.pi
+    SPEEDS = np.arange(3, 13, 0.1)  # one swing takes 0.66 or 1.3 s
+    CIRCLE = np.arange(0, 2 * TURN, 0.02)
+    WINDOW, SURE = 1.6, 0.9
+
+    def __init__(self):
+        self.seen, self.points, self.last, self.before, self.hit = [], [], None, None, 0
+
+    def look(self, img, now):
+        """img: ARC rows above the middle and more below. None: no metronome. "hit": click now. "out": a click would miss."""
+        light = np.sort([img[y, x].max(axis=1) for y, x in _ring], axis=0)[1] > 60
+        self.seen = self.seen[-59:] + [light.copy()]
+        section = np.mean(self.seen, axis=0) > 0.6  # the pendulum only comes by, a section stays
+        section[:4], section[-6:] = section[4], section[-7]  # the reel's frame shines through at both ends
+        moon = img[ARC - 90:ARC - 20:9, WIDTH // 2 - 55:WIDTH // 2 + 55:9].max(axis=2).mean()  # bright, inside the arc
+        if len(self.seen) < 12 or not 0.35 < 1 - section.mean() < 0.9 or moon < 90:
+            return None
+        light[:4] = light[-6:] = False
+        self.track(np.flatnonzero(light & ~np.convolve(section, np.ones(3), "same").astype(bool)), now)
+        if len(self.points) < 8:
+            return "out"
+        # The beat that fits best to where it was seen. A stun fits none, then no click until it swings evenly again.
+        t, phases = np.array(self.points).T
+        fits = np.exp(1j * (phases - self.SPEEDS[:, None] * (t - now))).mean(axis=1)
+        best = int(np.abs(fits).argmax())
+        if t[-1] - t[0] < 0.3 or abs(fits[best]) < self.SURE:
+            return "out"
+        speed = self.SPEEDS[best]
+        phase = np.angle(fits[best]) + speed * self.LAG
+        over = section[(90 - 90 * np.cos(self.CIRCLE)).astype(int) // 2 % len(section)]
+        middles = [self.CIRCLE[(a + b) // 2] for a, b in runs(over) if a > 0 and b < len(over)]
+        since = min(now - self.before, 0.1) if self.before else 0
+        passed = any((phase - m) % self.TURN < speed * since for m in middles)  # since the last look
+        self.before = now
+        if not passed or now - self.hit < 0.15:
+            return "out"
+        self.hit = now
+        return "hit"
+
+    def track(self, where, now):
+        """Notes the phase when the pendulum is over the black and its direction is known."""
+        if not len(where) or where[-1] - where[0] > 12:
+            return
+        at = 2 * where.mean() + 1
+        before, self.last = self.last, (now, at)
+        if not before or now - before[0] > 0.1 or abs(at - before[1]) < 0.5:
+            return
+        phase = np.arccos(1 - at / 90)
+        if at < before[1]:
+            phase = self.TURN - phase
+        self.points = [p for p in self.points if now - p[0] < self.WINDOW] + [(now, phase)]
+
+
 class Angler:
-    """cast -> wait -> reel -> rest -> cast. step() returns what to do: "down", "up", "enter", "stop"."""
+    """cast -> wait -> reel -> rest -> cast. step() returns what to do: "down", "up", "again" (up and down), "enter", "stop"."""
     CAST, CAST_MAX = 0.8, 1.5    # the power bar fills in 0.78 s; hold this long when it cannot be read, at most when it can
     PERFECT, FILL = 0.99, 1.25   # let go so that it stops there; how much it fills per second
     REST = 0.3                   # pause after a catch
@@ -111,7 +176,7 @@ class Angler:
 
     def __init__(self, now, speeds=None, fps=60):
         self.lead = 0.07 + 2.5 / fps  # screen and input delay to make up for, tried out in the simulation
-        self.fps, self.notes = fps, []  # what happened, for the log
+        self.fps, self.notes, self.beat = fps, [], None  # what happened, for the log
         self.held, self.held_at, self.freed_at = False, now, now
         self.push, self.pull = speeds or (3.0, 1.9)  # how fast the bar speeds up, track widths per s², learned while reeling
         self.empty, self.reels = 0, 0
@@ -119,7 +184,7 @@ class Angler:
 
     def enter(self, state, now):
         self.state, self.since, self.good, self.last = state, now, 0, None
-        self.fill, self.looks, self.on = 0.0, 0, 0
+        self.fill, self.looks, self.on, self.hits = 0.0, 0, 0, 0
 
     def hold(self, on, now):
         if on == self.held or (not on and self.state == "reel" and now - self.held_at < self.MIN_HOLD):
@@ -176,7 +241,7 @@ class Angler:
             if now - self.seen < self.LOST and passed < self.LONGEST:
                 return self.hold(False, now)
             self.empty, self.reels = 0, self.reels + 1
-            self.notes.append(f"reel over after {passed:.1f} s, fish on the bar {self.on / max(1, self.looks):.0%}, {self.looks / max(0.1, passed):.0f} looks/s")
+            self.notes.append(f"reel over after {passed:.1f} s, fish on the bar {self.on / max(1, self.looks):.0%}, {self.looks / max(0.1, passed):.0f} looks/s" + (f", {self.hits} beats" if self.hits else ""))
             self.enter("rest", now)
             return self.hold(False, now)
         self.seen, self.width = now, 0.9 * self.width + 0.1 * reel.width
@@ -195,12 +260,23 @@ class Angler:
             self.learn((self.bar_v - old) / dt / WIDTH, reel, now)
         self.last = now, reel.bar, fish
         if not 0.06 < fish / WIDTH < 0.94:  # at a wall there is nothing to overshoot
-            return self.hold(fish > WIDTH / 2, now)
+            return self.steer(fish > WIDTH / 2, reel, now)
         # Where both are once the input arrives, and where the bar would stop if it braked from then on.
         speed = self.bar_v - self.fish_v
         brake = (self.pull if speed > 0 else self.push) * WIDTH
         gap = fish - reel.bar - speed * self.lead - speed * abs(speed) / (2 * brake)
-        return self.hold(gap > 0, now) if abs(gap) > max(2, 0.04 * reel.width) else []
+        return self.steer(gap > 0 if abs(gap) > max(2, 0.04 * reel.width) else self.held, reel, now)
+
+    def steer(self, on, reel, now):
+        if self.beat is None:
+            return self.hold(on, now)
+        if self.beat == "hit":
+            self.hits += 1
+            was, self.held, self.held_at = self.held, True, now
+            return ["again" if was else "down"]
+        if on and not self.held and abs(self.fish - reel.bar) < 0.4 * reel.width:
+            return []  # this click would miss the beat, and the fish can wait for the next one
+        return self.hold(on, now)
 
     def learn(self, speedup, reel, now):
         if reel.bar - reel.width / 2 <= 3 or reel.bar + reel.width / 2 >= WIDTH - 3:
@@ -247,9 +323,10 @@ class Macro(threading.Thread):
             power_area = {"left": x + round(left * w / 1920), "top": y + round(top * h / 1080),
                           "width": round(wide * w / 1920), "height": round(high * h / 1080)}
             near = None
-            area = {"left": x + round(LEFT * w / 1920), "top": y + round(TOP * h / 1080),
-                    "width": round(WIDTH * w / 1920), "height": round(HEIGHT * h / 1080)}
-            rows = np.arange(HEIGHT) * area["height"] // HEIGHT
+            high = TOP - 909 + ARC + HEIGHT
+            area = {"left": x + round(LEFT * w / 1920), "top": y + round((909 - ARC) * h / 1080),
+                    "width": round(WIDTH * w / 1920), "height": round(high * h / 1080)}
+            rows = np.arange(high) * area["height"] // high
             columns = np.arange(WIDTH) * area["width"] // WIDTH
             angler = Angler(time.perf_counter(), self.speeds, self.fps)
             # A picture takes until the screen's next refresh. At 120 the next one is on its way while this one is read.
@@ -269,11 +346,21 @@ class Macro(threading.Thread):
                         near = found and found[1]
                         seen = found and found[0]
                     else:
-                        seen = read(img[rows][:, columns])
+                        if img.shape[:2] != (high, WIDTH):
+                            img = img[rows][:, columns]
+                        seen = read(img[TOP - 909 + ARC:])
+                        if angler.state != "reel":
+                            metronome = Metronome()
+                        elif seen:
+                            angler.beat = metronome.look(img, now)
                     todo = angler.step(now, seen)
                     self.reeling = angler.state == "reel"
                     for what in todo:
-                        if what in ("down", "up"):
+                        if what == "again":
+                            game.hold(False)
+                            time.sleep(0.02)
+                            game.hold(True)
+                        elif what in ("down", "up"):
                             game.hold(what == "down")
                         elif what != "stop":
                             game.press_enter()

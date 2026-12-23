@@ -10,7 +10,7 @@ from PySide6.QtGui import QImage
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from macro import FPS, HEIGHT, WIDTH, Angler, Reel, power, read  # noqa: E402
+from macro import ARC, FPS, HEIGHT, WIDTH, Angler, Metronome, Reel, _ring, power, read  # noqa: E402
 
 
 def picture(name):
@@ -78,6 +78,55 @@ class Reeling(unittest.TestCase):
                 self.assertGreater(simulate(slow, accel=(1500, 2200), fps=fps), 0.9)
         self.assertGreater(simulate(lambda t: 20), 0.95)
         self.assertGreater(simulate(lambda t: WIDTH - 20), 0.95)
+
+
+class Lullaby(unittest.TestCase):
+    """Swing times and sections measured in the wiki's recordings of the six modes."""
+
+    def play(self, swing, sections, fps, bar=427):
+        a, metronome = Angler(0, fps=fps), Metronome()
+        a.enter("wait", 0)
+        for _ in range(3):
+            a.step(0, Reel(WIDTH / 2, WIDTH / 2, bar))
+        pendulum = lambda t: 90 - 90 * math.cos(2 * math.pi * t / swing)
+        fish = lambda t: WIDTH / 2 + 250 * math.sin(t * 0.7) + 60 * math.sin(t * 2.3)
+        over = lambda angle: any(p <= angle <= q for p, q in sections)
+        x, v, held, coming, on, total, clicks = WIDTH / 2, 0, False, [], 0, 0, []
+        seen = x, x, 0
+        for n in range(1, 15 * fps):
+            t = n / fps
+            if t > 1.7:
+                v = max(-1000, min(700, v + (2400 if held else -1500) / fps))
+                x += v / fps
+                if not bar / 2 < x < WIDTH - bar / 2:
+                    x, v = min(max(x, bar / 2), WIDTH - bar / 2), 0
+            img = np.zeros((ARC + 48, WIDTH, 3), np.uint8)
+            img[ARC - 90:ARC, WIDTH // 2 - 60:WIDTH // 2 + 60] = 200
+            for ys, xs in _ring:
+                for k in range(90):
+                    if over(2 * k + 1) or abs(2 * k + 1 - seen[2]) < 5:
+                        img[ys[k], xs[k]] = 200
+            a.beat = metronome.look(img, t)
+            todo = a.step(t, Reel(seen[0], seen[1], bar))
+            seen = x, fish(t), pendulum(t)
+            for what in coming:
+                if what != "up" and t > 2:
+                    clicks.append(over(pendulum(t)))
+                held = what != "up"
+            coming = todo
+            if t > 2.5:
+                total += 1
+                on += abs(fish(t) - x) <= bar / 2
+        return on / total, clicks
+
+    def test_modes(self):
+        for name, swing, sections, passes in (("Prismatic", 0.66, [(0, 20), (160, 180)], 2), ("Fortuitous", 0.66, [(90, 180)], 1),
+                                              ("Strengthening", 1.32, [(76, 104)], 2), ("Resistant", 1.32, [(0, 20), (76, 104), (160, 180)], 4)):
+            with self.subTest(mode=name):
+                on, clicks = self.play(swing, sections, 60)
+                self.assertGreater(on, 0.9)
+                self.assertGreater(clicks.count(True), 0.85 * 13 / swing * passes)
+                self.assertLess(clicks.count(False), 4)
 
 
 class Cycle(unittest.TestCase):
