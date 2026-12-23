@@ -86,11 +86,15 @@ class Cycle(unittest.TestCase):
         self.assertEqual((a.state, a.held, a.reels), ("rest", False, 1))
         self.assertIn("down", self.run_until(a, 3.6, 4.5))
 
+    def test_no_enter_before_an_instant_bite(self):
+        self.assertNotIn("enter", self.run_until(Angler(0), 0, Angler.CAST + 1.4))
+
     def test_no_bite(self):
         a = Angler(0)
         did = self.run_until(a, 0, 120)
         self.assertEqual(did.count("down"), did.count("up"))
-        self.assertEqual((did.count("down"), did.count("navigation") % 2), (Angler.TRIES, 0))  # left as it was found
+        self.assertEqual(did.count("down"), Angler.TRIES)
+        self.assertGreater(did.count("enter"), 100)
         self.assertIn("stop", did)
 
 

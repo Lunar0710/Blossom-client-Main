@@ -10,8 +10,7 @@ user32 = ctypes.WinDLL("user32")
 kernel32 = ctypes.WinDLL("kernel32")
 for f in (user32.GetForegroundWindow, user32.MonitorFromWindow, kernel32.OpenProcess):
     f.restype = ctypes.c_void_p
-KEYS = {"enter": 0x1C, "navigation": 0x2B}  # Roblox goes by the place of a key: 0x2B is its backslash, on a German keyboard #
-KEY_H, WHEEL, LEFT_DOWN, LEFT_UP, MOVE = 0x23, 0x0800, 0x0002, 0x0004, 0x0001
+KEY_ENTER, KEY_H, WHEEL, LEFT_DOWN, LEFT_UP, MOVE = 0x1C, 0x23, 0x0800, 0x0002, 0x0004, 0x0001
 
 
 class _Mouse(ctypes.Structure):
@@ -109,8 +108,8 @@ def press_h():
     _press(KEY_H)
 
 
-def press(name):
-    _press(KEYS[name], hold=0.015)
+def press_enter():
+    _press(KEY_ENTER, hold=0.015)
 
 
 def hold(down):

@@ -65,9 +65,9 @@ def read(img):
 
 
 class Angler:
-    """cast -> wait -> reel -> rest -> cast. step() returns what to do: "down", "up", "enter", "navigation", "stop"."""
+    """cast -> wait -> reel -> rest -> cast. step() returns what to do: "down", "up", "enter", "stop"."""
     CAST, REST = 0.42, 0.7       # hold this long, the power bar is about full; pause after a catch
-    SHAKE_AFTER, SHAKE = 2.5, 0.06  # good rods bite at once and need no shaking
+    SHAKE_AFTER, SHAKE = 1.5, 0.06  # an instant bite shows its reel about 1.1 s after the cast; later it is a shake
     NO_BITE, TRIES = 25, 4       # cast again after this long; give up after so many in a row
     LOST, LONGEST = 0.45, 90     # the reel is over once unseen for this long; no fish takes longer than that
     LEAD, MIN_HOLD = 0.09, 0.05  # screen and input delay to make up for; Fisch ignores shorter taps
@@ -75,7 +75,7 @@ class Angler:
     def __init__(self, now, speeds=None):
         self.held, self.held_at, self.freed_at = False, now, now
         self.push, self.pull = speeds or (3.0, 1.9)  # how fast the bar speeds up, track widths per s², learned while reeling
-        self.navigation, self.empty, self.reels = False, 0, 0
+        self.empty, self.reels = 0, 0
         self.enter("cast", now)
 
     def enter(self, state, now):
@@ -90,10 +90,6 @@ class Angler:
         else:
             self.freed_at = now
         return ["down" if on else "up"]
-
-    def leave_navigation(self):
-        was, self.navigation = self.navigation, False
-        return ["navigation"] if was else []
 
     def step(self, now, reel):
         return getattr(self, "_" + self.state)(now, reel, now - self.since)
@@ -113,18 +109,15 @@ class Angler:
             self.enter("reel", now)
             self.width, self.seen, self.fish = reel.width, now, reel.fish
             self.bar_v = self.fish_v = 0.0
-            return self.leave_navigation()  # its keys would get in the way
+            return []
         if passed > self.NO_BITE:
             self.empty += 1
             if self.empty >= self.TRIES:
-                return self.leave_navigation() + ["stop"]
+                return ["stop"]
             self.enter("cast", now)
-            return self.leave_navigation()
+            return []
         if passed > self.SHAKE_AFTER and now - self.shaken > self.SHAKE:
             self.shaken = now
-            if not self.navigation:
-                self.navigation = True
-                return ["navigation"]
             return ["enter"]
         return []
 
@@ -200,15 +193,13 @@ class Macro(threading.Thread):
                         if what in ("down", "up"):
                             game.hold(what == "down")
                         elif what != "stop":
-                            game.press(what)
+                            game.press_enter()
                     if "stop" in todo:
                         why = f"Macro aus: {Angler.TRIES} Mal nichts gebissen. Hast du die Rod in der Hand und stehst am Wasser?"
                         break
                     self.ended.wait(max(0.001, 1 / 90 - (time.perf_counter() - begun)))
                 if angler.reels:
                     self.speeds = [round(angler.push, 2), round(angler.pull, 2)]
-                if angler.navigation and game.active():
-                    game.press("navigation")
         except Exception as e:
             why = f"Macro aus, Fehler: {e}"
         finally:
