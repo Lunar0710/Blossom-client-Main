@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -16,6 +17,7 @@ from PySide6.QtGui import QColor, QFont, QImage, QPainter  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 import hunter  # noqa: E402
+import keys  # noqa: E402
 import scan  # noqa: E402
 from check import JOINED, Check  # noqa: E402
 
@@ -36,6 +38,28 @@ for i in DATA["items"]:
     NAMES[i["kind"]].setdefault(i["location"], []).append(i["name"])
 NAMES["fish"].update({r: [n for p in parts for n in NAMES["fish"][p]] for r, parts in JOINED.items()})
 FISH, MUT = {scan.key(n): n for r in NAMES["fish"].values() for n in r}, {scan.key(n): n for n in DATA["mutations"]}
+
+
+class Keys(unittest.TestCase):
+    def test_only_the_owners_keys_work_and_they_end(self):
+        mine, other = keys.Ed25519PrivateKey.generate(), keys.Ed25519PrivateKey.generate()
+        public = keys._raw_public(mine)
+        for _, seconds in keys.SPANS:
+            self.assertTrue(keys.valid(keys.make(mine, seconds), public))
+            self.assertFalse(keys.valid(keys.make(other, seconds), public))
+        week = keys.make(mine, 7 * keys.DAY)
+        self.assertAlmostEqual(keys.end_of(week, public) - time.time(), 7 * keys.DAY, delta=2)
+        self.assertTrue(keys.valid(f" {week[:50]}\n{week[50:]} ", public))  # broken by a chat
+        self.assertFalse(keys.valid(keys.make(mine, keys.DAY, now=time.time() - 2 * keys.DAY), public))
+        longer = week[:5] + ("A" if week[5] != "A" else "B") + week[6:]  # another end under the same signature
+        for bad in (longer, week[:-4], "", "MH-", "ä" * 98, "hallo"):
+            self.assertFalse(keys.valid(bad, public), bad)
+
+    def test_nobody_else_is_owner(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertIsNone(keys.owner(Path(folder)))
+            (Path(folder) / "owner.key").write_text(keys.Ed25519PrivateKey.generate().private_bytes_raw().hex())
+            self.assertIsNone(keys.owner(Path(folder)))
 
 
 class Bestiary(unittest.TestCase):

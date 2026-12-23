@@ -1,3 +1,6 @@
 .venv/
 build/
 __pycache__/
+owner.key
+key.txt
+keys_made.json

@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QGraphicsOpac
                                QPushButton, QScrollArea, QStyle, QStyledItemDelegate, QVBoxLayout, QWidget)
 
 import game
+import keys
 import scan
 import splash
 from check import JOINED, Check, Halt
@@ -115,6 +116,7 @@ KEYS = {1: (0, 0x71), 2: (0, 0x76), 3: (4, 0x76), 4: (0, 0x79)}  # F2 scan, F7 n
 STYLE = """
 QWidget {{ color: {ink}; font: 10pt 'Segoe UI'; }}
 QLabel, QCheckBox {{ background: transparent; }}
+QDialog {{ background: {base}; }}
 QLineEdit, QComboBox, QPushButton {{ background: {field}; border: 1px solid {line}; border-radius: 4px; padding: 7px 11px; }}
 QPushButton:hover, QComboBox:hover, QLineEdit:focus, QPushButton:focus {{ border-color: {strong}; }}
 QPushButton:checked {{ background: {select}; border-color: {strong}; font-weight: 600; }}
@@ -892,6 +894,10 @@ class Main(QWidget):
         rod.addWidget(self.bar)
         rod.addWidget(self.share)
         rod.addStretch(1)
+        if keys.owner():
+            keys_btn = QPushButton("Keys", objectName="quiet")
+            keys_btn.clicked.connect(lambda: keys.Maker(keys.owner(), self).exec())
+            rod.addWidget(keys_btn)
         rod.addWidget(overlay_btn)
         rod.addWidget(self.scan_btn)
         rod.addSpacing(16)
@@ -1511,7 +1517,28 @@ if __name__ == "__main__":
         if updated:  # the helper is waiting for this one to close
             app.quit()
             return
+        if not keys.allowed():
+            intro.hide()
+            if not keys.Ask().exec():
+                app.quit()
+                return
         window = Main(Store())
+
+        def still_allowed():
+            if keys.allowed() or window.check:  # a running check may finish
+                return
+            guard.stop()
+            window.hide()
+            window.overlay.hide()
+            if not keys.Ask().exec():
+                window.close()
+                return
+            window.show()
+            window.overlay.show()
+            guard.start()
+        guard = QTimer(window, interval=60_000)
+        guard.timeout.connect(still_allowed)
+        guard.start()
         hotkeys = Hotkeys(window.hotkey)
         app.installNativeEventFilter(hotkeys)
         if hotkeys.failed:
