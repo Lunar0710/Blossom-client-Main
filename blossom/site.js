@@ -62,7 +62,7 @@ let later, wide = innerWidth; addEventListener('resize', () => { clearTimeout(la
 // the bar: where you are, and the three dots
 {
   const spy = new IntersectionObserver(es => es.forEach(e => document.querySelector(`.top nav a[href="#${e.target.id}"]`)?.classList.toggle('on', e.isIntersecting)), { rootMargin: '-45% 0px -50%' })
-  for (const id of ['launcher', 'cosmetics', 'fragen', 'hunter']) spy.observe($(id))
+  for (const id of ['launcher', 'cosmetics', 'fragen']) spy.observe($(id))
   const more = $('more'); addEventListener('click', e => { if (more.open && (!more.contains(e.target) || e.target.closest('.menu a'))) more.open = false })
   $('motion').textContent = still ? 'Animationen einschalten' : 'Animationen ausschalten'
   $('motion').onclick = () => { try { localStorage.still = still ? '' : '1' } catch { /* private window */ } location.reload() }
