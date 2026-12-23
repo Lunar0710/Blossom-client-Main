@@ -1,6 +1,6 @@
 # Masterline Hunter (Beta)
 
-Windows-Overlay für Roblox Fisch: zeigt, welche Fische und Rods für die Masterline Rod noch fehlen. Kostenlos.
+Windows-Overlay für Roblox Fisch: zeigt, welche Fische und Rods für die Masterline Rod noch fehlen. Kostenlos, zum Starten braucht man einen Key.
 
 - `MasterlineHunter-Setup.exe`: der Installer
 - `version.json` und die Zip-Datei: für den eingebauten Updater
