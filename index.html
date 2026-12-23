@@ -4,62 +4,63 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blossom Client</title>
-<meta name="description" content="Blossom ist ein kostenloser Minecraft-Client mit eigenem Launcher: über 100 Module, Kampf-Replays, Cosmetics und Leistungs-Mods, für Windows, macOS und Linux.">
+<meta name="description" content="Blossom ist ein kostenloser Minecraft-Client mit eigenem Launcher: über 100 Module, Cosmetics und Leistungs-Mods, für Windows, macOS und Linux.">
 <meta name="theme-color" content="#120812">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Blossom">
 <meta property="og:title" content="Blossom Client">
-<meta property="og:description" content="Kostenloser Minecraft-Client mit eigenem Launcher, über 100 Modulen und Kampf-Replays.">
+<meta property="og:description" content="Kostenloser Minecraft-Client mit eigenem Launcher und über 100 Modulen.">
 <meta property="og:url" content="https://lunar0710.github.io/Crystal/">
 <meta property="og:image" content="https://lunar0710.github.io/Crystal/icon.png">
 <link rel="icon" href="blossom/mark.svg" type="image/svg+xml">
 <link rel="preload" href="blossom/blossompixel-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="blossom/site.css">
+<script>try { if (localStorage.still) document.documentElement.classList.add('still') } catch {}</script>
 </head>
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt</a>
-<header class="top" id="top">
-  <a class="brand" href="#top"><img src="blossom/mark.svg" alt="" width="34" height="34">Blossom</a>
-  <nav aria-label="Seite">
-    <a href="#module">Module</a><a href="#replay">Replay</a><a href="#cosmetics">Cosmetics</a><a href="#fragen">Fragen</a>
-    <a href="https://discord.gg/Jj5AK7eD7" target="_blank" rel="noopener">Discord</a>
-  </nav>
-  <a class="key small" href="#download">Download</a>
+<header class="top">
+  <div class="topbar">
+    <a class="brand" href="#top"><img src="blossom/mark.svg" alt="" width="32" height="32">Blossom</a>
+    <nav aria-label="Seite"><a href="#launcher">Launcher</a><a href="#cosmetics">Cosmetics</a><a href="#fragen">Fragen</a><a href="hunter.html">Masterline Hunter</a></nav>
+    <details class="more" id="more">
+      <summary aria-label="Mehr"><i></i><i></i><i></i></summary>
+      <div class="menu">
+        <a class="hunter" href="hunter.html"><img src="hunter-rod.webp" alt="" width="336" height="856"><span><b>Masterline Hunter</b>Zeigt dir in Roblox Fisch, welche Fische und Rods dir noch fehlen.</span></a>
+        <a class="only-small" href="#launcher">Launcher</a><a class="only-small" href="#cosmetics">Cosmetics</a><a class="only-small" href="#fragen">Fragen</a>
+        <a href="https://discord.gg/Jj5AK7eD7" target="_blank" rel="noopener">Discord</a>
+        <a href="https://github.com/Lunar0710/Crystal/releases">Alle Versionen</a>
+        <button type="button" id="motion"></button>
+      </div>
+    </details>
+    <a class="key small" href="#download">Download</a>
+  </div>
 </header>
 
+<canvas id="petals" aria-hidden="true"></canvas>
 <main id="inhalt">
-  <section class="hero">
+  <section class="hero" id="top">
     <canvas id="tree" aria-hidden="true"></canvas>
-    <canvas id="petals" aria-hidden="true"></canvas>
     <div class="wrap">
       <h1><canvas id="word" role="img" aria-label="Blossom"></canvas></h1>
       <p>Der kostenlose Minecraft-Client mit eigenem Launcher. Alles, was du zum Spielen brauchst, ist nach einem Klick da.</p>
       <div class="cta"><a class="key" data-dl href="https://github.com/Lunar0710/Crystal/releases/latest"><b>Herunterladen</b><span class="os">für Windows</span></a>
-      <a class="plain" href="#module">Erst mal ausprobieren</a></div>
+      <a class="plain" href="#launcher">Erst mal ausprobieren</a></div>
       <p class="fine">Minecraft 1.21.4 bis 26.2. Windows, macOS und Linux.</p>
     </div>
   </section>
 
-  <section class="wrap" id="module">
-    <h2>Bau dir dein HUD</h2>
-    <p class="lead">Über 100 Module stecken schon drin. Schalte hier ein paar an und zieh sie im Bild herum, im Spiel geht das genauso. Drück W, A, S oder D.</p>
-    <div class="play">
-      <ul class="mods" id="mods"></ul>
-      <div class="screen" id="screen"><canvas id="view" aria-hidden="true"></canvas></div>
+  <section id="launcher">
+    <div class="wrap">
+      <h2>Klick dich durch den Launcher</h2>
+      <p class="lead" id="say">Das hier ist der echte, nur mit Beispieldaten. Zieh ein Cape an, leg eine Instanz an oder drück auf Spielen.</p>
+      <div class="tabs" id="pages" role="group" aria-label="Seite im Launcher"></div>
     </div>
-  </section>
-
-  <section class="wrap split" id="replay">
-    <div>
-      <h2>Sieh dir deinen Kampf noch mal an</h2>
-      <p class="lead">Blossom zeichnet jeden Kampf auf. Danach siehst du ihn im Launcher von oben: wo ihr gelaufen seid, wer wann getroffen hat und wie viel Leben noch da war.</p>
-      <p>Stirbst du, zeigt dir der Todesbildschirm gleich die letzten fünf Sekunden.</p>
+    <div class="stage" id="stage">
+      <div class="window" id="window"><img src="blossom/launcher.webp" alt="Der Blossom-Launcher mit deiner Figur, dem Spielen-Knopf und deinen Freunden" width="1180" height="740"></div>
+      <button class="key" id="open" type="button" hidden><b>Launcher öffnen</b></button>
+      <button class="key small" id="leave" type="button">Zurück zur Seite</button>
     </div>
-    <figure>
-      <canvas id="fight" width="560" height="380" role="img" aria-label="Beispiel für ein Replay: zwei Spieler kämpfen, von oben gesehen"></canvas>
-      <div class="bar"><button type="button" id="run" aria-label="Anhalten"></button><input type="range" id="time" min="0" max="1000" value="0" aria-label="Stelle im Kampf"><output id="clock">0.0 s</output></div>
-      <figcaption>Beispielkampf. Zieh am Regler.</figcaption>
-    </figure>
   </section>
 
   <section class="cos" id="cosmetics">
@@ -72,8 +73,9 @@
   </section>
 
   <section class="wrap facts">
-    <h2>Und der Launcher</h2>
+    <h2>Was sonst noch drin ist</h2>
     <dl>
+      <div><dt>Über 100 Module</dt><dd>FPS, Koordinaten, Tasten, Zoom, Freelook, Locator Bar und viele mehr. Was du siehst, schiebst du dir im Spiel zurecht.</dd></div>
       <div><dt>Mods sind schon drin</dt><dd>Sodium, Lithium, Iris und viele weitere Leistungs-Mods installiert Blossom selbst, passend zu deiner Version.</dd></div>
       <div><dt>Jede Musik im Spiel</dt><dd>Der Media Player zeigt, was gerade läuft, egal ob Spotify, SoundCloud oder ein Video im Browser. Mit Songtext, wenn es einen gibt. Geht unter Windows.</dd></div>
       <div><dt>FPS-Doktor</dt><dd>Findet Mods, die sich stören, zu wenig Arbeitsspeicher und teure Einstellungen. Du klickst auf Beheben.</dd></div>
@@ -97,6 +99,7 @@
 
   <section class="end" id="download">
     <canvas id="ground" aria-hidden="true"></canvas>
+    <div class="walk" id="walk"></div>
     <div class="wrap">
       <h2>Los geht’s</h2>
       <a class="key" data-dl href="https://github.com/Lunar0710/Crystal/releases/latest"><b>Herunterladen</b><span class="os">für Windows</span></a>
