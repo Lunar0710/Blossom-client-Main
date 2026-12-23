@@ -16,8 +16,9 @@ from winrt.windows.storage.streams import DataWriter
 
 # kind "fish"/"rod" (or "search", see _searching); places {name: y} of the entries with a readable name; gifts: those of
 # them with the gift icon, which the percentage leaves out; region and percent as the page shows them;
-# sidebar [(text, x, y)]; tabs {kind: (x, y)}; side and grid: points over the two lists; height of the grid
-Page = namedtuple("Page", "kind places gifts region percent sidebar tabs side grid height")
+# sidebar [(text, x, y)]; tabs {kind: (x, y)}; side and grid: points over the two lists; height of the grid;
+# guessed: rods known only by their place between two others, never sure on their own
+Page = namedtuple("Page", "kind places gifts region percent sidebar tabs side grid height guessed", defaults=(frozenset(),))
 
 _window = None  # where the Bestiary was last seen; reading only that part is faster and more exact
 
@@ -101,11 +102,16 @@ def unclaimed(img, rect):
     return sum(r > 200 and 70 < g < 150 and 70 < b < 150 for r, g, b in dots) / max(1, len(dots))
 
 
-def bright(img, rect):
+def contrast(img, rect):
+    """How far the text on a spot stands out. The game shines through the menu: before a bright sky even "???" is bright."""
+    return bright(img, rect) - bright(img, rect, 0.5)
+
+
+def bright(img, rect, share=0.97):
     part = img.copy(rect).convertToFormat(QImage.Format_RGB888)
     raw, step = bytes(part.constBits()), part.bytesPerLine()
     dots = sorted(max(raw[y * step + 3 * x:y * step + 3 * x + 3]) for y in range(part.height()) for x in range(part.width()))
-    return dots[int(len(dots) * 0.97)] if dots else 0
+    return dots[int(len(dots) * share)] if dots else 0
 
 
 def percentage(text):
@@ -194,11 +200,13 @@ def _read(img, names, dx, dy):
             corner = QRect(int(left + (int(column) + 0.74) * cell), int(gy - 0.77 * cell), int(0.2 * cell), int(0.22 * cell))
             if corner.top() > top and pink(img, corner) > 0.12:
                 gifts.add(name)
+    guessed = set()
     if kind == "rod":
-        places.update(_tiles(img, places, columns, sorted(everything.values(), key=str.lower), left, top, bottom, cell))
+        more, guessed = _tiles(img, places, columns, sorted(everything.values(), key=str.lower), left, top, bottom, cell)
+        places.update(more)
     elif line and percentage(line[1]) != 100:
         # The longest names are too tiny to read, but the page is sorted: an unreadable name between two known ones is the
-        # entry the list has between them. "???" is nearly black (up to 48 of 255), real names are bright (from 140).
+        # entry the list has between them. "???" stands out little (by up to 50 of 255), real names a lot (by 100 and more).
         rows, order, cells = [], [n for n in dict.fromkeys(names[kind].get(region, ()))], {}
         for name, gy in sorted(places.items(), key=lambda p: p[1]):
             if not rows or gy - rows[-1] > cell / 2:
@@ -210,7 +218,7 @@ def _read(img, names, dx, dy):
                 continue
             between = order[order.index(before) + 1:order.index(after)]
             strip = QRect(int(left + (at[1] + 0.03) * cell), int(rows[at[0]]), int(0.86 * cell), int(0.17 * cell))
-            if len(between) == 1 and bright(img, strip) > 90:
+            if len(between) == 1 and contrast(img, strip) > 80:
                 places[between[0]] = rows[at[0]]
     sidebar = [(place(g[0], regions) or g[0], dx + g[1] + g[3] / 2, dy + g[2] + g[4] / 2) for g in sorted(groups, key=lambda g: g[2])
                if g[1] + g[3] < x + 0.85 * unit and top < g[2] < y + 1.82 * unit and len(key(g[0])) > 2]
@@ -231,14 +239,14 @@ def _read(img, names, dx, dy):
     sidebar.sort(key=lambda s: s[2])
     spot = lambda fx, fy: (dx + x2 + fx * unit, dy + y + fy * unit)
     return Page(kind, places, gifts, region, percentage(line[1]) if line else None, sidebar,
-                {"fish": spot(2.14, -0.17), "rod": spot(2.5, -0.17), "all": (dx + x + 0.4 * unit, dy + y + 0.2 * unit)}, (dx + x + 0.4 * unit, dy + y + unit), spot(1, 1), bottom - top)
+                {"fish": spot(2.14, -0.17), "rod": spot(2.5, -0.17), "all": (dx + x + 0.4 * unit, dy + y + 0.2 * unit)}, (dx + x + 0.4 * unit, dy + y + unit), spot(1, 1), bottom - top, guessed)
 
 
 def _tiles(img, places, columns, order, left, top, bottom, cell):
-    """The rods the look at the whole page missed: {name: y}. Every tile is read on its own, enlarged and brightened,
+    """The rods the look at the whole page missed: {name: y} and the set of those only known by their place. Every tile is read on its own, enlarged and brightened,
     because names in dark colours or tiny letters are lost otherwise."""
     if not places:
-        return {}
+        return {}, set()
     first = min(places.values())
     shifts = sorted((gy - first + cell / 2) % cell - cell / 2 for gy in places.values())
     row = first + shifts[len(shifts) // 2]
@@ -255,16 +263,17 @@ def _tiles(img, places, columns, order, left, top, bottom, cell):
                     new[name] = row
                     break
             dot = QRect(int(left + (column + 0.1) * cell), int(row - 0.85 * cell), int(0.25 * cell), int(0.3 * cell))
-            tiles.append((name, row, light > 90 or light and dot.top() > top and unclaimed(img, dot) > 0.03))
+            tiles.append((name, row, light > 45 and contrast(img, strip) > 80 or light and dot.top() > top and unclaimed(img, dot) > 0.03))
         row += cell
     # The page is sorted. Where as many tiles as rods lie between two names, a coloured one in between is known by its place.
     # Not in the lower part, where the game shows what was just caught.
+    guessed = set()
     named = [(n, order.index(t[0])) for n, t in enumerate(tiles) if t[0]]
     for (a, i), (b, j) in zip(named, named[1:]):
         for n in range(a + 1, b) if b - a == j - i else ():
             if tiles[n][2] and tiles[n][1] < top + 0.7 * (bottom - top):
-                new[order[i + n - a]] = tiles[n][1]
-    return new
+                guessed.add(order[i + n - a])
+    return new, guessed - set(new)
 
 
 def _framed(img, k, light):

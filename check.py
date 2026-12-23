@@ -20,7 +20,7 @@ class Check:
         self.game, self.items, self.get, self.mark, self.total = game, items, get, mark, total
         self.origin, self.expected, self.notch, self.percents = (0, 0), None, 0, set()
         self.only_rods = only_rods
-        self.regions, self.report, self.hidden, self.gifts = [], [], set(), set()
+        self.regions, self.report, self.hidden, self.gifts, self.guessed = [], [], set(), set(), set()
         self.places = {k: {i["location"] for i in items if i["kind"] == k} for k in ("fish", "rod")}
         self.places["fish"] |= set(JOINED)
 
@@ -152,8 +152,11 @@ class Check:
         if enough(page):
             return page
         self.go(self.game.move, *page.grid)
+        # Rows of only "???" look alike wherever they are, so without names the length of the list decides: four entries to
+        # a row, a row is 0.31 of the visible height, and some room because the game may list more than the wiki.
+        length = 0.31 * page.height * (len(self.items_of(page)) / 4 * 1.3 + 2)
         for way in (-1, 1):
-            still, steps = 0, 0
+            still, steps, gone = 0, 0, 0
             while still < 2 and steps < 150:  # one unchanged look may just be a slow frame
                 steps += 1
                 notches = max(1, int(0.65 * page.height / self.notch)) if self.notch else 1  # keeps a row in common
@@ -166,6 +169,9 @@ class Check:
                 moved = sorted(shifts)[len(shifts) // 2] > 4 if shifts else bool(after.places and page.places)
                 if moved and shifts:
                     self.notch = max(self.notch, max(shifts) / notches)  # the end of the page gives small ones
+                gone += notches * (self.notch or 40)
+                if not shifts and gone < length:
+                    moved = True
                 self.percents.add(after.percent)
                 read |= set(after.places)
                 still, page = 0 if moved else still + 1, after._replace(region=region, percent=percent)
@@ -186,7 +192,7 @@ class Check:
 
     def agrees(self, page, read=None):
         """Do the names known by now (or only those in `read`) make up the percentage the game shows? It leaves out what was only a gift."""
-        items, have = self.items_of(page), (lambda i: self.get(i) is True) if read is None else (lambda i: i["name"] in read)
+        items, have = self.items_of(page), (lambda i: self.get(i) is True or i["name"] in self.guessed) if read is None else (lambda i: i["name"] in read)
         # Some regions count their relics, some do not.
         relics = [i for i in self.items if i.get("rarity") == "relic" and i["location"] == page.region]
         return any(abs(100 * sum(have(i) and i["name"] not in self.gifts for i in some) / len(some) - p) < 0.95  # one fish makes at least 1.6
@@ -194,7 +200,16 @@ class Check:
 
     def settle(self, page):
         """Every part of the page has been seen: entries without a readable name are the "?" ones."""
-        items, sure = self.items_of(page), self.agrees(page)
+        items = self.items_of(page)
+        # Rods only known by their place count if the game's percentage has room for them.
+        have = sum(self.get(i) is True or i["name"] in self.guessed for i in items)
+        shown = [p for p in self.percents if p is not None]
+        if page.kind == "rod" and shown and 100 * have / len(items) < max(shown) + 2:
+            for i in items:
+                if i["name"] in self.guessed:
+                    self.mark(i, True)
+        self.guessed = set()
+        sure = self.agrees(page)
         unnamed = [i for i in items if self.get(i) is not True]
         self.report.append({"kind": page.kind, "region": page.region, "game": sorted(p for p in self.percents if p is not None),
                             "sure": sure, "unnamed": [i["name"] for i in unnamed], "of": len(items)})

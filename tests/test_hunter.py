@@ -1,12 +1,15 @@
 """python -m unittest discover -s tests"""
+import http.server
 import json
 import os
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -44,24 +47,50 @@ class Keys(unittest.TestCase):
     def test_only_the_owners_keys_work_and_they_end(self):
         mine, other = keys.Ed25519PrivateKey.generate(), keys.Ed25519PrivateKey.generate()
         public = keys._raw_public(mine)
-        here, there = "ABCD-EFGH", "ABCD-EFG2"
-        check = lambda key, code=here: keys.problem(key, public, code)
+        check = lambda key: keys.problem(key, public)
         for _, seconds in keys.SPANS:
-            self.assertEqual(check(keys.make(mine, seconds, "abcd efgh")), "")
-            self.assertIn("anderen PC", check(keys.make(mine, seconds, there)))
-            self.assertIn("stimmt nicht", check(keys.make(other, seconds, here)))
-        week = keys.make(mine, 7 * keys.DAY, here)
-        self.assertAlmostEqual(keys.opened(week, public)[0] - time.time(), 7 * keys.DAY, delta=2)
+            self.assertEqual(check(keys.make(mine, seconds)), "")
+            self.assertIn("stimmt nicht", check(keys.make(other, seconds)))
+        week = keys.make(mine, 7 * keys.DAY)
+        self.assertAlmostEqual(keys.opened(week, public) - time.time(), 7 * keys.DAY, delta=2)
         self.assertEqual(check(f" {week[:50]}\n{week[50:]} "), "")  # broken by a chat
-        self.assertIn("abgelaufen", check(keys.make(mine, keys.DAY, here, now=time.time() - 2 * keys.DAY)))
+        self.assertIn("abgelaufen", check(keys.make(mine, keys.DAY, now=time.time() - 2 * keys.DAY)))
         longer = week[:5] + ("A" if week[5] != "A" else "B") + week[6:]  # another end under the same signature
-        first = keys.struct.pack(">BI4s", 1, 0, b"abcd")  # as 0.2.0 made them, good for any PC
-        first = "MH-" + keys.base64.urlsafe_b64encode(first + mine.sign(first)).decode()
-        for bad in (longer, first, week[:-4], "", "MH-", "ä" * 98, "hallo"):
+        signed = lambda data: "MH-" + keys.base64.urlsafe_b64encode(data + mine.sign(data)).decode().rstrip("=")
+        self.assertEqual(check(signed(keys.struct.pack(">BI4s5s", 2, 0, b"abcd", b"12345"))), "")  # 0.2.0 to 0.2.2, with a PC code
+        for bad in (longer, signed(keys.struct.pack(">BI4s", 1, 0, b"abcd")), week[:-4], "", "MH-", "ä" * 98, "hallo"):
             self.assertIn("stimmt nicht", check(bad), bad)
-        self.assertEqual((keys.pc(), len(keys._pc_bytes(keys.pc()))), (keys.pc(), 5))
-        for bad in ("", "ABCD", "ABCD-EFG1", "ABCD-EFGHI"):
-            self.assertIsNone(keys._pc_bytes(bad))
+
+    def test_a_key_belongs_to_the_first_pc(self):
+        """Against a stand-in for server/index.js; server/test.py runs the real one."""
+        mine, first = keys.Ed25519PrivateKey.generate(), {}
+        public = keys._raw_public(mine)
+
+        class Server(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                ask = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": first.setdefault(ask["key"], ask["pc"]) == ask["pc"], "why": "other"}).encode())
+
+            def log_message(self, *_):
+                pass
+        server = http.server.HTTPServer(("127.0.0.1", 0), Server)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        at, key = f"http://127.0.0.1:{server.server_port}", keys.make(mine, 0)
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(keys, "DATA", Path(folder)), mock.patch.object(keys, "owner", lambda: None):
+            with mock.patch.object(keys, "pc", lambda: "AAAA-AAAA"):
+                (Path(folder) / "key.txt").write_text(key)  # saved, but never bound
+                self.assertFalse(keys.allowed(public))
+                self.assertIn("nicht erreichbar", keys.redeem(key, public, "http://127.0.0.1:9"))
+                self.assertEqual(keys.redeem(f"{key[:40]}\n{key[40:]}", public, at), "")
+                self.assertTrue(keys.allowed(public))
+                self.assertEqual(keys.redeem(key, public, at), "")  # again on the same PC
+            with mock.patch.object(keys, "pc", lambda: "BBBB-BBBB"):
+                self.assertFalse(keys.allowed(public))  # the copied folder
+                self.assertIn("anderen PC", keys.redeem(key, public, at))
+        server.shutdown()
+        server.server_close()
 
     def test_nobody_else_is_owner(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -141,7 +170,8 @@ class Bestiary(unittest.TestCase):
         self.assertEqual(self.page("the_deep").gifts | self.page("rods").gifts | self.page("moosewood").gifts, set())
 
     def test_rods_in_dark_or_tiny_letters(self):
-        first, second = set(self.page("rods_dark").places), set(self.page("rods_dark2").places)
+        page = self.page("rods_dark")
+        first, second = set(page.places) | page.guessed, set(self.page("rods_dark2").places)
         self.assertLessEqual({"Olympian Godbreaker", "Plaguereaver", "Precision Rod", "Random Rod"}, first)
         self.assertEqual(second, {"Summit Rod", "Sunken Rod", "Sweet-Stinger", "Tempest Rod", "Thalassar's Ruin", "The Boom Ball",
                                   "The Lost Rod", "Toxic Spire Rod", "Toxinburst Rod"})
@@ -573,6 +603,40 @@ class OnlyRods(unittest.TestCase):
         self.assertEqual([r["kind"] for r in check.report], ["rod"])
         self.assertEqual((state["Carbon Rod"], state["Cryolash"]), (True, False))
         self.assertFalse(check.hidden)
+
+    def owned(self, have, guessed=(), percent=None):
+        """Which rods the check says a player has, on a page of four columns where everything else is "???"."""
+        rods = sorted((i["name"] for i in DATA["items"] if i["kind"] == "rod" and i["required"]), key=str.lower)
+        percent, state = 100 * len(have) / len(rods) if percent is None else percent, {}
+
+        class Game:
+            top, focus = 0, lambda self: True
+            move = click = press_h = clear_field = lambda self, *_: None
+
+            def wheel(self, n):
+                self.top = max(0, min(self.top - 80 * n, 116 * -(-len(rods) // 4) - 400))
+        game = Game()
+        check = Check(game, DATA["items"], lambda i: state.get(i["name"]), lambda i, c: state.update({i["name"]: c}), only_rods=True)
+        walk, page = check.steps(), None
+        with self.assertRaises(StopIteration):
+            for _ in range(500):
+                walk.send(page)
+                spots = {n: 116 * (k // 4) + 100 - game.top for k, n in enumerate(rods) if n in have}
+                places = {n: y for n, y in spots.items() if 0 < y < 400}
+                page = scan.Page("rod", places, set(), "All", percent, [], {k: (0, 0) for k in ("all", "rod", "fish")}, (0, 0), (0, 0), 400, set(guessed))
+                state.update(dict.fromkeys(places, True))
+                check.guessed |= page.guessed
+        return {n for n, c in state.items() if c}, rods
+
+    def test_many_unknown_ones_in_a_row_are_not_the_end(self):
+        _, rods = self.owned(set())
+        for have in ({rods[0], rods[1], rods[-1]}, {rods[-1]}, {rods[70]}, set(rods), set()):
+            self.assertEqual(self.owned(have)[0], have)
+
+    def test_guessed_rods_need_room_in_the_percentage(self):
+        _, rods = self.owned(set())
+        self.assertEqual(self.owned({rods[0]}, rods[1:])[0], {rods[0]})
+        self.assertEqual(self.owned(set(rods[2:]), rods[:1], 100 * 145 / len(rods))[0], set(rods[2:]) | {rods[0]})
 
 
 class App(unittest.TestCase):

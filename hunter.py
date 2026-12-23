@@ -1092,9 +1092,14 @@ class Main(QWidget):
             if not self.check:
                 self.overlay.show_item(i, row + 1, len(self.rows))
         else:
-            self.info.setText("Hier ist nichts. Mach den Check mit F2 oder ändere die Filter." if not self.search.text() else "Dazu gibt es nichts. Lösch die Suche oder ändere die Filter.")
+            # An empty list must not look like "you have them all" while some were never read.
+            unread = sum(i["kind"] == self.kind.currentData() and i["required"] and self.store.get(i) is None for i in self.store.items)
+            left = f"{unread} sind noch nicht gelesen. Mach den Check mit F2 ganz zu Ende, dann steht hier, was dir fehlt."
+            self.info.setText("Dazu gibt es nichts. Lösch die Suche oder ändere die Filter." if self.search.text() else
+                              left if unread else "Hier ist nichts. Mach den Check mit F2 oder ändere die Filter.")
             if not self.check:
-                self.overlay.show_text("Nichts in der Liste", "Mach den Check mit F2 oder ändere den Filter in der App.")
+                self.overlay.show_text("Check nicht fertig" if unread else "Nichts in der Liste",
+                                       left if unread else "Mach den Check mit F2 oder ändere den Filter in der App.")
 
     def step(self, by):
         if self.rows:
@@ -1222,11 +1227,12 @@ class Main(QWidget):
         if page and page.kind != "search":
             self.store.merge(page.kind, page.places)
             self.check.gifts |= page.gifts
+            self.check.guessed |= page.guessed
             self.seen |= {(page.kind, n) for n in page.places}
-            missing = sum(len(r["unnamed"]) for r in self.check.report)
+            missing = f", {sum(len(r['unnamed']) for r in self.check.report)} fehlen dir" if self.check.report else ""
             place = ("Rods: " if page.kind == "rod" else "") + (page.region or "Bestiary")
-            self.overlay.show_text(f"Check: {place}", f"{len(self.check.regions)} Regionen, {len(self.seen)} hast du, "
-                                   f"{missing} fehlen dir.<br>Maus bewegen oder F2 bricht ab.")
+            self.overlay.show_text(f"Check: {place}", f"{len(self.check.regions)} Regionen, {len(self.seen)} hast du{missing}."
+                                   f"<br>Maus bewegen oder F2 bricht ab.")
         self.advance(page)
 
     # ---- live catches ----
@@ -1569,7 +1575,7 @@ if __name__ == "__main__":
             return
         if not keys.allowed():
             intro.hide()
-            if not keys.Ask().exec():
+            if not keys.unlock():
                 app.quit()
                 return
         window = Main(Store())
@@ -1580,7 +1586,7 @@ if __name__ == "__main__":
             guard.stop()
             window.hide()
             window.overlay.hide()
-            if not keys.Ask().exec():
+            if not keys.unlock():
                 window.close()
                 return
             window.show()
