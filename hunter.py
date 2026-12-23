@@ -1119,7 +1119,7 @@ class Main(QWidget):
         for old in folder.glob("*.jpg"):
             old.unlink()
         self.check = Check(game, self.store.items, self.store.get, self.store.set, self.on_total,
-                           only_rods=self.kind.currentData() == "rod", gifts=load(DATA / "check.json", {}).get("gifts", ()))
+                           only_rods=self.kind.currentData() == "rod")
         self.check.origin = game.monitor()
         self.walk = self.check.steps()
         self.scan_btn.setText("Check beenden (F2)")
@@ -1168,7 +1168,7 @@ class Main(QWidget):
         check, self.check = self.check, None
         self.scan_btn.setText("Check Bestiary (F2)")
         unsure = [r["region"] for r in check.report if not r["sure"] and r["kind"] == "fish"]
-        found = {p for _, p in check.regions} | check.skipped
+        found = {p for _, p in check.regions}
         hidden = set(WIKI_INFO["hidden"]) if check.only_rods else check.hidden | {p for r, parts in JOINED.items() if r in found for p in parts if p not in found}
         self.store.state.update({f"place:{p}": False for p in hidden})
         for k in ("fish", "rod"):  # from here on every new catch adds to the game's percentage
@@ -1176,8 +1176,6 @@ class Main(QWidget):
         self.store.save()
         self.store.places()
         text = f"{why} {len(self.seen)} gefunden in {len(check.regions)} Regionen."
-        if check.skipped:
-            text += f" {len(check.skipped)} fertige Regionen übersprungen."
         if check.gifts:
             text += " Nur geschenkt, zählt im Spiel nicht zu den Prozent: " + ", ".join(sorted(check.gifts)) + "."
         if hidden:

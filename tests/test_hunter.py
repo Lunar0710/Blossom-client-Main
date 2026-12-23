@@ -289,33 +289,25 @@ class AutoCheck(unittest.TestCase):
         fish = [r for r in check.report if r["kind"] == "fish"]
         self.assertEqual((sorted({r["region"] for r in fish}), all(r["sure"] for r in fish)), (["Blue Moon", "Calm Zone", "Moosewood"], True))
 
-    def again(self, caught, gifts=()):
-        """A second check: everything but the last fish of Moosewood and Calm Zone is known, `caught` was fished since."""
+    def test_a_second_check_trusts_only_what_it_reads(self):
+        """What is stored may be wrong: Moosewood says another fish is missing than really is, Blue Moon that all are there."""
         game = FakeGame(DATA["items"])
         everything = [n for names in game.fish.values() for n in names]
-        moose, calm = game.fish["Moosewood"][-1], game.fish["Calm Zone"][-1]
-        state = {n: True for n in everything if n not in (moose, calm)}
-        check = Check(game, DATA["items"], lambda i: state.get(i["name"]), lambda i, c: state.update({i["name"]: c}), gifts=gifts)
-        walk, page, looks, opened = check.steps(), None, 0, set()
+        moose, moon, calm = game.fish["Moosewood"], game.fish["Blue Moon"], game.fish["Calm Zone"]
+        missing = {moose[0], moon[-1], calm[0]}
+        state = {n: True for n in everything if n not in (moose[-1], calm[0])}
+        check = Check(game, DATA["items"], lambda i: state.get(i["name"]), lambda i, c: state.update({i["name"]: c}))
+        walk, page, opened = check.steps(), None, set()
         with self.assertRaises(StopIteration):
             for _ in range(2000):
                 walk.send(page)
-                page, looks = game.page({moose, calm} - {caught}), looks + 1
+                page = game.page(missing)
                 if page and page.kind != "search":
                     state.update(dict.fromkeys(page.places, True))
                     opened |= {page.region} if page.kind == "fish" else set()
-        self.assertEqual(state[calm], caught == calm)
-        self.assertFalse(state[moose])
-        return game, check, opened, looks
-
-    def test_the_second_check_only_opens_what_is_missing(self):
-        calm = [i["name"] for i in DATA["items"] if i["kind"] == "fish" and i["required"] and i["location"] == "Calm Zone"][-1]
-        game, check, opened, _ = self.again("")
-        self.assertEqual((check.skipped, opened - {"All"}, game.scrolled), ({"Blue Moon"}, {"Moosewood", "Calm Zone"}, set()))
-        game, check, *_ = self.again(calm)  # not noticed when it was caught: the percentage gives it away
-        self.assertEqual(check.skipped, {"Blue Moon"})
-        *_, check, opened, _ = self.again("", gifts=[game.fish["Blue Moon"][0]])
-        self.assertIn("Blue Moon", opened)
+        self.assertEqual(opened - {"All"}, {"Moosewood", "Blue Moon", "Calm Zone"})  # none is left out
+        self.assertIs(state[moose[-1]], True)  # found, although the percentage already fitted before
+        self.assertEqual(game.scrolled, {"Moosewood", "Blue Moon", "Calm Zone"})
 
 
 class Chest(unittest.TestCase):

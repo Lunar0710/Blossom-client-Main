@@ -16,16 +16,13 @@ class Halt(Exception):
 
 
 class Check:
-    def __init__(self, game, items, get, mark, total=lambda kind, percent: None, only_rods=False, gifts=()):
+    def __init__(self, game, items, get, mark, total=lambda kind, percent: None, only_rods=False):
         self.game, self.items, self.get, self.mark, self.total = game, items, get, mark, total
         self.origin, self.expected, self.notch, self.percents = (0, 0), None, 0, set()
         self.only_rods = only_rods
         self.regions, self.report, self.hidden, self.gifts = [], [], set(), set()
         self.places = {k: {i["location"] for i in items if i["kind"] == k} for k in ("fish", "rod")}
         self.places["fish"] |= set(JOINED)
-        # Nothing new can be found where everything is caught. Gifts from the last check are looked at again, to name them.
-        self.skipped = set() if only_rods else {r for r in self.places["fish"] if (own := self.fish_of(r))
-                                                and all(get(i) is True and i["name"] not in gifts for i in own)}
 
     # ---- moving about ----
     def go(self, action, x, y):
@@ -63,7 +60,7 @@ class Check:
             return
         page = yield from self.tab(page, "fish")
         page = yield from self.open_all(page)
-        clicked = set(self.skipped)
+        clicked = set()
         page = yield from self.all_regions(page, clicked)
         yield from self.all_regions(page, clicked)  # once more for what was not readable the first time
         self.undiscovered()
@@ -148,8 +145,10 @@ class Check:
         """Down to the end; and back up for a second look unless the game's own percentage already agrees."""
         region, percent = page.region, page.percent  # this line is not readable in every look, and not always read right
         self.percents = {percent}
-        # One rod is too small a part of all of them to be sure without having seen the whole page.
-        enough = lambda page: page.kind == "fish" and done(page)
+        read = set(page.places)
+        # The names read in this very check make up the game's percentage: nothing is left to find further down. What was
+        # known before must not count, it may be wrong. One rod is too small a part of all of them to be sure like this.
+        enough = lambda page: page.kind == "fish" and self.agrees(page, read)
         if enough(page):
             return page
         self.go(self.game.move, *page.grid)
@@ -168,6 +167,7 @@ class Check:
                 if moved and shifts:
                     self.notch = max(self.notch, max(shifts) / notches)  # the end of the page gives small ones
                 self.percents.add(after.percent)
+                read |= set(after.places)
                 still, page = 0 if moved else still + 1, after._replace(region=region, percent=percent)
                 if enough(page):
                     return page
@@ -184,12 +184,12 @@ class Check:
             return [i for i in self.items if i["kind"] == "rod" and i["required"]]
         return self.fish_of(page.region)
 
-    def agrees(self, page):
-        """Do the names read so far make up the percentage the game shows? It leaves out what was only a gift."""
-        items = self.items_of(page)
+    def agrees(self, page, read=None):
+        """Do the names known by now (or only those in `read`) make up the percentage the game shows? It leaves out what was only a gift."""
+        items, have = self.items_of(page), (lambda i: self.get(i) is True) if read is None else (lambda i: i["name"] in read)
         # Some regions count their relics, some do not.
         relics = [i for i in self.items if i.get("rarity") == "relic" and i["location"] == page.region]
-        return any(abs(100 * sum(self.get(i) is True and i["name"] not in self.gifts for i in some) / len(some) - p) < 0.95  # one fish makes at least 1.6
+        return any(abs(100 * sum(have(i) and i["name"] not in self.gifts for i in some) / len(some) - p) < 0.95  # one fish makes at least 1.6
                    for some in (items, items + relics) if some for p in self.percents if p is not None)
 
     def settle(self, page):
