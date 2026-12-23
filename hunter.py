@@ -856,8 +856,8 @@ class Main(QWidget):
         self.pictures = Pictures(DATA / "pictures", online=os.environ.get("QT_QPA_PLATFORM") != "offscreen")
         self.pool, self.busy, self.seen = ThreadPoolExecutor(1), False, set()
         self.setWindowTitle(f"Masterline Hunter {VERSION}")
-        self.resize(1180, 780)
-        self.setMinimumSize(980, 560)
+        self.resize(1240, 780)
+        self.setMinimumSize(1204, 560)
 
         self.scan_btn = QPushButton("Check Bestiary (F2)", objectName="main")
         self.scan_btn.clicked.connect(self.toggle_scan)
