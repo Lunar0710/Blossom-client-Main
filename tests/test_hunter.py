@@ -1,15 +1,12 @@
 """python -m unittest discover -s tests"""
-import http.server
 import json
 import os
 import sys
 import tempfile
-import threading
 import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -47,50 +44,24 @@ class Keys(unittest.TestCase):
     def test_only_the_owners_keys_work_and_they_end(self):
         mine, other = keys.Ed25519PrivateKey.generate(), keys.Ed25519PrivateKey.generate()
         public = keys._raw_public(mine)
-        check = lambda key: keys.problem(key, public)
+        here, there = "ABCD-EFGH", "ABCD-EFG2"
+        check = lambda key, code=here: keys.problem(key, public, code)
         for _, seconds in keys.SPANS:
-            self.assertEqual(check(keys.make(mine, seconds)), "")
-            self.assertIn("stimmt nicht", check(keys.make(other, seconds)))
-        week = keys.make(mine, 7 * keys.DAY)
-        self.assertAlmostEqual(keys.opened(week, public) - time.time(), 7 * keys.DAY, delta=2)
+            self.assertEqual(check(keys.make(mine, seconds, "abcd efgh")), "")
+            self.assertIn("anderen PC", check(keys.make(mine, seconds, there)))
+            self.assertIn("stimmt nicht", check(keys.make(other, seconds, here)))
+        week = keys.make(mine, 7 * keys.DAY, here)
+        self.assertAlmostEqual(keys.opened(week, public)[0] - time.time(), 7 * keys.DAY, delta=2)
         self.assertEqual(check(f" {week[:50]}\n{week[50:]} "), "")  # broken by a chat
-        self.assertIn("abgelaufen", check(keys.make(mine, keys.DAY, now=time.time() - 2 * keys.DAY)))
+        self.assertIn("abgelaufen", check(keys.make(mine, keys.DAY, here, now=time.time() - 2 * keys.DAY)))
         longer = week[:5] + ("A" if week[5] != "A" else "B") + week[6:]  # another end under the same signature
-        signed = lambda data: "MH-" + keys.base64.urlsafe_b64encode(data + mine.sign(data)).decode().rstrip("=")
-        self.assertEqual(check(signed(keys.struct.pack(">BI4s5s", 2, 0, b"abcd", b"12345"))), "")  # 0.2.0 to 0.2.2, with a PC code
-        for bad in (longer, signed(keys.struct.pack(">BI4s", 1, 0, b"abcd")), week[:-4], "", "MH-", "ä" * 98, "hallo"):
+        first = keys.struct.pack(">BI4s", 1, 0, b"abcd")  # as 0.2.0 made them, good for any PC
+        first = "MH-" + keys.base64.urlsafe_b64encode(first + mine.sign(first)).decode()
+        for bad in (longer, first, week[:-4], "", "MH-", "ä" * 98, "hallo"):
             self.assertIn("stimmt nicht", check(bad), bad)
-
-    def test_a_key_belongs_to_the_first_pc(self):
-        """Against a stand-in for server/index.js; server/test.py runs the real one."""
-        mine, first = keys.Ed25519PrivateKey.generate(), {}
-        public = keys._raw_public(mine)
-
-        class Server(http.server.BaseHTTPRequestHandler):
-            def do_POST(self):
-                ask = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-                self.send_response(200)
-                self.end_headers()
-                self.wfile.write(json.dumps({"ok": first.setdefault(ask["key"], ask["pc"]) == ask["pc"], "why": "other"}).encode())
-
-            def log_message(self, *_):
-                pass
-        server = http.server.HTTPServer(("127.0.0.1", 0), Server)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        at, key = f"http://127.0.0.1:{server.server_port}", keys.make(mine, 0)
-        with tempfile.TemporaryDirectory() as folder, mock.patch.object(keys, "DATA", Path(folder)), mock.patch.object(keys, "owner", lambda: None):
-            with mock.patch.object(keys, "pc", lambda: "AAAA-AAAA"):
-                (Path(folder) / "key.txt").write_text(key)  # saved, but never bound
-                self.assertFalse(keys.allowed(public))
-                self.assertIn("nicht erreichbar", keys.redeem(key, public, "http://127.0.0.1:9"))
-                self.assertEqual(keys.redeem(f"{key[:40]}\n{key[40:]}", public, at), "")
-                self.assertTrue(keys.allowed(public))
-                self.assertEqual(keys.redeem(key, public, at), "")  # again on the same PC
-            with mock.patch.object(keys, "pc", lambda: "BBBB-BBBB"):
-                self.assertFalse(keys.allowed(public))  # the copied folder
-                self.assertIn("anderen PC", keys.redeem(key, public, at))
-        server.shutdown()
-        server.server_close()
+        self.assertEqual((keys.pc(), len(keys._pc_bytes(keys.pc()))), (keys.pc(), 5))
+        for bad in ("", "ABCD", "ABCD-EFG1", "ABCD-EFGHI"):
+            self.assertIsNone(keys._pc_bytes(bad))
 
     def test_nobody_else_is_owner(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -317,6 +288,34 @@ class AutoCheck(unittest.TestCase):
         self.assertEqual(game.scrolled, {"Moosewood", "Calm Zone"})
         fish = [r for r in check.report if r["kind"] == "fish"]
         self.assertEqual((sorted({r["region"] for r in fish}), all(r["sure"] for r in fish)), (["Blue Moon", "Calm Zone", "Moosewood"], True))
+
+    def again(self, caught, gifts=()):
+        """A second check: everything but the last fish of Moosewood and Calm Zone is known, `caught` was fished since."""
+        game = FakeGame(DATA["items"])
+        everything = [n for names in game.fish.values() for n in names]
+        moose, calm = game.fish["Moosewood"][-1], game.fish["Calm Zone"][-1]
+        state = {n: True for n in everything if n not in (moose, calm)}
+        check = Check(game, DATA["items"], lambda i: state.get(i["name"]), lambda i, c: state.update({i["name"]: c}), gifts=gifts)
+        walk, page, looks, opened = check.steps(), None, 0, set()
+        with self.assertRaises(StopIteration):
+            for _ in range(2000):
+                walk.send(page)
+                page, looks = game.page({moose, calm} - {caught}), looks + 1
+                if page and page.kind != "search":
+                    state.update(dict.fromkeys(page.places, True))
+                    opened |= {page.region} if page.kind == "fish" else set()
+        self.assertEqual(state[calm], caught == calm)
+        self.assertFalse(state[moose])
+        return game, check, opened, looks
+
+    def test_the_second_check_only_opens_what_is_missing(self):
+        calm = [i["name"] for i in DATA["items"] if i["kind"] == "fish" and i["required"] and i["location"] == "Calm Zone"][-1]
+        game, check, opened, _ = self.again("")
+        self.assertEqual((check.skipped, opened - {"All"}, game.scrolled), ({"Blue Moon"}, {"Moosewood", "Calm Zone"}, set()))
+        game, check, *_ = self.again(calm)  # not noticed when it was caught: the percentage gives it away
+        self.assertEqual(check.skipped, {"Blue Moon"})
+        *_, check, opened, _ = self.again("", gifts=[game.fish["Blue Moon"][0]])
+        self.assertIn("Blue Moon", opened)
 
 
 class Chest(unittest.TestCase):

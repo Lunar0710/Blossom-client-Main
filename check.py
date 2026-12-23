@@ -16,13 +16,16 @@ class Halt(Exception):
 
 
 class Check:
-    def __init__(self, game, items, get, mark, total=lambda kind, percent: None, only_rods=False):
+    def __init__(self, game, items, get, mark, total=lambda kind, percent: None, only_rods=False, gifts=()):
         self.game, self.items, self.get, self.mark, self.total = game, items, get, mark, total
         self.origin, self.expected, self.notch, self.percents = (0, 0), None, 0, set()
         self.only_rods = only_rods
         self.regions, self.report, self.hidden, self.gifts = [], [], set(), set()
         self.places = {k: {i["location"] for i in items if i["kind"] == k} for k in ("fish", "rod")}
         self.places["fish"] |= set(JOINED)
+        # Nothing new can be found where everything is caught. Gifts from the last check are looked at again, to name them.
+        self.skipped = set() if only_rods else {r for r in self.places["fish"] if (own := self.fish_of(r))
+                                                and all(get(i) is True and i["name"] not in gifts for i in own)}
 
     # ---- moving about ----
     def go(self, action, x, y):
@@ -60,7 +63,7 @@ class Check:
             return
         page = yield from self.tab(page, "fish")
         page = yield from self.open_all(page)
-        clicked = set()
+        clicked = set(self.skipped)
         page = yield from self.all_regions(page, clicked)
         yield from self.all_regions(page, clicked)  # once more for what was not readable the first time
         self.undiscovered()
@@ -103,7 +106,7 @@ class Check:
         self.go(self.game.move, *page.side)  # the list may still be scrolled down from last time
         self.game.wheel(40)
         page = yield from self.look(0.5)
-        while stuck < 2:
+        while stuck < 2 and self.places[page.kind] - clicked:
             # Pages the wiki has no region for only sum up others (Atlantis, Northern Expedition).
             todo = min((s for s in page.sidebar if s[0] in self.places[page.kind] and s[0] not in clicked and failed[s[0]] < 2),
                        key=lambda s: failed[s[0]], default=None)
@@ -145,6 +148,10 @@ class Check:
         """Down to the end; and back up for a second look unless the game's own percentage already agrees."""
         region, percent = page.region, page.percent  # this line is not readable in every look, and not always read right
         self.percents = {percent}
+        # One rod is too small a part of all of them to be sure without having seen the whole page.
+        enough = lambda page: page.kind == "fish" and done(page)
+        if enough(page):
+            return page
         self.go(self.game.move, *page.grid)
         for way in (-1, 1):
             still, steps = 0, 0
@@ -162,15 +169,20 @@ class Check:
                     self.notch = max(self.notch, max(shifts) / notches)  # the end of the page gives small ones
                 self.percents.add(after.percent)
                 still, page = 0 if moved else still + 1, after._replace(region=region, percent=percent)
+                if enough(page):
+                    return page
             if done(page):
                 break
         return page
 
     # ---- comparing with the game ----
+    def fish_of(self, region):
+        return [i for i in self.items if i["kind"] == "fish" and i["required"] and i["location"] in JOINED.get(region, (region,))]
+
     def items_of(self, page):
         if page.kind == "rod":
             return [i for i in self.items if i["kind"] == "rod" and i["required"]]
-        return [i for i in self.items if i["kind"] == "fish" and i["required"] and i["location"] in JOINED.get(page.region, (page.region,))]
+        return self.fish_of(page.region)
 
     def agrees(self, page):
         """Do the names read so far make up the percentage the game shows? It leaves out what was only a gift."""

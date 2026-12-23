@@ -1119,7 +1119,7 @@ class Main(QWidget):
         for old in folder.glob("*.jpg"):
             old.unlink()
         self.check = Check(game, self.store.items, self.store.get, self.store.set, self.on_total,
-                           only_rods=self.kind.currentData() == "rod")
+                           only_rods=self.kind.currentData() == "rod", gifts=load(DATA / "check.json", {}).get("gifts", ()))
         self.check.origin = game.monitor()
         self.walk = self.check.steps()
         self.scan_btn.setText("Check beenden (F2)")
@@ -1168,7 +1168,7 @@ class Main(QWidget):
         check, self.check = self.check, None
         self.scan_btn.setText("Check Bestiary (F2)")
         unsure = [r["region"] for r in check.report if not r["sure"] and r["kind"] == "fish"]
-        found = {p for _, p in check.regions}
+        found = {p for _, p in check.regions} | check.skipped
         hidden = set(WIKI_INFO["hidden"]) if check.only_rods else check.hidden | {p for r, parts in JOINED.items() if r in found for p in parts if p not in found}
         self.store.state.update({f"place:{p}": False for p in hidden})
         for k in ("fish", "rod"):  # from here on every new catch adds to the game's percentage
@@ -1176,6 +1176,8 @@ class Main(QWidget):
         self.store.save()
         self.store.places()
         text = f"{why} {len(self.seen)} gefunden in {len(check.regions)} Regionen."
+        if check.skipped:
+            text += f" {len(check.skipped)} fertige Regionen übersprungen."
         if check.gifts:
             text += " Nur geschenkt, zählt im Spiel nicht zu den Prozent: " + ", ".join(sorted(check.gifts)) + "."
         if hidden:
@@ -1185,7 +1187,7 @@ class Main(QWidget):
                      + ", ".join(unsure[:5]) + (" …" if len(unsure) > 5 else ""))
         self.message.setText(text)
         (DATA / "check.json").write_text(json.dumps(
-            {"why": why, "not_found": sorted({i["location"] for i in self.store.items if i["kind"] == "fish" and i["required"]} - {p for _, p in check.regions}),
+            {"why": why, "not_found": sorted({i["location"] for i in self.store.items if i["kind"] == "fish" and i["required"]} - found),
              "gifts": sorted(check.gifts), "report": check.report, "notch": check.notch}, ensure_ascii=False), encoding="utf-8")
         self.refresh()
         self.overlay.show_text("Check beendet", text)
@@ -1565,7 +1567,7 @@ if __name__ == "__main__":
             return
         if not keys.allowed():
             intro.hide()
-            if not keys.unlock():
+            if not keys.Ask().exec():
                 app.quit()
                 return
         window = Main(Store())
@@ -1576,7 +1578,7 @@ if __name__ == "__main__":
             guard.stop()
             window.hide()
             window.overlay.hide()
-            if not keys.unlock():
+            if not keys.Ask().exec():
                 window.close()
                 return
             window.show()
