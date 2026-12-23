@@ -434,15 +434,35 @@ def chest_in(text, places):
 
 
 def position(img):
-    """The player's (x, y, z) while the GPS item is in hand: "XYZ:  2958.6, 4267.6, 3042.7 | 00.0 s/s" above the hotbar."""
+    """The player's (x, y, z) while the GPS item is in hand: "XYZ:  2958.6, 4267.6, 3042.7 | 00.0 s/s" above the hotbar.
+    The sea and messages shine through behind it, so only what is white is read, then the picture as it is."""
     w, h = img.width(), img.height()
-    rows = ocr(img.copy(w * 3 // 10, h * 4 // 5, w * 2 // 5, h * 3 // 20))
-    return position_in(" ".join(g[0] for g in sorted(rows, key=lambda g: (round(g[2] / 12), g[1]))))
+    part = img.copy(w * 3 // 10, h * 4 // 5, w * 2 // 5, h * 3 // 20)
+    big = padded(part, 3).convertToFormat(QImage.Format_Grayscale8)
+    for look in (_INK, _INK_FAINT, None):
+        if look:
+            clear = QImage(bytes(big.constBits()).translate(look), big.width(), big.height(), big.bytesPerLine(), QImage.Format_Grayscale8)
+        rows = ocr(clear, k=1) if look else ocr(part)
+        line = lambda g: g[2] + g[4] / 2
+        for at in rows:  # everything on one height with it, left to right
+            near = sorted((g for g in rows if abs(line(g) - line(at)) < 0.6 * max(g[4], at[4])), key=lambda g: g[1])
+            found = position_in(" ".join(g[0] for g in near))
+            if found:
+                return found
+        if look is not _INK and not any(re.search(r"\d ?[,.] ?\d|[xk][yv]z", g[0], flags=re.I) for g in rows):
+            return None  # no numbers there: the GPS is not in hand, no need to look closer
+    return None
+
+
+_INK = bytes(255 - max(0, min(255, (v - 150) * 3)) for v in range(256))  # white becomes black ink on white paper
+_INK_FAINT = bytes(255 - max(0, min(255, (v - 120) * 3)) for v in range(256))
+_NUMBER = r"(-? ?[\doOlISseEB%]+ ?[.,] ?[\doOlISseEB])(?![\d.])"
 
 
 def position_in(text):
     text = re.sub(r"[–—−~]", "-", text)
-    m = re.search(r"[XK]?[YV]Z\W*?" + r"[ ,;.]+".join([r"(-? ?[\dOolS]+ ?[.,] ?[\dOolS])"] * 3), text)
-    if not m:
+    three = r"[ ,;.]+".join([_NUMBER] * 3) + r"(?! ?[s5]/[s5])"  # the speed is not one of them
+    m = re.search(r"[XK]\W?[YV]\W?Z\W*?" + three, text, flags=re.I) or re.search(r"(?<![\w.])" + three + r"\W+[\w.]+ ?[s5]/[s5]", text)
+    if not m or any(not re.search(r"\d", n) for n in m.groups()):
         return None
-    return tuple(float(n.translate(str.maketrans("OolS,", "0015.")).replace(" ", "")) for n in m.groups())
+    return tuple(float(n.translate(str.maketrans("oOeElISsB,", "000011558.")).replace("%", "0").replace(" ", "")) for n in m.groups())

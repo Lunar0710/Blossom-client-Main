@@ -27,7 +27,7 @@ import splash
 from check import JOINED, Check, Halt
 from pictures import Pictures
 
-VERSION = "0.2.3-beta"
+VERSION = "0.2.4-beta"
 HERE = Path(__file__).resolve().parent
 DATA = Path(os.environ["APPDATA"]) / "MasterlineHunter"
 WIKI = "https://fischipedia.org/wiki/"
@@ -1241,7 +1241,7 @@ class Main(QWidget):
 
         self.looks += 1
         look_up, look_down = self.looks % 4 == 0, self.looks % 10 == 1  # not everything in every look, a game is running
-        look_around = self.looks % (2 if self.here is not None else 10) == 1
+        look_around = self.looks % (2 if self.here is not None else 4) == 1
 
         def work():
             try:
@@ -1342,7 +1342,11 @@ class Main(QWidget):
             if abs(deep) > 60:
                 line += f", {abs(deep):.0f} {'höher' if deep > 0 else 'tiefer'}"
             self.overlay.arrow.aim(title, line, None if self.heading is None else way - self.heading)
-        self.overlay.show_arrow(bool(goal))
+        elif self.current:
+            self.overlay.arrow.aim(self.current["name"], "Fester Ort unbekannt" + (f" ({self.current['location']})" if self.current["location"] else ""), None)
+        else:
+            self.overlay.arrow.aim("GPS erkannt", "Wähl einen Fisch oder eine Rod aus", None)
+        self.overlay.show_arrow(True)
 
     # ---- Sunken Chests: the only way to the Auric Rod and to the Dead Man's Tentacle ----
     def wants_chest(self):

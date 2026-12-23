@@ -348,8 +348,19 @@ class Way(unittest.TestCase):
         p.drawImage(820, 960, QImage(str(ROOT / "tests" / "gps.png")))  # the wiki's picture of it
         p.end()
         self.assertEqual(POOL.submit(scan.position, img).result(), (2958.6, 4267.6, 3042.7))
+        line = QImage(str(ROOT / "tests" / "gps.png")).convertToFormat(QImage.Format_ARGB32)
+        for y in range(line.height()):  # only its letters, in front of the sea and beside a fish's name
+            for x in range(line.width()):
+                line.setPixelColor(x, y, QColor(255, 255, 255, max(0, min(255, (line.pixelColor(x, y).value() - 60) * 255 // 170))))
+        img.fill(QColor(85, 115, 190))
+        p = QPainter(img)
+        p.drawImage(0, 0, QImage(str(ROOT / "tests" / "ocean.jpg")))
+        p.drawImage(820, 960, line)
+        p.end()
+        self.assertEqual(POOL.submit(scan.position, img).result(), (2958.6, 4267.6, 3042.7))
         for text, want in (("XYZ: -1179.0, 130.2, 565.4 | 12.0 s/s", (-1179.0, 130.2, 565.4)), ("XYZ: —36.5, 13O.1, —l2.0 | 0", (-36.5, 130.1, -12.0)),
-                           ("Current Bait: Worm", None)):
+                           ("xyz: 165.3, 8e.4, -O.5 | 18.4 s/s", (165.3, 80.4, -0.5)),
+                           ("2958.6, 4267.6, 3042.7 | 00.0 s/s", (2958.6, 4267.6, 3042.7)), ("XYZ: 2958.6, 4267.6, 00.0 s/s", None), ("Current Bait: Worm", None), ("515,761,469 C$ 2.15.2.0", None)):
             self.assertEqual(scan.position_in(text), want)
 
     def test_arrow(self):
@@ -375,7 +386,8 @@ class Way(unittest.TestCase):
         w.here = (-1179, 130, 570)
         w.on_received()
         self.assertEqual(w.overlay.alert.text(), "")
-        self.assertTrue(w.overlay.arrow.isHidden())  # nothing else is being looked for here
+        self.assertFalse(w.overlay.arrow.isHidden())  # it says so when it has nowhere to point
+        self.assertIsNone(w.overlay.arrow.turn)
         for _ in range(5):
             w.on_position(None)
         self.assertTrue(w.overlay.arrow.isHidden())
