@@ -1,0 +1,13 @@
+/* the bar at the top, the same on every page; a page only sets --accent and --on-accent */
+.top { position: fixed; inset: 18px 0 auto; z-index: 5; pointer-events: none }
+.topbar { pointer-events: auto; width: min(1180px, 100% - 28px); margin-inline: auto; display: flex; align-items: center; gap: 8px; height: 64px; padding: 0 12px 0 22px; background: #101011; border: 1px solid #2a292c; border-radius: 14px; color: #f4f3f5; font: 500 15px/1 Geist, system-ui, sans-serif }
+.topbar a { text-decoration: none }
+.brand { display: flex; align-items: center; gap: 11px; margin-right: 26px; white-space: nowrap }
+.top nav { display: flex; gap: 4px; margin-right: auto } .top nav a { padding: 12px 13px; border-radius: 9px; color: #a5a3a8; white-space: nowrap; transition: color .15s } .top nav a:hover, .top nav a.on { color: #fff }
+.box { display: flex; align-items: center; justify-content: center; gap: 9px; height: 40px; padding: 0 15px; border: 1px solid #2f2e32; border-radius: 9px; white-space: nowrap; transition: background .15s } .box:hover, .more[open] .box { background: #222124 } .box svg { width: 20px; fill: currentColor }
+.box.go { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 650 } .box.go:hover { filter: brightness(1.12) }
+.more { position: relative; border: 0 !important } .more summary { width: 42px; padding: 0; gap: 4px; cursor: pointer; list-style: none } .more summary::-webkit-details-marker { display: none } .more summary i { width: 4px; height: 4px; border-radius: 1px; background: currentColor; transition: translate .2s } .more summary:hover i:nth-child(2) { translate: 0 -4px } .more[open] i:nth-child(1) { translate: 0 -4px } .more[open] i:nth-child(3) { translate: 0 4px }
+.menu { position: absolute; right: 0; top: 58px; width: 270px; padding: 7px; background: #101011; border: 1px solid #2a292c; border-radius: 14px; transform-origin: 92% 0; animation: pop .22s cubic-bezier(.2, 1.4, .4, 1) } @keyframes pop { from { opacity: 0; scale: .85 } }
+.menu a, .menu button { display: block; width: 100%; padding: 13px 14px; border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer } .menu a:hover, .menu button:hover { background: #222124 } .menu .only-small { display: none }
+@media (max-width: 1000px) { .top nav { display: none } .brand { margin-right: auto } .menu .only-small { display: block } }
+@media (max-width: 560px) { .top { top: 10px } .topbar { padding-left: 14px } .topbar > .box:not(.go) { display: none } }
