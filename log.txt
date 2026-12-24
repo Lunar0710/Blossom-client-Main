@@ -1,0 +1,2460 @@
+Fetching distribution.
+Downloading https://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%............90%.............100%
+
+Welcome to Gradle 9.9.4!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.4/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Running Stonecutter 0.9.8
+Warning: Stonecutter is used with Groovy buildscripts
+------------------------------------------------------------------------------------
+Stonecutter requires a more complex Gradle setup than typical Java projects.
+While Groovy DSL works, Kotlin DSL offers significant advantages:
+- The type-safe model prevents silent failures and Groovy's dynamic typing
+  shenanigans that are hell to debug.
+- Full IDE support with code completion, documentation and source navigation.
+- Kotlin-exclusive operator functions for simpler configurations.
+------------------------------------------------------------------------------------
+For more information see:
+- https://stonecutter.kikugie.dev/wiki/v2/faq#groovy-support
+- https://docs.gradle.org/current/userguide/migrating_from_groovy_to_kotlin_dsl.html
+
+To acknowledge and disable this warning add to the `gradle.properties`:
+```
+dev.kikugie.stonecutter.hard_mode=true
+```
+------------------------------------------------------------------------------------
+
+> Configure project :1.21.10
+Fabric Loom: 1.20.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+> Configure project :1.21.11
+Fabric Loom: 1.20.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Cannot remap modifiers because it does not exist in any of the targets [] or their parents.
+
+> Configure project :1.21.4
+Fabric Loom: 1.20.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+> Configure project :1.21.5
+Fabric Loom: 1.20.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+> Configure project :1.21.6
+Fabric Loom: 1.20.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+> Configure project :1.21.7
+Fabric Loom: 1.20.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+> Configure project :1.21.8
+Fabric Loom: 1.20.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+> Configure project :1.21.9
+Fabric Loom: 1.20.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+> Configure project :26.2
+Fabric Loom: 1.20.2
+
+> Configure project :26.3
+Fabric Loom: 1.20.2
+
+> Configure project :26.4.1
+Fabric Loom: 1.20.2
+
+> Task :26.4.1:stonecutterPrepare
+> Task :26.4.1:stonecutterGenerate
+
+> Task :26.4.1:compileJava
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/SkinFetcher.java:17: error: cannot find symbol
+import net.minecraft.client.renderer.texture.DynamicTexture;
+                                            ^
+  symbol:   class DynamicTexture
+  location: package net.minecraft.client.renderer.texture
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:3: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:4: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFWMouseButtonCallback;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:5: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFWMouseButtonCallbackI;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:22: error: cannot find symbol
+    private static GLFWMouseButtonCallbackI installed;
+                   ^
+  symbol:   class GLFWMouseButtonCallbackI
+  location: class ClickCounter
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:23: error: cannot find symbol
+    private static GLFWMouseButtonCallback previous;
+                   ^
+  symbol:   class GLFWMouseButtonCallback
+  location: class ClickCounter
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/Module.java:5: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/CosmeticCapeLoader.java:13: error: cannot find symbol
+import net.minecraft.client.renderer.texture.DynamicTexture;
+                                            ^
+  symbol:   class DynamicTexture
+  location: package net.minecraft.client.renderer.texture
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/CosmeticCapeLoader.java:53: error: cannot find symbol
+    private static DynamicTexture animated = null;
+                   ^
+  symbol:   class DynamicTexture
+  location: class CosmeticCapeLoader
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/ModuleManager.java:9: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalHUD.java:13: error: cannot find symbol
+import net.minecraft.client.renderer.RenderPipelines;
+                                    ^
+  symbol:   class RenderPipelines
+  location: package net.minecraft.client.renderer
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/hud/MediaPlayer.java:8: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrosshairEditorScreen.java:5: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:23: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/KeybindSetting.java:5: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/EmoteWheelScreen.java:15: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:7: error: cannot find symbol
+import net.minecraft.client.renderer.RenderPipelines;
+                                    ^
+  symbol:   class RenderPipelines
+  location: package net.minecraft.client.renderer
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomBackground.java:4: error: cannot find symbol
+import net.minecraft.client.renderer.RenderPipelines;
+                                    ^
+  symbol:   class RenderPipelines
+  location: package net.minecraft.client.renderer
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalTitleScreen.java:5: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/MenuScreen.java:4: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:18: error: cannot find symbol
+import net.minecraft.client.renderer.RenderPipelines;
+                                    ^
+  symbol:   class RenderPipelines
+  location: package net.minecraft.client.renderer
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:24: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/HudEditorScreen.java:6: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomPauseScreen.java:3: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/build/PlacementPlanner.java:18: error: cannot find symbol
+import net.minecraft.world.level.block.RedStoneWireBlock;
+                                      ^
+  symbol:   class RedStoneWireBlock
+  location: package net.minecraft.world.level.block
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/compat/TextureCompat.java:4: error: cannot find symbol
+import net.minecraft.client.renderer.texture.DynamicTexture;
+                                            ^
+  symbol:   class DynamicTexture
+  location: package net.minecraft.client.renderer.texture
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/compat/TextureCompat.java:16: error: cannot find symbol
+    public static DynamicTexture create(Supplier<String> label, NativeImage image) {
+                  ^
+  symbol:   class DynamicTexture
+  location: class TextureCompat
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/compat/KeyEvent.java:3: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/hud/ServerAddressDisplay.java:10: error: cannot find symbol
+import net.minecraft.client.renderer.texture.DynamicTexture;
+                                            ^
+  symbol:   class DynamicTexture
+  location: package net.minecraft.client.renderer.texture
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/CosmeticsMenu.java:12: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/InventoryCleanup.java:10: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/Emotes.java:14: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/AutoTextHotkey.java:11: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/CrystalMenu.java:8: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/Waypoints.java:11: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/Profiles.java:16: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/HitColor.java:12: error: cannot find symbol
+import net.minecraft.client.renderer.texture.DynamicTexture;
+                                            ^
+  symbol:   class DynamicTexture
+  location: package net.minecraft.client.renderer.texture
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/HitColor.java:24: error: cannot find symbol
+    private static DynamicTexture overlay;
+                   ^
+  symbol:   class DynamicTexture
+  location: class HitColor
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/HitColor.java:36: error: cannot find symbol
+    public static void attach(DynamicTexture texture) {
+                              ^
+  symbol:   class DynamicTexture
+  location: class HitColor
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/ScrollableTooltips.java:9: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/GlintColorizer.java:18: error: cannot find symbol
+import net.minecraft.client.renderer.texture.AbstractTexture;
+                                            ^
+  symbol:   class AbstractTexture
+  location: package net.minecraft.client.renderer.texture
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/GlintColorizer.java:19: error: cannot find symbol
+import net.minecraft.client.renderer.texture.DynamicTexture;
+                                            ^
+  symbol:   class DynamicTexture
+  location: package net.minecraft.client.renderer.texture
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/GlintColorizer.java:45: error: cannot find symbol
+    private final AbstractTexture[] ours = new AbstractTexture[GLINTS.length];
+                  ^
+  symbol:   class AbstractTexture
+  location: class GlintColorizer
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Snaplook.java:11: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Freelook.java:13: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/WorldRenderHandler.java:24: error: cannot find symbol
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+                                                        ^
+  symbol:   class LevelRenderContext
+  location: package net.fabricmc.fabric.api.client.rendering.v1.level
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/WorldRenderHandler.java:69: error: cannot find symbol
+    private record Ctx(PoseStack poseStack, LevelRenderContext level) {
+                                            ^
+  symbol:   class LevelRenderContext
+  location: class Ctx
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinOverlayTexture.java:4: error: cannot find symbol
+import net.minecraft.client.renderer.texture.DynamicTexture;
+                                            ^
+  symbol:   class DynamicTexture
+  location: package net.minecraft.client.renderer.texture
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinOverlayTexture.java:20: error: cannot find symbol
+    @Shadow @Final private DynamicTexture texture;
+                           ^
+  symbol:   class DynamicTexture
+  location: class MixinOverlayTexture
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinKeyboard.java:8: error: package org.lwjgl.glfw does not exist
+import org.lwjgl.glfw.GLFW;
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:5: error: cannot find symbol
+import com.mojang.blaze3d.buffers.GpuBuffer;
+                                 ^
+  symbol:   class GpuBuffer
+  location: package com.mojang.blaze3d.buffers
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:6: error: cannot find symbol
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+                                 ^
+  symbol:   class GpuBufferSlice
+  location: package com.mojang.blaze3d.buffers
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:43: error: cannot find symbol
+    @Shadow @Final private Map<String, GpuBuffer> customUniforms;
+                                       ^
+  symbol:   class GpuBuffer
+  location: class MixinPostEffectPass
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:46: error: cannot find symbol
+    private static final Map<GpuBuffer, float[]> WRITTEN = new java.util.WeakHashMap<>();
+                             ^
+  symbol:   class GpuBuffer
+  location: class MixinPostEffectPass
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:48: error: cannot find symbol
+    private static boolean changed(GpuBuffer buffer, float... values) {
+                                   ^
+  symbol:   class GpuBuffer
+  location: class MixinPostEffectPass
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:62: error: cannot find symbol
+    private void crystal$updateColorGrade(FrameGraphBuilder builder, Map<Identifier, ResourceHandle<RenderTarget>> handles, GpuBufferSlice slice, CallbackInfo ci) {
+                                                                                                                            ^
+  symbol:   class GpuBufferSlice
+  location: class MixinPostEffectPass
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:56: error: cannot find symbol
+    @ModifyConstant(method = "<init>", constant = @Constant(intValue = GpuBuffer.USAGE_UNIFORM))
+                                                                       ^
+  symbol:   variable GpuBuffer
+  location: class MixinPostEffectPass
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:30: error: cannot find symbol
+        long window = GLFW.glfwGetCurrentContext();
+                      ^
+  symbol:   variable GLFW
+  location: class ClickCounter
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:32: error: lambda expression not expected here
+        installed = (handle, button, action, mods) -> {
+                    ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:33: error: cannot find symbol
+            if (action == GLFW.GLFW_PRESS) {
+                          ^
+  symbol:   variable GLFW
+  location: class ClickCounter
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:36: error: cannot find symbol
+                    if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) LEFT.addLast(now);
+                                  ^
+  symbol:   variable GLFW
+  location: class ClickCounter
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:37: error: cannot find symbol
+                    else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) RIGHT.addLast(now);
+                                       ^
+  symbol:   variable GLFW
+  location: class ClickCounter
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:42: error: cannot find symbol
+        previous = GLFW.glfwSetMouseButtonCallback(window, installed);
+                   ^
+  symbol:   variable GLFW
+  location: class ClickCounter
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/PostEffects.java:39: error: cannot find symbol
+        Identifier current = mc.gameRenderer.currentPostEffect();
+                                            ^
+  symbol:   method currentPostEffect()
+  location: variable gameRenderer of type GameRenderer
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/PostEffects.java:43: error: cannot find symbol
+            if (currentIsOurs) mc.gameRenderer.clearPostEffect();
+                                              ^
+  symbol:   method clearPostEffect()
+  location: variable gameRenderer of type GameRenderer
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/SmokeTest.java:294: error: constructor OptionsScreen in class OptionsScreen cannot be applied to given types;
+                mc.gui.setScreen(new net.minecraft.client.gui.screens.options.OptionsScreen(null, mc.options/*? if >=26 {*/, false/*?}*/));
+                                 ^
+  required: Screen,Options
+  found:    <null>,Options,boolean
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/SmokeTest.java:992: error: method swing in class LivingEntity cannot be applied to given types;
+            mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                     ^
+  required: InteractionHand,SwingAnimation,boolean
+  found:    InteractionHand
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/Module.java:18: error: cannot find symbol
+    private int keybind = GLFW.GLFW_KEY_UNKNOWN;
+                          ^
+  symbol:   variable GLFW
+  location: class Module
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/CrystalClient.java:88: error: incompatible types: incompatible parameter types in lambda expression
+                (drawContext, tickCounter) -> hud.render(drawContext, tickCounter.getGameTimeDeltaPartialTick(true)));
+                ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/ModuleManager.java:227: error: cannot find symbol
+        if (key == GLFW.GLFW_KEY_UNKNOWN) return;
+                   ^
+  symbol:   variable GLFW
+  location: class ModuleManager
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/config/ConfigManager.java:191: error: package org.lwjgl.glfw does not exist
+            module.setKeybind(org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN);
+                                            ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/config/ConfigManager.java:198: error: package org.lwjgl.glfw does not exist
+        module.setKeybind(org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN);
+                                        ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalHUD.java:427: error: cannot find symbol
+        if (cover != null) context.blit(RenderPipelines.GUI_TEXTURED, cover, cx, cy, 0f, 0f, cs, cs, cs, cs);
+                                        ^
+  symbol:   variable RenderPipelines
+  location: class CrystalHUD
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalHUD.java:605: error: cannot find symbol
+            context.blit(RenderPipelines.GUI_TEXTURED, icon, 0, -1, 0f, 0f, 9, 9, 9, 9);
+                         ^
+  symbol:   variable RenderPipelines
+  location: class CrystalHUD
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/hud/MediaPlayer.java:28: error: cannot find symbol
+    private int keyPlayPause = GLFW.GLFW_KEY_UNKNOWN, keyNext = GLFW.GLFW_KEY_UNKNOWN, keyPrevious = GLFW.GLFW_KEY_UNKNOWN;
+                               ^
+  symbol:   variable GLFW
+  location: class MediaPlayer
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/hud/MediaPlayer.java:28: error: cannot find symbol
+    private int keyPlayPause = GLFW.GLFW_KEY_UNKNOWN, keyNext = GLFW.GLFW_KEY_UNKNOWN, keyPrevious = GLFW.GLFW_KEY_UNKNOWN;
+                                                                ^
+  symbol:   variable GLFW
+  location: class MediaPlayer
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/hud/MediaPlayer.java:28: error: cannot find symbol
+    private int keyPlayPause = GLFW.GLFW_KEY_UNKNOWN, keyNext = GLFW.GLFW_KEY_UNKNOWN, keyPrevious = GLFW.GLFW_KEY_UNKNOWN;
+                                                                                                     ^
+  symbol:   variable GLFW
+  location: class MediaPlayer
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/hud/MediaPlayer.java:51: error: cannot find symbol
+            boolean down = free && keys[i] != GLFW.GLFW_KEY_UNKNOWN && InputConstants.isKeyDown(mc.getWindow(), keys[i]);
+                                              ^
+  symbol:   variable GLFW
+  location: class MediaPlayer
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/hud/MediaPlayer.java:51: error: method isKeyDown in class InputConstants cannot be applied to given types;
+            boolean down = free && keys[i] != GLFW.GLFW_KEY_UNKNOWN && InputConstants.isKeyDown(mc.getWindow(), keys[i]);
+                                                                                     ^
+  required: int
+  found:    Window,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrosshairEditorScreen.java:53: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrosshairEditorScreen.java:101: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrosshairEditorScreen.java:103: error: method extractRenderState in class Screen cannot be applied to given types;
+        super.extractRenderState(ctx, mouseX, mouseY, delta);
+             ^
+  required: GuiGraphicsExtractor
+  found:    GuiGraphicsExtractor,int,int,float
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrosshairEditorScreen.java:232: error: cannot find symbol
+            painting = click.button() != GLFW.GLFW_MOUSE_BUTTON_RIGHT;
+                                         ^
+  symbol:   variable GLFW
+  location: class CrosshairEditorScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrosshairEditorScreen.java:254: error: cannot find symbol
+        if (input.key() == GLFW.GLFW_KEY_ESCAPE) {
+                           ^
+  symbol:   variable GLFW
+  location: class CrosshairEditorScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:109: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:220: error: cannot find symbol
+        String keyLabel = capturing ? "..." : module.getKeybind() != GLFW.GLFW_KEY_UNKNOWN ? keyName(module.getKeybind()) : "";
+                                                                     ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:489: error: cannot find symbol
+        String value = capturing ? "Taste drücken..." : key == GLFW.GLFW_KEY_UNKNOWN ? "Keine" : keyName(key);
+                                                               ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:495: error: cannot find symbol
+        GuiRender.text(ctx, value, chip.x1 + 7, chip.y1 + 4, key == GLFW.GLFW_KEY_UNKNOWN && !capturing ? colMuted : colText);
+                                                                    ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:711: error: cannot find symbol
+        if (key == GLFW.GLFW_KEY_UNKNOWN) return "Keine";
+                   ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:712: error: cannot find symbol
+        String name = GLFW.glfwGetKeyName(key, 0);
+                      ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:715: error: package GLFW does not exist
+            case GLFW.GLFW_KEY_RIGHT_SHIFT -> "R-SHIFT";
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:716: error: package GLFW does not exist
+            case GLFW.GLFW_KEY_LEFT_SHIFT -> "L-SHIFT";
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:717: error: package GLFW does not exist
+            case GLFW.GLFW_KEY_LEFT_CONTROL -> "L-STRG";
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:718: error: package GLFW does not exist
+            case GLFW.GLFW_KEY_RIGHT_CONTROL -> "R-STRG";
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:719: error: package GLFW does not exist
+            case GLFW.GLFW_KEY_LEFT_ALT -> "L-ALT";
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:720: error: package GLFW does not exist
+            case GLFW.GLFW_KEY_RIGHT_ALT -> "R-ALT";
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:721: error: package GLFW does not exist
+            case GLFW.GLFW_KEY_SPACE -> "LEER";
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:722: error: package GLFW does not exist
+            case GLFW.GLFW_KEY_TAB -> "TAB";
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:723: error: package GLFW does not exist
+            case GLFW.GLFW_KEY_CAPS_LOCK -> "CAPS";
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:724: error: cannot find symbol
+            default -> key >= GLFW.GLFW_KEY_F1 && key <= GLFW.GLFW_KEY_F25 ? "F" + (key - GLFW.GLFW_KEY_F1 + 1) : "#" + key;
+                              ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:724: error: cannot find symbol
+            default -> key >= GLFW.GLFW_KEY_F1 && key <= GLFW.GLFW_KEY_F25 ? "F" + (key - GLFW.GLFW_KEY_F1 + 1) : "#" + key;
+                                                         ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:724: error: cannot find symbol
+            default -> key >= GLFW.GLFW_KEY_F1 && key <= GLFW.GLFW_KEY_F25 ? "F" + (key - GLFW.GLFW_KEY_F1 + 1) : "#" + key;
+                                                                                          ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:810: error: cannot find symbol
+        boolean right = click.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
+                                          ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:859: error: cannot find symbol
+            } else if (tile.module.getKeybind() != GLFW.GLFW_KEY_UNKNOWN && tile.key.contains(mx, my)) {
+                                                   ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1007: error: cannot find symbol
+            if (target != null) target.setKeybind(key == GLFW.GLFW_KEY_ESCAPE ? GLFW.GLFW_KEY_UNKNOWN : key);
+                                                         ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1007: error: cannot find symbol
+            if (target != null) target.setKeybind(key == GLFW.GLFW_KEY_ESCAPE ? GLFW.GLFW_KEY_UNKNOWN : key);
+                                                                                ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1013: error: cannot find symbol
+            capturingSetting.setValue(key == GLFW.GLFW_KEY_ESCAPE ? GLFW.GLFW_KEY_UNKNOWN : key);
+                                             ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1013: error: cannot find symbol
+            capturingSetting.setValue(key == GLFW.GLFW_KEY_ESCAPE ? GLFW.GLFW_KEY_UNKNOWN : key);
+                                                                    ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1018: error: cannot find symbol
+            if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) commitText();
+                       ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1018: error: cannot find symbol
+            if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) commitText();
+                                                     ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1019: error: cannot find symbol
+            else if (key == GLFW.GLFW_KEY_ESCAPE) { editingText = null; textBuffer = null; }
+                            ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1020: error: cannot find symbol
+            else if (key == GLFW.GLFW_KEY_BACKSPACE && textBuffer.length() > 0) textBuffer.deleteCharAt(textBuffer.length() - 1);
+                            ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1024: error: cannot find symbol
+            if (key == GLFW.GLFW_KEY_BACKSPACE && search.length() > 0) {
+                       ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1027: error: cannot find symbol
+            } else if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_ENTER) {
+                              ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1027: error: cannot find symbol
+            } else if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_ENTER) {
+                                                             ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1032: error: cannot find symbol
+        if (key == GLFW.GLFW_KEY_F && input.hasControlDownWithQuirk()) {
+                   ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1037: error: cannot find symbol
+        if (key == GLFW.GLFW_KEY_ESCAPE && openModule != null) {
+                   ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1042: error: cannot find symbol
+        if (key == GLFW.GLFW_KEY_ESCAPE) {
+                   ^
+  symbol:   variable GLFW
+  location: class CrystalClientScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/KeybindSetting.java:14: error: cannot find symbol
+        this(name, getter, setter, GLFW.GLFW_KEY_UNKNOWN);
+                                   ^
+  symbol:   variable GLFW
+  location: class KeybindSetting
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/KeybindSetting.java:22: error: cannot find symbol
+    public boolean isBound() { return getValue() != GLFW.GLFW_KEY_UNKNOWN; }
+                                                    ^
+  symbol:   variable GLFW
+  location: class KeybindSetting
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/KeybindSetting.java:29: error: cannot find symbol
+        String name = GLFW.glfwGetKeyName(getValue(), 0);
+                      ^
+  symbol:   variable GLFW
+  location: class KeybindSetting
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/EmoteWheelScreen.java:86: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/EmoteWheelScreen.java:106: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/EmoteWheelScreen.java:110: error: method isKeyDown in class InputConstants cannot be applied to given types;
+                && !InputConstants.isKeyDown(minecraft.getWindow(), holdKey)) {
+                                  ^
+  required: int
+  found:    Window,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/EmoteWheelScreen.java:116: error: method extractRenderState in class Screen cannot be applied to given types;
+        super.extractRenderState(ctx, mouseX, mouseY, delta);
+             ^
+  required: GuiGraphicsExtractor
+  found:    GuiGraphicsExtractor,int,int,float
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/EmoteWheelScreen.java:169: error: cannot find symbol
+        if (input.key() == GLFW.GLFW_KEY_ESCAPE) {
+                           ^
+  symbol:   variable GLFW
+  location: class EmoteWheelScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:148: error: cannot find symbol
+        ctx.blit(RenderPipelines.GUI_TEXTURED, GLOW, cx - radius, cy - radius, 0f, 0f, radius * 2, radius * 2, 128, 128, 128, 128,
+                 ^
+  symbol:   variable RenderPipelines
+  location: class GuiRender
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:172: error: cannot find symbol
+        ctx.blit(RenderPipelines.GUI_TEXTURED, set[r], x1, y1, 0f, 0f, r, r, q, q, full, full, color);
+                 ^
+  symbol:   variable RenderPipelines
+  location: class GuiRender
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:173: error: cannot find symbol
+        ctx.blit(RenderPipelines.GUI_TEXTURED, set[r], x2 - r, y1, (float) q, 0f, r, r, q, q, full, full, color);
+                 ^
+  symbol:   variable RenderPipelines
+  location: class GuiRender
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:174: error: cannot find symbol
+        ctx.blit(RenderPipelines.GUI_TEXTURED, set[r], x1, y2 - r, 0f, (float) q, r, r, q, q, full, full, color);
+                 ^
+  symbol:   variable RenderPipelines
+  location: class GuiRender
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:175: error: cannot find symbol
+        ctx.blit(RenderPipelines.GUI_TEXTURED, set[r], x2 - r, y2 - r, (float) q, (float) q, r, r, q, q, full, full, color);
+                 ^
+  symbol:   variable RenderPipelines
+  location: class GuiRender
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:183: error: cannot find symbol
+        ctx.blit(RenderPipelines.GUI_TEXTURED, id, x, y, 0f, 0f, size, size, n, n, n, n, color);
+                 ^
+  symbol:   variable RenderPipelines
+  location: class GuiRender
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:216: error: cannot find symbol
+        ctx.blit(RenderPipelines.GUI_TEXTURED, LOGO, cx - w / 2, y, 0f, 0f, w, h, 1040, 214, 1040, 214, fade(0xFFFFFFFF, appear));
+                 ^
+  symbol:   variable RenderPipelines
+  location: class GuiRender
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:257: error: cannot find symbol
+        else ctx.blit(RenderPipelines.GUI_TEXTURED, DISC[r], cx - r, cy - r, 0f, 0f, r * 2, r * 2,
+                      ^
+  symbol:   variable RenderPipelines
+  location: class GuiRender
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomBackground.java:30: error: cannot find symbol
+        ctx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, (width - drawW) / 2, (height - drawH) / 2,
+                 ^
+  symbol:   variable RenderPipelines
+  location: class BlossomBackground
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/MenuScreen.java:112: error: cannot find symbol
+        if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+                              ^
+  symbol:   variable GLFW
+  location: class MenuScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/MenuScreen.java:115: error: no suitable method found for forUI(Holder<SoundEvent>,float)
+                minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                                                                                                          ^
+    method SimpleSoundInstance.forUI(Holder<SoundEvent>) is not applicable
+      (actual and formal argument lists differ in length)
+    method SimpleSoundInstance.forUI(Holder<SoundEvent>,float,float) is not applicable
+      (actual and formal argument lists differ in length)
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalTitleScreen.java:56: error: constructor OptionsScreen in class OptionsScreen cannot be applied to given types;
+        minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options/*? if >=26 {*/, false/*?}*/));
+                                ^
+  required: Screen,Options
+  found:    CrystalTitleScreen,Options,boolean
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalTitleScreen.java:65: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalTitleScreen.java:70: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalTitleScreen.java:72: error: method extractRenderState in class Screen cannot be applied to given types;
+        super.extractRenderState(context, mouseX, mouseY, delta);
+             ^
+  required: GuiGraphicsExtractor
+  found:    GuiGraphicsExtractor,int,int,float
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalTitleScreen.java:107: error: package GLFW does not exist
+            case GLFW.GLFW_KEY_S -> { openWorlds(); return true; }
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalTitleScreen.java:108: error: package GLFW does not exist
+            case GLFW.GLFW_KEY_M -> { openServers(); return true; }
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalTitleScreen.java:109: error: package GLFW does not exist
+            case GLFW.GLFW_KEY_O -> { openOptions(); return true; }
+                     ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:370: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:536: error: cannot find symbol
+        scrollTarget = Mth.clamp(scrollTarget, 0, maxScroll);
+                          ^
+  symbol:   method clamp(float,int,float)
+  location: class Mth
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:537: error: cannot find symbol
+        scroll = Mth.clamp(scroll, 0, maxScroll);
+                    ^
+  symbol:   method clamp(float,int,float)
+  location: class Mth
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:620: error: cannot find symbol
+        ctx.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0f, 0f, w, h, texW, texH, texW, texH);
+                 ^
+  symbol:   variable RenderPipelines
+  location: class CosmeticsScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:662: error: cannot find symbol
+            if (click.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+                                  ^
+  symbol:   variable GLFW
+  location: class CosmeticsScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:691: error: cannot find symbol
+                if (click.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT && e.variants().size() > 1) {
+                                      ^
+  symbol:   variable GLFW
+  location: class CosmeticsScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:717: error: cannot find symbol
+            pitch = Mth.clamp(pitch + (float) dy * 0.8f, -35f, 35f);
+                       ^
+  symbol:   method clamp(float,float,float)
+  location: class Mth
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:752: error: cannot find symbol
+            if (key == GLFW.GLFW_KEY_BACKSPACE && search.length() > 0) {
+                       ^
+  symbol:   variable GLFW
+  location: class CosmeticsScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:755: error: cannot find symbol
+            } else if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_ENTER) searchFocused = false;
+                              ^
+  symbol:   variable GLFW
+  location: class CosmeticsScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:755: error: cannot find symbol
+            } else if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_ENTER) searchFocused = false;
+                                                             ^
+  symbol:   variable GLFW
+  location: class CosmeticsScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:758: error: cannot find symbol
+        if (key == GLFW.GLFW_KEY_ESCAPE) { onClose(); return true; }
+                   ^
+  symbol:   variable GLFW
+  location: class CosmeticsScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:759: error: cannot find symbol
+        if (key == GLFW.GLFW_KEY_LEFT) { showTab(tab - 1); return true; }
+                   ^
+  symbol:   variable GLFW
+  location: class CosmeticsScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:760: error: cannot find symbol
+        if (key == GLFW.GLFW_KEY_RIGHT) { showTab(tab + 1); return true; }
+                   ^
+  symbol:   variable GLFW
+  location: class CosmeticsScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/HudEditorScreen.java:57: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/HudEditorScreen.java:77: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/HudEditorScreen.java:79: error: method extractRenderState in class Screen cannot be applied to given types;
+        super.extractRenderState(ctx, mouseX, mouseY, delta);
+             ^
+  required: GuiGraphicsExtractor
+  found:    GuiGraphicsExtractor,int,int,float
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/HudEditorScreen.java:241: error: cannot find symbol
+        boolean right = click.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
+                                          ^
+  symbol:   variable GLFW
+  location: class HudEditorScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/HudEditorScreen.java:331: error: cannot find symbol
+        if (key == dev.crystal.client.module.misc.CrystalMenu.key() || key == GLFW.GLFW_KEY_ESCAPE) {
+                                                                              ^
+  symbol:   variable GLFW
+  location: class HudEditorScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomPauseScreen.java:33: error: constructor OptionsScreen in class OptionsScreen cannot be applied to given types;
+                () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options/*? if >=26 {*/, false/*?}*/)));
+                                              ^
+  required: Screen,Options
+  found:    BlossomPauseScreen,Options,boolean
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomPauseScreen.java:37: error: cannot find symbol
+                () -> minecraft.gui.setScreen(new net.minecraft.client.gui.screens.ShareToLanScreen(this)));
+                                                                                  ^
+  symbol:   class ShareToLanScreen
+  location: package net.minecraft.client.gui.screens
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomPauseScreen.java:83: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomPauseScreen.java:85: error: method extractRenderState in class Screen cannot be applied to given types;
+        super.extractRenderState(context, mouseX, mouseY, delta);
+             ^
+  required: GuiGraphicsExtractor
+  found:    GuiGraphicsExtractor,int,int,float
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomPauseScreen.java:121: error: cannot find symbol
+        if (input.key() == GLFW.GLFW_KEY_ESCAPE) {
+                           ^
+  symbol:   variable GLFW
+  location: class BlossomPauseScreen
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/build/SmoothLook.java:28: error: cannot find symbol
+        targetPitch = Mth.clamp(pitch, -90f, 90f);
+                         ^
+  symbol:   method clamp(float,float,float)
+  location: class Mth
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/build/PlacementPlanner.java:311: error: cannot find symbol
+                || block instanceof DiodeBlock || block instanceof RedStoneWireBlock || block instanceof NoteBlock
+                                                                   ^
+  symbol:   class RedStoneWireBlock
+  location: class PlacementPlanner
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/compat/TextureCompat.java:18: error: cannot find symbol
+        return new DynamicTexture(label, image);
+                   ^
+  symbol:   class DynamicTexture
+  location: class TextureCompat
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/compat/KeyEvent.java:11: error: cannot find symbol
+    public boolean hasControlDown() { return (modifiers & GLFW.GLFW_MOD_CONTROL) != 0; }
+                                                          ^
+  symbol:   variable GLFW
+  location: class KeyEvent
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/compat/KeyEvent.java:12: error: cannot find symbol
+    public boolean hasShiftDown() { return (modifiers & GLFW.GLFW_MOD_SHIFT) != 0; }
+                                                        ^
+  symbol:   variable GLFW
+  location: class KeyEvent
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/CosmeticsMenu.java:23: error: cannot find symbol
+    private int hotkey = GLFW.GLFW_KEY_J;
+                         ^
+  symbol:   variable GLFW
+  location: class CosmeticsMenu
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/CosmeticsMenu.java:45: error: cannot find symbol
+        boolean pressed = hotkey != GLFW.GLFW_KEY_UNKNOWN && isEnabled() && mc.player != null && dev.crystal.client.util.Screens.current(mc) == null
+                                    ^
+  symbol:   variable GLFW
+  location: class CosmeticsMenu
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/CosmeticsMenu.java:46: error: method isKeyDown in class InputConstants cannot be applied to given types;
+                && InputConstants.isKeyDown(mc.getWindow(), hotkey);
+                                 ^
+  required: int
+  found:    Window,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/InventoryCleanup.java:41: error: cannot find symbol
+    private int sortKey = GLFW.GLFW_KEY_UNKNOWN;
+                          ^
+  symbol:   variable GLFW
+  location: class InventoryCleanup
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/InventoryCleanup.java:62: error: cannot find symbol
+        if (sortKey == GLFW.GLFW_KEY_UNKNOWN || mc.player == null || dev.crystal.client.util.Screens.current(mc) != null) {
+                       ^
+  symbol:   variable GLFW
+  location: class InventoryCleanup
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/InventoryCleanup.java:67: error: method isKeyDown in class InputConstants cannot be applied to given types;
+        boolean pressed = InputConstants.isKeyDown(mc.getWindow(), sortKey);
+                                        ^
+  required: int
+  found:    Window,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/AutoBuilder.java:991: error: method swing in class LivingEntity cannot be applied to given types;
+        mc.player.swing(InteractionHand.MAIN_HAND);
+                 ^
+  required: InteractionHand,SwingAnimation,boolean
+  found:    InteractionHand
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/AutoBuilder.java:1060: error: method swing in class LivingEntity cannot be applied to given types;
+            mc.player.swing(InteractionHand.MAIN_HAND);
+                     ^
+  required: InteractionHand,SwingAnimation,boolean
+  found:    InteractionHand
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/Emotes.java:25: error: cannot find symbol
+    private int hotkey = GLFW.GLFW_KEY_B;
+                         ^
+  symbol:   variable GLFW
+  location: class Emotes
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/Emotes.java:50: error: cannot find symbol
+        boolean pressed = hotkey != GLFW.GLFW_KEY_UNKNOWN && isEnabled() && mc.player != null && dev.crystal.client.util.Screens.current(mc) == null
+                                    ^
+  symbol:   variable GLFW
+  location: class Emotes
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/Emotes.java:51: error: method isKeyDown in class InputConstants cannot be applied to given types;
+                && InputConstants.isKeyDown(mc.getWindow(), hotkey);
+                                 ^
+  required: int
+  found:    Window,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/ChatMod.java:122: error: incompatible types: SoundEvent cannot be converted to Holder<SoundEvent>
+                if (highlightSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1.6f, 0.4f));
+                                                                                                                          ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/AutoTextHotkey.java:19: error: cannot find symbol
+    private int hotkey = GLFW.GLFW_KEY_UNKNOWN;
+                         ^
+  symbol:   variable GLFW
+  location: class AutoTextHotkey
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/AutoTextHotkey.java:41: error: cannot find symbol
+        if (hotkey == GLFW.GLFW_KEY_UNKNOWN || message.isBlank() || mc.player == null
+                      ^
+  symbol:   variable GLFW
+  location: class AutoTextHotkey
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/AutoTextHotkey.java:47: error: method isKeyDown in class InputConstants cannot be applied to given types;
+        boolean pressed = InputConstants.isKeyDown(mc.getWindow(), hotkey);
+                                        ^
+  required: int
+  found:    Window,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/CrystalMenu.java:45: error: cannot find symbol
+    private static int menuKey = GLFW.GLFW_KEY_RIGHT_SHIFT;
+                                 ^
+  symbol:   variable GLFW
+  location: class CrystalMenu
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/CrystalMenu.java:56: error: cannot find symbol
+        return menuKey == GLFW.GLFW_KEY_UNKNOWN || menuKey == GLFW.GLFW_KEY_ESCAPE ? GLFW.GLFW_KEY_RIGHT_SHIFT : menuKey;
+                          ^
+  symbol:   variable GLFW
+  location: class CrystalMenu
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/CrystalMenu.java:56: error: cannot find symbol
+        return menuKey == GLFW.GLFW_KEY_UNKNOWN || menuKey == GLFW.GLFW_KEY_ESCAPE ? GLFW.GLFW_KEY_RIGHT_SHIFT : menuKey;
+                                                              ^
+  symbol:   variable GLFW
+  location: class CrystalMenu
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/CrystalMenu.java:56: error: cannot find symbol
+        return menuKey == GLFW.GLFW_KEY_UNKNOWN || menuKey == GLFW.GLFW_KEY_ESCAPE ? GLFW.GLFW_KEY_RIGHT_SHIFT : menuKey;
+                                                                                     ^
+  symbol:   variable GLFW
+  location: class CrystalMenu
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/CrystalMenu.java:100: error: cannot find symbol
+                new KeybindSetting("Menu key", () -> menuKey, v -> menuKey = v, GLFW.GLFW_KEY_RIGHT_SHIFT),
+                                                                                ^
+  symbol:   variable GLFW
+  location: class CrystalMenu
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/Waypoints.java:25: error: cannot find symbol
+    private int addKey = GLFW.GLFW_KEY_UNKNOWN;
+                         ^
+  symbol:   variable GLFW
+  location: class Waypoints
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/Waypoints.java:62: error: cannot find symbol
+        if (addKey == GLFW.GLFW_KEY_UNKNOWN || mc.player == null || dev.crystal.client.util.Screens.current(mc) != null) {
+                      ^
+  symbol:   variable GLFW
+  location: class Waypoints
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/Waypoints.java:67: error: method isKeyDown in class InputConstants cannot be applied to given types;
+        boolean pressed = InputConstants.isKeyDown(mc.getWindow(), addKey);
+                                        ^
+  required: int
+  found:    Window,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/Profiles.java:40: error: cannot find symbol
+    private int cycleKey = GLFW.GLFW_KEY_UNKNOWN;
+                           ^
+  symbol:   variable GLFW
+  location: class Profiles
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/Profiles.java:151: error: cannot find symbol
+        if (cycleKey == GLFW.GLFW_KEY_UNKNOWN || dev.crystal.client.util.Screens.current(mc) != null) {
+                        ^
+  symbol:   variable GLFW
+  location: class Profiles
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/Profiles.java:155: error: method isKeyDown in class InputConstants cannot be applied to given types;
+        boolean pressed = InputConstants.isKeyDown(mc.getWindow(), cycleKey);
+                                        ^
+  required: int
+  found:    Window,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/PackOrganizer.java:90: error: method isKeyDown in class InputConstants cannot be applied to given types;
+            boolean down = slotKeys[i] > 0 && InputConstants.isKeyDown(mc.getWindow(), slotKeys[i]);
+                                                            ^
+  required: int
+  found:    Window,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/ScrollableTooltips.java:26: error: cannot find symbol
+    private int holdKey = GLFW.GLFW_KEY_UNKNOWN;
+                          ^
+  symbol:   variable GLFW
+  location: class ScrollableTooltips
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/CapeFlutter.java:55: error: cannot find symbol
+        float movement = Mth.clamp(state.walkAnimationSpeed, 0f, 1f);
+                            ^
+  symbol:   method clamp(float,float,float)
+  location: class Mth
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/GlintColorizer.java:45: error: cannot find symbol
+    private final AbstractTexture[] ours = new AbstractTexture[GLINTS.length];
+                                               ^
+  symbol:   class AbstractTexture
+  location: class GlintColorizer
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/GlintColorizer.java:60: error: cannot find symbol
+            AbstractTexture current = textures.getTexture(GLINTS[i]);
+            ^
+  symbol:   class AbstractTexture
+  location: class GlintColorizer
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/GlintColorizer.java:76: error: cannot find symbol
+            DynamicTexture texture = TextureCompat.create(() -> "Blossom glint", tinted);
+            ^
+  symbol:   class DynamicTexture
+  location: class GlintColorizer
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/BetterSounds.java:44: error: incompatible types: SoundEvent cannot be converted to Holder<SoundEvent>
+                .play(SimpleSoundInstance.forUI(event, pitch, volume / 100f));
+                                                ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Snaplook.java:20: error: cannot find symbol
+    private int key = GLFW.GLFW_KEY_UNKNOWN;
+                      ^
+  symbol:   variable GLFW
+  location: class Snaplook
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Snaplook.java:43: error: cannot find symbol
+        active = key != GLFW.GLFW_KEY_UNKNOWN && mc.player != null && dev.crystal.client.util.Screens.current(mc) == null
+                        ^
+  symbol:   variable GLFW
+  location: class Snaplook
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Snaplook.java:44: error: method isKeyDown in class InputConstants cannot be applied to given types;
+                && InputConstants.isKeyDown(mc.getWindow(), key);
+                                 ^
+  required: int
+  found:    Window,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Freelook.java:38: error: cannot find symbol
+    private int key = GLFW.GLFW_KEY_LEFT_ALT;
+                      ^
+  symbol:   variable GLFW
+  location: class Freelook
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Freelook.java:70: error: cannot find symbol
+        if (key == GLFW.GLFW_KEY_UNKNOWN || mc.player == null || mc.options == null) {
+                   ^
+  symbol:   variable GLFW
+  location: class Freelook
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Freelook.java:83: error: method isKeyDown in class InputConstants cannot be applied to given types;
+        boolean down = InputConstants.isKeyDown(mc.getWindow(), key);
+                                     ^
+  required: int
+  found:    Window,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Freelook.java:123: error: cannot find symbol
+        cameraPitch = Mth.clamp(cameraPitch + (float) deltaY * scale, -90f, 90f);
+                         ^
+  symbol:   method clamp(float,float,float)
+  location: class Mth
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Freelook.java:132: error: cannot find symbol
+                new KeybindSetting("Freelook Key", () -> key, v -> key = v, GLFW.GLFW_KEY_LEFT_ALT),
+                                                                            ^
+  symbol:   variable GLFW
+  location: class Freelook
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/Skins3DFeatureRenderer.java:117: error: cannot find symbol
+            if (mc.getTextureManager().getTexture(texture) instanceof net.minecraft.client.renderer.texture.DynamicTexture dynamic) {
+                                                                                                           ^
+  symbol:   class DynamicTexture
+  location: package net.minecraft.client.renderer.texture
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:76: error: cannot find symbol
+        float move = Mth.clamp(state.walkAnimationSpeed, 0f, 1f);
+                        ^
+  symbol:   method clamp(float,float,float)
+  location: class Mth
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:148: error: no suitable method found for mulPose(Quaternionf)
+        matrices.mulPose(Axis.YP.rotation(Mth.sin(age * 0.03f) * 0.35f));
+                ^
+    method PoseStack.mulPose(Matrix4fc) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+    method PoseStack.mulPose(Transformation) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Transformation)
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:163: error: cannot find symbol
+        float move = Mth.clamp(state.walkAnimationSpeed, 0f, 1f);
+                        ^
+  symbol:   method clamp(float,float,float)
+  location: class Mth
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:179: error: cannot find symbol
+        float move = Mth.clamp(state.walkAnimationSpeed, 0f, 1f);
+                        ^
+  symbol:   method clamp(float,float,float)
+  location: class Mth
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:186: error: no suitable method found for mulPose(Quaternionf)
+            matrices.mulPose(Axis.YP.rotation(-side * (rest + flap)));
+                    ^
+    method PoseStack.mulPose(Matrix4fc) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+    method PoseStack.mulPose(Transformation) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Transformation)
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticModelRenderer.java:41: error: no suitable method found for mulPose(Quaternionf)
+        matrices.mulPose(Axis.XP.rotation((float) Math.PI));
+                ^
+    method PoseStack.mulPose(Matrix4fc) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+    method PoseStack.mulPose(Transformation) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Transformation)
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticModelRenderer.java:68: error: no suitable method found for mulPose(Quaternionf)
+        if (rz != 0f) matrices.mulPose(Axis.ZP.rotation(rz));
+                              ^
+    method PoseStack.mulPose(Matrix4fc) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+    method PoseStack.mulPose(Transformation) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Transformation)
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticModelRenderer.java:69: error: no suitable method found for mulPose(Quaternionf)
+        if (ry != 0f) matrices.mulPose(Axis.YP.rotation(ry));
+                              ^
+    method PoseStack.mulPose(Matrix4fc) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+    method PoseStack.mulPose(Transformation) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Transformation)
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticModelRenderer.java:70: error: no suitable method found for mulPose(Quaternionf)
+        if (rx != 0f) matrices.mulPose(Axis.XP.rotation(rx));
+                              ^
+    method PoseStack.mulPose(Matrix4fc) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+    method PoseStack.mulPose(Transformation) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Transformation)
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/WorldRenderHandler.java:276: error: no suitable method found for mulPose(Quaternionf)
+            matrices.mulPose(cameraOrientation);
+                    ^
+    method PoseStack.mulPose(Matrix4fc) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+    method PoseStack.mulPose(Transformation) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Transformation)
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinButtonSkin.java:39: error: cannot find symbol
+                button.getMessage(), button.isHoveredOrFocused(), button.active, 1f);
+                                           ^
+  symbol:   method isHoveredOrFocused()
+  location: variable button of type AbstractButton
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinSkyColor.java:25: error: incompatible types: Vector3fc cannot be converted to int
+        state.skyColor = module.apply(state.skyColor);
+                                           ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinSkyColor.java:26: error: incompatible types: Vector4fc cannot be converted to int
+        state.sunriseAndSunsetColor = module.applySunset(state.sunriseAndSunsetColor);
+                                                              ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinMouseScroll.java:39: error: package org.lwjgl.glfw does not exist
+        if (module == null || module.getHoldKey() == org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN) return;
+                                                                   ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinMouseScroll.java:40: error: method isKeyDown in class InputConstants cannot be applied to given types;
+        if (!InputConstants.isKeyDown(minecraft.getWindow(), module.getHoldKey())) return;
+                           ^
+  required: int
+  found:    Window,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinKeyboard.java:27: error: cannot find symbol
+        if (action != GLFW.GLFW_PRESS) return;
+                      ^
+  symbol:   variable GLFW
+  location: class MixinKeyboard
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinScrollableWidget.java:40: error: visible has protected access in AbstractWidget
+        if (module == null || !scrollable() || !((AbstractScrollArea) (Object) this).visible) return;
+                                                                                    ^
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinScrollableWidget.java:45: error: cannot find symbol
+        crystal$target = Mth.clamp(crystal$target - vertical * scrollRate() * module.getDistance(), 0, maxScrollAmount());
+                            ^
+  symbol:   method clamp(double,int,int)
+  location: class Mth
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:58: error: cannot find symbol
+        return usage | GpuBuffer.USAGE_COPY_DST;
+                       ^
+  symbol:   variable GpuBuffer
+  location: class MixinPostEffectPass
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:64: error: cannot find symbol
+        GpuBuffer blurBuffer = customUniforms.get(BLUR_BLOCK);
+        ^
+  symbol:   class GpuBuffer
+  location: class MixinPostEffectPass
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:75: error: cannot find symbol
+        GpuBuffer buffer = customUniforms.get(BLOCK);
+        ^
+  symbol:   class GpuBuffer
+  location: class MixinPostEffectPass
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinCapeFeatureRenderer.java:84: error: no suitable method found for mulPose(Quaternionf)
+        matrices.mulPose(new Quaternionf().rotateY((float) Math.PI));
+                ^
+    method PoseStack.mulPose(Matrix4fc) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+    method PoseStack.mulPose(Transformation) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Transformation)
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinCapeFeatureRenderer.java:85: error: no suitable method found for mulPose(Quaternionf)
+        matrices.mulPose(new Quaternionf()
+                ^
+    method PoseStack.mulPose(Matrix4fc) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+    method PoseStack.mulPose(Transformation) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Transformation)
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinCapeFeatureRenderer.java:98: error: cannot find symbol
+        float motion = Mth.clamp(state.walkAnimationSpeed + Math.max(0f, state.capeLean) / 40f, 0f, 1.5f);
+                          ^
+  symbol:   method clamp(float,float,float)
+  location: class Mth
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinItemEntityRenderer.java:81: error: no suitable method found for mulPose(Quaternionf)
+            matrices.mulPose(Axis.YP.rotation(state.bobOffset));
+                    ^
+    method PoseStack.mulPose(Matrix4fc) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+    method PoseStack.mulPose(Transformation) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Transformation)
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinItemEntityRenderer.java:82: error: no suitable method found for mulPose(Quaternionf)
+            matrices.mulPose(Axis.XP.rotationDegrees(90f));
+                    ^
+    method PoseStack.mulPose(Matrix4fc) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+    method PoseStack.mulPose(Transformation) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Transformation)
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinItemEntityRenderer.java:86: error: no suitable method found for mulPose(Quaternionf)
+            matrices.mulPose(cameraRotation);
+                    ^
+    method PoseStack.mulPose(Matrix4fc) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+    method PoseStack.mulPose(Transformation) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Transformation)
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinItemEntityRenderer.java:87: error: no suitable method found for mulPose(Quaternionf)
+            matrices.mulPose(Axis.YP.rotationDegrees(180f));
+                    ^
+    method PoseStack.mulPose(Matrix4fc) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+    method PoseStack.mulPose(Transformation) is not applicable
+      (argument mismatch; Quaternionf cannot be converted to Transformation)
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinItemEntityRenderer.java:90: error: no suitable method found for mulPose(Quaternionfc)
+        matrices.mulPose(spin);
+                ^
+    method PoseStack.mulPose(Matrix4fc) is not applicable
+      (argument mismatch; Quaternionfc cannot be converted to Matrix4fc)
+    method PoseStack.mulPose(Transformation) is not applicable
+      (argument mismatch; Quaternionfc cannot be converted to Transformation)
+/home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinSliderSkin.java:25: error: cannot find symbol
+                slider.isHoveredOrFocused(), slider.active);
+                      ^
+  symbol:   method isHoveredOrFocused()
+  location: variable slider of type AbstractSliderButton
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+244 errors
+
+> Task :26.4.1:compileJava FAILED
+
+[Incubating] Problems report is available at: file:///home/runner/work/Crystal/Crystal/client/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':26.4.1:compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/SkinFetcher.java:17: error: cannot find symbol
+  import net.minecraft.client.renderer.texture.DynamicTexture;
+                                              ^
+    symbol:   class DynamicTexture
+    location: package net.minecraft.client.renderer.texture
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:3: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:4: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFWMouseButtonCallback;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:5: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFWMouseButtonCallbackI;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:22: error: cannot find symbol
+      private static GLFWMouseButtonCallbackI installed;
+                     ^
+    symbol:   class GLFWMouseButtonCallbackI
+    location: class ClickCounter
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:23: error: cannot find symbol
+      private static GLFWMouseButtonCallback previous;
+                     ^
+    symbol:   class GLFWMouseButtonCallback
+    location: class ClickCounter
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/Module.java:5: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/CosmeticCapeLoader.java:13: error: cannot find symbol
+  import net.minecraft.client.renderer.texture.DynamicTexture;
+                                              ^
+    symbol:   class DynamicTexture
+    location: package net.minecraft.client.renderer.texture
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/CosmeticCapeLoader.java:53: error: cannot find symbol
+      private static DynamicTexture animated = null;
+                     ^
+    symbol:   class DynamicTexture
+    location: class CosmeticCapeLoader
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/ModuleManager.java:9: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalHUD.java:13: error: cannot find symbol
+  import net.minecraft.client.renderer.RenderPipelines;
+                                      ^
+    symbol:   class RenderPipelines
+    location: package net.minecraft.client.renderer
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/hud/MediaPlayer.java:8: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrosshairEditorScreen.java:5: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:23: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/KeybindSetting.java:5: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/EmoteWheelScreen.java:15: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:7: error: cannot find symbol
+  import net.minecraft.client.renderer.RenderPipelines;
+                                      ^
+    symbol:   class RenderPipelines
+    location: package net.minecraft.client.renderer
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomBackground.java:4: error: cannot find symbol
+  import net.minecraft.client.renderer.RenderPipelines;
+                                      ^
+    symbol:   class RenderPipelines
+    location: package net.minecraft.client.renderer
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalTitleScreen.java:5: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/MenuScreen.java:4: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:18: error: cannot find symbol
+  import net.minecraft.client.renderer.RenderPipelines;
+                                      ^
+    symbol:   class RenderPipelines
+    location: package net.minecraft.client.renderer
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:24: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/HudEditorScreen.java:6: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomPauseScreen.java:3: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/build/PlacementPlanner.java:18: error: cannot find symbol
+  import net.minecraft.world.level.block.RedStoneWireBlock;
+                                        ^
+    symbol:   class RedStoneWireBlock
+    location: package net.minecraft.world.level.block
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/compat/TextureCompat.java:4: error: cannot find symbol
+  import net.minecraft.client.renderer.texture.DynamicTexture;
+                                              ^
+    symbol:   class DynamicTexture
+    location: package net.minecraft.client.renderer.texture
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/compat/TextureCompat.java:16: error: cannot find symbol
+      public static DynamicTexture create(Supplier<String> label, NativeImage image) {
+                    ^
+    symbol:   class DynamicTexture
+    location: class TextureCompat
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/compat/KeyEvent.java:3: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/hud/ServerAddressDisplay.java:10: error: cannot find symbol
+  import net.minecraft.client.renderer.texture.DynamicTexture;
+                                              ^
+    symbol:   class DynamicTexture
+    location: package net.minecraft.client.renderer.texture
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/CosmeticsMenu.java:12: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/InventoryCleanup.java:10: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/Emotes.java:14: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/AutoTextHotkey.java:11: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/CrystalMenu.java:8: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/Waypoints.java:11: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/Profiles.java:16: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/HitColor.java:12: error: cannot find symbol
+  import net.minecraft.client.renderer.texture.DynamicTexture;
+                                              ^
+    symbol:   class DynamicTexture
+    location: package net.minecraft.client.renderer.texture
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/HitColor.java:24: error: cannot find symbol
+      private static DynamicTexture overlay;
+                     ^
+    symbol:   class DynamicTexture
+    location: class HitColor
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/HitColor.java:36: error: cannot find symbol
+      public static void attach(DynamicTexture texture) {
+                                ^
+    symbol:   class DynamicTexture
+    location: class HitColor
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/ScrollableTooltips.java:9: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/GlintColorizer.java:18: error: cannot find symbol
+  import net.minecraft.client.renderer.texture.AbstractTexture;
+                                              ^
+    symbol:   class AbstractTexture
+    location: package net.minecraft.client.renderer.texture
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/GlintColorizer.java:19: error: cannot find symbol
+  import net.minecraft.client.renderer.texture.DynamicTexture;
+                                              ^
+    symbol:   class DynamicTexture
+    location: package net.minecraft.client.renderer.texture
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/GlintColorizer.java:45: error: cannot find symbol
+      private final AbstractTexture[] ours = new AbstractTexture[GLINTS.length];
+                    ^
+    symbol:   class AbstractTexture
+    location: class GlintColorizer
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Snaplook.java:11: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Freelook.java:13: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/WorldRenderHandler.java:24: error: cannot find symbol
+  import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+                                                          ^
+    symbol:   class LevelRenderContext
+    location: package net.fabricmc.fabric.api.client.rendering.v1.level
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/WorldRenderHandler.java:69: error: cannot find symbol
+      private record Ctx(PoseStack poseStack, LevelRenderContext level) {
+                                              ^
+    symbol:   class LevelRenderContext
+    location: class Ctx
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinOverlayTexture.java:4: error: cannot find symbol
+  import net.minecraft.client.renderer.texture.DynamicTexture;
+                                              ^
+    symbol:   class DynamicTexture
+    location: package net.minecraft.client.renderer.texture
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinOverlayTexture.java:20: error: cannot find symbol
+      @Shadow @Final private DynamicTexture texture;
+                             ^
+    symbol:   class DynamicTexture
+    location: class MixinOverlayTexture
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinKeyboard.java:8: error: package org.lwjgl.glfw does not exist
+  import org.lwjgl.glfw.GLFW;
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:5: error: cannot find symbol
+  import com.mojang.blaze3d.buffers.GpuBuffer;
+                                   ^
+    symbol:   class GpuBuffer
+    location: package com.mojang.blaze3d.buffers
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:6: error: cannot find symbol
+  import com.mojang.blaze3d.buffers.GpuBufferSlice;
+                                   ^
+    symbol:   class GpuBufferSlice
+    location: package com.mojang.blaze3d.buffers
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:43: error: cannot find symbol
+      @Shadow @Final private Map<String, GpuBuffer> customUniforms;
+                                         ^
+    symbol:   class GpuBuffer
+    location: class MixinPostEffectPass
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:46: error: cannot find symbol
+      private static final Map<GpuBuffer, float[]> WRITTEN = new java.util.WeakHashMap<>();
+                               ^
+    symbol:   class GpuBuffer
+    location: class MixinPostEffectPass
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:48: error: cannot find symbol
+      private static boolean changed(GpuBuffer buffer, float... values) {
+                                     ^
+    symbol:   class GpuBuffer
+    location: class MixinPostEffectPass
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:62: error: cannot find symbol
+      private void crystal$updateColorGrade(FrameGraphBuilder builder, Map<Identifier, ResourceHandle<RenderTarget>> handles, GpuBufferSlice slice, CallbackInfo ci) {
+                                                                                                                              ^
+    symbol:   class GpuBufferSlice
+    location: class MixinPostEffectPass
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:56: error: cannot find symbol
+      @ModifyConstant(method = "<init>", constant = @Constant(intValue = GpuBuffer.USAGE_UNIFORM))
+                                                                         ^
+    symbol:   variable GpuBuffer
+    location: class MixinPostEffectPass
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:30: error: cannot find symbol
+          long window = GLFW.glfwGetCurrentContext();
+                        ^
+    symbol:   variable GLFW
+    location: class ClickCounter
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:32: error: lambda expression not expected here
+          installed = (handle, button, action, mods) -> {
+                      ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:33: error: cannot find symbol
+              if (action == GLFW.GLFW_PRESS) {
+                            ^
+    symbol:   variable GLFW
+    location: class ClickCounter
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:36: error: cannot find symbol
+                      if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) LEFT.addLast(now);
+                                    ^
+    symbol:   variable GLFW
+    location: class ClickCounter
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:37: error: cannot find symbol
+                      else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) RIGHT.addLast(now);
+                                         ^
+    symbol:   variable GLFW
+    location: class ClickCounter
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/ClickCounter.java:42: error: cannot find symbol
+          previous = GLFW.glfwSetMouseButtonCallback(window, installed);
+                     ^
+    symbol:   variable GLFW
+    location: class ClickCounter
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/PostEffects.java:39: error: cannot find symbol
+          Identifier current = mc.gameRenderer.currentPostEffect();
+                                              ^
+    symbol:   method currentPostEffect()
+    location: variable gameRenderer of type GameRenderer
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/PostEffects.java:43: error: cannot find symbol
+              if (currentIsOurs) mc.gameRenderer.clearPostEffect();
+                                                ^
+    symbol:   method clearPostEffect()
+    location: variable gameRenderer of type GameRenderer
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/SmokeTest.java:294: error: constructor OptionsScreen in class OptionsScreen cannot be applied to given types;
+                  mc.gui.setScreen(new net.minecraft.client.gui.screens.options.OptionsScreen(null, mc.options/*? if >=26 {*/, false/*?}*/));
+                                   ^
+    required: Screen,Options
+    found:    <null>,Options,boolean
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/util/SmokeTest.java:992: error: method swing in class LivingEntity cannot be applied to given types;
+              mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                       ^
+    required: InteractionHand,SwingAnimation,boolean
+    found:    InteractionHand
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/Module.java:18: error: cannot find symbol
+      private int keybind = GLFW.GLFW_KEY_UNKNOWN;
+                            ^
+    symbol:   variable GLFW
+    location: class Module
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/CrystalClient.java:88: error: incompatible types: incompatible parameter types in lambda expression
+                  (drawContext, tickCounter) -> hud.render(drawContext, tickCounter.getGameTimeDeltaPartialTick(true)));
+                  ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/ModuleManager.java:227: error: cannot find symbol
+          if (key == GLFW.GLFW_KEY_UNKNOWN) return;
+                     ^
+    symbol:   variable GLFW
+    location: class ModuleManager
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/config/ConfigManager.java:191: error: package org.lwjgl.glfw does not exist
+              module.setKeybind(org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN);
+                                              ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/config/ConfigManager.java:198: error: package org.lwjgl.glfw does not exist
+          module.setKeybind(org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN);
+                                          ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalHUD.java:427: error: cannot find symbol
+          if (cover != null) context.blit(RenderPipelines.GUI_TEXTURED, cover, cx, cy, 0f, 0f, cs, cs, cs, cs);
+                                          ^
+    symbol:   variable RenderPipelines
+    location: class CrystalHUD
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalHUD.java:605: error: cannot find symbol
+              context.blit(RenderPipelines.GUI_TEXTURED, icon, 0, -1, 0f, 0f, 9, 9, 9, 9);
+                           ^
+    symbol:   variable RenderPipelines
+    location: class CrystalHUD
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/hud/MediaPlayer.java:28: error: cannot find symbol
+      private int keyPlayPause = GLFW.GLFW_KEY_UNKNOWN, keyNext = GLFW.GLFW_KEY_UNKNOWN, keyPrevious = GLFW.GLFW_KEY_UNKNOWN;
+                                 ^
+    symbol:   variable GLFW
+    location: class MediaPlayer
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/hud/MediaPlayer.java:28: error: cannot find symbol
+      private int keyPlayPause = GLFW.GLFW_KEY_UNKNOWN, keyNext = GLFW.GLFW_KEY_UNKNOWN, keyPrevious = GLFW.GLFW_KEY_UNKNOWN;
+                                                                  ^
+    symbol:   variable GLFW
+    location: class MediaPlayer
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/hud/MediaPlayer.java:28: error: cannot find symbol
+      private int keyPlayPause = GLFW.GLFW_KEY_UNKNOWN, keyNext = GLFW.GLFW_KEY_UNKNOWN, keyPrevious = GLFW.GLFW_KEY_UNKNOWN;
+                                                                                                       ^
+    symbol:   variable GLFW
+    location: class MediaPlayer
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/hud/MediaPlayer.java:51: error: cannot find symbol
+              boolean down = free && keys[i] != GLFW.GLFW_KEY_UNKNOWN && InputConstants.isKeyDown(mc.getWindow(), keys[i]);
+                                                ^
+    symbol:   variable GLFW
+    location: class MediaPlayer
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/hud/MediaPlayer.java:51: error: method isKeyDown in class InputConstants cannot be applied to given types;
+              boolean down = free && keys[i] != GLFW.GLFW_KEY_UNKNOWN && InputConstants.isKeyDown(mc.getWindow(), keys[i]);
+                                                                                       ^
+    required: int
+    found:    Window,int
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrosshairEditorScreen.java:53: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrosshairEditorScreen.java:101: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrosshairEditorScreen.java:103: error: method extractRenderState in class Screen cannot be applied to given types;
+          super.extractRenderState(ctx, mouseX, mouseY, delta);
+               ^
+    required: GuiGraphicsExtractor
+    found:    GuiGraphicsExtractor,int,int,float
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrosshairEditorScreen.java:232: error: cannot find symbol
+              painting = click.button() != GLFW.GLFW_MOUSE_BUTTON_RIGHT;
+                                           ^
+    symbol:   variable GLFW
+    location: class CrosshairEditorScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrosshairEditorScreen.java:254: error: cannot find symbol
+          if (input.key() == GLFW.GLFW_KEY_ESCAPE) {
+                             ^
+    symbol:   variable GLFW
+    location: class CrosshairEditorScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:109: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:220: error: cannot find symbol
+          String keyLabel = capturing ? "..." : module.getKeybind() != GLFW.GLFW_KEY_UNKNOWN ? keyName(module.getKeybind()) : "";
+                                                                       ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:489: error: cannot find symbol
+          String value = capturing ? "Taste drücken..." : key == GLFW.GLFW_KEY_UNKNOWN ? "Keine" : keyName(key);
+                                                                 ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:495: error: cannot find symbol
+          GuiRender.text(ctx, value, chip.x1 + 7, chip.y1 + 4, key == GLFW.GLFW_KEY_UNKNOWN && !capturing ? colMuted : colText);
+                                                                      ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:711: error: cannot find symbol
+          if (key == GLFW.GLFW_KEY_UNKNOWN) return "Keine";
+                     ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:712: error: cannot find symbol
+          String name = GLFW.glfwGetKeyName(key, 0);
+                        ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:715: error: package GLFW does not exist
+              case GLFW.GLFW_KEY_RIGHT_SHIFT -> "R-SHIFT";
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:716: error: package GLFW does not exist
+              case GLFW.GLFW_KEY_LEFT_SHIFT -> "L-SHIFT";
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:717: error: package GLFW does not exist
+              case GLFW.GLFW_KEY_LEFT_CONTROL -> "L-STRG";
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:718: error: package GLFW does not exist
+              case GLFW.GLFW_KEY_RIGHT_CONTROL -> "R-STRG";
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:719: error: package GLFW does not exist
+              case GLFW.GLFW_KEY_LEFT_ALT -> "L-ALT";
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:720: error: package GLFW does not exist
+              case GLFW.GLFW_KEY_RIGHT_ALT -> "R-ALT";
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:721: error: package GLFW does not exist
+              case GLFW.GLFW_KEY_SPACE -> "LEER";
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:722: error: package GLFW does not exist
+              case GLFW.GLFW_KEY_TAB -> "TAB";
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:723: error: package GLFW does not exist
+              case GLFW.GLFW_KEY_CAPS_LOCK -> "CAPS";
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:724: error: cannot find symbol
+              default -> key >= GLFW.GLFW_KEY_F1 && key <= GLFW.GLFW_KEY_F25 ? "F" + (key - GLFW.GLFW_KEY_F1 + 1) : "#" + key;
+                                ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:724: error: cannot find symbol
+              default -> key >= GLFW.GLFW_KEY_F1 && key <= GLFW.GLFW_KEY_F25 ? "F" + (key - GLFW.GLFW_KEY_F1 + 1) : "#" + key;
+                                                           ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:724: error: cannot find symbol
+              default -> key >= GLFW.GLFW_KEY_F1 && key <= GLFW.GLFW_KEY_F25 ? "F" + (key - GLFW.GLFW_KEY_F1 + 1) : "#" + key;
+                                                                                            ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:810: error: cannot find symbol
+          boolean right = click.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
+                                            ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:859: error: cannot find symbol
+              } else if (tile.module.getKeybind() != GLFW.GLFW_KEY_UNKNOWN && tile.key.contains(mx, my)) {
+                                                     ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1007: error: cannot find symbol
+              if (target != null) target.setKeybind(key == GLFW.GLFW_KEY_ESCAPE ? GLFW.GLFW_KEY_UNKNOWN : key);
+                                                           ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1007: error: cannot find symbol
+              if (target != null) target.setKeybind(key == GLFW.GLFW_KEY_ESCAPE ? GLFW.GLFW_KEY_UNKNOWN : key);
+                                                                                  ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1013: error: cannot find symbol
+              capturingSetting.setValue(key == GLFW.GLFW_KEY_ESCAPE ? GLFW.GLFW_KEY_UNKNOWN : key);
+                                               ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1013: error: cannot find symbol
+              capturingSetting.setValue(key == GLFW.GLFW_KEY_ESCAPE ? GLFW.GLFW_KEY_UNKNOWN : key);
+                                                                      ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1018: error: cannot find symbol
+              if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) commitText();
+                         ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1018: error: cannot find symbol
+              if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) commitText();
+                                                       ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1019: error: cannot find symbol
+              else if (key == GLFW.GLFW_KEY_ESCAPE) { editingText = null; textBuffer = null; }
+                              ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1020: error: cannot find symbol
+              else if (key == GLFW.GLFW_KEY_BACKSPACE && textBuffer.length() > 0) textBuffer.deleteCharAt(textBuffer.length() - 1);
+                              ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1024: error: cannot find symbol
+              if (key == GLFW.GLFW_KEY_BACKSPACE && search.length() > 0) {
+                         ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1027: error: cannot find symbol
+              } else if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_ENTER) {
+                                ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1027: error: cannot find symbol
+              } else if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_ENTER) {
+                                                               ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1032: error: cannot find symbol
+          if (key == GLFW.GLFW_KEY_F && input.hasControlDownWithQuirk()) {
+                     ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1037: error: cannot find symbol
+          if (key == GLFW.GLFW_KEY_ESCAPE && openModule != null) {
+                     ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:1042: error: cannot find symbol
+          if (key == GLFW.GLFW_KEY_ESCAPE) {
+                     ^
+    symbol:   variable GLFW
+    location: class CrystalClientScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/KeybindSetting.java:14: error: cannot find symbol
+          this(name, getter, setter, GLFW.GLFW_KEY_UNKNOWN);
+                                     ^
+    symbol:   variable GLFW
+    location: class KeybindSetting
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/KeybindSetting.java:22: error: cannot find symbol
+      public boolean isBound() { return getValue() != GLFW.GLFW_KEY_UNKNOWN; }
+                                                      ^
+    symbol:   variable GLFW
+    location: class KeybindSetting
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/KeybindSetting.java:29: error: cannot find symbol
+          String name = GLFW.glfwGetKeyName(getValue(), 0);
+                        ^
+    symbol:   variable GLFW
+    location: class KeybindSetting
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/EmoteWheelScreen.java:86: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/EmoteWheelScreen.java:106: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/EmoteWheelScreen.java:110: error: method isKeyDown in class InputConstants cannot be applied to given types;
+                  && !InputConstants.isKeyDown(minecraft.getWindow(), holdKey)) {
+                                    ^
+    required: int
+    found:    Window,int
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/EmoteWheelScreen.java:116: error: method extractRenderState in class Screen cannot be applied to given types;
+          super.extractRenderState(ctx, mouseX, mouseY, delta);
+               ^
+    required: GuiGraphicsExtractor
+    found:    GuiGraphicsExtractor,int,int,float
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/EmoteWheelScreen.java:169: error: cannot find symbol
+          if (input.key() == GLFW.GLFW_KEY_ESCAPE) {
+                             ^
+    symbol:   variable GLFW
+    location: class EmoteWheelScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:148: error: cannot find symbol
+          ctx.blit(RenderPipelines.GUI_TEXTURED, GLOW, cx - radius, cy - radius, 0f, 0f, radius * 2, radius * 2, 128, 128, 128, 128,
+                   ^
+    symbol:   variable RenderPipelines
+    location: class GuiRender
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:172: error: cannot find symbol
+          ctx.blit(RenderPipelines.GUI_TEXTURED, set[r], x1, y1, 0f, 0f, r, r, q, q, full, full, color);
+                   ^
+    symbol:   variable RenderPipelines
+    location: class GuiRender
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:173: error: cannot find symbol
+          ctx.blit(RenderPipelines.GUI_TEXTURED, set[r], x2 - r, y1, (float) q, 0f, r, r, q, q, full, full, color);
+                   ^
+    symbol:   variable RenderPipelines
+    location: class GuiRender
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:174: error: cannot find symbol
+          ctx.blit(RenderPipelines.GUI_TEXTURED, set[r], x1, y2 - r, 0f, (float) q, r, r, q, q, full, full, color);
+                   ^
+    symbol:   variable RenderPipelines
+    location: class GuiRender
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:175: error: cannot find symbol
+          ctx.blit(RenderPipelines.GUI_TEXTURED, set[r], x2 - r, y2 - r, (float) q, (float) q, r, r, q, q, full, full, color);
+                   ^
+    symbol:   variable RenderPipelines
+    location: class GuiRender
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:183: error: cannot find symbol
+          ctx.blit(RenderPipelines.GUI_TEXTURED, id, x, y, 0f, 0f, size, size, n, n, n, n, color);
+                   ^
+    symbol:   variable RenderPipelines
+    location: class GuiRender
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:216: error: cannot find symbol
+          ctx.blit(RenderPipelines.GUI_TEXTURED, LOGO, cx - w / 2, y, 0f, 0f, w, h, 1040, 214, 1040, 214, fade(0xFFFFFFFF, appear));
+                   ^
+    symbol:   variable RenderPipelines
+    location: class GuiRender
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:257: error: cannot find symbol
+          else ctx.blit(RenderPipelines.GUI_TEXTURED, DISC[r], cx - r, cy - r, 0f, 0f, r * 2, r * 2,
+                        ^
+    symbol:   variable RenderPipelines
+    location: class GuiRender
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomBackground.java:30: error: cannot find symbol
+          ctx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, (width - drawW) / 2, (height - drawH) / 2,
+                   ^
+    symbol:   variable RenderPipelines
+    location: class BlossomBackground
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/MenuScreen.java:112: error: cannot find symbol
+          if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+                                ^
+    symbol:   variable GLFW
+    location: class MenuScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/MenuScreen.java:115: error: no suitable method found for forUI(Holder<SoundEvent>,float)
+                  minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                                                                                                            ^
+      method SimpleSoundInstance.forUI(Holder<SoundEvent>) is not applicable
+        (actual and formal argument lists differ in length)
+      method SimpleSoundInstance.forUI(Holder<SoundEvent>,float,float) is not applicable
+        (actual and formal argument lists differ in length)
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalTitleScreen.java:56: error: constructor OptionsScreen in class OptionsScreen cannot be applied to given types;
+          minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options/*? if >=26 {*/, false/*?}*/));
+                                  ^
+    required: Screen,Options
+    found:    CrystalTitleScreen,Options,boolean
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalTitleScreen.java:65: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalTitleScreen.java:70: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalTitleScreen.java:72: error: method extractRenderState in class Screen cannot be applied to given types;
+          super.extractRenderState(context, mouseX, mouseY, delta);
+               ^
+    required: GuiGraphicsExtractor
+    found:    GuiGraphicsExtractor,int,int,float
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalTitleScreen.java:107: error: package GLFW does not exist
+              case GLFW.GLFW_KEY_S -> { openWorlds(); return true; }
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalTitleScreen.java:108: error: package GLFW does not exist
+              case GLFW.GLFW_KEY_M -> { openServers(); return true; }
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalTitleScreen.java:109: error: package GLFW does not exist
+              case GLFW.GLFW_KEY_O -> { openOptions(); return true; }
+                       ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:370: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:536: error: cannot find symbol
+          scrollTarget = Mth.clamp(scrollTarget, 0, maxScroll);
+                            ^
+    symbol:   method clamp(float,int,float)
+    location: class Mth
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:537: error: cannot find symbol
+          scroll = Mth.clamp(scroll, 0, maxScroll);
+                      ^
+    symbol:   method clamp(float,int,float)
+    location: class Mth
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:620: error: cannot find symbol
+          ctx.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0f, 0f, w, h, texW, texH, texW, texH);
+                   ^
+    symbol:   variable RenderPipelines
+    location: class CosmeticsScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:662: error: cannot find symbol
+              if (click.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+                                    ^
+    symbol:   variable GLFW
+    location: class CosmeticsScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:691: error: cannot find symbol
+                  if (click.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT && e.variants().size() > 1) {
+                                        ^
+    symbol:   variable GLFW
+    location: class CosmeticsScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:717: error: cannot find symbol
+              pitch = Mth.clamp(pitch + (float) dy * 0.8f, -35f, 35f);
+                         ^
+    symbol:   method clamp(float,float,float)
+    location: class Mth
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:752: error: cannot find symbol
+              if (key == GLFW.GLFW_KEY_BACKSPACE && search.length() > 0) {
+                         ^
+    symbol:   variable GLFW
+    location: class CosmeticsScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:755: error: cannot find symbol
+              } else if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_ENTER) searchFocused = false;
+                                ^
+    symbol:   variable GLFW
+    location: class CosmeticsScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:755: error: cannot find symbol
+              } else if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_ENTER) searchFocused = false;
+                                                               ^
+    symbol:   variable GLFW
+    location: class CosmeticsScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:758: error: cannot find symbol
+          if (key == GLFW.GLFW_KEY_ESCAPE) { onClose(); return true; }
+                     ^
+    symbol:   variable GLFW
+    location: class CosmeticsScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:759: error: cannot find symbol
+          if (key == GLFW.GLFW_KEY_LEFT) { showTab(tab - 1); return true; }
+                     ^
+    symbol:   variable GLFW
+    location: class CosmeticsScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:760: error: cannot find symbol
+          if (key == GLFW.GLFW_KEY_RIGHT) { showTab(tab + 1); return true; }
+                     ^
+    symbol:   variable GLFW
+    location: class CosmeticsScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/HudEditorScreen.java:57: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/HudEditorScreen.java:77: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/HudEditorScreen.java:79: error: method extractRenderState in class Screen cannot be applied to given types;
+          super.extractRenderState(ctx, mouseX, mouseY, delta);
+               ^
+    required: GuiGraphicsExtractor
+    found:    GuiGraphicsExtractor,int,int,float
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/HudEditorScreen.java:241: error: cannot find symbol
+          boolean right = click.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
+                                            ^
+    symbol:   variable GLFW
+    location: class HudEditorScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/HudEditorScreen.java:331: error: cannot find symbol
+          if (key == dev.crystal.client.module.misc.CrystalMenu.key() || key == GLFW.GLFW_KEY_ESCAPE) {
+                                                                                ^
+    symbol:   variable GLFW
+    location: class HudEditorScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomPauseScreen.java:33: error: constructor OptionsScreen in class OptionsScreen cannot be applied to given types;
+                  () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options/*? if >=26 {*/, false/*?}*/)));
+                                                ^
+    required: Screen,Options
+    found:    BlossomPauseScreen,Options,boolean
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomPauseScreen.java:37: error: cannot find symbol
+                  () -> minecraft.gui.setScreen(new net.minecraft.client.gui.screens.ShareToLanScreen(this)));
+                                                                                    ^
+    symbol:   class ShareToLanScreen
+    location: package net.minecraft.client.gui.screens
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomPauseScreen.java:83: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomPauseScreen.java:85: error: method extractRenderState in class Screen cannot be applied to given types;
+          super.extractRenderState(context, mouseX, mouseY, delta);
+               ^
+    required: GuiGraphicsExtractor
+    found:    GuiGraphicsExtractor,int,int,float
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomPauseScreen.java:121: error: cannot find symbol
+          if (input.key() == GLFW.GLFW_KEY_ESCAPE) {
+                             ^
+    symbol:   variable GLFW
+    location: class BlossomPauseScreen
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/build/SmoothLook.java:28: error: cannot find symbol
+          targetPitch = Mth.clamp(pitch, -90f, 90f);
+                           ^
+    symbol:   method clamp(float,float,float)
+    location: class Mth
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/build/PlacementPlanner.java:311: error: cannot find symbol
+                  || block instanceof DiodeBlock || block instanceof RedStoneWireBlock || block instanceof NoteBlock
+                                                                     ^
+    symbol:   class RedStoneWireBlock
+    location: class PlacementPlanner
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/compat/TextureCompat.java:18: error: cannot find symbol
+          return new DynamicTexture(label, image);
+                     ^
+    symbol:   class DynamicTexture
+    location: class TextureCompat
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/compat/KeyEvent.java:11: error: cannot find symbol
+      public boolean hasControlDown() { return (modifiers & GLFW.GLFW_MOD_CONTROL) != 0; }
+                                                            ^
+    symbol:   variable GLFW
+    location: class KeyEvent
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/compat/KeyEvent.java:12: error: cannot find symbol
+      public boolean hasShiftDown() { return (modifiers & GLFW.GLFW_MOD_SHIFT) != 0; }
+                                                          ^
+    symbol:   variable GLFW
+    location: class KeyEvent
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/CosmeticsMenu.java:23: error: cannot find symbol
+      private int hotkey = GLFW.GLFW_KEY_J;
+                           ^
+    symbol:   variable GLFW
+    location: class CosmeticsMenu
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/CosmeticsMenu.java:45: error: cannot find symbol
+          boolean pressed = hotkey != GLFW.GLFW_KEY_UNKNOWN && isEnabled() && mc.player != null && dev.crystal.client.util.Screens.current(mc) == null
+                                      ^
+    symbol:   variable GLFW
+    location: class CosmeticsMenu
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/CosmeticsMenu.java:46: error: method isKeyDown in class InputConstants cannot be applied to given types;
+                  && InputConstants.isKeyDown(mc.getWindow(), hotkey);
+                                   ^
+    required: int
+    found:    Window,int
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/InventoryCleanup.java:41: error: cannot find symbol
+      private int sortKey = GLFW.GLFW_KEY_UNKNOWN;
+                            ^
+    symbol:   variable GLFW
+    location: class InventoryCleanup
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/InventoryCleanup.java:62: error: cannot find symbol
+          if (sortKey == GLFW.GLFW_KEY_UNKNOWN || mc.player == null || dev.crystal.client.util.Screens.current(mc) != null) {
+                         ^
+    symbol:   variable GLFW
+    location: class InventoryCleanup
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/InventoryCleanup.java:67: error: method isKeyDown in class InputConstants cannot be applied to given types;
+          boolean pressed = InputConstants.isKeyDown(mc.getWindow(), sortKey);
+                                          ^
+    required: int
+    found:    Window,int
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/AutoBuilder.java:991: error: method swing in class LivingEntity cannot be applied to given types;
+          mc.player.swing(InteractionHand.MAIN_HAND);
+                   ^
+    required: InteractionHand,SwingAnimation,boolean
+    found:    InteractionHand
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/AutoBuilder.java:1060: error: method swing in class LivingEntity cannot be applied to given types;
+              mc.player.swing(InteractionHand.MAIN_HAND);
+                       ^
+    required: InteractionHand,SwingAnimation,boolean
+    found:    InteractionHand
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/Emotes.java:25: error: cannot find symbol
+      private int hotkey = GLFW.GLFW_KEY_B;
+                           ^
+    symbol:   variable GLFW
+    location: class Emotes
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/Emotes.java:50: error: cannot find symbol
+          boolean pressed = hotkey != GLFW.GLFW_KEY_UNKNOWN && isEnabled() && mc.player != null && dev.crystal.client.util.Screens.current(mc) == null
+                                      ^
+    symbol:   variable GLFW
+    location: class Emotes
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/Emotes.java:51: error: method isKeyDown in class InputConstants cannot be applied to given types;
+                  && InputConstants.isKeyDown(mc.getWindow(), hotkey);
+                                   ^
+    required: int
+    found:    Window,int
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/ChatMod.java:122: error: incompatible types: SoundEvent cannot be converted to Holder<SoundEvent>
+                  if (highlightSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1.6f, 0.4f));
+                                                                                                                            ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/AutoTextHotkey.java:19: error: cannot find symbol
+      private int hotkey = GLFW.GLFW_KEY_UNKNOWN;
+                           ^
+    symbol:   variable GLFW
+    location: class AutoTextHotkey
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/AutoTextHotkey.java:41: error: cannot find symbol
+          if (hotkey == GLFW.GLFW_KEY_UNKNOWN || message.isBlank() || mc.player == null
+                        ^
+    symbol:   variable GLFW
+    location: class AutoTextHotkey
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/AutoTextHotkey.java:47: error: method isKeyDown in class InputConstants cannot be applied to given types;
+          boolean pressed = InputConstants.isKeyDown(mc.getWindow(), hotkey);
+                                          ^
+    required: int
+    found:    Window,int
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/CrystalMenu.java:45: error: cannot find symbol
+      private static int menuKey = GLFW.GLFW_KEY_RIGHT_SHIFT;
+                                   ^
+    symbol:   variable GLFW
+    location: class CrystalMenu
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/CrystalMenu.java:56: error: cannot find symbol
+          return menuKey == GLFW.GLFW_KEY_UNKNOWN || menuKey == GLFW.GLFW_KEY_ESCAPE ? GLFW.GLFW_KEY_RIGHT_SHIFT : menuKey;
+                            ^
+    symbol:   variable GLFW
+    location: class CrystalMenu
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/CrystalMenu.java:56: error: cannot find symbol
+          return menuKey == GLFW.GLFW_KEY_UNKNOWN || menuKey == GLFW.GLFW_KEY_ESCAPE ? GLFW.GLFW_KEY_RIGHT_SHIFT : menuKey;
+                                                                ^
+    symbol:   variable GLFW
+    location: class CrystalMenu
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/CrystalMenu.java:56: error: cannot find symbol
+          return menuKey == GLFW.GLFW_KEY_UNKNOWN || menuKey == GLFW.GLFW_KEY_ESCAPE ? GLFW.GLFW_KEY_RIGHT_SHIFT : menuKey;
+                                                                                       ^
+    symbol:   variable GLFW
+    location: class CrystalMenu
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/CrystalMenu.java:100: error: cannot find symbol
+                  new KeybindSetting("Menu key", () -> menuKey, v -> menuKey = v, GLFW.GLFW_KEY_RIGHT_SHIFT),
+                                                                                  ^
+    symbol:   variable GLFW
+    location: class CrystalMenu
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/Waypoints.java:25: error: cannot find symbol
+      private int addKey = GLFW.GLFW_KEY_UNKNOWN;
+                           ^
+    symbol:   variable GLFW
+    location: class Waypoints
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/Waypoints.java:62: error: cannot find symbol
+          if (addKey == GLFW.GLFW_KEY_UNKNOWN || mc.player == null || dev.crystal.client.util.Screens.current(mc) != null) {
+                        ^
+    symbol:   variable GLFW
+    location: class Waypoints
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/Waypoints.java:67: error: method isKeyDown in class InputConstants cannot be applied to given types;
+          boolean pressed = InputConstants.isKeyDown(mc.getWindow(), addKey);
+                                          ^
+    required: int
+    found:    Window,int
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/Profiles.java:40: error: cannot find symbol
+      private int cycleKey = GLFW.GLFW_KEY_UNKNOWN;
+                             ^
+    symbol:   variable GLFW
+    location: class Profiles
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/Profiles.java:151: error: cannot find symbol
+          if (cycleKey == GLFW.GLFW_KEY_UNKNOWN || dev.crystal.client.util.Screens.current(mc) != null) {
+                          ^
+    symbol:   variable GLFW
+    location: class Profiles
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/Profiles.java:155: error: method isKeyDown in class InputConstants cannot be applied to given types;
+          boolean pressed = InputConstants.isKeyDown(mc.getWindow(), cycleKey);
+                                          ^
+    required: int
+    found:    Window,int
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/misc/PackOrganizer.java:90: error: method isKeyDown in class InputConstants cannot be applied to given types;
+              boolean down = slotKeys[i] > 0 && InputConstants.isKeyDown(mc.getWindow(), slotKeys[i]);
+                                                              ^
+    required: int
+    found:    Window,int
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/ScrollableTooltips.java:26: error: cannot find symbol
+      private int holdKey = GLFW.GLFW_KEY_UNKNOWN;
+                            ^
+    symbol:   variable GLFW
+    location: class ScrollableTooltips
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/CapeFlutter.java:55: error: cannot find symbol
+          float movement = Mth.clamp(state.walkAnimationSpeed, 0f, 1f);
+                              ^
+    symbol:   method clamp(float,float,float)
+    location: class Mth
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/GlintColorizer.java:45: error: cannot find symbol
+      private final AbstractTexture[] ours = new AbstractTexture[GLINTS.length];
+                                                 ^
+    symbol:   class AbstractTexture
+    location: class GlintColorizer
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/GlintColorizer.java:60: error: cannot find symbol
+              AbstractTexture current = textures.getTexture(GLINTS[i]);
+              ^
+    symbol:   class AbstractTexture
+    location: class GlintColorizer
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/GlintColorizer.java:76: error: cannot find symbol
+              DynamicTexture texture = TextureCompat.create(() -> "Blossom glint", tinted);
+              ^
+    symbol:   class DynamicTexture
+    location: class GlintColorizer
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/BetterSounds.java:44: error: incompatible types: SoundEvent cannot be converted to Holder<SoundEvent>
+                  .play(SimpleSoundInstance.forUI(event, pitch, volume / 100f));
+                                                  ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Snaplook.java:20: error: cannot find symbol
+      private int key = GLFW.GLFW_KEY_UNKNOWN;
+                        ^
+    symbol:   variable GLFW
+    location: class Snaplook
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Snaplook.java:43: error: cannot find symbol
+          active = key != GLFW.GLFW_KEY_UNKNOWN && mc.player != null && dev.crystal.client.util.Screens.current(mc) == null
+                          ^
+    symbol:   variable GLFW
+    location: class Snaplook
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Snaplook.java:44: error: method isKeyDown in class InputConstants cannot be applied to given types;
+                  && InputConstants.isKeyDown(mc.getWindow(), key);
+                                   ^
+    required: int
+    found:    Window,int
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Freelook.java:38: error: cannot find symbol
+      private int key = GLFW.GLFW_KEY_LEFT_ALT;
+                        ^
+    symbol:   variable GLFW
+    location: class Freelook
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Freelook.java:70: error: cannot find symbol
+          if (key == GLFW.GLFW_KEY_UNKNOWN || mc.player == null || mc.options == null) {
+                     ^
+    symbol:   variable GLFW
+    location: class Freelook
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Freelook.java:83: error: method isKeyDown in class InputConstants cannot be applied to given types;
+          boolean down = InputConstants.isKeyDown(mc.getWindow(), key);
+                                       ^
+    required: int
+    found:    Window,int
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Freelook.java:123: error: cannot find symbol
+          cameraPitch = Mth.clamp(cameraPitch + (float) deltaY * scale, -90f, 90f);
+                           ^
+    symbol:   method clamp(float,float,float)
+    location: class Mth
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/module/movement/Freelook.java:132: error: cannot find symbol
+                  new KeybindSetting("Freelook Key", () -> key, v -> key = v, GLFW.GLFW_KEY_LEFT_ALT),
+                                                                              ^
+    symbol:   variable GLFW
+    location: class Freelook
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/Skins3DFeatureRenderer.java:117: error: cannot find symbol
+              if (mc.getTextureManager().getTexture(texture) instanceof net.minecraft.client.renderer.texture.DynamicTexture dynamic) {
+                                                                                                             ^
+    symbol:   class DynamicTexture
+    location: package net.minecraft.client.renderer.texture
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:76: error: cannot find symbol
+          float move = Mth.clamp(state.walkAnimationSpeed, 0f, 1f);
+                          ^
+    symbol:   method clamp(float,float,float)
+    location: class Mth
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:148: error: no suitable method found for mulPose(Quaternionf)
+          matrices.mulPose(Axis.YP.rotation(Mth.sin(age * 0.03f) * 0.35f));
+                  ^
+      method PoseStack.mulPose(Matrix4fc) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+      method PoseStack.mulPose(Transformation) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Transformation)
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:163: error: cannot find symbol
+          float move = Mth.clamp(state.walkAnimationSpeed, 0f, 1f);
+                          ^
+    symbol:   method clamp(float,float,float)
+    location: class Mth
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:179: error: cannot find symbol
+          float move = Mth.clamp(state.walkAnimationSpeed, 0f, 1f);
+                          ^
+    symbol:   method clamp(float,float,float)
+    location: class Mth
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:186: error: no suitable method found for mulPose(Quaternionf)
+              matrices.mulPose(Axis.YP.rotation(-side * (rest + flap)));
+                      ^
+      method PoseStack.mulPose(Matrix4fc) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+      method PoseStack.mulPose(Transformation) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Transformation)
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticModelRenderer.java:41: error: no suitable method found for mulPose(Quaternionf)
+          matrices.mulPose(Axis.XP.rotation((float) Math.PI));
+                  ^
+      method PoseStack.mulPose(Matrix4fc) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+      method PoseStack.mulPose(Transformation) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Transformation)
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticModelRenderer.java:68: error: no suitable method found for mulPose(Quaternionf)
+          if (rz != 0f) matrices.mulPose(Axis.ZP.rotation(rz));
+                                ^
+      method PoseStack.mulPose(Matrix4fc) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+      method PoseStack.mulPose(Transformation) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Transformation)
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticModelRenderer.java:69: error: no suitable method found for mulPose(Quaternionf)
+          if (ry != 0f) matrices.mulPose(Axis.YP.rotation(ry));
+                                ^
+      method PoseStack.mulPose(Matrix4fc) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+      method PoseStack.mulPose(Transformation) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Transformation)
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticModelRenderer.java:70: error: no suitable method found for mulPose(Quaternionf)
+          if (rx != 0f) matrices.mulPose(Axis.XP.rotation(rx));
+                                ^
+      method PoseStack.mulPose(Matrix4fc) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+      method PoseStack.mulPose(Transformation) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Transformation)
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/render/WorldRenderHandler.java:276: error: no suitable method found for mulPose(Quaternionf)
+              matrices.mulPose(cameraOrientation);
+                      ^
+      method PoseStack.mulPose(Matrix4fc) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+      method PoseStack.mulPose(Transformation) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Transformation)
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinButtonSkin.java:39: error: cannot find symbol
+                  button.getMessage(), button.isHoveredOrFocused(), button.active, 1f);
+                                             ^
+    symbol:   method isHoveredOrFocused()
+    location: variable button of type AbstractButton
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinSkyColor.java:25: error: incompatible types: Vector3fc cannot be converted to int
+          state.skyColor = module.apply(state.skyColor);
+                                             ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinSkyColor.java:26: error: incompatible types: Vector4fc cannot be converted to int
+          state.sunriseAndSunsetColor = module.applySunset(state.sunriseAndSunsetColor);
+                                                                ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinMouseScroll.java:39: error: package org.lwjgl.glfw does not exist
+          if (module == null || module.getHoldKey() == org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN) return;
+                                                                     ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinMouseScroll.java:40: error: method isKeyDown in class InputConstants cannot be applied to given types;
+          if (!InputConstants.isKeyDown(minecraft.getWindow(), module.getHoldKey())) return;
+                             ^
+    required: int
+    found:    Window,int
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinKeyboard.java:27: error: cannot find symbol
+          if (action != GLFW.GLFW_PRESS) return;
+                        ^
+    symbol:   variable GLFW
+    location: class MixinKeyboard
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinScrollableWidget.java:40: error: visible has protected access in AbstractWidget
+          if (module == null || !scrollable() || !((AbstractScrollArea) (Object) this).visible) return;
+                                                                                      ^
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinScrollableWidget.java:45: error: cannot find symbol
+          crystal$target = Mth.clamp(crystal$target - vertical * scrollRate() * module.getDistance(), 0, maxScrollAmount());
+                              ^
+    symbol:   method clamp(double,int,int)
+    location: class Mth
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:58: error: cannot find symbol
+          return usage | GpuBuffer.USAGE_COPY_DST;
+                         ^
+    symbol:   variable GpuBuffer
+    location: class MixinPostEffectPass
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:64: error: cannot find symbol
+          GpuBuffer blurBuffer = customUniforms.get(BLUR_BLOCK);
+          ^
+    symbol:   class GpuBuffer
+    location: class MixinPostEffectPass
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPostEffectPass.java:75: error: cannot find symbol
+          GpuBuffer buffer = customUniforms.get(BLOCK);
+          ^
+    symbol:   class GpuBuffer
+    location: class MixinPostEffectPass
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinCapeFeatureRenderer.java:84: error: no suitable method found for mulPose(Quaternionf)
+          matrices.mulPose(new Quaternionf().rotateY((float) Math.PI));
+                  ^
+      method PoseStack.mulPose(Matrix4fc) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+      method PoseStack.mulPose(Transformation) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Transformation)
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinCapeFeatureRenderer.java:85: error: no suitable method found for mulPose(Quaternionf)
+          matrices.mulPose(new Quaternionf()
+                  ^
+      method PoseStack.mulPose(Matrix4fc) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+      method PoseStack.mulPose(Transformation) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Transformation)
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinCapeFeatureRenderer.java:98: error: cannot find symbol
+          float motion = Mth.clamp(state.walkAnimationSpeed + Math.max(0f, state.capeLean) / 40f, 0f, 1.5f);
+                            ^
+    symbol:   method clamp(float,float,float)
+    location: class Mth
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinItemEntityRenderer.java:81: error: no suitable method found for mulPose(Quaternionf)
+              matrices.mulPose(Axis.YP.rotation(state.bobOffset));
+                      ^
+      method PoseStack.mulPose(Matrix4fc) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+      method PoseStack.mulPose(Transformation) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Transformation)
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinItemEntityRenderer.java:82: error: no suitable method found for mulPose(Quaternionf)
+              matrices.mulPose(Axis.XP.rotationDegrees(90f));
+                      ^
+      method PoseStack.mulPose(Matrix4fc) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+      method PoseStack.mulPose(Transformation) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Transformation)
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinItemEntityRenderer.java:86: error: no suitable method found for mulPose(Quaternionf)
+              matrices.mulPose(cameraRotation);
+                      ^
+      method PoseStack.mulPose(Matrix4fc) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+      method PoseStack.mulPose(Transformation) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Transformation)
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinItemEntityRenderer.java:87: error: no suitable method found for mulPose(Quaternionf)
+              matrices.mulPose(Axis.YP.rotationDegrees(180f));
+                      ^
+      method PoseStack.mulPose(Matrix4fc) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Matrix4fc)
+      method PoseStack.mulPose(Transformation) is not applicable
+        (argument mismatch; Quaternionf cannot be converted to Transformation)
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinItemEntityRenderer.java:90: error: no suitable method found for mulPose(Quaternionfc)
+          matrices.mulPose(spin);
+                  ^
+      method PoseStack.mulPose(Matrix4fc) is not applicable
+        (argument mismatch; Quaternionfc cannot be converted to Matrix4fc)
+      method PoseStack.mulPose(Transformation) is not applicable
+        (argument mismatch; Quaternionfc cannot be converted to Transformation)
+  /home/runner/work/Crystal/Crystal/client/versions/26.4.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinSliderSkin.java:25: error: cannot find symbol
+                  slider.isHoveredOrFocused(), slider.active);
+                        ^
+    symbol:   method isHoveredOrFocused()
+    location: variable slider of type AbstractSliderButton
+  Note: Some input files use or override a deprecated API.
+  Note: Recompile with -Xlint:deprecation for details.
+  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+  244 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 2m 37s
+3 actionable tasks: 3 executed
