@@ -1,6 +1,7 @@
 {
   "required": true,
   "package": "dev.crystal.client.mixin",
+  "plugin": "dev.crystal.client.LiteMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "MixinMinecraftClient",
@@ -27,9 +28,12 @@
     "MixinGameRenderer",
     "MixinClientWorld",
     "MixinBossBarHud",
+    "MixinLocatorBar",
+    "MixinWaypointManager",
     "MixinPlayerListHud",
     "MixinTabListName",
     "MixinBlockEntityCulling",
+    "MixinSmartCullingBlockEntity",
     "MixinMouseScroll",
     "MixinDrawContext",
     "MixinAtmosphericFogModifier",
@@ -44,6 +48,7 @@
     "MixinItemStack",
     "MixinOverlayTexture",
     "MixinEntityRenderer",
+    "MixinSmartCullingEntity",
     "MixinLivingEntityRenderer",
     "MixinLabelCommands",
     "MixinClientPlayerInteractionManager",
@@ -51,7 +56,8 @@
     "MixinItemEntityRenderState",
     "MixinPlayerEntityModel",
     "MixinCapeFeatureRenderer",
-    "MixinParticleEngine"
+    "MixinParticleEngine",
+    "MixinLazyDataFixers"
   ],
   "injectors": {
     "defaultRequire": 1

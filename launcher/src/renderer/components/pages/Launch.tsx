@@ -113,7 +113,7 @@ export function Launch() {
       // The game still starts; this only says why it got less RAM than set.
       api?.on('launch:notice', (message: string) => notify({ type: 'warning', title: 'Wenig freier Speicher', message })),
       api?.on('launch:started', () => {
-        notify({ type: 'success', title: 'Nexora', message: 'Minecraft wurde gestartet. Du kannst jetzt eine weitere Instanz mit einem anderen Konto starten.' })
+        notify({ type: 'success', title: 'Blossom', message: 'Minecraft wurde gestartet. Du kannst jetzt eine weitere Instanz mit einem anderen Konto starten.' })
         setLaunching(false)
         setProgress(null)
       }),
@@ -161,7 +161,7 @@ export function Launch() {
     if (!instance) return
     setTrying(true)
     setTryStatus(null)
-    setProgress({ step: 'Teste Nexora...', percent: 0 })
+    setProgress({ step: 'Teste Blossom...', percent: 0 })
 
     const result = await api?.tryWithCrystal(instance.id)
 
@@ -173,7 +173,7 @@ export function Launch() {
       setTryStatus({ ok: result.success, message: result.message })
       notify({
         type: result.success ? 'success' : 'warning',
-        title: 'Try with Nexora',
+        title: 'Try with Blossom',
         message: result.message,
       })
     }
@@ -258,14 +258,14 @@ export function Launch() {
     <Page>
       <PageHeader title="Starten" description="Wähle Konto und Instanz, dann kann es losgehen." />
 
-      {/* The start banner: version and play button on the Nexora backdrop, so
+      {/* The start banner: version and play button on the Blossom backdrop, so
           the thing you came for is the first thing on the page. */}
       <section className="relative mb-5 overflow-hidden rounded-[18px] border border-crystal-border bg-crystal-card">
         <PanoramaBackdrop version={instance?.version} />
         <div className="relative flex flex-wrap items-end gap-4 p-6">
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-crystal-muted">
-              {instance ? (instance.useCrystalClient ? 'Nexora Client' : 'Vanilla mit Mods') : 'Keine Instanz'}
+              {instance ? (instance.useCrystalClient ? 'Blossom Client' : 'Vanilla mit Mods') : 'Keine Instanz'}
             </p>
             <p className="mt-1 text-[30px] font-semibold leading-none tracking-tight text-crystal-text tabular">
               {instance ? instance.version : '—'}
@@ -375,7 +375,7 @@ export function Launch() {
                   </div>
                   <div>
                     <dt className="text-crystal-muted">Modus</dt>
-                    <dd className="text-crystal-text mt-0.5">{instance.useCrystalClient ? 'Nexora Client' : 'Vanilla mit Mods'}</dd>
+                    <dd className="text-crystal-text mt-0.5">{instance.useCrystalClient ? 'Blossom Client' : 'Vanilla mit Mods'}</dd>
                   </div>
                   <div>
                     <dt className="text-crystal-muted">Arbeitsspeicher</dt>
@@ -405,11 +405,11 @@ export function Launch() {
                 <button
                   onClick={tryWithCrystal}
                   disabled={busy || !instance}
-                  title="Startet die Instanz einmal mit Nexora. Klappt es nicht, wird automatisch alles zurückgesetzt."
+                  title="Startet die Instanz einmal mit Blossom. Klappt es nicht, wird automatisch alles zurückgesetzt."
                   className="crystal-btn-ghost border border-crystal-border text-crystal-text disabled:opacity-60"
                 >
                   <FlaskConical size={14} strokeWidth={1.75} />
-                  {trying ? 'Teste…' : 'Mit Nexora testen'}
+                  {trying ? 'Teste…' : 'Mit Blossom testen'}
                 </button>
                 {navigator.userAgent.includes('Windows') && (
                   <button
@@ -473,7 +473,7 @@ export function Launch() {
         <section>
           <h2 className="text-[13px] font-semibold text-crystal-text mb-0.5 px-0.5">Andere Clients</h2>
           <p className="text-xs text-crystal-muted mb-2 px-0.5">
-            Startet eine .exe oder .jar direkt. Nexora verändert deren Dateien nicht, die Einstellungen oben gelten dafür nicht.
+            Startet eine .exe oder .jar direkt. Blossom verändert deren Dateien nicht, die Einstellungen oben gelten dafür nicht.
           </p>
           <div className="flex flex-wrap gap-2">
             {externalClients.map(c => (

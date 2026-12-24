@@ -19,7 +19,7 @@ interface InstanceInfo { id: string; name: string; version: string }
 
 /**
  * "Von Lunar oder Feather umziehen": finds the other client on this PC and
- * takes its mods, HUD layout, keys, options, servers and packs into a Nexora
+ * takes its mods, HUD layout, keys, options, servers and packs into a Blossom
  * instance in one click (main/import/ClientImport.ts does the work).
  */
 export function ClientImportPanel() {
@@ -101,7 +101,7 @@ export function ClientImportPanel() {
               </select>
             </label>
             <label className="flex flex-col gap-1 text-[11px] text-crystal-muted">
-              In diese Nexora-Instanz
+              In diese Blossom-Instanz
               <select value={instanceId} onChange={e => setInstanceId(e.target.value)} className="crystal-input text-[13px] cursor-pointer">
                 {instances.map(i => <option key={i.id} value={i.id}>{i.name} ({i.version})</option>)}
               </select>
@@ -115,7 +115,7 @@ export function ClientImportPanel() {
               {preview.extras.servers && <li>Deine Serverliste</li>}
               {preview.extras.packs > 0 && <li>{preview.extras.packs} Resource Packs</li>}
               {preview.unmatched.length > 0 && (
-                <li className="text-crystal-muted">Gibt es in Nexora nicht: {preview.unmatched.join(', ')}</li>
+                <li className="text-crystal-muted">Gibt es in Blossom nicht: {preview.unmatched.join(', ')}</li>
               )}
             </ul>
           )}

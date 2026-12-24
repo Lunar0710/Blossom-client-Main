@@ -1,0 +1,265 @@
+'use strict'
+/**
+ * The pets: small companions beside your shoulder. Own shapes and own painted
+ * faces, nothing is taken from the game's files or from other clients.
+ *
+ * Two texels per pixel and no smoothing: big clean pixels in a few flat steps,
+ * light on top and deeper in colour below. Faces and markings are drawn by hand
+ * as rows of letters. No two pets share a build, a pose or a movement.
+ * Space: centre of the pet, y up, +z where it looks.
+ */
+const L = require('./lib.cjs')
+
+const c = (from, size, mat) => ({ from, size, mat })
+const flip = q => ({ ...q, from: [-q.from[0] - q.size[0], q.from[1], q.from[2]] })
+const both = (from, size, mat) => { const q = c(from, size, mat); return [q, flip(q)] }
+/** The same bone on both sides. */
+const pair = b => [{ ...b, name: b.name + 'R' }, { ...b, name: b.name + 'L', pivot: [-b.pivot[0], b.pivot[1], b.pivot[2]], amp: b.amp && -b.amp,
+  rotation: b.rotation && [b.rotation[0], -b.rotation[1], -b.rotation[2]], cubes: b.cubes.map(flip) }]
+const pet = (id, name, palettes, mats, bones) => ({ id: `pet_${id}`, name, slot: 'pet', anchor: 'pet', density: 2, crisp: true, palettes, mats, bones })
+/** a: main, b: second, w: light parts, n: nose, e: eyes. */
+const pal = (name, a, b, w, o = {}) => ({ name, a, b, w, n: '#e8808f', e: '#1d1a26', ...o })
+
+// ---------------------------------------------------------------- paint
+
+const NIGHT = [52, 24, 78, 255]
+/** A step lighter or a step deeper: shadows lean to violet instead of grey. */
+const tone = (col, s) => (s >= 0 ? L.shade(col, 1 + s) : L.mix(L.shade(col, 1 + s * 0.55), NIGHT, -s * 0.5))
+/** Light from above in four steps, with a few single pixels a touch off. */
+function lit(t, role) {
+  const v = t.h <= 1 ? 0.5 : (t.y + 0.5) / t.h
+  let s = t.face === 'py' ? 0.16 : t.face === 'ny' ? -0.42 : v < 0.2 ? 0.1 : v < 0.55 ? 0 : v < 0.82 ? -0.1 : -0.22
+  if (t.face === 'nz') s -= 0.06
+  const n = L.noise(t.seed, t.x, t.y)
+  if (t.w > 3 && t.h > 2) s += n > 0.86 ? 0.07 : n < 0.12 ? -0.07 : 0
+  return tone(t.P[role], s)
+}
+const fur = role => t => lit(t, role)
+/** The lowest n texels in another colour (socks), or the highest (caps). */
+const sock = (a, b, n) => t => lit(t, t.face === 'ny' || (t.face !== 'py' && t.y >= t.h - n) ? b : a)
+const cap = (a, b, n) => t => lit(t, t.face === 'py' || (t.face !== 'ny' && t.y < n) ? b : a)
+/**
+ * Drawn faces of a cube: { pz, px, py, nz } as rows of palette letters.
+ * '.' is the base, W a white glint, E the eye, O the eye without shading; px reads from the front backwards, py from the back forwards.
+ */
+const art = (base, faces) => t => {
+  const side = t.face === 'nx' ? 'px' : t.face, rows = faces[side]
+  if (!rows) return base(t)
+  const x = t.face === 'nx' ? t.w - 1 - t.x : t.x, ch = rows[Math.min(t.y, rows.length - 1)]?.[x] ?? '.'
+  return ch === '.' ? base(t) : ch === 'W' ? [255, 255, 255, 255] : ch === 'E' ? t.P.e : ch === 'k' ? L.mix(lit(t, 'a'), t.P.n, 0.45) : lit(t, ch)
+}
+const flat = role => t => t.P[role]
+
+// ---------------------------------------------------------------- the animals
+
+// calico, sits upright with its head tilted, the tail straight up
+const cat = pet('cat', 'Kätzchen', {
+  default: pal('Glückskatze', '#f3a03c', '#4a3f4f', '#fff6ea', { r: '#35b5a6', g: '#ffd34d' }), black: pal('Schwarz', '#3c3748', '#2a2636', '#5a5368', { e: '#ffcf3f', r: '#ff4fab', g: '#ffd34d' }),
+  grey: pal('Grau getigert', '#a4abbd', '#6d748c', '#f6f8ff', { r: '#ee4358', g: '#ffd34d' }), white: pal('Weiß', '#fffaf4', '#ffd9c2', '#ffffff', { e: '#2c6fc4', r: '#ff4fab', g: '#ffd34d' }),
+  siam: pal('Siam', '#f7e3c4', '#6b4637', '#fff4e2', { e: '#2f7fd0', r: '#8f5fe0', g: '#ffd34d' }),
+}, {
+  fur: fur('a'), leg: sock('a', 'w', 3), haunch: art(fur('a'), { px: ['..bb..', '.bbb..', '......', 'wwww..'] }), collar: fur('r'), bell: flat('g'),
+  coat: art(fur('a'), { pz: ['..wwww..', '..wwww..', '.wwwwww.', '.wwwwww.', '..wwww..'], px: ['...bb..', '..bbb..', '...b...', '.......', '....bb.', '....bbb'], nz: ['.bb.....', 'bbbb....', '.bb..bb.', '.....bbb'] }),
+  head: art(fur('a'), { pz: ['bbb..ww...', 'bbbb.ww...', 'bbb..ww...', 'WE...ww.WE', 'EE..www.EE', '...wwwwww.', 'k.wwwwwwwk', '..wwwwww..'], px: ['...bbb..', '..bbbb..', '...bb...'], py: ['.bbb......', 'bbbbb...bb', 'bbbb.....b', '.bb..ww...'] }),
+  snout: art(fur('w'), { pz: ['..nn..', '......', '..kk..'] }), earA: art(fur('b'), { pz: ['...', '.n.', '.n.'] }), earB: art(fur('a'), { pz: ['...', '.n.', '.n.'] }), tail: art(fur('a'), { pz: ['bb', 'bb', '..', '..', 'bb', '..'], px: ['bb', 'bb', '..', '..', 'bb', '..'], nz: ['bb', 'bb', '..', '..', 'bb', '..'] }), tip: fur('w'),
+}, [
+  { name: 'body', pivot: [0, -4.5, 0], cubes: [c([-2, -4.5, -2], [4, 4.5, 3.5], 'coat'), ...both([0.1, -4.5, 0.8], [1.5, 3, 1.5], 'leg'), ...both([1.2, -4.5, -1.7], [1.5, 2, 3], 'haunch'), c([-1.7, -0.4, -1.6], [3.4, 0.8, 3.4], 'collar'), c([-0.5, -1, 1.7], [1, 1, 0.6], 'bell')] },
+  { name: 'head', parent: 'body', pivot: [0, 0, 0], rotation: [0, 0, 7], anim: 'swayz', amp: 5, speed: 0.5, cubes: [c([-2.5, 0.2, -1.8], [5, 4, 4], 'head'), c([-1.5, 0.2, 2.2], [3, 1.5, 0.6], 'snout')] },
+  { name: 'earR', parent: 'head', pivot: [1.7, 4.2, 0], rotation: [0, 0, -9], cubes: [c([1, 4.1, -0.5], [1.5, 1.5, 1], 'earB')] },
+  { name: 'earL', parent: 'head', pivot: [-1.7, 4.2, 0], rotation: [0, 0, 9], cubes: [c([-2.5, 4.1, -0.5], [1.5, 1.5, 1], 'earA')] },
+  { name: 'tail', parent: 'body', pivot: [0, -4, -2], rotation: [-14, 0, 0], anim: 'swayz', amp: 9, speed: 0.8, cubes: [c([-0.5, -4.3, -3], [1, 3, 1], 'tail')] },
+  { name: 'tip', parent: 'tail', pivot: [0, -1.4, -2.5], rotation: [30, 0, 0], anim: 'swayz', amp: 12, speed: 0.8, cubes: [c([-0.5, -1.5, -3], [1, 2, 1], 'tail'), c([-0.5, 0.5, -3], [1, 1, 1], 'tip')] },
+])
+
+// trots on thick legs, tongue out, one ear flopped over, tail wagging
+const wolf = pet('wolf', 'Welpe', {
+  default: pal('Grau', '#aeb4c4', '#7c8399', '#fbfbff', { r: '#ee4358', n: '#2a2632', t: '#ff8fa3' }), shiba: pal('Shiba', '#f2a14b', '#d67b2c', '#fff5e6', { r: '#2fa58c', n: '#2a2632', t: '#ff8fa3' }),
+  husky: pal('Husky', '#566282', '#3a4360', '#fbfdff', { r: '#3f86f0', e: '#2f8fe0', n: '#23232e', t: '#ff8fa3' }), choco: pal('Schoko', '#8b5a3c', '#65402c', '#f3d6b3', { r: '#ff4fab', n: '#2a1c18', t: '#ff8fa3' }),
+}, {
+  body: art(sock('a', 'w', 2), { px: ['..bbbbbbbb.', '...bbbbbb..'], py: ['..bbbb..', '..bbbb..', '..bbbb..', '..bbbb..', '..bbbb..', '..bbbb..', '...bb...'] }), chest: fur('w'), leg: sock('a', 'w', 2), collar: fur('r'), tongue: fur('t'),
+  head: art(fur('a'), { pz: ['....ww....', '.bb.ww.bb.', '....ww....', 'WE..ww..WE', 'EE..ww..EE', '...wwww...', 'wwwwwwwwww', 'wwwwwwwwww', 'wwwwwwwwww'], px: ['...bbb..', '....bb..', '........', '........', '........', '........', 'ww......', 'www.....', 'wwww....'], py: ['..bbbbbb..', '...bbbb...', '....bb....', '....ww....'] }),
+  snout: art(fur('w'), { pz: ['.nnn.', '.nnn.', '..k..'], py: ['.....', '.....', '.nnn.'] }), ear: art(fur('b'), { pz: ['...', '.k.', '.k.', '.k.'] }), tail: art(fur('a'), { py: ['ww', 'ww'] }), tip: fur('w'),
+}, [
+  { name: 'body', pivot: [0, -1, 0], cubes: [c([-2, -2.8, -3.8], [4, 3.5, 5.5], 'body'), c([-1.2, -2.6, 1.7], [2.4, 2.5, 0.5], 'chest')] },
+  { name: 'fr', pivot: [1.2, -2.4, 0.8], rotation: [-20, 0, 0], cubes: [c([0.4, -4.8, 0], [1.6, 2.5, 1.6], 'leg')] }, { name: 'fl', pivot: [-1.2, -2.4, 0.8], rotation: [16, 0, 0], cubes: [c([-2, -4.8, 0], [1.6, 2.5, 1.6], 'leg')] },
+  { name: 'br', pivot: [1.2, -2.4, -2.8], rotation: [18, 0, 0], cubes: [c([0.4, -4.8, -3.6], [1.6, 2.5, 1.6], 'leg')] }, { name: 'bl', pivot: [-1.2, -2.4, -2.8], rotation: [-18, 0, 0], cubes: [c([-2, -4.8, -3.6], [1.6, 2.5, 1.6], 'leg')] },
+  { name: 'head', parent: 'body', pivot: [0, 0.6, 1], rotation: [0, 0, -5], anim: 'swayz', amp: 8, speed: 0.7, cubes: [c([-2.5, 0, 0], [5, 4.5, 4], 'head'), c([-1.25, 0, 4], [2.5, 1.7, 1.4], 'snout'), c([-0.2, -1, 4.5], [1, 1.2, 0.5], 'tongue'), c([-2.1, -0.6, 0.2], [4.2, 0.8, 2.6], 'collar')] },
+  { name: 'earR', parent: 'head', pivot: [1.8, 4.4, 1.6], rotation: [0, 0, -12], cubes: [c([1, 4.3, 1], [1.5, 2, 1], 'ear')] },
+  { name: 'earL', parent: 'head', pivot: [-1.8, 4.4, 1.6], rotation: [0, 0, 20], cubes: [c([-2.5, 4.3, 1], [1.5, 1, 1], 'ear')] },
+  { name: 'flop', parent: 'earL', pivot: [-2, 5.2, 1.5], rotation: [0, 0, 96], anim: 'swayz', amp: 8, speed: 1.6, cubes: [c([-2.5, 5.1, 1], [1, 1.6, 1], 'ear')] },
+  { name: 'tail', parent: 'body', pivot: [0, 0.3, -3.6], rotation: [-34, 0, 0], anim: 'swayz', amp: 24, speed: 3.2, cubes: [c([-0.6, 0, -4.3], [1.2, 2.2, 1.2], 'tail'), c([-0.6, 2.2, -4.3], [1.2, 1.2, 1.2], 'tip')] },
+])
+
+// asleep in a ring, head on its own big tail
+const fox = pet('fox', 'Füchschen', {
+  default: pal('Rot', '#fb7e2e', '#d95a1c', '#fff4e6', { d: '#4a2b33', n: '#2a1a22' }), snow: pal('Schneefuchs', '#e9f0fb', '#bccbe6', '#ffffff', { d: '#7f8fb5', n: '#2a2a3a' }), sakura: pal('Sakura', '#ff86bf', '#e85a9f', '#fff1f8', { d: '#8f2560', n: '#5a1440' }),
+}, {
+  body: art(fur('a'), { py: ['..bbbbbbbb..', '...bbbbbb...', '....bbbb....'], nz: ['...bbbbbb...'] }), leg: fur('d'), tail: fur('a'), tip: fur('w'), ear: art(cap('a', 'd', 1), { pz: ['ddd', '.w.', '.w.'] }), snout: art(sock('a', 'w', 2), { pz: ['.nn.', '.nn.'], py: ['....', '....', '.nn.'] }),
+  head: art(fur('a'), { pz: ['..........', '..........', '..........', 'E..E..E..E', '.EE....EE.', 'wwww..wwww', 'wwwwwwwwww'], px: ['........', '........', '........', '........', '........', 'www.....', 'wwww....'], py: ['..........', '...bbbb...', '....bb....'] }),
+}, [
+  { name: 'body', pivot: [0, -4.4, 0], anim: 'bob', amp: 0.12, speed: 0.6, cubes: [c([-3, -4.4, -3.6], [6, 3.4, 4.2], 'body'), c([1.4, -4.4, 0.2], [2, 1.8, 1.8], 'tail'), c([0.8, -4.4, 1.8], [2.6, 0.9, 1], 'leg')] },
+  { name: 'head', parent: 'body', pivot: [-1, -3.4, 1], rotation: [0, -10, 5], cubes: [c([-3.6, -3.6, -0.6], [5, 3.5, 4], 'head'), c([-2.1, -3.6, 3.4], [2, 1.5, 1.6], 'snout')] },
+  { name: 'earR', parent: 'head', pivot: [0.6, -0.2, 1], rotation: [0, 0, -10], cubes: [c([-0.2, -0.2, 0.6], [1.5, 2, 1], 'ear')] },
+  { name: 'earL', parent: 'head', pivot: [-2.8, -0.2, 1], rotation: [0, 0, 10], cubes: [c([-3.5, -0.2, 0.6], [1.5, 2, 1], 'ear')] },
+  { name: 'tail', parent: 'body', pivot: [3, -4, -2], anim: 'sway', amp: 2, speed: 0.5, cubes: [c([2.6, -4.7, -3], [2.2, 2.4, 6.4], 'tail'), c([0.6, -4.7, 2.6], [4.2, 2.1, 2.2], 'tail'), c([-1.4, -4.7, 2.8], [2, 1.8, 1.8], 'tip')] },
+])
+
+// all head and ears, one ear bent, hops
+const bunny = pet('bunny', 'Häschen', {
+  default: pal('Weiß', '#fdfbff', '#d9dcef', '#ffffff', { n: '#ff93ab' }), brown: pal('Braun', '#c58a5a', '#97623d', '#fbe6cd', { n: '#ff93a0' }), grey: pal('Grau', '#a3a5ba', '#74778f', '#f2f3fb', { n: '#ff9db3' }), salt: pal('Schwarz', '#46415a', '#2f2b40', '#f5f1ff', { n: '#ff8fae' }),
+}, {
+  body: art(fur('a'), { pz: ['..wwww..', '.wwwwww.', '.wwwwww.', '..wwww..'], px: ['...bbb..', '..bbbb..'] }), foot: sock('a', 'w', 1), puff: fur('w'), ear: art(fur('a'), { pz: ['...', '.n.', '.n.', '.n.', '.n.', '.n.'] }), bend: art(fur('a'), { pz: ['...', '.n.', '.n.'] }),
+  head: art(fur('a'), { pz: ['..........', '...bbbb...', '..........', '.W......W.', '.E......E.', '.E..nn..E.', 'kk.wwww.kk', '..wwwwww..'], px: ['..bb....', '.bbb....'], py: ['..........', '..bbbbbb..', '...bbbb...', '...bbbb...'] }),
+}, [
+  { name: 'body', pivot: [0, -4.4, 0], rotation: [-8, 0, 0], anim: 'bounce', amp: 0.9, speed: 1.4, cubes: [c([-2, -4, -2.6], [4, 3.5, 4], 'body'), ...both([0.9, -4.7, -1.8], [1.6, 1, 3.6], 'foot'), ...both([0.2, -2.6, 1.2], [1.2, 1.8, 1.2], 'foot'), c([-1, -3.6, -3.8], [2, 2, 1.5], 'puff')] },
+  { name: 'head', parent: 'body', pivot: [0, -0.8, 0.4], rotation: [8, 0, -4], anim: 'sway', amp: 3, speed: 0.7, cubes: [c([-2.5, -0.8, -1.6], [5, 4, 4], 'head')] },
+  { name: 'earR', parent: 'head', pivot: [1.2, 3.2, 0], rotation: [-8, 0, -10], anim: 'swayz', amp: 5, speed: 1.4, cubes: [c([0.5, 3, -0.3], [1.5, 4, 0.8], 'ear')] },
+  { name: 'earL', parent: 'head', pivot: [-1.2, 3.2, 0], rotation: [-8, 0, 14], anim: 'swayz', amp: 5, speed: 1.4, cubes: [c([-2, 3, -0.3], [1.5, 2.2, 0.8], 'bend')] },
+  { name: 'bend', parent: 'earL', pivot: [-1.9, 5.1, 0], rotation: [0, 0, 100], cubes: [c([-1.9, 5, -0.3], [1.4, 2, 0.8], 'bend')] },
+])
+
+// a barrel on four stumps with muddy feet
+const pig = pet('pig', 'Schweinchen', {
+  default: pal('Rosa', '#ffa9bb', '#f27d99', '#ffc9d4', { n: '#a83a5c', d: '#8a5a44' }), spotted: pal('Gefleckt', '#ffc9c2', '#6d4a55', '#ffe0da', { n: '#a04a5c', d: '#5a3f4a' }), cherry: pal('Kirsche', '#ff72b4', '#e8408f', '#ffa3d0', { n: '#8a1650', d: '#8a1650' }),
+}, {
+  body: art(fur('a'), { px: ['...........', '...bbb.....', '..bbbbb....', '..bbbb.....', '...bb...bb.', '.......bbb.', '........b..', '...........', 'd..d.....dd', 'dd.dd.d.ddd'], py: ['..........', '......bb..', '.....bbbb.', '......bb..', '..........', '..bb......', '..bb......'], nz: ['..........', '..........', '..bb......', '.bbbb.....'] }),
+  leg: sock('a', 'd', 1), head: art(fur('a'), { pz: ['..........', '..........', '..........', 'WE......WE', 'EE......EE', 'kk......kk', '..........'] }), ear: art(fur('b'), { pz: ['....', '.nn.', '....'] }), tail: fur('b'), snout: art(fur('b'), { pz: ['wwwwww', '.n..n.', '.n..n.'] }),
+}, [
+  { name: 'body', pivot: [0, -1, 0], anim: 'swayz', amp: 2, speed: 1.4, cubes: [c([-2.5, -3.8, -3.8], [5, 5, 5.5], 'body'), ...both([0.8, -4.8, 0], [1.6, 1.4, 1.6], 'leg'), ...both([0.8, -4.8, -3.6], [1.6, 1.4, 1.6], 'leg')] },
+  { name: 'head', parent: 'body', pivot: [0, -0.4, 1.6], rotation: [-6, 10, 0], anim: 'sway', amp: 5, speed: 0.6, cubes: [c([-2.5, -2, 1.2], [5, 4, 3], 'head'), c([-1.5, -1.7, 4.2], [3, 1.6, 1], 'snout')] },
+  ...pair({ name: 'ear', parent: 'head', pivot: [1.9, 1.9, 3.6], rotation: [38, 0, -10], cubes: [c([0.9, 1.7, 3], [2, 1.5, 0.6], 'ear')] }),
+  { name: 'tail', parent: 'body', pivot: [0, 0, -3.8], anim: 'swayz', amp: 22, speed: 2.4, cubes: [c([-0.5, -0.5, -4.8], [1, 0.5, 1], 'tail'), c([0, -0.2, -5.2], [0.5, 1.5, 0.5], 'tail'), c([-1, 0.9, -5.2], [1, 0.5, 0.5], 'tail')] },
+])
+
+// broad and calm, a daisy in its mouth, a bell that swings
+const cow = pet('cow', 'Kälbchen', {
+  default: pal('Braun', '#8f5636', '#fff0dc', '#fff0dc', { n: '#ffb3a8', c: '#f1e2c4', g: '#ffc93c', r: '#d23c3c', l: '#58a83c', f: '#ffffff' }), black: pal('Schwarz-weiß', '#fbfaff', '#332f42', '#ffffff', { n: '#ffb0b8', c: '#eadfc8', g: '#ffc93c', r: '#d23c3c', l: '#58a83c', f: '#ff7f9f' }),
+  strawberry: pal('Erdbeere', '#fff0f5', '#ff6f9d', '#ffffff', { n: '#ffa6bd', c: '#ffe3c2', g: '#ffc93c', r: '#4fa85a', l: '#4fa85a', f: '#ffffff' }),
+}, {
+  body: art(fur('a'), { px: ['..bbbb.....', '..bbbbb....', '...bbbb..bb', '....bb..bbb', '.........bb', 'b..........', 'bb..bb.....', '....bbb....'], py: ['bbb.......', 'bbbb...bb.', '.bb...bbbb', '......bbb.', '..........', '..bb......', '.bbbbb....', '.bbbbb....', '...bb.....'], nz: ['..........', '..bbb.....', '..bbbb..bb', '...bb...bb'] }),
+  leg: t => art(sock('a', 'b', 2), { pz: ['...', '...', '...', '...', 'EEE'], px: ['...', '...', '...', '...', 'EEE'], nz: ['...', '...', '...', '...', 'EEE'] })(t), horn: fur('c'), ear: art(fur('a'), { pz: ['....', '.nn.'] }), udder: fur('n'), tail: fur('a'), tuft: fur('b'), strap: fur('r'), bell: fur('g'), stem: fur('l'), petal: flat('f'), pollen: flat('g'),
+  head: art(fur('a'), { pz: ['...bb...', '...bb...', '...bbb..', 'WE.bb.WE', 'EE.bb.EE', '...bb...', '........'], px: ['..bbb.', '...bb.'], py: ['........', '..bbbb..', '...bb...'] }), snout: art(fur('n'), { pz: ['.........', '.E.....E.', '.........'] }),
+}, [
+  { name: 'body', pivot: [0, 0, 0], cubes: [c([-2.5, -2.4, -4], [5, 4, 5.5], 'body'), ...both([0.8, -4.9, -0.2], [1.5, 2.6, 1.5], 'leg'), ...both([0.8, -4.9, -3.8], [1.5, 2.6, 1.5], 'leg'), c([-1, -2.9, -3.2], [2, 0.6, 1.8], 'udder')] },
+  { name: 'head', parent: 'body', pivot: [0, 0.8, 1.2], rotation: [6, 0, 0], anim: 'sway', amp: 6, speed: 0.5, cubes: [c([-2, -0.8, 0.8], [4, 3.8, 3], 'head'), c([-2.25, -1.4, 3], [4.5, 1.6, 1.4], 'snout'), ...both([1.2, 2.9, 1.6], [1, 1.2, 1], 'horn'), c([-2.2, -1.5, 0.6], [4.4, 0.7, 1], 'strap')] },
+  ...pair({ name: 'ear', parent: 'head', pivot: [2, 1.8, 1.8], rotation: [0, 0, -18], anim: 'swayz', amp: 8, speed: 1.1, cubes: [c([1.9, 1.2, 1.4], [2, 1, 0.8], 'ear')] }),
+  { name: 'bell', parent: 'head', pivot: [0, -1.2, 1.2], anim: 'swayz', amp: 14, speed: 0.9, cubes: [c([-0.75, -2.8, 0.6], [1.5, 1.5, 1.2], 'bell')] },
+  { name: 'daisy', parent: 'head', pivot: [1.4, -1, 4], rotation: [0, 0, 14], anim: 'bob', amp: 0.25, speed: 2, cubes: [c([1, -1, 4.2], [2.6, 0.5, 0.5], 'stem'), c([3.4, -1.5, 4.2], [0.5, 1.5, 0.5], 'petal'), c([3.9, -1, 4.2], [0.5, 0.5, 0.6], 'pollen'), c([3.9, -0.5, 4.2], [0.5, 0.5, 0.5], 'petal'), c([3.9, -1.5, 4.2], [0.5, 0.5, 0.5], 'petal'), c([4.4, -1, 4.2], [0.5, 0.5, 0.5], 'petal')] },
+  { name: 'tail', parent: 'body', pivot: [0, 1.4, -4], rotation: [10, 0, 0], anim: 'swayz', amp: 16, speed: 1.2, cubes: [c([-0.25, -1.4, -4.6], [0.5, 3, 0.5], 'tail'), c([-0.5, -2.6, -4.8], [1, 1.4, 1], 'tuft')] },
+])
+
+// a cloud with a small face
+const curls = role => t => { const r = t.y >> 1, x = (t.x + (r % 2)) % 3, y = t.y % 2; return tone(lit(t, role), y === 1 && x === 2 ? -0.2 : y === 0 && x === 0 ? 0.12 : 0) }
+const sheep = pet('sheep', 'Schäfchen', {
+  default: pal('Weiß', '#fff8ee', '#5a4a58', '#ffffff', { n: '#ff9aa6' }), pink: pal('Rosa', '#ff9fc8', '#fbdcc8', '#ffd0e4', { n: '#e8628a' }), black: pal('Schwarz', '#4a4458', '#e6c4a8', '#6a6380', { n: '#d06a78' }), sky: pal('Hellblau', '#8fd0ff', '#fbe3d0', '#c9eaff', { n: '#e8788a' }),
+}, {
+  wool: curls('a'), leg: art(fur('b'), { pz: ['..', '..', '..', 'EE'], px: ['..', '..', '..', 'EE'], nz: ['..', '..', '..', 'EE'] }), ear: art(fur('b'), { pz: ['....', '.nn.'] }), tail: curls('w'),
+  face: art(fur('b'), { pz: ['......', '......', 'WE..WE', 'EE..EE', '......', '..nn..', '......'] }),
+}, [
+  { name: 'body', pivot: [0, -1, 0], anim: 'bob', amp: 0.25, speed: 0.8, cubes: [c([-3, -3, -3.8], [6, 5, 5.5], 'wool'), c([-2.5, 2, -3.2], [5, 1, 4.3], 'wool'), c([-3.6, -2.4, -3.2], [7.2, 3.6, 4.3], 'wool'), c([-1, -0.6, -5], [2, 1.6, 1.4], 'tail'), ...both([1, -4.9, 0], [1, 2, 1], 'leg'), ...both([1, -4.9, -3], [1, 2, 1], 'leg')] },
+  { name: 'head', parent: 'body', pivot: [0, 0.6, 1.4], rotation: [4, -8, 0], anim: 'bob', amp: 0.3, speed: 0.8, cubes: [c([-1.5, -1.8, 1], [3, 3.5, 2.8], 'face'), c([-2, 1.2, 0.8], [4, 1.8, 2.6], 'wool'), c([-1, 2.8, 1.2], [2, 0.8, 1.6], 'wool')] },
+  ...pair({ name: 'ear', parent: 'head', pivot: [1.4, 0.9, 2], rotation: [0, 0, -26], anim: 'swayz', amp: 7, speed: 1.2, cubes: [c([1.3, 0.4, 1.6], [2, 1, 0.8], 'ear')] }),
+])
+
+// a round ball on two big feet, tuft on top, flapping
+const chick = pet('chick', 'Küken', {
+  default: pal('Gelb', '#ffd940', '#ff8a2a', '#fff0a0', { d: '#ffd940' }), hen: pal('Huhn', '#fffaf2', '#ffa52e', '#ffffff', { d: '#ee3d50' }), choco: pal('Schoko', '#9c6440', '#ffa52e', '#d9a877', { d: '#6d432c' }),
+}, {
+  body: art(fur('a'), { pz: ['.........', '.........', '.........', 'WE.....WE', 'EE.....EE', 'kk.....kk', '.wwwwwww.', '.wwwwwww.', '..wwwww..', '.........'] }), beak: art(fur('b'), { pz: ['...', 'nnn'] }), leg: fur('b'), tuft: fur('d'), wing: art(fur('a'), { px: ['......', '......', '.w.w.w', 'w.w.w.'] }), tail: fur('a'),
+}, [
+  { name: 'body', pivot: [0, -3, 0], rotation: [0, 0, 4], anim: 'bounce', amp: 0.4, speed: 2.2, cubes: [c([-2.25, -3, -2.2], [4.5, 5, 4.5], 'body'), c([-0.75, -0.8, 2.3], [1.5, 1, 1.2], 'beak'), c([-1, -1.6, -3], [2, 1.5, 1], 'tail')] },
+  { name: 'tuft', parent: 'body', pivot: [0, 2, 0], rotation: [-14, 0, 0], anim: 'sway', amp: 8, speed: 2.2, cubes: [c([-0.5, 1.9, -0.6], [1, 1.5, 1], 'tuft'), c([-0.5, 1.9, 0.6], [1, 0.9, 1], 'tuft'), c([-0.5, 1.9, -1.6], [1, 0.8, 1], 'tuft')] },
+  ...pair({ name: 'wing', parent: 'body', pivot: [2.2, 0.2, 0], rotation: [0, 0, 22], anim: 'swayz', amp: 22, speed: 5, cubes: [c([2.2, -1.8, -1.6], [0.8, 2.2, 3], 'wing')] }),
+  ...both([0.4, -4.4, -0.4], [0.5, 1.5, 0.5], 'leg').map((q, i) => ({ name: 'foot' + i, pivot: [0, -3, 0], cubes: [q, i ? flip(c([0.2, -4.8, -0.6], [1.4, 0.5, 2], 'leg')) : c([0.2, -4.8, -0.6], [1.4, 0.5, 2], 'leg')] })),
+])
+
+// a fat striped dice that hovers
+const bee = pet('bee', 'Bienchen', {
+  default: pal('Gelb', '#ffc62e', '#4a2e3a', '#fff1c2', { v: '#e3f4ff' }), sakura: pal('Sakura', '#ff93c8', '#7a1f56', '#ffe3f2', { v: '#fff0fa' }), mint: pal('Minze', '#8fe8bd', '#1f5f56', '#e6fff2', { v: '#ecfffa' }),
+}, {
+  body: art(fur('a'), { pz: ['.........', '.........', 'EE.....EE', 'EW.....EW', 'EE.....EE', 'kk.EEE.kk', '.........', '.........'], px: Array(8).fill('....bb..bbb'), py: ['bbbbbbbbb', 'bbbbbbbbb', 'bbbbbbbbb', '.........', '.........', 'bbbbbbbbb', 'bbbbbbbbb'], ny: [], nz: Array(8).fill('bbbbbbbbb') }),
+  dark: fur('b'), wing: art(flat('v'), { py: ['..w..w.', '..w..w.', '..w..w.'] }), knob: fur('a'),
+}, [
+  { name: 'body', pivot: [0, 0, 0], rotation: [6, 0, 0], anim: 'bob', amp: 0.9, speed: 1.6, cubes: [c([-2.25, -2, -3], [4.5, 4, 5.5], 'body'), c([-0.5, -0.6, -4], [1, 1, 1], 'dark'), ...both([0.6, -2.9, 0.6], [0.6, 1, 0.6], 'dark'), ...both([0.6, -2.9, -0.8], [0.6, 1, 0.6], 'dark'), ...both([0.6, -2.9, -2.2], [0.6, 1, 0.6], 'dark')] },
+  ...pair({ name: 'feeler', parent: 'body', pivot: [1, 1.9, 2], rotation: [32, 0, -14], anim: 'sway', amp: 8, speed: 1.6, cubes: [c([0.8, 1.8, 1.8], [0.5, 1.7, 0.5], 'dark'), c([0.5, 3.3, 1.5], [1, 1, 1], 'knob')] }),
+  ...pair({ name: 'wing', parent: 'body', pivot: [0.6, 2, -0.6], rotation: [0, 18, 20], anim: 'swayz', amp: 24, speed: 14, cubes: [c([0.4, 2, -2.4], [3.6, 0.4, 2.6], 'wing')] }),
+])
+
+// a wide smile, six frilly gills, swims with its tail
+const axolotl = pet('axolotl', 'Axolotl', {
+  default: pal('Rosa', '#ffb3d1', '#f0488f', '#ffe3ee', { n: '#f0488f' }), gold: pal('Gold', '#ffd35c', '#ff8a2a', '#fff2c2', { n: '#ff8a2a' }), cyan: pal('Türkis', '#a8efee', '#2596c4', '#ebffff', { n: '#ff93b8' }), wild: pal('Wild', '#8a6a5c', '#d99a5a', '#c9a68c', { n: '#d97a6a' }),
+}, {
+  body: art(sock('a', 'w', 1), { px: ['.b..b...', '....b.b.'] }), gill: art(fur('b'), { pz: ['....w', 'w.w.w'], nz: ['w....', 'w.w.w'] }), fin: art(fur('b'), { px: ['.a..a..a', 'a..a..a.'] }), leg: fur('a'), foot: fur('b'),
+  head: art(fur('a'), { pz: ['............', '............', '.WE......WE.', '.EE......EE.', 'kk..E..E..kk', '.....EE.....', 'wwwwwwwwwwww'], px: ['.....b..', '..b.....'], py: ['.b.......b..', '....b.......', '............', '.........b..'] }),
+}, [
+  { name: 'body', pivot: [0, -1, 0], rotation: [-10, 0, 0], anim: 'bob', amp: 0.7, speed: 0.8, cubes: [c([-1.5, -2, -3.2], [3, 2.4, 4], 'body'), c([-0.2, 0.4, -3.2], [0.4, 1, 4], 'fin')] },
+  { name: 'head', parent: 'body', pivot: [0, -0.8, 0.6], rotation: [8, 0, 0], anim: 'sway', amp: 4, speed: 0.8, cubes: [c([-3, -2.3, 0.6], [6, 3.5, 3.8], 'head')] },
+  ...[[1, 42], [-0.4, 8], [-1.7, -24]].flatMap(([y, r], i) => pair({ name: `gill${i}`, parent: 'head', pivot: [2.9, y, 1.4], rotation: [0, 26, r], anim: 'swayz', amp: 10, speed: 0.9 + i * 0.1, cubes: [c([2.8, y - 0.5, 1.2], [2.4, 1, 0.5], 'gill')] })),
+  ...pair({ name: 'arm', parent: 'body', pivot: [1.4, -1.6, 0], rotation: [0, 20, -28], anim: 'swayz', amp: 16, speed: 1.1, cubes: [c([1.3, -2.1, -0.5], [1.6, 0.9, 1], 'leg'), c([2.9, -2.1, -0.6], [0.6, 0.9, 1.2], 'foot')] }),
+  ...pair({ name: 'leg', parent: 'body', pivot: [1.4, -1.6, -2.4], rotation: [0, 34, -28], anim: 'swayz', amp: 16, speed: 1.1, cubes: [c([1.3, -2.1, -2.9], [1.5, 0.9, 1], 'leg'), c([2.8, -2.1, -3], [0.6, 0.9, 1.2], 'foot')] }),
+  { name: 'tail', parent: 'body', pivot: [0, -0.8, -3], rotation: [12, 0, 0], anim: 'swayz', amp: 12, speed: 1.6, cubes: [c([-0.8, -1.7, -5], [1.6, 1.8, 2], 'body'), c([-0.25, -2.4, -7.4], [0.5, 3.4, 4], 'fin')] },
+])
+
+// sits on its bottom and chews bamboo
+const panda = pet('panda', 'Panda', {
+  default: pal('Schwarz-weiß', '#fdfbff', '#38334a', '#ffffff', { n: '#38334a', g: '#8ccf45', l: '#4f9a35' }), brown: pal('Braun', '#fbeed9', '#8a5a40', '#fff8ec', { n: '#5a3a2c', g: '#8ccf45', l: '#4f9a35' }), rose: pal('Rosa', '#fff2f8', '#ff6fae', '#ffffff', { n: '#a83070', e: '#5a1440', g: '#8ccf45', l: '#4f9a35' }),
+}, {
+  body: cap('a', 'b', 3), dark: fur('b'), pad: art(fur('b'), { pz: ['.n.n', '....', '.nn.', '.nn.'].map(r => r.replace(/n/g, 'k')) }), cane: art(fur('g'), { pz: ['ll', '..', '..', 'll', '..', '..', 'll', '..', '..', 'll'], px: ['ll', '..', '..', 'll', '..', '..', 'll', '..', '..', 'll'] }), leaf: fur('l'), ear: fur('b'), puff: fur('b'),
+  head: art(fur('a'), { pz: ['............', '............', '..bb....bb..', '.bWE....WEb.', '.bEE....EEb.', '.bb......bb.', '...wwwwww...', 'kk.wwwwww.kk', '............'] }), snout: art(fur('w'), { pz: ['.nn.', '....', '.nn.'] }),
+}, [
+  { name: 'body', pivot: [0, -4, 0], cubes: [c([-2.5, -4.7, -2.4], [5, 4.5, 4], 'body'), c([-0.7, -4, -3.2], [1.5, 1.5, 1], 'puff')] },
+  ...pair({ name: 'foot', parent: 'body', pivot: [1.6, -4, 1.4], rotation: [0, 14, 0], cubes: [c([0.8, -4.7, 1], [2, 2, 2.4], 'pad')] }),
+  { name: 'head', parent: 'body', pivot: [0, -0.4, 0], rotation: [0, 0, -5], anim: 'sway', amp: 5, speed: 1.8, cubes: [c([-3, -0.3, -1.9], [6, 4.5, 4], 'head'), c([-1, 0, 2.1], [2, 1.5, 0.7], 'snout'), ...both([1.7, 3.7, -0.6], [1.5, 1.4, 1], 'ear')] },
+  { name: 'armR', parent: 'body', pivot: [2.3, -0.9, 0.4], rotation: [-6, -18, 0], cubes: [c([1.8, -2.4, 0.2], [1.5, 1.6, 3], 'dark')] },
+  { name: 'armL', parent: 'body', pivot: [-2.3, -0.9, 0.4], rotation: [44, 0, -12], anim: 'sway', amp: 7, speed: 1.8, cubes: [c([-3.3, -2.4, 0], [1.5, 1.6, 2.6], 'dark')] },
+  { name: 'bamboo', parent: 'armR', pivot: [2.4, -1.4, 2.8], rotation: [0, 0, 22], cubes: [c([2, -3.8, 2.4], [1, 5.5, 1], 'cane'), c([2.9, 0.6, 2.7], [1.6, 0.7, 0.5], 'leaf'), c([0.6, 1.4, 2.7], [1.5, 0.7, 0.5], 'leaf')] },
+])
+
+// flat and wide, big eyes on top, a throat that pumps
+const frog = pet('frog', 'Fröschlein', {
+  default: pal('Grün', '#7fd04a', '#3f9440', '#f1fbc4', { n: '#ff8f7a' }), orange: pal('Orange', '#ff9a3c', '#d8601c', '#fff0c4', { n: '#ff5f4a' }), white: pal('Hell', '#f3e6cc', '#c4a67c', '#ffffff', { n: '#ff9a9a' }), rose: pal('Rosa', '#ff8fc0', '#e0508f', '#ffe9f3', { n: '#e0407f' }),
+}, {
+  body: art(sock('a', 'w', 1), { py: ['...b.....b..', '..bbb...bb..', '...b........', '......bb....', '.b...bbbb...', '......bb..b.'], px: ['..bb....', '..bb..b.'] }), leg: art(fur('a'), { px: ['.b..b.', '.bb.b.'] }), toe: fur('b'), throat: fur('w'),
+  head: art(sock('a', 'w', 2), { pz: ['............', '....b..b....', 'kk........kk', 'bbbbbbbbbbbb'], px: ['........', '........', 'k.......', 'bbbb....'], py: ['....bb......', '...bbbb.....', '....bb......'] }), bump: art(fur('a'), { pz: ['....', 'WEE.', 'EEE.', '....'], px: ['....', 'WE..', 'EE..', '....'] }),
+}, [
+  { name: 'body', pivot: [0, -4, 0], rotation: [-16, 0, 0], cubes: [c([-2.5, -4.3, -3.2], [5, 2.5, 4], 'body')] },
+  { name: 'head', parent: 'body', pivot: [0, -3, 0.4], rotation: [10, 0, 0], cubes: [c([-3, -4, 0], [6, 2.7, 3.8], 'head'), ...both([1, -1.4, 1.2], [2, 1.9, 2], 'bump')] },
+  { name: 'throat', parent: 'head', pivot: [0, -3.6, 2], anim: 'bob', amp: 0.35, speed: 2.6, cubes: [c([-2, -4.6, 0.8], [4, 1, 2.6], 'throat')] },
+  ...pair({ name: 'hind', pivot: [2.2, -3.6, -2], rotation: [0, 20, 0], cubes: [c([1.9, -4.4, -3.4], [1.7, 2.4, 3], 'leg'), c([2.1, -5, -2.4], [2, 0.6, 3.2], 'toe')] }),
+  ...pair({ name: 'front', pivot: [2, -3.4, 1.2], rotation: [0, 0, 8], cubes: [c([1.8, -4.6, 0.8], [1.2, 2.2, 1.2], 'leg'), c([1.4, -5, 0.8], [2, 0.6, 1.8], 'toe')] }),
+])
+
+// a tall shell with a sprout on it, paddling through the air
+const turtle = pet('turtle', 'Schildkröte', {
+  default: pal('Grün', '#9be07a', '#3f9a62', '#ffeeb0', { d: '#2a6f50', l: '#c4f05a', n: '#ff93a6' }), sea: pal('Meer', '#8fe6df', '#2f7fc4', '#fff6d6', { d: '#1f5596', l: '#ff9ac4', n: '#ff93a6' }), rose: pal('Rosa', '#ffc4dc', '#e8579a', '#fff4e0', { d: '#a82a68', l: '#8fd86a', n: '#f0608f' }),
+}, {
+  belly: fur('w'), skin: art(fur('a'), { py: ['.b..b..b', '...b..b.'] }), rim: fur('w'), leaf: fur('l'), stem: fur('d'),
+  shell: art(fur('b'), { py: ['............', '.ddd.ddd.dd.', '.d.d.d.d.d..', '............', 'dd.ddd.ddd.d', '.d.d.d.d.d..', '............', '.ddd.ddd.dd.', '.d.d.d.d.d..'], px: ['..d....d....', '.ddd..ddd..d', '..d....d....', 'd...dd...dd.'], pz: ['..d....d....', '.ddd..ddd..d', '..d....d....', 'd...dd...dd.'], nz: ['..d....d....', '.ddd..ddd..d', '..d....d....', 'd...dd...dd.'] }),
+  head: art(fur('a'), { pz: ['.......', '.......', 'WE...WE', 'EE...EE', 'kk...kk', '..EEE..', 'wwwwwww'], px: ['..b...', '.bb...'], py: ['..b.b..', '...b...'] }),
+}, [
+  { name: 'body', pivot: [0, -1, 0], rotation: [-9, 0, 0], anim: 'bob', amp: 0.6, speed: 0.6, cubes: [c([-2.5, -2.6, -3.4], [5, 1, 5.4], 'belly'), c([-3.2, -1.7, -3.9], [6.4, 1, 6.4], 'rim'), c([-2.8, -0.7, -3.5], [5.6, 2, 5.6], 'shell'), c([-2, 1.3, -2.7], [4, 1, 4], 'shell')] },
+  { name: 'sprout', parent: 'body', pivot: [0, 2.3, -0.7], anim: 'swayz', amp: 10, speed: 0.9, cubes: [c([-0.25, 2.2, -1], [0.5, 1.4, 0.5], 'stem'), c([0, 3.4, -1.2], [1.8, 0.6, 1], 'leaf'), c([-1.7, 3.1, -1.2], [1.7, 0.6, 1], 'leaf')] },
+  { name: 'head', parent: 'body', pivot: [0, -1, 2.4], rotation: [6, 0, 0], anim: 'sway', amp: 7, speed: 0.6, cubes: [c([-1.75, -1.9, 2.4], [3.5, 3.4, 3], 'head')] },
+  ...pair({ name: 'flipper', parent: 'body', pivot: [2.6, -1.8, 1.4], rotation: [0, 18, -14], anim: 'swayz', amp: 26, speed: 1, cubes: [c([2.4, -2.2, 0.2], [3.8, 0.7, 1.9], 'skin')] }),
+  ...pair({ name: 'foot', parent: 'body', pivot: [2, -1.8, -2.8], rotation: [0, 48, -10], anim: 'swayz', amp: 14, speed: 1, cubes: [c([1.8, -2.2, -3.6], [2.2, 0.7, 1.5], 'skin')] }),
+])
+
+// big head, round belly, small wings that work hard
+const dragon = pet('dragon', 'Baby-Drache', {
+  default: pal('Ender', '#4a4062', '#2f2842', '#c9a6ff', { d: '#8f5fe8', e: '#e85cff', n: '#1d1826', h: '#e6d9ff' }), sakura: pal('Sakura', '#ff93c6', '#e0559a', '#fff0f7', { d: '#d03a8a', n: '#8a1f58', h: '#fff6d9' }),
+  mint: pal('Minze', '#7fe3b4', '#38a07c', '#f8ffd9', { d: '#2a8f78', n: '#1f5f4c', h: '#fff6d9' }), ember: pal('Glut', '#f4593a', '#b52a2a', '#ffd98a', { d: '#ff9a2e', n: '#5a1614', h: '#ffeec4' }),
+}, {
+  skin: art(fur('a'), { px: ['..b...', '.b..b.'] }), belly: art(fur('a'), { pz: ['.wwwww.', '.wwwww.', '.wwwww.', '.wwwww.', '.wwwww.', '.wwwww.'], px: ['..b....', '...b.b.', '.....b.'] }), spike: fur('d'), horn: fur('h'), bone: fur('b'), foot: sock('a', 'b', 1),
+  head: art(fur('a'), { pz: ['....bb....', '...b..b...', '..........', 'WE......WE', 'EE......EE', 'EE......EE', 'kk......kk', '..........'], px: ['..b.b...', '...b.b..'], py: ['...b..b...', '..b....b..', '....bb....'] }), snout: art(sock('a', 'w', 1), { pz: ['......', '.n..n.', '......', 'wwwwww'] }),
+  web: t => (t.face === 'py' || t.face === 'ny' ? tone(t.P.d, t.x % 3 === 0 ? -0.35 : t.y > t.h / 2 ? 0.05 : 0.18) : tone(t.P.d, -0.2)),
+}, [
+  { name: 'body', pivot: [0, -1, 0], rotation: [-14, 0, 0], anim: 'bob', amp: 0.8, speed: 1, cubes: [c([-1.75, -3.6, -1.8], [3.5, 3.6, 3.4], 'belly'), c([-0.25, -1, -2.4], [0.5, 1, 0.8], 'spike'), c([-0.25, -2.6, -2.4], [0.5, 1, 0.8], 'spike'), ...both([0.6, -4.5, -0.6], [1.4, 1.4, 2], 'foot'), ...both([1.5, -1.9, 1], [0.9, 0.9, 1.5], 'skin')] },
+  { name: 'head', parent: 'body', pivot: [0, -0.2, 0], rotation: [14, 0, 5], anim: 'sway', amp: 6, speed: 0.8, cubes: [c([-2.5, -0.2, -1.8], [5, 4, 4], 'head'), c([-1.5, -0.2, 2.2], [3, 2, 1.4], 'snout'), c([-0.25, 3.7, 0.2], [0.5, 1, 1], 'spike'), c([-0.25, 3.7, -1.4], [0.5, 1, 1], 'spike')] },
+  ...pair({ name: 'horn', parent: 'head', pivot: [1.7, 3.6, -0.8], rotation: [-34, 0, -14], cubes: [c([1.2, 3.4, -1.3], [1, 1.9, 1], 'horn')] }),
+  ...pair({ name: 'wing', parent: 'body', pivot: [1.4, -0.8, -1.2], rotation: [0, 14, 30], anim: 'swayz', amp: 28, speed: 1.9, cubes: [c([1.4, -1, -1.2], [3, 0.7, 0.7], 'bone'), c([1.4, -0.8, -3.6], [3, 0.35, 2.5], 'web')] }),
+  ...['R', 'L'].map(s => { const q = c([4.4, -0.8, -3], [2, 0.35, 2], 'web'), b = c([4.4, -1, -1.2], [2, 0.6, 0.6], 'bone'), r = s === 'R'; return { name: 'tip' + s, parent: 'wing' + s, pivot: [r ? 4.4 : -4.4, -0.7, -1.2], rotation: [0, r ? 16 : -16, r ? -30 : 30], anim: 'swayz', amp: r ? 12 : -12, speed: 1.9, cubes: r ? [q, b] : [flip(q), flip(b)] } }),
+  { name: 'tail', parent: 'body', pivot: [0, -3, -1.6], rotation: [-16, 0, 0], anim: 'sway', amp: 9, speed: 0.9, cubes: [c([-0.9, -3.6, -4], [1.8, 1.6, 2.4], 'skin')] },
+  { name: 'whip', parent: 'tail', pivot: [0, -2.8, -3.8], rotation: [-26, 0, 0], anim: 'sway', amp: 12, speed: 0.9, cubes: [c([-0.5, -3.4, -6], [1, 1, 2.2], 'skin'), c([-1, -3.2, -7.4], [2, 0.6, 1.6], 'spike')] },
+])
+
+module.exports = [cat, wolf, fox, bunny, pig, cow, sheep, chick, bee, axolotl, panda, frog, turtle, dragon]

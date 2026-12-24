@@ -7,7 +7,6 @@ public class PingDisplay extends HudModule {
 
         public PingDisplay() {
         super("Ping", "Displays current server ping", 4, 52);
-        setEnabled(true);
     }
 
     /** Green up to 80 ms, yellow up to 150, red above: where hits start to feel late. */

@@ -20,7 +20,6 @@ public class SaturationDisplay extends HudModule {
 
     public SaturationDisplay() {
         super("Saturation", "Hunger and the hidden saturation, yellow and red when you should eat", ModuleCategory.PLAYER, 4, 220);
-        setEnabled(true);
     }
 
     @Override

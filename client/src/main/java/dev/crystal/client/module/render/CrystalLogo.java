@@ -16,12 +16,12 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * The Nexora logo in front of the names of Nexora players, in their nametag
+ * The Blossom logo in front of the names of Blossom players, in their nametag
  * and in the tab list (like Lunar Client's icon). The logo is a character of
- * Nexora's own icon font, so it lines up with the text wherever names show.
+ * Blossom's own icon font, so it lines up with the text wherever names show.
  *
- * For now only you are known to play Nexora; other players follow once the
- * Nexora server reports who is online with Nexora.
+ * For now only you are known to play Blossom; other players follow once the
+ * Blossom server reports who is online with Blossom.
  */
 public class CrystalLogo extends Module {
 
@@ -37,11 +37,11 @@ public class CrystalLogo extends Module {
     private boolean inTabList = true;
 
     public CrystalLogo() {
-        super("CrystalLogo", "Shows the Nexora logo next to the names of Nexora players", ModuleCategory.RENDER);
+        super("CrystalLogo", "Shows the Blossom logo next to the names of Blossom players", ModuleCategory.RENDER);
         setEnabled(true);
     }
 
-    /** Whether this player plays Nexora. */
+    /** Whether this player plays Blossom. */
     public static boolean usesCrystal(UUID player) {
         var self = Minecraft.getInstance().player;
         return self != null && self.getUUID().equals(player);

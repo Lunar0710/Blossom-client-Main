@@ -24,7 +24,6 @@ public class TeamView extends Module {
 
     public TeamView() {
         super("TeamView", "Marks teammates and opponents with a coloured dot on their nametag", ModuleCategory.RENDER);
-        setEnabled(true);
     }
 
     public Component decorate(Component name, Player player) {

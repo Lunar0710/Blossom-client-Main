@@ -5,7 +5,6 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.crystal.client.CrystalClient;
-import dev.crystal.client.compat.SessionCompat;
 import dev.crystal.client.util.CosmeticLoadout;
 import dev.crystal.client.util.CrystalPaths;
 import net.minecraft.client.Minecraft;
@@ -28,13 +27,13 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Connection to the Nexora server (server/ in the repo), which lets Nexora
+ * Connection to the Blossom server (server/ in the repo), which lets Blossom
  * players on the same Minecraft server see each other's emotes and cosmetics.
  *
  * Off unless the launcher passes a server address (-Dcrystal.server). The
  * address of the Minecraft server you play on never leaves the PC, only a
- * hash of it, so the Nexora server can group players without knowing where
- * they are. Connection problems are never shown in game: without the Nexora
+ * hash of it, so the Blossom server can group players without knowing where
+ * they are. Connection problems are never shown in game: without the Blossom
  * server you simply don't see other players' cosmetics.
  */
 public final class CrystalNet {
@@ -46,7 +45,7 @@ public final class CrystalNet {
     private static final long LOADOUT_CHECK_MS = 2000;
 
     private static final ScheduledExecutorService WORKER = Executors.newSingleThreadScheduledExecutor(r -> {
-        Thread t = new Thread(r, "Nexora-Net");
+        Thread t = new Thread(r, "Blossom-Net");
         t.setDaemon(true);
         return t;
     });
@@ -72,11 +71,11 @@ public final class CrystalNet {
             server = URI.create(configured);
             if (!"ws".equals(server.getScheme()) && !"wss".equals(server.getScheme())) throw new IllegalArgumentException("scheme");
         } catch (IllegalArgumentException e) {
-            CrystalClient.LOGGER.warn("[Nexora] Nexora-Server-Adresse ungültig: {}", configured);
+            CrystalClient.LOGGER.warn("[Blossom] Blossom-Server-Adresse ungültig: {}", configured);
             server = null;
             return;
         }
-        CrystalClient.LOGGER.info("[Nexora] Nexora-Server: {}", server);
+        CrystalClient.LOGGER.info("[Blossom] Blossom-Server: {}", server);
         WORKER.execute(CrystalNet::connect);
     }
 
@@ -108,7 +107,7 @@ public final class CrystalNet {
         PeerRegistry.clear();
         long delay = RETRY_SECONDS[Math.min(failures, RETRY_SECONDS.length - 1)];
         failures++;
-        CrystalClient.LOGGER.info("[Nexora] Nexora-Server: {} (neuer Versuch in {} s)", why, delay);
+        CrystalClient.LOGGER.info("[Blossom] Blossom-Server: {} (neuer Versuch in {} s)", why, delay);
         WORKER.schedule(CrystalNet::connect, delay, TimeUnit.SECONDS);
     }
 
@@ -182,7 +181,7 @@ public final class CrystalNet {
      * the player to read, or null when it went out.
      */
     public static String sendChat(String name, String text) {
-        if (!ready) return "Nicht mit dem Nexora-Server verbunden.";
+        if (!ready) return "Nicht mit dem Blossom-Server verbunden.";
         String id = FRIEND_IDS.get(name.toLowerCase(java.util.Locale.ROOT));
         if (id == null) return name + " ist nicht in deiner Freundesliste.";
         JsonObject out = new JsonObject();
@@ -195,7 +194,7 @@ public final class CrystalNet {
 
     /** Invites a friend by name to the server you are on. Returns a problem to show, or null. */
     public static String invite(String name) {
-        if (!ready) return "Nicht mit dem Nexora-Server verbunden.";
+        if (!ready) return "Nicht mit dem Blossom-Server verbunden.";
         String id = FRIEND_IDS.get(name.toLowerCase(java.util.Locale.ROOT));
         if (id == null) return name + " ist nicht in deiner Freundesliste.";
         JsonObject out = new JsonObject();
@@ -208,7 +207,7 @@ public final class CrystalNet {
     /** A line in the game's own chat, for this player only; never sent to the Minecraft server. */
     private static void chatLine(net.minecraft.network.chat.Component line) {
         Minecraft mc = Minecraft.getInstance();
-        var prefix = net.minecraft.network.chat.Component.literal("[Nexora] ").withStyle(net.minecraft.ChatFormatting.DARK_AQUA);
+        var prefix = net.minecraft.network.chat.Component.literal("[Blossom] ").withStyle(net.minecraft.ChatFormatting.DARK_AQUA);
         mc.execute(() -> {
             if (mc.player != null) mc.player.displayClientMessage(prefix.copy().append(line), false);
         });
@@ -231,7 +230,7 @@ public final class CrystalNet {
                 ready = true;
                 failures = 0;
                 selfId = str(m, "uuid");
-                CrystalClient.LOGGER.info("[Nexora] Beim Nexora-Server angemeldet");
+                CrystalClient.LOGGER.info("[Blossom] Beim Blossom-Server angemeldet");
                 // The friends list, so /nmsg can reach friends by name.
                 JsonObject ask = new JsonObject();
                 ask.addProperty("t", "friends");
@@ -250,7 +249,7 @@ public final class CrystalNet {
                 JsonElement from = m.get("from");
                 String name = from != null && from.isJsonObject() ? str(from.getAsJsonObject(), "name") : null;
                 chatLine(net.minecraft.network.chat.Component.literal((name == null ? "Jemand" : name)
-                        + " möchte dein Freund sein. Nimm die Anfrage im Nexora-Launcher an.").withStyle(net.minecraft.ChatFormatting.GRAY));
+                        + " möchte dein Freund sein. Nimm die Anfrage im Blossom-Launcher an.").withStyle(net.minecraft.ChatFormatting.GRAY));
             }
             case "chat" -> {
                 JsonElement raw = m.get("message");
@@ -304,35 +303,27 @@ public final class CrystalNet {
         }
     }
 
-    /**
-     * Proves who we are: Mojang is told we "join" the challenge id, and the
-     * Nexora server asks Mojang whether we did. The access token never leaves
-     * for anywhere but Mojang.
-     */
+    /** Proves who we are with Mojang's signatures. The account's access token is never read. */
     private static void authenticate(String serverId) {
         if (serverId == null) return;
         Minecraft mc = Minecraft.getInstance();
-        var user = mc.getUser();
-        try {
-            SessionCompat.sessionService(mc).joinServer(user.getProfileId(), user.getAccessToken(), serverId);
-        } catch (Exception e) {
-            // Offline accounts can't do this; they just don't use the Nexora server.
-            CrystalClient.LOGGER.info("[Nexora] Nexora-Server: Anmeldung bei Mojang nicht möglich ({})", e.getMessage());
-            // The world test's offline account goes on anyway: its local test
-            // server skips the Mojang check. A real server rejects this hello.
-            if (System.getProperty(TEST_ROOM_PROPERTY) == null) return;
+        JsonObject proof = proof(mc, serverId);
+        // Offline accounts have no proof and just don't use the Blossom server. The
+        // world test's offline account goes on anyway: its local test server doesn't check.
+        if (proof == null && System.getProperty(TEST_ROOM_PROPERTY) == null) {
+            CrystalClient.LOGGER.info("[Blossom] Blossom-Server: keine Anmeldung ohne Mojang-Schlüssel möglich");
+            return;
         }
         JsonObject hello = new JsonObject();
         hello.addProperty("t", "hello");
-        hello.addProperty("name", user.getName());
-        JsonObject proof = proof(mc, serverId);
+        hello.addProperty("name", mc.getUser().getName());
         if (proof != null) hello.add("proof", proof);
         send(hello);
     }
 
     /**
      * The same proof the launcher sends (see server/worker/src/proof.js): the
-     * Nexora server runs on Cloudflare, whose network Mojang's session server
+     * Blossom server runs on Cloudflare, whose network Mojang's session server
      * refuses, so it can't ask Mojang. Instead: the account's chat key, which
      * Mojang signed, signs the challenge here, and the profile textures Mojang
      * signed carry the name. Null when there is no key (offline accounts).
@@ -374,7 +365,7 @@ public final class CrystalNet {
             proof.add("textures", textures);
             return proof;
         } catch (Exception e) {
-            CrystalClient.LOGGER.info("[Nexora] Nexora-Server: kein Schlüssel-Nachweis ({})", e.toString());
+            CrystalClient.LOGGER.info("[Blossom] Blossom-Server: kein Schlüssel-Nachweis ({})", e.toString());
             return null;
         }
     }
@@ -402,7 +393,7 @@ public final class CrystalNet {
             where.addProperty("t", "where");
             if (room == null) where.add("room", JsonNull.INSTANCE); else where.addProperty("room", room);
             WORKER.execute(() -> send(where));
-            // The address itself, kept by the Nexora server only so an invite you send can name it.
+            // The address itself, kept by the Blossom server only so an invite you send can name it.
             var current = mc.getCurrentServer();
             JsonObject server = new JsonObject();
             server.addProperty("t", "server");
@@ -434,11 +425,42 @@ public final class CrystalNet {
         if (key == sentLoadoutKey) return;
         JsonObject m = new JsonObject();
         m.addProperty("t", "loadout");
-        m.add("items", readJson(loadout));
+        JsonObject items = readJson(loadout);
+        m.add("items", items);
         JsonElement cape = readJson(equipped).getAsJsonObject().get("cape");
         m.add("cape", cape == null ? JsonNull.INSTANCE : cape);
+        fitMessage(m, items);
         send(m);
         sentLoadoutKey = key;
+    }
+
+    /** The Blossom server drops messages over 16 KB, and the connection with them. */
+    private static final int MAX_LOADOUT_CHARS = 15_000;
+
+    /**
+     * Keeps a loadout message under the server's size limit. Model items give
+     * up their fallback boxes first (Blossom players with the model don't need
+     * them), then the biggest block items lose theirs.
+     */
+    static void fitMessage(JsonObject message, JsonObject items) {
+        if (message.toString().length() <= MAX_LOADOUT_CHARS) return;
+        for (var entry : items.entrySet()) {
+            if (entry.getValue().isJsonObject() && entry.getValue().getAsJsonObject().has("model")) {
+                entry.getValue().getAsJsonObject().add("boxes", new com.google.gson.JsonArray());
+            }
+        }
+        while (message.toString().length() > MAX_LOADOUT_CHARS) {
+            JsonObject biggest = null;
+            int size = 0;
+            for (var entry : items.entrySet()) {
+                if (!entry.getValue().isJsonObject()) continue;
+                JsonElement boxes = entry.getValue().getAsJsonObject().get("boxes");
+                int n = boxes == null ? 0 : boxes.toString().length();
+                if (n > size) { size = n; biggest = entry.getValue().getAsJsonObject(); }
+            }
+            if (biggest == null || size <= 2) return;
+            biggest.add("boxes", new com.google.gson.JsonArray());
+        }
     }
 
     /**

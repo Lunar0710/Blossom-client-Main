@@ -29,7 +29,7 @@ function createSplash(): BrowserWindow {
     frame: false,
     resizable: false,
     transparent: false,
-    backgroundColor: '#0d0f14',
+    backgroundColor: '#000000',
     show: true,
     webPreferences: {
       preload: path.join(__dirname, 'splashPreload.js'),
@@ -46,23 +46,23 @@ function setSplashStatus(text: string, percent?: number) {
   splashWindow?.webContents.send('splash:status', { text, percent })
 }
 
-const UI_ZOOM = 0.88
+const UI_ZOOM = 1
 
 function createMainWindow() {
   mainWindow = new BrowserWindow({
-    // Compact like Feather's launcher: the page is drawn at UI_ZOOM, so this
+    // The page is drawn at UI_ZOOM, so this
     // window still holds the ~1100px layout the pages were built for.
-    width: 1040,
-    height: 650,
-    minWidth: 940,
-    minHeight: 590,
+    width: 1280,
+    height: 800,
+    minWidth: 1040,
+    minHeight: 680,
     // macOS keeps its native traffic lights, inset into our own title bar;
     // Windows and Linux get a frameless window with the custom caption buttons.
     ...(process.platform === 'darwin'
       ? { titleBarStyle: 'hiddenInset' as const, trafficLightPosition: { x: 14, y: 11 } }
       : { frame: false }),
     transparent: false,
-    backgroundColor: '#0d0f14',
+    backgroundColor: '#000000',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
@@ -88,8 +88,7 @@ function createMainWindow() {
     mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'))
   }
 
-  // Everything a little smaller, the way Feather's launcher reads. Set on every
-  // load, because a reload would otherwise fall back to 100%.
+  // Set on every load: Electron remembers the smaller zoom older versions used.
   mainWindow.webContents.on('did-finish-load', () => mainWindow?.webContents.setZoomFactor(UI_ZOOM))
 
   mainWindow.once('ready-to-show', () => {
@@ -147,7 +146,7 @@ process.on('uncaughtException', err => logger.error('launcher', 'Uncaught except
 process.on('unhandledRejection', reason => logger.error('launcher', 'Unhandled rejection', reason))
 
 app.whenReady().then(async () => {
-  logger.info('launcher', `Nexora Launcher ${app.getVersion()} gestartet`, {
+  logger.info('launcher', `Blossom Launcher ${app.getVersion()} gestartet`, {
     electron: process.versions.electron,
     node: process.versions.node,
     platform: process.platform,
@@ -162,11 +161,11 @@ app.whenReady().then(async () => {
   if (updateCheck.broken) {
     dialog.showMessageBoxSync({
       type: 'error',
-      title: 'Nexora Update fehlgeschlagen',
+      title: 'Blossom Update fehlgeschlagen',
       message: `Das Update auf Version ${updateCheck.pendingVersion} konnte nicht gestartet werden.`,
       detail: updateCheck.lastGoodVersion
-        ? `Version ${updateCheck.lastGoodVersion} wird jetzt wiederhergestellt. Nexora startet danach neu.`
-        : 'Es ist keine vorherige funktionierende Version bekannt. Lade Nexora bitte neu herunter.',
+        ? `Version ${updateCheck.lastGoodVersion} wird jetzt wiederhergestellt. Blossom startet danach neu.`
+        : 'Es ist keine vorherige funktionierende Version bekannt. Lade Blossom bitte neu herunter.',
     })
     const rolledBack = await updateGuard.rollback(updateCheck.lastGoodVersion)
     if (rolledBack) {
@@ -225,7 +224,7 @@ app.whenReady().then(async () => {
     }
   }
 
-  setSplashStatus('Nexora wird gestartet...', 100)
+  setSplashStatus('Blossom wird gestartet...', 100)
   createMainWindow()
 
   // A skipped update still shows as the dismissible banner inside the launcher.

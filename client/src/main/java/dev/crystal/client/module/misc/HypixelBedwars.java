@@ -17,7 +17,6 @@ public class HypixelBedwars extends HudModule {
 
     public HypixelBedwars() {
         super("HypixelBedwars", "Bed Wars specific overlays (bed status, team upgrades) on Hypixel", 4, 328);
-        setEnabled(true);
     }
 
     @Override

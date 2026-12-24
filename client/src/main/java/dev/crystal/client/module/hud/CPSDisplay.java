@@ -17,7 +17,6 @@ public class CPSDisplay extends HudModule {
 
     public CPSDisplay() {
         super("CPS", "Displays clicks per second, left and right", 4, 28);
-        setEnabled(true);
     }
 
     @Override

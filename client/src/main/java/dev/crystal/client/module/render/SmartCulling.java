@@ -13,7 +13,7 @@ import net.minecraft.client.Minecraft;
 import java.util.List;
 
 /**
- * Nexora's own performance culling: mobs, players and block entities
+ * Blossom's own performance culling: mobs, players and block entities
  * (chests, signs, banners...) that are completely behind walls are not drawn.
  * See {@link OcclusionCuller} for how it decides. On by default.
  */
@@ -25,7 +25,8 @@ public class SmartCulling extends Module {
 
     public SmartCulling() {
         super("SmartCulling", "Skips drawing mobs and block entities hidden behind walls", ModuleCategory.RENDER);
-        CrystalClient.getInstance().getEventBus().subscribe(TickEvent.class, e -> tick(e.getClient()));
+        // Never started with EntityCulling installed (ModCompat) or outside Blossom Lite's set.
+        if (runsInThisMode()) CrystalClient.getInstance().getEventBus().subscribe(TickEvent.class, e -> tick(e.getClient()));
         setEnabled(true);
     }
 

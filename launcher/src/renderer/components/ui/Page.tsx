@@ -3,7 +3,7 @@ import React from 'react'
 /** Standard page frame: one max width, one set of margins, used by every route. */
 export function Page({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
   return (
-    <div className={`mx-auto px-8 pt-9 pb-12 animate-slide-in ${wide ? 'max-w-6xl' : 'max-w-3xl'}`}>
+    <div className={`mx-auto px-6 pt-2 pb-12 ${wide ? 'max-w-[1400px]' : 'max-w-5xl'}`}>
       {children}
     </div>
   )
@@ -17,8 +17,8 @@ export function PageHeader({ title, description, actions }: {
   return (
     <header className="flex items-end justify-between gap-6 mb-8">
       <div className="min-w-0">
-        <h1 className="nexora-display text-[34px] leading-[0.95] text-crystal-text">{title}</h1>
-        {description && <p className="mt-2.5 text-[13.5px] font-light text-crystal-muted max-w-[60ch]">{description}</p>}
+        <h1 className="nexora-display text-[30px] leading-tight text-crystal-text">{title}</h1>
+        {description && <p className="mt-1.5 text-[14px] text-crystal-muted max-w-[60ch]">{description}</p>}
       </div>
       {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
     </header>
@@ -36,8 +36,8 @@ export function Section({ title, description, children, actions }: {
     <section className="mb-8">
       <div className="flex items-baseline justify-between gap-4 mb-3 px-0.5">
         <div>
-          <h2 className="nexora-display text-[15px] text-crystal-text">{title}</h2>
-          {description && <p className="text-xs text-crystal-muted mt-0.5 max-w-[65ch]">{description}</p>}
+          <h2 className="nexora-display text-[17px] text-crystal-text">{title}</h2>
+          {description && <p className="text-[13px] text-crystal-muted mt-0.5 max-w-[65ch]">{description}</p>}
         </div>
         {actions}
       </div>
@@ -56,8 +56,8 @@ export function Field({ label, hint, children, stacked }: {
   if (stacked) {
     return (
       <div className="px-4 py-3.5">
-        <p className="text-[13px] text-crystal-text">{label}</p>
-        {hint && <p className="text-xs text-crystal-muted mt-0.5 max-w-[65ch]">{hint}</p>}
+        <p className="text-[14px] text-crystal-text">{label}</p>
+        {hint && <p className="text-[13px] text-crystal-muted mt-0.5 max-w-[65ch]">{hint}</p>}
         <div className="mt-2.5">{children}</div>
       </div>
     )
@@ -65,8 +65,8 @@ export function Field({ label, hint, children, stacked }: {
   return (
     <div className="flex items-center justify-between gap-6 px-4 py-3">
       <div className="min-w-0">
-        <p className="text-[13px] text-crystal-text">{label}</p>
-        {hint && <p className="text-xs text-crystal-muted mt-0.5 max-w-[55ch]">{hint}</p>}
+        <p className="text-[14px] text-crystal-text">{label}</p>
+        {hint && <p className="text-[13px] text-crystal-muted mt-0.5 max-w-[55ch]">{hint}</p>}
       </div>
       <div className="shrink-0">{children}</div>
     </div>
@@ -102,10 +102,10 @@ export function EmptyState({ icon, title, children, action }: {
   action?: React.ReactNode
 }) {
   return (
-    <div className="flex flex-col items-center text-center px-6 py-12 rounded-[20px] border border-dashed border-white/10 bg-white/[0.015]">
+    <div className="flex flex-col items-center text-center px-6 py-12 rounded-lg border border-crystal-border">
       {icon && <div className="mb-3 text-crystal-muted/70">{icon}</div>}
       <p className="text-[13px] font-medium text-crystal-text">{title}</p>
-      {children && <p className="text-xs text-crystal-muted mt-1 max-w-[46ch]">{children}</p>}
+      {children && <div className="text-xs text-crystal-muted mt-1 max-w-[46ch]">{children}</div>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   )

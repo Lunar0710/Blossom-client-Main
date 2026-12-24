@@ -24,6 +24,7 @@ export interface DetectedProblem {
   fix: ProblemFix | null
   sides?: [ConflictSide, ConflictSide]
   currentVersion?: string | null
+  trust?: { modFile: string; modName: string }
 }
 
 interface ConflictSide {
@@ -51,16 +52,20 @@ function crashId(): string {
 }
 
 /**
- * The window a failed launch opens: what Nexora found in the log, grouped
+ * The window a failed launch opens: what Blossom found in the log, grouped
  * into mod conflicts (keep one), mods to replace, mods to install and other
  * problems, each with its own fix and one button for all of them.
  */
 export function CrashDialog({ instanceId, problems, errorText, account, onRelaunch, onClose, onRamChanged }: Props) {
   const [state, setState] = useState<Record<string, RowState>>({})
+  // Warnings the player dismissed with "Ich vertraue dieser Mod".
+  const [trusted, setTrusted] = useState<Set<string>>(new Set())
   const [previews, setPreviews] = useState<Record<string, { label?: string; error?: string } | undefined>>({})
   const [logUrl, setLogUrl] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
   const id = useMemo(crashId, [problems])
+  // The next start overwrites the launch log; this copy keeps the id useful.
+  useEffect(() => { api?.keepCrashLog?.(instanceId, id) }, [id])
 
   const conflicts = problems.filter(p => p.group === 'conflict')
   const replacements = problems.filter(p => p.group === 'replace')
@@ -89,6 +94,13 @@ export function CrashDialog({ instanceId, problems, errorText, account, onRelaun
     return !!result?.ok
   }
 
+  async function trust(p: DetectedProblem) {
+    if (!p.trust) return
+    const result = await api?.trustMod(instanceId, p.trust.modFile)
+    if (result?.ok) setTrusted(prev => new Set(prev).add(p.id))
+    notify({ type: result?.ok ? 'success' : 'error', title: p.trust.modName, message: result?.message || 'Fehlgeschlagen' })
+  }
+
   async function keep(p: DetectedProblem, keepIndex: 0 | 1) {
     if (!p.sides) return
     const drop = p.sides[keepIndex === 0 ? 1 : 0]
@@ -112,7 +124,7 @@ export function CrashDialog({ instanceId, problems, errorText, account, onRelaun
 
   async function uploadLog() {
     setUploading(true)
-    const result = await api?.uploadCrashLog(instanceId)
+    const result = await api?.uploadCrashLog(instanceId, id)
     setUploading(false)
     if (result?.ok) {
       setLogUrl(result.url)
@@ -122,7 +134,8 @@ export function CrashDialog({ instanceId, problems, errorText, account, onRelaun
     }
   }
 
-  const fixable = [...replacements, ...installs, ...others].filter(p => p.fix && state[p.id] !== 'done')
+  const fixable = [...replacements, ...installs, ...others].filter(p => p.fix && state[p.id] !== 'done' && !trusted.has(p.id))
+  const shownOthers = others.filter(p => !trusted.has(p.id))
   const unresolvedConflicts = conflicts.filter(p => state[p.id] !== 'done').length
 
   return (
@@ -144,10 +157,10 @@ export function CrashDialog({ instanceId, problems, errorText, account, onRelaun
           <h2 className="text-lg font-semibold text-crystal-text">{modProblems ? 'Mods passen nicht zusammen' : 'Start fehlgeschlagen'}</h2>
           <p className="mt-1 text-[13px] text-crystal-muted">
             {problems.length === 0
-              ? 'Nexora konnte die Ursache nicht sicher erkennen. Die Fehlermeldung steht unten.'
+              ? 'Blossom konnte die Ursache nicht sicher erkennen. Die Fehlermeldung steht unten.'
               : modProblems
                 ? 'Einige deiner Mods passen nicht zum Spiel oder nicht zueinander.'
-                : 'Nexora hat die Ursache gefunden.'}
+                : 'Blossom hat die Ursache gefunden.'}
           </p>
         </div>
 
@@ -210,16 +223,26 @@ export function CrashDialog({ instanceId, problems, errorText, account, onRelaun
             </Group>
           )}
 
-          {others.length > 0 && (
+          {shownOthers.length > 0 && (
             <Group title="Sonstiges">
-              {others.map(p => (
+              {shownOthers.map(p => (
                 <div key={p.id} className="flex items-start gap-3 rounded-lg border border-crystal-border bg-crystal-card px-3 py-2.5">
                   <AlertTriangle size={14} className="text-crystal-warning shrink-0 mt-0.5" />
                   <div className="flex-1 min-w-0">
                     <p className="text-[13px] text-crystal-text">{p.title}</p>
                     <p className="text-xs text-crystal-muted mt-0.5">{p.detail}</p>
                   </div>
-                  {p.fix && <FixButton state={state[p.id]} label={p.fix.label} onClick={() => apply(p)} />}
+                  <div className="flex flex-col items-end gap-1.5 shrink-0">
+                    {p.fix && <FixButton state={state[p.id]} label={p.fix.label} onClick={() => apply(p)} />}
+                    {p.trust && state[p.id] !== 'done' && (
+                      <button
+                        onClick={() => trust(p)}
+                        className="text-xs px-2.5 py-1 rounded-md text-crystal-muted hover:text-crystal-text hover:bg-crystal-border/40 transition-colors"
+                      >
+                        Ich vertraue dieser Mod
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))}
             </Group>

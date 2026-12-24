@@ -24,7 +24,7 @@ import java.util.function.Consumer;
  * with a click or cycled with a key. The switcher itself and the menu key and
  * accent stay as they are when a profile loads.
  *
- * Works while switched off too, like the Nexora menu: the module being on
+ * Works while switched off too, like the Blossom menu: the module being on
  * only matters for the cycle key.
  */
 public class Profiles extends Module {

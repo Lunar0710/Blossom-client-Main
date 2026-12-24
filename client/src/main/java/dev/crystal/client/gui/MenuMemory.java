@@ -25,6 +25,7 @@ final class MenuMemory {
     private static final Set<String> favourites = new LinkedHashSet<>();
     /** Newest first. */
     private static final List<String> recent = new ArrayList<>();
+    private static boolean rows = false;
     private static boolean loaded = false;
 
     private MenuMemory() {}
@@ -39,6 +40,7 @@ final class MenuMemory {
         try {
             JsonObject root = JsonParser.parseString(Files.readString(file())).getAsJsonObject();
             if (root.has("favourites")) root.getAsJsonArray("favourites").forEach(e -> favourites.add(e.getAsString()));
+            if (root.has("rows")) rows = root.get("rows").getAsBoolean();
             if (root.has("recent")) root.getAsJsonArray("recent").forEach(e -> recent.add(e.getAsString()));
         } catch (Exception ignored) {
             // No file yet: nothing starred, nothing used.
@@ -53,12 +55,25 @@ final class MenuMemory {
         recent.forEach(rec::add);
         root.add("favourites", fav);
         root.add("recent", rec);
+        root.addProperty("rows", rows);
         try {
             Files.createDirectories(file().getParent());
             Files.writeString(file(), root.toString());
         } catch (Exception e) {
-            CrystalClient.LOGGER.debug("[Nexora] Menu memory not saved: {}", e.toString());
+            CrystalClient.LOGGER.debug("[Blossom] Menu memory not saved: {}", e.toString());
         }
+    }
+
+    /** Whether the modules are shown as rows instead of tiles. */
+    static boolean rows() {
+        ensureLoaded();
+        return rows;
+    }
+
+    static void setRows(boolean on) {
+        ensureLoaded();
+        rows = on;
+        save();
     }
 
     static boolean isFavourite(String module) {

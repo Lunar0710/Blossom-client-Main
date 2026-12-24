@@ -18,7 +18,7 @@ function pemToDer(pem: string): Buffer {
 }
 
 /**
- * What the Nexora server needs to know it's really this account, without
+ * What the Blossom server needs to know it's really this account, without
  * asking Mojang (see server/worker/src/proof.js): the Mojang-signed public
  * key, the challenge signed with its private key, and the Mojang-signed
  * profile that carries the name.
@@ -56,7 +56,7 @@ async function loginProof(accessToken: string, uuid: string, serverId: string) {
   }
 }
 
-/** How the launcher's own connection to the Nexora server is doing. */
+/** How the launcher's own connection to the Blossom server is doing. */
 export type NetState = 'no-server' | 'offline-account' | 'no-account' | 'connecting' | 'online' | 'error'
 
 export interface SocialFriend { uuid: string; name: string | null; status: 'offline' | 'launcher' | 'game' }
@@ -73,7 +73,7 @@ export interface SocialSnapshot {
 }
 
 /**
- * The launcher's own connection to the Nexora server, for friends and chat.
+ * The launcher's own connection to the Blossom server, for friends and chat.
  * It proves who you are the way the game does: Mojang is told this account
  * "joins" the server's challenge, and the server asks Mojang whether it did.
  * Offline accounts can't do that, so they get no friends or chat.
@@ -160,16 +160,16 @@ export class NexoraNet {
     try {
       ws = new WebSocket(address, { handshakeTimeout: 10000, maxPayload: 1024 * 1024 })
     } catch (err) {
-      logger.warn('launcher', 'Nexora-Server nicht erreichbar', String(err))
+      logger.warn('launcher', 'Blossom-Server nicht erreichbar', String(err))
       this.setState('error')
       return this.later()
     }
     this.ws = ws
-    ws.on('message', data => this.onMessage(ws, data.toString()).catch(err => logger.warn('launcher', 'Nexora-Server: Nachricht nicht verarbeitet', String(err))))
-    ws.on('error', err => logger.debug?.('launcher', 'Nexora-Server Verbindung: ' + String(err)))
+    ws.on('message', data => this.onMessage(ws, data.toString()).catch(err => logger.warn('launcher', 'Blossom-Server: Nachricht nicht verarbeitet', String(err))))
+    ws.on('error', err => logger.debug?.('launcher', 'Blossom-Server Verbindung: ' + String(err)))
     ws.on('close', (code, reason) => {
       // The server says why it closed (not verified, bad hello ...): worth a line in the log.
-      if (code >= 4000) logger.warn('launcher', `Nexora-Server hat die Verbindung beendet: ${code} ${reason.toString()}`)
+      if (code >= 4000) logger.warn('launcher', `Blossom-Server hat die Verbindung beendet: ${code} ${reason.toString()}`)
       if (this.ws !== ws) return
       if (this.pingTimer) clearInterval(this.pingTimer)
       this.ws = null
@@ -188,7 +188,7 @@ export class NexoraNet {
         // Proof by Mojang's signatures (see server/worker/src/proof.js): the
         // server can't ask Mojang from Cloudflare. The token stays on this PC.
         const proof = await loginProof(profile.accessToken, profile.uuid, m.serverId).catch(err => {
-          logger.warn('launcher', 'Nachweis für den Nexora-Server nicht erstellt', String(err))
+          logger.warn('launcher', 'Nachweis für den Blossom-Server nicht erstellt', String(err))
           return null
         })
         // The classic check as well, for a server that can reach Mojang.

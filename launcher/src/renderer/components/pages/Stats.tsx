@@ -50,8 +50,8 @@ export function Stats() {
       <PageHeader
         title="Statistik"
         description={stats?.trackedSince
-          ? `Deine Spielzeit mit Nexora, aufgezeichnet seit ${new Date(stats.trackedSince).toLocaleDateString('de-DE')}.`
-          : 'Deine Spielzeit mit Nexora.'}
+          ? `Deine Spielzeit mit Blossom, aufgezeichnet seit ${new Date(stats.trackedSince).toLocaleDateString('de-DE')}.`
+          : 'Deine Spielzeit mit Blossom.'}
       />
 
       {stats === null && <div className="h-40 rounded-[10px] bg-crystal-card animate-pulse" />}
@@ -67,7 +67,7 @@ export function Stats() {
 
           {!hasHistory ? (
             <EmptyState title="Noch keine Sitzungen aufgezeichnet">
-              <p className="text-xs text-crystal-muted">Ab deiner nächsten Runde zeigt Nexora hier, wann, mit welcher Version und auf welchen Servern du gespielt hast.</p>
+              <p className="text-xs text-crystal-muted">Ab deiner nächsten Runde zeigt Blossom hier, wann, mit welcher Version und auf welchen Servern du gespielt hast.</p>
             </EmptyState>
           ) : (
             <>
@@ -76,7 +76,7 @@ export function Stats() {
                 <PerfChart points={stats.perf} />
               ) : (
                 <p className="crystal-card px-4 py-3 text-xs text-crystal-muted">
-                  Leistung pro Sitzung: Ab der nächsten Runde mit Nexora 1.5 steht hier, wie viele FPS du hattest, mit welcher Version, und wie viel CPU und RAM das Spiel brauchte.
+                  Leistung pro Sitzung: Ab der nächsten Runde mit Blossom 1.5 steht hier, wie viele FPS du hattest, mit welcher Version, und wie viel CPU und RAM das Spiel brauchte.
                 </p>
               )}
               <div className="grid lg:grid-cols-3 gap-3">

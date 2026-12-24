@@ -41,7 +41,7 @@ export function JvmArgsPanel({ instanceId, jvmArgs }: { instanceId: string; jvmA
     setText(joinArgs(kept))
     setSaved(joinArgs(kept))
     notify(dropped.length
-      ? { type: 'warning', title: 'Java-Argumente', message: `Gespeichert, ohne: ${dropped.join(' ')}. RAM stellst du in den Einstellungen ein, der Klassenpfad bleibt Nexoras.` }
+      ? { type: 'warning', title: 'Java-Argumente', message: `Gespeichert, ohne: ${dropped.join(' ')}. RAM stellst du in den Einstellungen ein, der Klassenpfad bleibt Blossoms.` }
       : { type: 'success', title: 'Java-Argumente', message: kept.length ? 'Gilt ab dem nächsten Start.' : 'Geleert.' })
   }
 

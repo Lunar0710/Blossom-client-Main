@@ -19,6 +19,7 @@ public class MixinLivingEntityRenderer {
         if (cir.getReturnValueZ()) return;
         Minecraft mc = Minecraft.getInstance();
         if (entity != mc.player || mc.options.getCameraType().isFirstPerson() || !namesVisible(mc)) return;
+        if (mc.screen instanceof dev.crystal.client.gui.CosmeticsScreen) return; // no label over the preview figure
         CrystalClient client = CrystalClient.getInstance();
         if (client == null) return;
         NameTags module = client.getModuleManager().getEnabled(NameTags.class);

@@ -32,7 +32,6 @@ public class PotionEffectsDisplay extends HudModule {
 
     public PotionEffectsDisplay() {
         super("PotionEffects", "Your active effects with time left and a draining bar", ModuleCategory.PLAYER, 4, 244);
-        setEnabled(true);
     }
 
     public boolean showBar() { return showBar; }

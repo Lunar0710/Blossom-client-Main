@@ -47,7 +47,8 @@ public class GlintColorizer extends Module {
 
     public GlintColorizer() {
         super("GlintColorizer", "Changes the colour of the enchantment shimmer", ModuleCategory.RENDER);
-        CrystalClient.getInstance().getEventBus().subscribe(TickEvent.class, e -> sync());
+        // Not while Blossom Lite leaves this module out: its texture is never replaced there.
+        if (runsInThisMode()) CrystalClient.getInstance().getEventBus().subscribe(TickEvent.class, e -> sync());
     }
 
     private void sync() {
@@ -72,7 +73,7 @@ public class GlintColorizer extends Module {
 
             NativeImage tinted = loadTinted(GLINTS[i]);
             if (tinted == null) continue;
-            DynamicTexture texture = TextureCompat.create(() -> "Nexora glint", tinted);
+            DynamicTexture texture = TextureCompat.create(() -> "Blossom glint", tinted);
             textures.register(GLINTS[i], texture);
             ours[i] = texture;
         }
@@ -99,7 +100,7 @@ public class GlintColorizer extends Module {
             }
             return image;
         } catch (Exception e) {
-            CrystalClient.LOGGER.warn("[Nexora] Glint texture {} could not be tinted: {}", id, e.getMessage());
+            CrystalClient.LOGGER.warn("[Blossom] Glint texture {} could not be tinted: {}", id, e.getMessage());
             return null;
         }
     }

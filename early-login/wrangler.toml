@@ -1,0 +1,24 @@
+# Early Access for whoever has the Discord role. Redirect in the Discord app: https://<address>/callback
+# The bot only needs the permission to create invites.
+# npx wrangler secret put CLIENT_SECRET; npx wrangler secret put BOT_TOKEN; node pack.mjs <installer.exe>; npx wrangler deploy
+name = "blossom-helper"
+main = "index.js"
+compatibility_date = "2026-09-01"
+workers_dev = true
+preview_urls = false
+
+# Every request goes through index.js first, so nobody can load the parts directly.
+[assets]
+directory = "./files"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "none"
+
+[observability]
+enabled = false
+
+[vars]
+CLIENT_ID = "1585407841894932612"
+GUILD = "1585267959159591046"
+CHANNEL = "1585275344741601441"
+ROLE_NAME = "Early Access"

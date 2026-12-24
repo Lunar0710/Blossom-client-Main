@@ -11,7 +11,17 @@ function isNewer(a: string, b: string): boolean {
   for (let i = 0; i < 3; i++) {
     if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) > (pb[i] ?? 0)
   }
-  return false
+  // 2.0.0 comes after 2.0.0-beta.2, which comes after 2.0.0-beta.1.
+  if (a.includes('-') !== b.includes('-')) return b.includes('-')
+  return (pa[4] ?? 0) > (pb[4] ?? 0)
+}
+
+/**
+ * Whether a release only goes to players with Early Access. release.yml writes this
+ * line on top of the notes when release-notes/<version>.early exists.
+ */
+export function isEarlyOnly(notes: unknown): boolean {
+  return /Nur für Early Access|Nur f&uuml;r Early Access/.test(typeof notes === 'string' ? notes : '')
 }
 
 export interface UpdateInfo {
@@ -43,9 +53,14 @@ export class UpdateManager {
 
   async check(): Promise<UpdateInfo> {
     try {
-      // Team ranks (see ipc.ts) also see pre-releases; everyone else only stable releases.
+      // Team, Blossom+ and Early Access (see ipc.ts) also see pre-releases; everyone else only stable releases.
       autoUpdater.allowPrerelease = this.store.get('updater.prerelease') === true
-      const result = await autoUpdater.checkForUpdates()
+      let result = await autoUpdater.checkForUpdates()
+      if (autoUpdater.allowPrerelease && isEarlyOnly(result?.updateInfo?.releaseNotes) && this.store.get('updater.early') !== true) {
+        // Not for this player: look again, only among the normal releases.
+        autoUpdater.allowPrerelease = false
+        result = await autoUpdater.checkForUpdates()
+      }
       const remoteVersion = result?.updateInfo?.version
       const current = app.getVersion()
       if (remoteVersion) this.store.set('updater.candidateVersion', remoteVersion)
@@ -59,7 +74,7 @@ export class UpdateManager {
 
   async install(emit: (event: string, data: unknown) => void): Promise<boolean> {
     // macOS only installs updates into apps signed with an Apple Developer ID,
-    // which Nexora isn't. Rather than fail midway, send the user to the release
+    // which Blossom isn't. Rather than fail midway, send the user to the release
     // page to download the new .dmg themselves.
     if (process.platform === 'darwin') {
       const version = this.store.get('updater.candidateVersion') as string | undefined
@@ -97,7 +112,7 @@ export class UpdateManager {
         emit('update:progress', { step: 'Update ready — restarting...', percent: 100 })
         // Silent: an update installs over the existing install without showing the
         // setup wizard again (that only appears for the very first install), then
-        // starts Nexora straight back up.
+        // starts Blossom straight back up.
         autoUpdater.quitAndInstall(true, true)
         resolve(true)
       })

@@ -38,7 +38,6 @@ public class Cooldowns extends HudModule {
 
     public Cooldowns() {
         super("Cooldowns", "Shows every item on cooldown with the seconds left, and the attack charge", ModuleCategory.PLAYER, 4, 232);
-        setEnabled(true);
     }
 
     public boolean showAttack() { return showAttack; }

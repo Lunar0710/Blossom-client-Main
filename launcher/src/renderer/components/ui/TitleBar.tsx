@@ -33,11 +33,19 @@ export function TitleBar() {
 
       {/* Full-height, square-edged buttons like the native Windows caption controls.
           macOS draws its own traffic lights on the left instead. */}
-      {!isMac && <div className="flex" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
-        <CaptionButton onClick={() => api?.minimize()} label="Minimieren"><Minus size={14} strokeWidth={1.5} /></CaptionButton>
-        <CaptionButton onClick={() => api?.maximize()} label="Maximieren"><Square size={11} strokeWidth={1.5} /></CaptionButton>
-        <CaptionButton onClick={() => api?.close()} label="Schließen" danger><X size={15} strokeWidth={1.5} /></CaptionButton>
-      </div>}
+      <WindowControls />
+    </div>
+  )
+}
+
+/** Minimise, maximise and close; macOS draws its own. */
+export function WindowControls() {
+  if (isMac) return null
+  return (
+    <div className="flex h-9" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
+      <CaptionButton onClick={() => api?.minimize()} label="Minimieren"><Minus size={15} strokeWidth={1.5} /></CaptionButton>
+      <CaptionButton onClick={() => api?.maximize()} label="Maximieren"><Square size={12} strokeWidth={1.5} /></CaptionButton>
+      <CaptionButton onClick={() => api?.close()} label="Schließen" danger><X size={16} strokeWidth={1.5} /></CaptionButton>
     </div>
   )
 }

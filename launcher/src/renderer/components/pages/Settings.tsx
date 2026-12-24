@@ -105,11 +105,11 @@ export function Settings() {
   function saveCrystalServer() {
     const value = crystalServer.trim()
     if (value && !/^wss?:\/\/[A-Za-z0-9.-]+(:\d{1,5})?(\/[A-Za-z0-9._~/-]*)?$/.test(value)) {
-      notify({ type: 'error', title: 'Nexora-Server', message: 'Die Adresse muss mit ws:// oder wss:// beginnen, z. B. wss://crystal.example.com' })
+      notify({ type: 'error', title: 'Blossom-Server', message: 'Die Adresse muss mit ws:// oder wss:// beginnen, z. B. wss://crystal.example.com' })
       return
     }
     api?.setSetting('crystalServer', value)
-    notify({ type: 'success', title: 'Nexora-Server', message: value ? 'Gilt ab dem nächsten Start von Minecraft.' : 'Zurück auf den Standard.' })
+    notify({ type: 'success', title: 'Blossom-Server', message: value ? 'Gilt ab dem nächsten Start von Minecraft.' : 'Zurück auf den Standard.' })
   }
 
   async function pickDataRoot() {
@@ -166,7 +166,7 @@ export function Settings() {
       setCurrentIcon(id)
       notify({ type: 'success', message: 'App-Icon aktualisiert' })
     } else {
-      notify({ type: 'error', message: 'Dafür brauchst du einen Rang (ab Nexora+).' })
+      notify({ type: 'error', message: 'Dafür brauchst du einen Rang (ab Blossom+).' })
     }
   }
 
@@ -285,7 +285,7 @@ export function Settings() {
 
         <Field
           label="Performance-Mods automatisch installieren"
-          hint="Beim ersten Start einer Nexora-Instanz kommen Sodium, Lithium, FerriteCore, EntityCulling und ImmediatelyFast dazu. Das bringt vor allem bei hoher Sichtweite und unter Tage viel mehr FPS. Mods, die du danach entfernst, bleiben entfernt."
+          hint="Beim ersten Start einer Blossom-Instanz kommen Sodium, Lithium, FerriteCore, EntityCulling und ImmediatelyFast dazu. Das bringt vor allem bei hoher Sichtweite und unter Tage viel mehr FPS. Mods, die du danach entfernst, bleiben entfernt."
         >
           <Switch
             checked={autoPerformancePack}
@@ -329,14 +329,14 @@ export function Settings() {
           hint={!discordConfigured
             ? 'Funktioniert derzeit nicht.'
             : discordConnected
-              ? 'Zeigt Freunden auf Discord, dass du Nexora benutzt und welche Instanz läuft.'
+              ? 'Zeigt Freunden auf Discord, dass du Blossom benutzt und welche Instanz läuft.'
               : 'Discord wurde nicht gefunden. Der Status erscheint, sobald Discord läuft.'}
         >
           {discordConfigured && <Switch checked={discordEnabled} onChange={toggleDiscord} label="Discord-Status" />}
         </Field>
         <Field
-          label="Nexora-Server"
-          hint="Damit andere Nexora-Spieler deine Emotes und Cosmetics sehen und du ihre. Leer lassen für den Standard."
+          label="Blossom-Server"
+          hint="Damit andere Blossom-Spieler deine Emotes und Cosmetics sehen und du ihre. Leer lassen für den Standard."
         >
           <div className="flex gap-2">
             <input
@@ -344,7 +344,7 @@ export function Settings() {
               onChange={e => setCrystalServer(e.target.value)}
               className="crystal-input w-56 font-mono text-xs"
               placeholder="wss://…"
-              aria-label="Nexora-Server-Adresse"
+              aria-label="Blossom-Server-Adresse"
             />
             <button onClick={saveCrystalServer} className="crystal-btn-primary text-xs">Speichern</button>
           </div>
@@ -352,7 +352,7 @@ export function Settings() {
       </Section>
 
       <Section title="Konto">
-        <Field label="Rang" hint="Ränge vergibt das Nexora-Team. Selbst setzen lässt sich keiner.">
+        <Field label="Rang" hint="Ränge vergibt das Blossom-Team. Selbst setzen lässt sich keiner.">
           {rank === 'member'
             ? <span className="text-[13px] text-crystal-muted">Member</span>
             : <RankBadge rank={rank} size="md" />}
@@ -399,7 +399,7 @@ export function Settings() {
 
       <Section
         title="Crash-Analyse"
-        description="Mit deinem eigenen Anthropic-API-Key erklärt Nexora Abstürze im Logs-Bereich. Der Key bleibt auf diesem PC."
+        description="Mit deinem eigenen Anthropic-API-Key erklärt Blossom Abstürze im Logs-Bereich. Der Key bleibt auf diesem PC."
       >
         <div className="p-4 flex gap-2">
           <input
@@ -419,11 +419,11 @@ export function Settings() {
         )}
       </Section>
 
-      <Section title="Über Nexora">
+      <Section title="Über Blossom">
         <Field label="Launcher"><span className="font-mono text-xs text-crystal-text">{versions.launcher ? displayVersion(versions.launcher) : '…'}</span></Field>
         <Field label="Client-Mod"><span className="font-mono text-xs text-crystal-text">{versions.client ? displayVersion(versions.client) : 'nicht gebündelt'}</span></Field>
         <Field label="Minecraft"><span className="font-mono text-xs text-crystal-text">1.8.9 bis 26.2</span></Field>
-        <Field label="Nexora-Module auf">
+        <Field label="Blossom-Module auf">
           <span className="font-mono text-xs text-crystal-text">
             {crystalVersions === null ? '…' : crystalVersions.length ? crystalVersions.join(', ') : 'keiner Version'}
           </span>
@@ -440,7 +440,14 @@ interface RankGrant {
   expiresAt?: number
   /** Tester, on top of the rank: may try test features such as the auto builder. */
   tester?: boolean
+  /** Early Access, on top of the rank: gets updates that only go to these players. */
+  early?: boolean
 }
+
+const MARKS = [
+  { id: 'tester', label: 'Tester', hint: 'Darf Test-Funktionen wie den Auto-Builder ausprobieren, zusätzlich zu seinem Rang' },
+  { id: 'early', label: 'Early Access', hint: 'Bekommt Updates, die nur für Early Access hochgeladen werden, zusätzlich zu seinem Rang' },
+] as const
 
 const GRANT_DURATIONS: { label: string; ms: number | undefined }[] = [
   { label: 'Dauerhaft', ms: undefined },
@@ -449,7 +456,7 @@ const GRANT_DURATIONS: { label: string; ms: number | undefined }[] = [
   { label: '1 Monat', ms: 30 * 24 * 60 * 60 * 1000 },
 ]
 
-/** What Nexora+ actually unlocks. Counts come from the real data, so the list can't drift from what ships. */
+/** What Blossom+ actually unlocks. Counts come from the real data, so the list can't drift from what ships. */
 function CrystalPlusSection({ unlocked }: { unlocked: boolean }) {
   const plusThemes = themes.filter(t => t.requiredRank === 'crystal_plus').length
   const plusCapes = BUILTIN_CAPES.filter(c => c.requiredRank === 'crystal_plus').length
@@ -460,18 +467,18 @@ function CrystalPlusSection({ unlocked }: { unlocked: boolean }) {
     { title: `${plusCapes} Capes`, detail: 'Handgezeichnet, im Spiel sichtbar.' },
     { title: `${plusCosmetics} Cosmetics`, detail: 'Hüte, Masken, Flügel und mehr, auch im Spiel.' },
     { title: 'HUD-Stile', detail: 'Glass, Neon, Pill, Gradient, Split und Rainbow als Hintergrund für jedes HUD-Modul.' },
-    { title: 'Emotes', detail: 'Winken, Jubeln, Tanzen und mehr über ein Rad auf einer Taste, sichtbar für alle Nexora-Spieler um dich herum.' },
+    { title: 'Emotes', detail: 'Winken, Jubeln, Tanzen und mehr über ein Rad auf einer Taste, sichtbar für alle Blossom-Spieler um dich herum.' },
     { title: 'Chroma-Text', detail: 'Farbverlauf für HUD-Module, der langsam durchläuft.' },
     { title: 'Crosshair-Formen', detail: 'Gap Cross, Kreis, X und Klammern, auf Wunsch in Chroma.' },
-    { title: 'Hauptmenü', detail: 'Nexora+-Abzeichen neben deinem Namen und ein Logo mit wechselnder Farbe.' },
+    { title: 'Hauptmenü', detail: 'Blossom+-Abzeichen neben deinem Namen und ein Logo mit wechselnder Farbe.' },
   ]
 
   return (
     <Section
-      title="Nexora+"
+      title="Blossom+"
       description={unlocked
         ? 'Alles hier ist für dich freigeschaltet. Die Extras im Spiel stellst du in den Modul-Einstellungen ein (Rechts-Shift).'
-        : 'Nexora+ ist rein kosmetisch: Capes, Cosmetics, Emotes, Themes und HUD-Extras. Keine Spielhilfen.'}
+        : 'Blossom+ ist rein kosmetisch: Capes, Cosmetics, Emotes, Themes und HUD-Extras. Keine Spielhilfen.'}
     >
       <ul className="divide-y divide-crystal-border">
         {perks.map(p => (
@@ -545,13 +552,13 @@ function RankManagementSection() {
     if (error) notify({ type: 'error', title: 'Nur auf diesem PC gespeichert', message: `Veröffentlichen fehlgeschlagen: ${error}. Der GitHub-Token braucht "Contents: Read and write".` })
   }
 
-  async function setTester(name: string, tester: boolean) {
+  async function setMark(name: string, mark: typeof MARKS[number], on: boolean) {
     setSaving(true)
-    const ok = await api?.setRankTester(name, tester)
+    const ok = await api?.setRankMark(name, mark.id, on)
     setSaving(false)
     warnIfNotPublished(ok)
     if (ok) {
-      notify({ type: 'success', message: tester ? `${name} ist jetzt Tester` : `${name} ist kein Tester mehr` })
+      notify({ type: 'success', message: on ? `${name} hat jetzt ${mark.label}` : `${name} hat ${mark.label} nicht mehr` })
       if (name === username.trim()) setUsername('')
       refresh()
     }
@@ -590,7 +597,7 @@ function RankManagementSection() {
         </div>
       )}
 
-      <div className="p-4 grid grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] gap-2">
+      <div className="p-4 grid grid-cols-[minmax(0,1fr)_auto_auto_auto_auto_auto] gap-2">
         <input
           value={username}
           onChange={e => setUsername(e.target.value)}
@@ -613,14 +620,17 @@ function RankManagementSection() {
         <button onClick={grant} disabled={saving || !username.trim()} className="crystal-btn-primary text-[13px] disabled:opacity-50">
           Vergeben
         </button>
-        <button
-          onClick={() => setTester(username.trim(), true)}
-          disabled={saving || !username.trim()}
-          title="Darf Test-Funktionen wie den Auto-Builder ausprobieren, zusätzlich zu seinem Rang"
-          className="crystal-btn-ghost text-[13px] disabled:opacity-50"
-        >
-          Als Tester
-        </button>
+        {MARKS.map(m => (
+          <button
+            key={m.id}
+            onClick={() => setMark(username.trim(), m, true)}
+            disabled={saving || !username.trim()}
+            title={m.hint}
+            className="crystal-btn-ghost text-[13px] disabled:opacity-50"
+          >
+            {m.label}
+          </button>
+        ))}
       </div>
 
       {grants.length === 0 ? (
@@ -630,16 +640,19 @@ function RankManagementSection() {
           <div key={g.username} className="flex items-center gap-3 px-4 py-2.5">
             <RankBadge rank={g.rank} size="sm" />
             <span className="flex-1 min-w-0 text-[13px] text-crystal-text truncate">{g.username}</span>
-            <button
-              onClick={() => setTester(g.username, !g.tester)}
-              aria-pressed={!!g.tester}
-              title={g.tester ? 'Tester entziehen' : 'Zum Tester machen'}
-              className={`text-[11px] px-2 py-0.5 rounded-full border transition-colors ${g.tester
-                ? 'border-crystal-accent text-crystal-accent'
-                : 'border-crystal-border text-crystal-muted hover:text-crystal-text'}`}
-            >
-              Tester
-            </button>
+            {MARKS.map(m => (
+              <button
+                key={m.id}
+                onClick={() => setMark(g.username, m, !g[m.id])}
+                aria-pressed={!!g[m.id]}
+                title={g[m.id] ? `${m.label} entziehen` : m.hint}
+                className={`text-[11px] px-2 py-0.5 rounded-full border transition-colors ${g[m.id]
+                  ? 'border-crystal-accent text-crystal-accent'
+                  : 'border-crystal-border text-crystal-muted hover:text-crystal-text'}`}
+              >
+                {m.label}
+              </button>
+            ))}
             <span className="text-xs text-crystal-muted tabular">
               {g.expiresAt ? `bis ${new Date(g.expiresAt).toLocaleDateString('de-DE')}` : 'dauerhaft'}
             </span>

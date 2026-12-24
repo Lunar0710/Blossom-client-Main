@@ -1,66 +1,53 @@
-import React, { useId } from 'react'
+import React from 'react'
 
 export type LogoVariantId = 'facet-hex' | 'crystal-monogram' | 'shard-mark' | 'twin-shard-duel'
 
+/** One petal of the Blossom mark, pointing up from the middle of a 100x100 box. */
+export const PETAL = 'M50 47C44 40 33 30 36 17C37 11 42 7 45.5 5L50 11.5L54.5 5C58 7 63 11 64 17C67 30 56 40 50 47Z'
+
+/** The mark: five notched cherry petals. */
+export function Blossom(props: React.SVGProps<SVGGElement>) {
+  return (
+    <g {...props}>
+      {[0, 72, 144, 216, 288].map(a => <path key={a} d={PETAL} transform={`rotate(${a} 50 50)`} />)}
+    </g>
+  )
+}
+
+/** The sign: the white flower on a tile in the theme's colour. */
+export function BlossomTile({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="-50 -50 100 100" aria-hidden="true" className="block">
+      <rect x="-50" y="-50" width="100" height="100" rx="25" fill="rgb(var(--c-accent))" />
+      <g transform="translate(0 2.5) scale(.76)" fill="rgb(var(--c-mark, var(--c-on-accent, var(--c-bg))))">
+        {[0, 72, 144, 216, 288].map(a => (
+          <path key={a} transform={`rotate(${a}) translate(0 -4) scale(.93 .95)`} d="M0-6C-12-12-22-26-17-38C-13-49 13-49 17-38C22-26 12-12 0-6Z" />
+        ))}
+        <circle r="6.5" />
+      </g>
+    </svg>
+  )
+}
+
 /**
- * The four app icons to choose from, all built from the Nexora mark: the ring
- * with the N and the spark, and three reductions of it. They take their colour
- * from the current theme, so they fit whichever one is picked.
+ * The four app icons to choose from, in the colour of the current theme.
  *
- * The ids are the old ones on purpose — they are stored in the settings, and
+ * The ids are the old ones on purpose: they are stored in the settings, and
  * renaming them would reset everyone's chosen icon.
+ * scripts/make-installer-art.cjs draws the same shapes into the icon files.
  */
 export function LogoMark({ variant, size = 20 }: { variant: LogoVariantId; size?: number }) {
-  const gradientId = useId()
-  const stroke = `url(#${gradientId})`
-
-  const defs = (
-    <defs>
-      <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="rgb(var(--c-accent))" />
-        <stop offset="100%" stopColor="rgb(var(--c-accent-2))" />
-      </linearGradient>
-    </defs>
+  if (variant === 'facet-hex') return <BlossomTile size={size} />
+  const accent = 'rgb(var(--c-accent))'
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
+      {variant === 'crystal-monogram' ? (
+        <path fillRule="evenodd" fill={accent} d="M22 14H56C71 14 79 22 79 33C79 41 75 46 68 48.5C77 51 82 57 82 66C82 79 73 86 57 86H22ZM38 27V43H54C60 43 63 40 63 35C63 30 60 27 54 27ZM38 55V73H56C62 73 66 70 66 64C66 58 62 55 56 55Z" />
+      ) : variant === 'shard-mark' ? (
+        <path d={PETAL} fill={accent} transform="translate(50 50) rotate(35) scale(2) translate(-50 -26)" />
+      ) : (
+        <Blossom fill="none" stroke={accent} strokeWidth={4.5} strokeLinejoin="round" />
+      )}
+    </svg>
   )
-
-  switch (variant) {
-    // The N on its own.
-    case 'crystal-monogram':
-      return (
-        <svg width={size} height={size} viewBox="0 0 100 100">
-          {defs}
-          <path d="M22 20 L22 80 L36 80 L36 48 L64 80 L78 80 L78 20 L64 20 L64 52 L36 20 Z" fill={stroke} />
-        </svg>
-      )
-    // Just the spark.
-    case 'shard-mark':
-      return (
-        <svg width={size} height={size} viewBox="0 0 100 100">
-          {defs}
-          <path d="M50 6 L58 42 L94 50 L58 58 L50 94 L42 58 L6 50 L42 42 Z" fill={stroke} />
-        </svg>
-      )
-    // The closed ring with the N, without the spark.
-    case 'twin-shard-duel':
-      return (
-        <svg width={size} height={size} viewBox="0 0 100 100">
-          {defs}
-          <circle cx="50" cy="50" r="36" fill="none" stroke={stroke} strokeWidth="7" />
-          <path d="M34 32 L34 68 L42 68 L42 49 L58 68 L66 68 L66 32 L58 32 L58 51 L42 32 Z" fill={stroke} />
-        </svg>
-      )
-    // The full mark: ring with a gap, N inside, spark in the gap.
-    case 'facet-hex':
-    default:
-      return (
-        <svg width={size} height={size} viewBox="0 0 100 100">
-          {defs}
-          <path d="M82.6 34.8 A36 36 0 1 1 65.2 17.4" fill="none" stroke={stroke} strokeWidth="7" strokeLinecap="round" />
-          <path
-            d="M30 30 L30 70 L40 70 L40 48 L60 70 L70 70 L70 30 L60 30 L60 52 L40 30 Z M75.5 11.5 L79.5 20.5 L88.5 24.5 L79.5 28.5 L75.5 37.5 L71.5 28.5 L62.5 24.5 L71.5 20.5 Z"
-            fill={stroke}
-          />
-        </svg>
-      )
-  }
 }

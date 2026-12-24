@@ -14,8 +14,10 @@ export interface Instance {
   loader: string
   gameDir: string
   createdAt: number
-  /** Launch with Nexora's own mod (HUD + modules) or as a plain modded game. */
+  /** Launch with Blossom's own mod (HUD + modules) or as a plain modded game. */
   useCrystalClient: boolean
+  /** Blossom Lite: the FPS-first module set, no cosmetics or server connection (only with useCrystalClient). */
+  lite?: boolean
   /** The account this instance always starts with; unset means the active one. */
   accountUuid?: string
   /** Set when the folder lives outside ~/.crystal and must not be deleted. */
@@ -27,7 +29,7 @@ export interface Instance {
 
 /**
  * Only what can safely go on the Java command line: options starting with "-",
- * at most 30 of them. Classpath and heap stay Nexora's (RAM is set in the
+ * at most 30 of them. Classpath and heap stay Blossom's (RAM is set in the
  * settings; a second -cp would drop the game's own classpath).
  */
 export function cleanJvmArgs(input: unknown): string[] {
@@ -62,7 +64,7 @@ export class InstanceManager {
 
   /**
    * A copy of an instance under a new name: mods, settings, packs and the
-   * Nexora config. Logs, crash reports, world backups and screenshots stay
+   * Blossom config. Logs, crash reports, world backups and screenshots stay
    * behind; worlds only when asked for (they can be large).
    */
   async duplicate(id: string, withWorlds: boolean): Promise<Instance | null> {
@@ -166,7 +168,7 @@ export class InstanceManager {
   }
 
   /**
-   * Removes an instance from Nexora. Its folder is never destroyed: it holds
+   * Removes an instance from Blossom. Its folder is never destroyed: it holds
    * the player's worlds, and a single mis-click used to rm -rf all of them.
    * The folder is moved into <data root>/trash instead, where it can be
    * restored by hand or cleared deliberately. Imported folders belong to the

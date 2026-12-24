@@ -130,3 +130,8 @@ export function javaCandidates(): string[] {
   list.push('java') // resolved via PATH
   return list
 }
+
+/** The environment without the Java options other programs set for the whole PC (a small -Xmx in there overrides ours). */
+export function cleanJavaEnv(): NodeJS.ProcessEnv {
+  return Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(_JAVA_OPTIONS|JAVA_TOOL_OPTIONS|JDK_JAVA_OPTIONS)$/i.test(k)))
+}

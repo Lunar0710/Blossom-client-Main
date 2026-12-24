@@ -88,7 +88,7 @@ export async function renderProfileCard(data: ProfileCardData): Promise<string> 
   canvas.height = CARD_H
   const ctx = canvas.getContext('2d')!
   const rank = data.rank ? RANKS[data.rank] : null
-  const [c1, c2] = rank && data.rank !== 'member' ? rank.colors : ['#5b8af5', '#7c6af5']
+  const [c1, c2] = rank && data.rank !== 'member' ? rank.colors : ['#ff4fab', '#ff93cc']
 
   // Ground with a soft glow in the rank's colours.
   ctx.fillStyle = '#0b0e16'
@@ -104,7 +104,7 @@ export async function renderProfileCard(data: ProfileCardData): Promise<string> 
   ctx.fillStyle = glow2
   ctx.fillRect(0, 0, CARD_W, CARD_H)
 
-  // Faint facets, the Nexora logo's shape language.
+  // Faint facets, the Blossom logo's shape language.
   ctx.strokeStyle = '#ffffff0d'
   ctx.lineWidth = 2
   for (let i = 0; i < 6; i++) {

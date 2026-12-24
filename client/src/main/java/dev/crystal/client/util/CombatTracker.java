@@ -15,10 +15,6 @@ import net.minecraft.world.entity.LivingEntity;
  *
  * A fight ends when neither side has hit for {@link #FIGHT_OVER_TICKS}, or
  * when the opponent dies; then the round's numbers become the last summary.
- *
- * Every fight is also recorded for the launcher's fight replay: each tick
- * both sides' position, facing and health, and whether a hit landed or was
- * taken. Saved as .crystal/fights/<start>.json when the fight ends.
  */
 public final class CombatTracker {
 
@@ -63,22 +59,7 @@ public final class CombatTracker {
 
     private static long lastHitAt = 0;
 
-    /** Longest recording kept (5 minutes of ticks); a longer fight keeps its start. */
-    private static final int MAX_FRAMES = 20 * 60 * 5;
-    /** Fights kept on disk; older ones are deleted. */
-    private static final int KEEP_FIGHTS = 100;
-    private static final java.util.List<float[]> frames = new java.util.ArrayList<>();
-    /** Set during a tick when a hit is confirmed or damage taken, written into that tick's frame. */
-    private static boolean hitThisTick = false, hurtThisTick = false;
     private static Round lastRound = null;
-
-    /** Ticks the kill cam replays: the last 5 seconds before your death. */
-    private static final int KILLCAM_FRAMES = 100;
-    /** The fight's last frames when you died in it, until you respawn; null otherwise. */
-    private static java.util.List<float[]> deathReplay = null;
-    private static String deathBy = null;
-    private static long deathAt = 0;
-    private static long lastRoundAt = 0;
 
     private CombatTracker() {}
 
@@ -88,13 +69,9 @@ public final class CombatTracker {
 
     /**
      * Fights are against players only: a mob farm would otherwise fill the
-     * kill count and push real PvP recordings out. FightSummary's "Mobs
-     * mitzählen" (and the world test, which fights a pig) turn mobs on.
+     * kill count. The world test, which fights a pig, turns mobs on.
      */
     public static boolean countMobs = false;
-
-    /** Whether fights are saved for the launcher's replay (FightSummary "Kämpfe aufzeichnen"). */
-    public static boolean recordFights = true;
 
     private static double swingReach, hitReach, pendingReach;
     private static long swingReachAt, hitReachAt;
@@ -150,7 +127,6 @@ public final class CombatTracker {
                 hitReach = pendingReach;
                 hitReachAt = System.currentTimeMillis();
                 hits++;
-                hitThisTick = true;
                 combo++;
                 longestCombo = Math.max(longestCombo, combo);
                 lastHitAt = System.currentTimeMillis();
@@ -165,26 +141,18 @@ public final class CombatTracker {
         float health = mc.player.getHealth();
         boolean dead = mc.player.isDeadOrDying();
         if (dead && !wasDead) { sessionDeaths++; streak = 0; }
-        if (!dead && wasDead) deathReplay = null; // respawned: the kill cam is over
         wasDead = dead;
 
         if (inFight && lastHealth >= 0 && health < lastHealth) {
             hitsTaken++;
-            hurtThisTick = true;
             combo = 0;
             lastActionTick = tick;
         }
         lastHealth = health;
 
         if (!inFight) return;
-        record(mc);
         // Dead, not merely gone: an opponent running out of view ends the fight by the timeout instead.
         boolean opponentDead = opponentEntity != null && opponentEntity.isDeadOrDying();
-        if (!mc.player.isAlive() && frames.size() >= 2) {
-            deathReplay = new java.util.ArrayList<>(frames.subList(Math.max(0, frames.size() - KILLCAM_FRAMES), frames.size()));
-            deathBy = opponent;
-            deathAt = System.currentTimeMillis();
-        }
         if (opponentDead || tick - lastActionTick > FIGHT_OVER_TICKS || !mc.player.isAlive()) {
             endFight(opponentDead && mc.player.isAlive());
         }
@@ -198,7 +166,6 @@ public final class CombatTracker {
         opponent = target.getName().getString();
         hits = swings = combo = longestCombo = hitsTaken = 0;
         fightStart = System.currentTimeMillis();
-        frames.clear();
     }
 
     private static void endFight(boolean won) {
@@ -210,8 +177,6 @@ public final class CombatTracker {
         }
         if (swings > 0) {
             lastRound = new Round(opponent, hits, swings, longestCombo, hitsTaken, System.currentTimeMillis() - fightStart, won);
-            lastRoundAt = System.currentTimeMillis();
-            save(lastRound);
         }
         inFight = false;
         opponentEntity = null;
@@ -220,71 +185,9 @@ public final class CombatTracker {
 
     private static void reset() {
         inFight = false;
-        deathReplay = null;
         opponentEntity = null;
         pendingTarget = null;
         lastHealth = -1;
-    }
-
-    /** One tick of the fight: me x,y,z,yaw,health, opponent x,y,z,yaw,health, then 1 for a hit landed and 2 for a hit taken. */
-    private static void record(Minecraft mc) {
-        if (!recordFights || frames.size() >= MAX_FRAMES || opponentEntity == null) {
-            hitThisTick = hurtThisTick = false;
-            return;
-        }
-        var me = mc.player;
-        var op = opponentEntity;
-        frames.add(new float[]{
-                (float) me.getX(), (float) me.getY(), (float) me.getZ(), me.getYRot(), me.getHealth(),
-                (float) op.getX(), (float) op.getY(), (float) op.getZ(), op.getYRot(), op.getHealth(),
-                (hitThisTick ? 1 : 0) | (hurtThisTick ? 2 : 0)});
-        hitThisTick = hurtThisTick = false;
-    }
-
-    /**
-     * Writes the fight for the launcher and trims old ones. The JSON is built
-     * off the game thread too: a five-minute fight is 66,000 numbers, and
-     * building them on the render thread was a hitch right as the fight ended.
-     */
-    private static void save(Round round) {
-        if (frames.size() < 20) return; // under a second: nothing worth watching
-        // A copy: the next fight clears the list while this one is still being written.
-        java.util.List<float[]> recorded = new java.util.ArrayList<>(frames);
-        var server = Minecraft.getInstance().getCurrentServer();
-        String serverName = server != null ? server.ip : "Einzelspieler";
-        long start = fightStart;
-        Thread.ofVirtual().start(() -> {
-            com.google.gson.JsonObject json = new com.google.gson.JsonObject();
-            json.addProperty("version", 1);
-            json.addProperty("start", start);
-            json.addProperty("opponent", round.opponent());
-            json.addProperty("won", round.won());
-            json.addProperty("hits", round.hits());
-            json.addProperty("swings", round.swings());
-            json.addProperty("longestCombo", round.longestCombo());
-            json.addProperty("hitsTaken", round.hitsTaken());
-            json.addProperty("durationMs", round.durationMs());
-            json.addProperty("server", serverName);
-            com.google.gson.JsonArray list = new com.google.gson.JsonArray();
-            for (float[] f : recorded) {
-                com.google.gson.JsonArray row = new com.google.gson.JsonArray();
-                for (float v : f) row.add(Math.round(v * 100) / 100f);
-                list.add(row);
-            }
-            json.add("frames", list);
-            String text = json.toString();
-            try {
-                java.nio.file.Path dir = net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve(".crystal").resolve("fights");
-                java.nio.file.Files.createDirectories(dir);
-                java.nio.file.Files.writeString(dir.resolve(start + ".json"), text);
-                try (var files = java.nio.file.Files.list(dir)) {
-                    var all = files.filter(f -> f.getFileName().toString().endsWith(".json")).sorted().toList();
-                    for (int i = 0; i < all.size() - KEEP_FIGHTS; i++) java.nio.file.Files.deleteIfExists(all.get(i));
-                }
-            } catch (Exception e) {
-                dev.crystal.client.CrystalClient.LOGGER.debug("[Nexora] Fight not saved: {}", e.toString());
-            }
-        });
     }
 
     /** When the last confirmed hit landed (System.currentTimeMillis), 0 if none yet. */
@@ -300,11 +203,6 @@ public final class CombatTracker {
 
     public static Round lastRound() { return lastRound; }
 
-    /** The last seconds of the fight you just died in (frames as recorded), or null. */
-    public static java.util.List<float[]> deathReplay() { return deathReplay; }
-    public static String deathBy() { return deathBy; }
-    public static long deathAt() { return deathAt; }
-    public static long lastRoundAt() { return lastRoundAt; }
     public static int combo() { return inFight ? combo : 0; }
     public static int sessionKills() { return sessionKills; }
     /** Rounds won in a row since the last death, and the most this session. */

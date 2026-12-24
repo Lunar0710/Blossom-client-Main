@@ -24,11 +24,11 @@ const api = (window as any).crystal
 const STATUS_LABEL: Record<Status, string> = { game: 'Spielt gerade', launcher: 'Im Launcher', offline: 'Offline' }
 const STATUS_DOT: Record<Status, string> = { game: 'bg-crystal-success', launcher: 'bg-sky-400', offline: 'bg-crystal-muted/40' }
 const STATE_TEXT: Record<Exclude<NetState, 'online'>, string> = {
-  'no-server': 'Der Nexora-Server ist gerade nicht erreichbar. Prüf deine Internetverbindung, es wird gleich erneut versucht.',
+  'no-server': 'Der Blossom-Server ist gerade nicht erreichbar. Prüf deine Internetverbindung, es wird gleich erneut versucht.',
   'offline-account': 'Freunde und Chat brauchen ein Microsoft-Konto. Mit einem Offline-Konto geht das nicht.',
   'no-account': 'Melde dich an, dann siehst du hier deine Freunde.',
-  connecting: 'Verbinde mit dem Nexora-Server…',
-  error: 'Der Nexora-Server ist gerade nicht erreichbar. Nexora versucht es gleich wieder.',
+  connecting: 'Verbinde mit dem Blossom-Server…',
+  error: 'Der Blossom-Server ist gerade nicht erreichbar. Blossom versucht es gleich wieder.',
 }
 
 function Avatar({ name, status, size = 32 }: { name: string | null; status?: Status; size?: number }) {
@@ -249,7 +249,7 @@ export function Friends() {
                     const unread = snap!.unread[f.uuid] ?? 0
                     return (
                       <button key={f.uuid} onClick={() => setOpen(f.uuid)}
-                        className={`w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-left nexora-ease ${open === f.uuid ? 'nexora-nav-active' : 'hover:bg-white/[0.04]'}`}>
+                        className={`w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-left nexora-ease ${open === f.uuid ? 'bg-crystal-accent/15' : 'hover:bg-white/[0.04]'}`}>
                         <Avatar name={f.name} status={f.status} />
                         <span className="flex-1 min-w-0">
                           <span className="block text-[13px] text-crystal-text truncate">{f.name ?? 'Unbekannt'}</span>

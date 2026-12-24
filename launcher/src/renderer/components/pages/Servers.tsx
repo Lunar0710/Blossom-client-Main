@@ -151,7 +151,7 @@ export function Servers() {
 
                 <button
                   onClick={() => navigate(`/launch?join=${encodeURIComponent(server.address)}`)}
-                  className="crystal-btn-primary text-[13px] inline-flex items-center gap-1.5 shrink-0"
+                  className="crystal-btn bg-crystal-card border border-crystal-border hover:bg-crystal-border text-[13px] inline-flex items-center gap-1.5 shrink-0"
                 >
                   <Play size={13} /> Beitreten
                 </button>

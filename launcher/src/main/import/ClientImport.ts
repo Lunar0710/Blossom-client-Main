@@ -6,7 +6,7 @@ import path from 'path'
  * Moving over from Lunar Client or Feather in one go: which of their mods
  * were on, where the HUD elements sat and how big, the zoom key, plus the
  * Minecraft options (FOV, sensitivity, key bindings), the server list and
- * the resource packs from .minecraft. Everything lands in one Nexora
+ * the resource packs from .minecraft. Everything lands in one Blossom
  * instance; its previous config is kept next to it as crystal.json.before-import.
  *
  * Lunar keeps one mods.json per profile (~/.lunarclient/settings/game/<profile>/),
@@ -36,7 +36,7 @@ export interface ImportPreview {
   source: ImportSource
   profile: string
   items: ImportItem[]
-  /** Their mods Nexora has nothing like (a minimap, say). */
+  /** Their mods Blossom has nothing like (a minimap, say). */
   unmatched: string[]
   keybinds: string[]
   extras: { options: boolean; servers: boolean; packs: number }
@@ -95,22 +95,22 @@ const FEATHER: Record<string, string> = {
   systemresources: 'MemoryUsage',
 }
 
-/** Nexora modules with a place on screen (X, Y, Scale settings). */
+/** Blossom modules with a place on screen (X, Y, Scale settings). */
 const HUD = new Set(['ArmorDisplay', 'BiomeDisplay', 'Clock', 'ComboCounter', 'Cooldowns', 'Coordinates', 'CPS',
-  'DayCounter', 'DirectionHUD', 'FightSummary', 'FPS', 'FrameGraph', 'HypixelBedwars', 'HypixelMods', 'InventoryHUD',
-  'ItemCounter', 'ItemTracker', 'Keystrokes', 'KillCam', 'LightLevel', 'Lyrics', 'MemoryUsage', 'MomentumMod',
+  'DayCounter', 'DirectionHUD', 'FPS', 'FrameGraph', 'HypixelBedwars', 'HypixelMods', 'InventoryHUD',
+  'ItemCounter', 'ItemTracker', 'Keystrokes', 'LightLevel', 'Lyrics', 'MediaPlayer', 'MemoryUsage', 'MomentumMod',
   'OpponentArmor', 'PackDisplay', 'Ping', 'PlayerCount', 'Playtime', 'PotCounter', 'PotionEffects', 'PvPInfo',
-  'ReachDisplay', 'Saturation', 'ServerAddress', 'SessionStats', 'SpeedDisplay', 'Spotify', 'Stopwatch', 'TargetHUD',
+  'ReachDisplay', 'Saturation', 'ServerAddress', 'SessionStats', 'SpeedDisplay', 'Stopwatch', 'TargetHUD',
   'TPSDisplay', 'UHCOverlay', 'WAILA', 'Watermark'])
 
 /**
- * Modules that are an action while switched on in Nexora (zoomed in, looking
+ * Modules that are an action while switched on in Blossom (zoomed in, looking
  * around): turning them on here would leave the game zoomed in. Only their
  * key comes along.
  */
 const ACTIONS = new Set(['Zoom', 'Freelook', 'Snaplook'])
 
-/** Rough size of a Nexora element, to line it up with a right or bottom edge. */
+/** Rough size of a Blossom element, to line it up with a right or bottom edge. */
 const SIZE: Record<string, [number, number]> = {
   Keystrokes: [66, 66], ArmorDisplay: [60, 70], PotionEffects: [132, 42], TargetHUD: [150, 40], Cooldowns: [90, 22],
 }
@@ -341,7 +341,7 @@ export async function applyImport(
   }
   for (const [mod, key] of Object.entries(keys)) {
     const code = glfwKey(key)
-    if (code === null) { notes.push(`${mod}-Taste (${key.replace(/^KEY_/, '')}) ist eine Maustaste; Nexora-Module gehen nur auf Tastatur-Tasten.`); continue }
+    if (code === null) { notes.push(`${mod}-Taste (${key.replace(/^KEY_/, '')}) ist eine Maustaste; Blossom-Module gehen nur auf Tastatur-Tasten.`); continue }
     config.modules[mod] = { ...(config.modules[mod] || {}), keybind: code }
   }
   fs.writeFileSync(configFile, JSON.stringify(config, null, 2))

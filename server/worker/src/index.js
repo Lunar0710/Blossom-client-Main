@@ -1,6 +1,6 @@
 import { verifyProof } from './proof.js'
 /**
- * Nexora server on Cloudflare: one Worker in front of one Durable Object
+ * Blossom server on Cloudflare: one Worker in front of one Durable Object
  * ("Hub") that holds every connection, the same job server.js does as a Node
  * process, plus friends and chat.
  *
@@ -43,7 +43,7 @@ const INVITE_LIMIT = 10 // per minute
 
 export default {
   async fetch(request, env) {
-    // A single hub: everyone who plays Nexora meets there.
+    // A single hub: everyone who plays Blossom meets there.
     const hub = env.HUB.get(env.HUB.idFromName('hub'))
     return hub.fetch(request)
   },
@@ -199,7 +199,7 @@ export class Hub {
       return new Response(null, { status: 101, webSocket: client })
     }
     if (url.pathname === '/presence') {
-      // Which of up to 100 players (dashed uuids) are playing with Nexora right
+      // Which of up to 100 players (dashed uuids) are playing with Blossom right
       // now. Only that yes or no, never where: the room stays private.
       const asked = (url.searchParams.get('u') || '').split(',').map(u => u.toLowerCase()).filter(u => UUID.test(u)).slice(0, 100)
       const online = asked.filter(u => this.statusOf(u) !== 'offline')
@@ -317,7 +317,7 @@ export class Hub {
       }
       case 'emote': {
         if (!this.allow(ws, 'emote', EMOTE_LIMIT, 10000)) return
-        // Emotes are a Nexora+ perk; without it they are simply not passed on.
+        // Emotes are a Blossom+ perk; without it they are simply not passed on.
         const id = EMOTES.includes(m.id) && this.ranks.hasPerks(i.rank) ? m.id : null
         i.emote = id
         this.save(ws, i)
