@@ -150,7 +150,7 @@ let later, wide = innerWidth; addEventListener('resize', () => { clearTimeout(la
   const ua = navigator.userAgent, mine = /Mac/.test(ua) ? 'mac-arm64' : /Linux|X11/.test(ua) && !/Android/.test(ua) ? 'linux' : 'win'
   document.querySelectorAll('.os').forEach(e => { e.textContent = { win: 'für Windows', linux: 'für Linux', 'mac-arm64': 'für Mac mit Apple-Chip' }[mine] })
   const kind = { win: /Setup.*\.exe$/, 'mac-arm64': /arm64\.dmg$/, 'mac-x64': /x64\.dmg$/, linux: /\.AppImage$/ }
-  fetch('https://api.github.com/repos/Lunar0710/Crystal/releases/latest').then(r => r.ok ? r.json() : null).then(r => {
+  fetch('https://api.github.com/repos/Lunar0710/Blossom-client-Main/releases/latest').then(r => r.ok ? r.json() : null).then(r => {
     if (!r?.assets) return
     const file = k => r.assets.find(a => kind[k].test(a.name))
     document.querySelectorAll('[data-os]').forEach(a => { const f = file(a.dataset.os); if (f) a.href = f.browser_download_url })
