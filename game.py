@@ -6,11 +6,27 @@ import ctypes
 import time
 from ctypes import wintypes
 
+from PySide6.QtGui import QImage
+
 user32 = ctypes.WinDLL("user32")
 kernel32 = ctypes.WinDLL("kernel32")
+gdi32 = ctypes.WinDLL("gdi32")
+_ptr, _int = ctypes.c_void_p, ctypes.c_int
+for f, gives, takes in ((user32.GetDC, _ptr, [_ptr]), (user32.ReleaseDC, _int, [_ptr, _ptr]), (gdi32.CreateCompatibleDC, _ptr, [_ptr]),
+                        (gdi32.CreateCompatibleBitmap, _ptr, [_ptr, _int, _int]), (gdi32.SelectObject, _ptr, [_ptr, _ptr]),
+                        (gdi32.BitBlt, _int, [_ptr, _int, _int, _int, _int, _ptr, _int, _int, wintypes.DWORD]),
+                        (gdi32.GetDIBits, _int, [_ptr, _ptr, wintypes.UINT, wintypes.UINT, _ptr, _ptr, wintypes.UINT]),
+                        (gdi32.DeleteObject, _int, [_ptr]), (gdi32.DeleteDC, _int, [_ptr]),
+                        (kernel32.GetCurrentThread, _ptr, []), (kernel32.SetThreadPriority, _int, [_ptr, _int])):
+    f.restype, f.argtypes = gives, takes
 for f in (user32.GetForegroundWindow, user32.MonitorFromWindow, kernel32.OpenProcess):
     f.restype = ctypes.c_void_p
 KEY_H, WHEEL, LEFT_DOWN, LEFT_UP, MOVE = 0x23, 0x0800, 0x0002, 0x0004, 0x0001
+
+
+class _Header(ctypes.Structure):
+    _fields_ = [("size", wintypes.DWORD), ("wide", wintypes.LONG), ("high", wintypes.LONG), ("planes", wintypes.WORD), ("bits", wintypes.WORD),
+                ("rest", wintypes.DWORD * 6)]
 
 
 class _Mouse(ctypes.Structure):
@@ -60,16 +76,49 @@ def window():
     return found[0] if found else None
 
 
-def monitor():
-    """(left, top) of the monitor the game is on, in real pixels."""
+def _area():
+    """The monitor the game is on, in real pixels."""
     class Info(ctypes.Structure):
         _fields_ = [("size", wintypes.DWORD), ("area", wintypes.RECT), ("work", wintypes.RECT), ("flags", wintypes.DWORD)]
     hwnd = window()
     if not hwnd:
-        return 0, 0
+        return wintypes.RECT(0, 0, user32.GetSystemMetrics(0), user32.GetSystemMetrics(1))
     info = Info(size=ctypes.sizeof(Info))
     user32.GetMonitorInfoW(ctypes.c_void_p(user32.MonitorFromWindow(ctypes.c_void_p(hwnd), 2)), ctypes.byref(info))
-    return info.area.left, info.area.top
+    return info.area
+
+
+def monitor():
+    """(left, top) of that monitor."""
+    area = _area()
+    return area.left, area.top
+
+
+def picture():
+    """That monitor as a QImage. Not through Qt, which may only do it on the window's thread: with a busy graphics card
+    this waits for it, and the window must not."""
+    area = _area()
+    wide, high = area.right - area.left, area.bottom - area.top
+    img = QImage(wide, high, QImage.Format_RGB32)
+    screen = user32.GetDC(None)
+    memory, bitmap = gdi32.CreateCompatibleDC(screen), gdi32.CreateCompatibleBitmap(screen, wide, high)
+    try:
+        old = gdi32.SelectObject(memory, bitmap)
+        if not gdi32.BitBlt(memory, 0, 0, wide, high, screen, area.left, area.top, 0x00CC0020):  # SRCCOPY
+            raise OSError("Bildschirm lässt sich nicht lesen")
+        gdi32.SelectObject(memory, old)
+        head = _Header(ctypes.sizeof(_Header), wide, -high, 1, 32)  # negative: top row first, like QImage
+        gdi32.GetDIBits(memory, bitmap, 0, high, (ctypes.c_char * img.sizeInBytes()).from_buffer(img.bits()), ctypes.byref(head), 0)
+    finally:
+        gdi32.DeleteObject(bitmap)
+        gdi32.DeleteDC(memory)
+        user32.ReleaseDC(None, screen)
+    return img
+
+
+def go_second():
+    """For the thread that reads the screen: the game and the window go first."""
+    kernel32.SetThreadPriority(kernel32.GetCurrentThread(), -2)
 
 
 def focus():

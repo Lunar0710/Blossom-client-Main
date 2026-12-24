@@ -27,7 +27,7 @@ import splash
 from check import JOINED, Check, Halt
 from pictures import Pictures
 
-VERSION = "0.2.4-beta"
+VERSION = "0.2.5-beta"
 HERE = Path(__file__).resolve().parent
 DATA = Path(os.environ["APPDATA"]) / "MasterlineHunter"
 WIKI = "https://fischipedia.org/wiki/"
@@ -799,13 +799,6 @@ class Hotkeys(QAbstractNativeEventFilter):
         return False, 0
 
 
-def game_screen():
-    """The screen Roblox is on, else the main one."""
-    left, top = game.monitor()
-    return next((s for s in QGuiApplication.screens() if (s.geometry().x(), s.geometry().y()) == (left, top)),
-                QGuiApplication.primaryScreen())
-
-
 class Rows(QStyledItemDelegate):
     """One entry: name and place on the left, how to get it in the middle, difficulty as four marks on the right."""
 
@@ -879,6 +872,7 @@ class Main(QWidget):
     rod_told = Signal(str)
     moved = Signal(object)
     got_something = Signal()
+    looked = Signal()
 
     def __init__(self, store):
         super().__init__(None, Qt.Window | Qt.FramelessWindowHint | Qt.WindowSystemMenuHint | Qt.WindowMinMaxButtonsHint)
@@ -892,7 +886,7 @@ class Main(QWidget):
         self.names["fish"].update({r: [n for p in parts for n in self.names["fish"][p]] for r, parts in JOINED.items()})
         self.settings = load(DATA / "settings.json", {})
         self.pictures = Pictures(DATA / "pictures", online=os.environ.get("QT_QPA_PLATFORM") != "offscreen")
-        self.pool, self.busy, self.seen = ThreadPoolExecutor(1), False, set()
+        self.pool, self.busy, self.seen = ThreadPoolExecutor(1, initializer=game.go_second), False, set()
         self.setWindowTitle(f"Masterline Hunter {VERSION}")
         self.resize(1180, 780)
         self.setMinimumSize(860, 560)
@@ -1000,7 +994,7 @@ class Main(QWidget):
         lay.addWidget(self.message)
         lay.addLayout(bottom)
 
-        self.check = None
+        self.check = self.pressed = None
         self.ground, self.ground_theme = QPixmap(), ""
         self.overlay = Overlay(self)
         self.overlay.move(*self.settings.get("overlay", [40, 160]))
@@ -1008,6 +1002,7 @@ class Main(QWidget):
         self.fish = {i["name"]: i for i in store.items if i["kind"] == "fish"}
         self.recent = {}
         self.caught.connect(self.on_caught)
+        self.looked.connect(self.rest)
         self.live = QTimer(self, interval=500, timeout=self.watch)
         self.live.start()
         self.looks, self.chest = 0, load(DATA / "chest.json", {"at": 0, "place": ""})
@@ -1218,12 +1213,11 @@ class Main(QWidget):
         if self.busy or not self.check:
             return
         self.busy = True
-        img = game_screen().grabWindow(0).toImage()
-        img.setDevicePixelRatio(1)
         in_front = game.active()
 
         def work():
             try:
+                img = game.picture()
                 page = scan.read(img, self.names)
                 if page and page.kind != "search":  # only the Bestiary itself, for finding out why something was misread
                     self.shots += 1
@@ -1258,15 +1252,13 @@ class Main(QWidget):
         if self.busy or self.check or not game.active():
             return
         self.busy = True
-        img = game_screen().grabWindow(0).toImage()
-        img.setDevicePixelRatio(1)
-
         self.looks += 1
         look_up, look_down = self.looks % 2 == 0, self.looks % 10 == 1  # not everything in every look, a game is running
         look_around = self.looks % (2 if self.here is not None else 4) == 1
 
         def work():
             try:
+                img = game.picture()
                 self.caught.emit(scan.catches(img, self.fish, self.store.mutations))
                 if scan.received:
                     self.got_something.emit()
@@ -1284,6 +1276,8 @@ class Main(QWidget):
                         self.chest_seen.emit(place)
             except Exception as e:
                 self.caught.emit(e)
+            finally:
+                self.looked.emit()
         self.pool.submit(work)
 
     def count_item(self, link):
@@ -1435,8 +1429,11 @@ class Main(QWidget):
             return True
         return False
 
-    def on_caught(self, result):
+    def rest(self):
+        """The whole look is over, not just the catches: otherwise the next ones pile up on a slow PC."""
         self.busy = False
+
+    def on_caught(self, result):
         if isinstance(result, Exception):
             self.message.setText(f"Live-Anzeige geht nicht: {result}")
             return
@@ -1489,13 +1486,22 @@ class Main(QWidget):
             edges = self.edges(e.position())
             if edges:
                 self.windowHandle().startSystemResize(edges)
-            else:
-                self.windowHandle().startSystemMove()
+            else:  # moved only once the mouse is dragged: a plain click must not put Windows into its move mode
+                self.pressed = e.position()
+
+    def mouseReleaseEvent(self, _):
+        self.pressed = None
 
     def mouseDoubleClickEvent(self, _):
+        self.pressed = None
         self.showNormal() if self.isMaximized() else self.showMaximized()
 
     def mouseMoveEvent(self, e):
+        if self.pressed and e.buttons() & Qt.LeftButton:
+            if (e.position() - self.pressed).manhattanLength() > QApplication.startDragDistance():
+                self.pressed = None
+                self.windowHandle().startSystemMove()
+            return
         edges = self.edges(e.position())
         across, up = bool(edges & (Qt.LeftEdge | Qt.RightEdge)), bool(edges & (Qt.TopEdge | Qt.BottomEdge))
         slash = edges in (Qt.LeftEdge | Qt.TopEdge, Qt.RightEdge | Qt.BottomEdge)
@@ -1581,7 +1587,6 @@ if __name__ == "__main__":
     if not first_one():
         sys.exit()
     close_older()
-    ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x4000)  # below normal: the game always goes first
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Lunar.MasterlineHunter")  # own icon in the taskbar
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
