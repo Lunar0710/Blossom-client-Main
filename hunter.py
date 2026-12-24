@@ -28,7 +28,7 @@ import splash
 from check import JOINED, Check, Halt
 from pictures import Pictures
 
-VERSION = "0.2.6-beta"
+VERSION = "0.2.7-beta"
 HERE = Path(__file__).resolve().parent
 DATA = Path(os.environ["APPDATA"]) / "MasterlineHunter"
 WIKI = "https://fischipedia.org/wiki/"
@@ -274,43 +274,95 @@ def mastery_done(i):
     return sum(WIKI_INFO["progress"](i, q)[2] for q in quests), len(quests)
 
 
-def mastery_row(i, q, short=False):
-    """One quest: what to do, how far it is, and where its fish and its mutation come from."""
+def quest_order(i, q):
+    """What is nearly finished first, then what is not started (the small ones first), done at the end."""
     have, total, done = WIKI_INFO["progress"](i, q)
-    link = f"<a href='{'undone' if done else 'done'}:{q['name']}' style='color:{T['strong']}; text-decoration:none'>{'Doch nicht' if done else 'Erledigt'}</a>"
-    if done:
-        return f"<span style='color:{T['muted']}'>✓ {q['name']}</span>" + ("" if short else f"&nbsp; {link}")
-    count = f"&nbsp; <b style='color:{T['warm']}'>{have:,}/{total:,}</b>".replace(",", ".") if total > 1 else ""
-    lines = [f"<b>{q['name']}</b>{count}", re.sub(r"(?<![\d.])(\d{1,3})(\d{3})(?![\d.])", r"\1.\2", q["text"])]
-    if have and total > have:
-        lines.append(f"Noch {total - have:,}".replace(",", "."))
-    for name in q["fish"] if len(q["fish"]) <= (3 if short else 8) else ():
+    return done, -(have / total if total else 0), total or 10 ** 9
+
+
+def quest_tint(i, q):
+    """Green: done. Orange: started. Blue: still to do."""
+    have, _total, done = WIKI_INFO["progress"](i, q)
+    return RARITY["uncommon"][0 if T["dark"] else 1] if done else T["warm"] if have else T["strong"]
+
+
+def marked(i, text):
+    """A quest's text with its numbers, fish, mutations and the rod in their colours."""
+    text = re.sub(r"(?<![\d.])(\d{1,3})(\d{3})(?![\d.])", r"\1.\2", text)
+    fish, muts = WIKI_INFO["fish"], WIKI_INFO["colours"]
+    names = {i["name"]} | {n for n in fish if n in text} | {m for m in muts if m in text and m not in mastery.SIZES}
+
+    def paint(m):
+        word = m[0]
+        if word == i["name"]:
+            return f"<b>{tinted(word, i.get('colours'))}</b>"
+        if word in fish:
+            return f"<b style='color:{color(fish[word])}'>{word}</b>"
+        return f"<b>{tinted(word, muts[word])}</b>" if word in muts else f"<b style='color:{T['warm']}'>{word}</b>"
+    words = "|".join(map(re.escape, sorted(names, key=len, reverse=True)))
+    return re.sub(rf"(?<!\w)(?:{words}|\d[\d.]*(?:-mal| %| C\$)?)(?!\w)", paint, text)
+
+
+def bar(share, tint, height=5):
+    """A progress bar for a label's rich text."""
+    full = max(0, min(100, round(share * 100)))
+    cells = "".join(f"<td width='{w}%' bgcolor='{c}' style='font-size:{height}px; line-height:{height}px'>&nbsp;</td>" for w, c in ((full, tint), (100 - full, T["line"])) if w)
+    return f"<table width='100%' cellspacing='0' cellpadding='0' style='margin-top:6px; margin-bottom:2px'><tr>{cells}</tr></table>"
+
+
+def quest_help(i, q, most):
+    """[(label, value)]: where the fish of a quest are and what gives its mutations."""
+    rows = []
+    for name in q["fish"] if len(q["fish"]) <= most else ():
         f = WIKI_INFO["fish"].get(name)
         if f:
-            likes = [x for x in (f["bait"] and "Köder " + f["bait"], de(f["weather"]), de(f["time"]), de(f["season"]), f["gps"] and "GPS " + f["gps"]) if x]
             spot = spots(f, 1).split("<br>")[0]
-            lines.append(f"<span style='color:{T['muted']}'>{name}: " + ", ".join([x for x in (de(f["location"]), spot if spot != f["location"] else "") if x] + likes) + "</span>")
+            where = ", ".join(x for x in (de(f["location"]), spot if spot != f["location"] else "") if x)
+            likes = ", ".join(x for x in (f["bait"] and "Köder " + f["bait"], de(f["weather"]), de(f["time"]), de(f["season"]), f["gps"] and "GPS " + f["gps"]) if x)
+            rows.append((f"<b style='color:{color(f)}'>{name}</b>", where + (f"<br><span style='color:{T['muted']}'>{likes}</span>" if likes else "")))
     for m in q["mutations"]:
-        ways = [w for w in MASTERY["ways"].get(m, []) if w[0]]
-        if i["name"] in q["text"] and any(w[0] == i["name"] for w in ways):  # the rod does it by itself
-            chance = next(w[1] for w in ways if w[0] == i["name"])
-            lines.append(f"<span style='color:{T['muted']}'>{tinted_mutations(m)}: macht die Rod selbst, {chance:g} %</span>".replace(f"{chance:g}", f"{chance:g}".replace(".", ",")))
-        elif ways:
-            ways.sort(key=lambda w: not w[0].startswith("Enchantment "))  # an enchantment works on the rod the quest asks for
-            lines.append(f"<span style='color:{T['muted']}'>{tinted_mutations(m)}: " + ", ".join(f"{w[0]} {w[1]:g} %".replace(".", ",") for w in ways[:3]) + "</span>")
-    if not short:
-        lines.append((f"<span style='color:{T['muted']}'>Dafür: {q['reward']}</span>&nbsp; " if q["reward"] else "") + link)
-    return "<br>".join(lines)
+        ways = sorted((w for w in MASTERY["ways"].get(m, []) if w[0]), key=lambda w: not w[0].startswith("Enchantment "))  # an enchantment works on the rod the quest asks for
+        percent = lambda w: f"{w[1]:g} %".replace(".", ",")
+        self_made = next((w for w in ways if w[0] == i["name"]), None) if i["name"] in q["text"] else None
+        if ways:
+            rows.append((f"<b>{tinted_mutations(m)}</b>", f"macht die Rod selbst, {percent(self_made)}" if self_made else "<br>".join(f"{w[0]}, {percent(w)}" for w in ways[:3])))
+    return rows
+
+
+def quest_card(i, q, short=False):
+    """One quest with its colour at the edge: what to do, how far it is, and what helps."""
+    have, total, done = WIKI_INFO["progress"](i, q)
+    tint, link = quest_tint(i, q), f"<a href='{{}}:{q['name']}' style='color:{T['strong']}; text-decoration:none'>{{}}</a>"
+    number = lambda n: f"{n:,}".replace(",", ".")
+    if done:
+        body = f"<span style='color:{tint}'>✓&nbsp; <b>{q['name']}</b></span>" + ("" if short else f"&nbsp;&nbsp; {link.format('undone', 'Doch nicht')}")
+        room = "4px 12px"
+    else:
+        count = f"<td align='right' style='white-space:nowrap'><b style='font: 700 12pt Bahnschrift; color:{tint}'>{number(have)}/{number(total)}</b></td>" if total > 1 else ""
+        body = f"<table width='100%' cellspacing='0' cellpadding='0'><tr><td><b style='font: 700 12pt Bahnschrift'>{q['name']}</b></td>{count}</tr></table>"
+        body += (bar(have / total, tint) if total > 1 else "") + f"<div style='margin-top:6px'>{marked(i, q['text'])}</div>"
+        if have and total > have:
+            body += f"<div style='margin-top:4px; color:{tint}'><b>Noch {number(total - have)}</b></div>"
+        rows = quest_help(i, q, 3 if short else 8)
+        if rows:
+            body += "<table cellspacing='0' cellpadding='0' style='margin-top:8px'>" + "".join(f"<tr><td style='padding:2px 14px 4px 0'>{a}</td><td style='padding:2px 0 4px 0'>{b}</td></tr>" for a, b in rows) + "</table>"
+        if not short:
+            body += "<div style='margin-top:8px'>" + (f"<span style='color:{T['muted']}'>Belohnung: {q['reward']}</span>&nbsp;&nbsp; " if q["reward"] else "") + link.format("done", "Erledigt") + "</div>"
+        room = "8px 12px 10px 12px"
+    return (f"<table width='100%' cellspacing='0' cellpadding='0' style='margin-top:{4 if done else 10 if short else 16}px'><tr><td width='4' bgcolor='{tint}'></td>"
+            f"<td style='padding:{room}'>{body}</td></tr></table>")
 
 
 def mastery_details(i):
-    """Everything still open first, then what is done."""
+    """How far the rod is, then its quests as cards, sorted by what is closest to done."""
     m = MASTERY["rods"][i["name"]]
     done, of = mastery_done(i)
-    quests = sorted(m["quests"], key=lambda q: WIKI_INFO["progress"](i, q)[2])
-    top = [f"{done} von {of} Quests fertig", "Du hast diese Rod" if WIKI_INFO["own"](i["name"]) else "Diese Rod fehlt dir noch", f"ab Level {m['level']}" if m["level"] else ""]
-    return (f"<p>{', '.join(x for x in top if x)}</p>" + "".join(f"<p>{mastery_row(i, q)}</p>" for q in quests)
-            + (f"<p style='color:{T['muted']}'>Für alle zusammen: {m['grand']}</p>" if m["grand"] else ""))
+    green = RARITY["uncommon"][0 if T["dark"] else 1]
+    own = WIKI_INFO["own"](i["name"])
+    top = (f"<div style='margin-top:4px'><b style='font: 700 13pt Bahnschrift; color:{green if done == of else T['warm'] if done else T['ink']}'>{done} von {of}</b> Quests fertig</div>{bar(done / of, green, 7)}"
+           f"<div style='margin-top:4px; color:{green if own else T['muted']}'>{'✓ Du hast diese Rod' if own else 'Diese Rod fehlt dir noch'}{f', ab Level {m['level']}' if m['level'] else ''}</div>")
+    return (top + "".join(quest_card(i, q) for q in sorted(m["quests"], key=lambda q: quest_order(i, q)))
+            + (f"<div style='margin-top:12px'><b style='color:{T['warm']}'>Belohnung für alle zusammen</b><br>{m['grand']}</div>" if m["grand"] else ""))
 
 
 def shorten(value, length):
@@ -781,8 +833,9 @@ class Overlay(QWidget):
         done, of = mastery_done(i)
         self.head.setText(f"<div style='font: 17pt Bahnschrift; color:{color(i)}'>{tinted(i['name'], i.get('colours'))}</div>"
                           f"<div style='font-size:11pt'>Mastery, {done} von {of} Quests fertig</div>")
-        open_ = [q for q in MASTERY["rods"][i["name"]]["quests"] if not WIKI_INFO["progress"](i, q)[2]]
-        self.body.setText("".join(f"<p>{mastery_row(i, q, short=True)}</p>" for q in open_[:4]) or "Alles geschafft.")
+        open_ = sorted((q for q in MASTERY["rods"][i["name"]]["quests"] if not WIKI_INFO["progress"](i, q)[2]), key=lambda q: quest_order(i, q))
+        rest = f"<div style='margin-top:8px; color:{T['muted']}'>und {len(open_) - 3} weitere</div>" if len(open_) > 3 else ""
+        self.body.setText("".join(quest_card(i, q, short=True) for q in open_[:3]) + rest or "Alles geschafft.")
         self.picture.show_item(i)
         self.foot.setText(f"{pos} von {total}" if total else "")
         self.finish(True)
@@ -928,10 +981,23 @@ class Rows(QStyledItemDelegate):
         else:
             if self.app.kind.currentData() == "mastery":
                 quests = MASTERY["rods"][i["name"]]["quests"]
-                left = [q for q in quests if not self.app.store.progress(i, q)[2]]
-                write(second, i["location"], font(9.5), T["muted"])
-                write(middle, f"{len(quests) - len(left)} von {len(quests)} Quests", font(10), T["ink"])
-                write(middle.translated(0, 21), left[0]["text"] if left else "Alles geschafft", font(9.5), T["muted"])
+                left = sorted((q for q in quests if not self.app.store.progress(i, q)[2]), key=lambda q: quest_order(i, q))
+                ready = len(quests) - len(left)
+                write(second, "✓ gehört dir" if self.app.store.get(i) is True else i["location"], font(9.5), RARITY["uncommon"][0 if T["dark"] else 1] if self.app.store.get(i) is True else T["muted"])
+                write(QRect(area.right() - 62, first.top(), 50, 22), f"{ready}/{len(quests)}", font(11, "Bahnschrift"), RARITY["uncommon"][0 if T["dark"] else 1] if not left else T["warm"] if ready else T["muted"])
+                # One piece per quest: green done, orange as far as it is, the rest empty.
+                x, wide = middle.left(), (area.right() - 74 - middle.left() - 4 * (len(quests) - 1)) / len(quests)
+                p.setPen(Qt.NoPen)
+                for q in sorted(quests, key=lambda q: quest_order(i, q) if not self.app.store.progress(i, q)[2] else (False, -2, 0)):
+                    have, total, done = self.app.store.progress(i, q)
+                    piece = QRectF(x, first.top() + 8, wide, 6)
+                    p.setBrush(QColor(T["line"]))
+                    p.drawRoundedRect(piece, 3, 3)
+                    if done or have:
+                        p.setBrush(QColor(quest_tint(i, q)))
+                        p.drawRoundedRect(QRectF(piece.left(), piece.top(), max(6, wide * (1 if done else have / total)), 6), 3, 3)
+                    x += wide + 4
+                write(QRect(middle.left(), second.top(), area.right() - middle.left() - 12, 22), left[0]["text"] if left else "Alles geschafft", font(9.5), T["muted"])
                 p.restore()
                 return
             write(second, i["location"], font(9.5), T["muted"])
@@ -1045,7 +1111,7 @@ class Main(QWidget):
         side.addWidget(scroll, 1)
         side.addWidget(self.tick_btn)
         side.addWidget(wiki_btn)
-        mid = QHBoxLayout()
+        self.mid = mid = QHBoxLayout()
         mid.setSpacing(0)
         mid.addWidget(self.list, 13)
         mid.addWidget(detail, 8)
@@ -1133,10 +1199,11 @@ class Main(QWidget):
                        (effort(i)[0] * (-1 if order else 1), i["location"], effort(i)[1]))
         group = (lambda i: i["location"]) if order == 1 else (lambda i: LEVELS[effort(i)[0]])
         if kind == "mastery":
-            names = ("Deine Rods", "Noch nicht deine", "Fertig")
-            at = lambda i: 2 if mastery_done(i)[0] == mastery_done(i)[1] else 0 if self.store.get(i) is True else 1
+            names = ("Angefangen", "Deine Rods", "Noch nicht deine", "Fertig")
+            begun = {i["name"]: sum(min(1, h / t) if t else 0 for h, t, _ in (self.store.progress(i, q) for q in MASTERY["rods"][i["name"]]["quests"])) / len(MASTERY["rods"][i["name"]]["quests"]) for i in self.rows}
+            at = lambda i: 3 if mastery_done(i)[0] == mastery_done(i)[1] else 0 if begun[i["name"]] else 1 if self.store.get(i) is True else 2
             asked = " ".join(words)
-            self.rows.sort(key=lambda i: (at(i), asked not in i["name"].lower(), i["name"].lower()))
+            self.rows.sort(key=lambda i: (at(i), asked not in i["name"].lower(), -begun[i["name"]], i["name"].lower()))
             group = lambda i: names[at(i)]
         keep, row = self.current, max(self.row(), 0)
         for tabs in (self.tabs, self.overlay.tabs):
@@ -1193,7 +1260,11 @@ class Main(QWidget):
         row = self.row()
         self.current = self.rows[row] if 0 <= row < len(self.rows) else None
         i = self.current
-        if i and self.kind.currentData() == "mastery":
+        quests = self.kind.currentData() == "mastery"  # the quests need the room more than the picture does
+        self.portrait.setFixedHeight(84 if quests else 150)
+        self.mid.setStretch(0, 11 if quests else 13)
+        self.mid.setStretch(1, 9 if quests else 8)
+        if i and quests:
             self.info.setText(f"<div style='font: 20pt Bahnschrift; color:{color(i)}'>{tinted(i['name'], i.get('colours'))}</div>{mastery_details(i)}")
             self.portrait.show_item(i)
             self.shown_item = i
@@ -1202,7 +1273,7 @@ class Main(QWidget):
         elif i:
             why = "Zurzeit nicht zu bekommen." if i.get("obtainable") is False else "" if i["required"] else "Zählt nicht für die Masterline Rod."
             note = f"<p style='color:{T['warm']}'>{why}</p>"
-            more = f"<p><b>Mastery</b></p>{mastery_details(i)}" if i["kind"] == "rod" and i["name"] in MASTERY["rods"] else ""
+            more = f"<p style='font: 14pt Bahnschrift'>Mastery</p>{mastery_details(i)}" if i["kind"] == "rod" and i["name"] in MASTERY["rods"] else ""
             self.info.setText(f"<div style='font: 20pt Bahnschrift; color:{color(i)}'>{tinted(i['name'], i.get('colours'))}</div>{html_rows(details(i))}{note}{more}")
             self.tick_btn.setText("Doch nicht" if self.store.get(i) else "Hab ich")
             self.portrait.show_item(i)
