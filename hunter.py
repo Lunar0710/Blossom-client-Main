@@ -49,6 +49,8 @@ THEMES = {
 }
 T = dict(THEMES["Schwarz"])
 WIKI_INFO = {"sources": {}, "routes": {}, "hidden": set(), "colours": {}, "have": lambda i, item: 0, "ways": {}, "own": lambda rod: False, "obtainable": set()}  # filled by Store: where items come from, ways, "???" places
+GERMAN = json.loads((HERE / "german.json").read_text(encoding="utf-8"))  # "texts": whole sentences, "words": weather, sources …
+GERMAN_WORDS = re.compile("|".join(rf"(?<!\w){re.escape(w)}(?!\w)" for w in sorted(GERMAN["words"], key=len, reverse=True)))
 # Sunken Chests: every 70 minutes for 10 minutes. The wiki's coordinates of where they can lie.
 CHESTS = {
     "Moosewood": ("936, 130, -159", "693, 130, -362", "613, 130, 498", "285, 130, 564", "283, 130, -159"),
@@ -193,6 +195,14 @@ def effort(i):
     return max(by_level, by_price, by_xp, by_way), i["xp"] * 100 + i["level"] * 5000 + i["price"]
 
 
+def de(text):
+    """A wiki text in German. Only for showing: the data stays English, because the checks look for its words."""
+    if text in GERMAN["texts"]:
+        return GERMAN["texts"][text]
+    text = GERMAN_WORDS.sub(lambda m: GERMAN["words"][m[0]], text)
+    return re.sub(r"(?<=\d),(?=\d{3}\b)", ".", text)
+
+
 def money(i):
     return f"{i['price']:,} C$".replace(",", ".") if i["price"] else ""
 
@@ -202,14 +212,14 @@ def spots(i, limit=99):
     inside = [s[len(i["location"]) + 2:] for s in i["spots"] if s.startswith(i["location"] + ": ")]
     found = list(dict.fromkeys(inside or i["spots"]))
     found = [s for s in found if not any(s != other and s.startswith(other) for other in found)]
-    return "<br>".join(found[:limit] + (["…"] if len(found) > limit else []))
+    return "<br>".join([de(s) for s in found[:limit]] + (["…"] if len(found) > limit else []))
 
 
 def directions(i, limit=99):
     """How to get to an entry's region; for the "???" ones that is the first thing to know."""
     r = WIKI_INFO["routes"].get(i["location"], {})
     gps = [f"GPS {r['gps']}" + (f" ({r['in']})" if r.get("in") else "")] if r.get("gps") else []
-    return "<br>".join(gps + r.get("way", [])[:limit])
+    return "<br>".join(gps + [x for x in map(de, r.get("way", [])) if x][:limit])
 
 
 def parts(i):
@@ -239,7 +249,7 @@ def needs_rows(i, have, sources=False):
         n = min(have(i, item), total)
         plus, minus = (f"<a href='{sign}{item}' style='color:{T['strong']}; text-decoration:none; font: 700 14pt Bahnschrift'>&nbsp;{sign}&nbsp;</a>" for sign in "+−")
         name = f"<b>{item}</b>" if n < total else f"<span style='color:{T['muted']}'>✓ {item}</span>"
-        source = "<br>".join(x for x in (WIKI_INFO["sources"].get(item, "") if sources else "", way_to(i, item) if n < total else "") if x)
+        source = "<br>".join(x for x in (de(WIKI_INFO["sources"].get(item, "")) if sources else "", way_to(i, item) if n < total else "") if x)
         lines.append(f"{name}&nbsp; {n}/{total} {plus if n < total else ''}{minus if n else ''}"
                      + (f"<br><span style='color:{T['muted']}'>{source}</span>" if source else ""))
     if lines and all(have(i, item) >= total for item, total in parts(i)):
@@ -256,14 +266,14 @@ def shorten(value, length):
 def facts(i):
     """The (label, value) lines for one entry; empty ones are left out."""
     if i["kind"] == "fish":
-        rows = [("Fangen mit", f"<b>{i['source'] or 'steht nicht im Wiki'}</b>"), ("Ort", i["location"]), ("Genaue Stelle", spots(i, 3)), ("Lieblingsköder", i["bait"] or "egal"), ("Wetter", i["weather"] or "egal"),
-                ("Uhrzeit", i["time"] or "egal"), ("Jahreszeit", i["season"] or "egal"), ("GPS", i["gps"])]
+        rows = [("Fangen mit", f"<b>{de(i['source']) or 'steht nicht im Wiki'}</b>"), ("Ort", de(i["location"])), ("Genaue Stelle", spots(i, 3)), ("Lieblingsköder", i["bait"] or "egal"), ("Wetter", de(i["weather"]) or "egal"),
+                ("Uhrzeit", de(i["time"]) or "egal"), ("Jahreszeit", de(i["season"]) or "egal"), ("GPS", i["gps"])]
         if i["location"] in WIKI_INFO["hidden"]:
             rows.insert(1, ("Noch „???“", f"<b>{i['location']}</b> hast du noch nicht entdeckt.<br>" + shorten(directions(i, 1), 340)))
     else:
-        how = i["how"][-1] if len(i["how"]) == 2 else i["how"][0] if i["how"] else ""
+        how = de(i["how"][-1] if len(i["how"]) == 2 else i["how"][0]) if i["how"] else ""
         rows = [("Variante", f"Zählt im Journal extra. Du brauchst zuerst die normale <b>{variant_of(i)}</b>." if variant_of(i) else ""),
-                ("Ort", i["location"]), ("Level", f"ab {i['level']}" if i["level"] else ""), ("Preis", money(i)),
+                ("Ort", de(i["location"])), ("Level", f"ab {i['level']}" if i["level"] else ""), ("Preis", money(i)),
                 ("Du brauchst", needs_rows(i, WIKI_INFO["have"])),
                 ("So geht's", "" if len(parts(i)) > 4 else how if len(how) < 260 else how[:250].rsplit(" ", 1)[0] + " …")]
     return [r for r in rows if r[1]]
@@ -273,10 +283,10 @@ def details(i):
     if i["kind"] == "fish":
         extra = [("Schwierigkeit", LEVELS[effort(i)[0]]), ("Seltenheit", i["rarity"].title()), ("Alle Stellen", spots(i) if len(i["spots"]) > 3 else ""), ("Hinkommen", directions(i))]
     else:
-        way = [x for x in i["how"] if x not in i["needs"] and not x.startswith(("Ingredients:", "Level Requirement:", "Price:"))]
+        way = [de(x) for x in i["how"] if x not in i["needs"] and not x.startswith(("Ingredients:", "Level Requirement:", "Price:"))]
         return [("Du brauchst", needs_rows(i, WIKI_INFO["have"], sources=True)), ("Level", f"ab {i['level']}" if i["level"] else ""),
-                ("Preis", money(i)), ("Ort", i["location"]), ("Schwierigkeit", LEVELS[effort(i)[0]]),
-                ("So geht's", "<br><br>".join(way))] + [
+                ("Preis", money(i)), ("Ort", de(i["location"])), ("Schwierigkeit", LEVELS[effort(i)[0]]),
+                ("So geht's", "<br><br>".join(filter(None, way)))] + [
             r for r in (("Lure Speed", i["lure"]), ("Luck", i["luck"]), ("Control", i["control"]),
                  ("Resilience", i["resilience"]), ("Max Kg", i["max_kg"])) if r[1]]
     return facts(i) + [r for r in extra if r[1]]
@@ -842,13 +852,13 @@ class Rows(QStyledItemDelegate):
         if i["kind"] == "fish":
             exact = spots(i, 1).split("<br>")[0]
             write(second, i["location"] + (f", {exact}" if exact and exact != i["location"] else ""), font(9.5), T["muted"])
-            write(middle, i["source"], font(10), T["ink"])
-            likes = [x for x in (i["bait"], i["weather"], i["time"], i["season"]) if x]
+            write(middle, de(i["source"]), font(10), T["ink"])
+            likes = [x for x in (i["bait"], *(de(i[k]) for k in ("weather", "time", "season"))) if x]
             write(middle.translated(0, 21), "   ".join(likes) or "Köder und Wetter egal", font(9.5), T["muted"])
         else:
             write(second, i["location"], font(9.5), T["muted"])
-            write(middle, "   ".join(x for x in (f"Level {i['level']}" if i["level"] else "", money(i)) if x) or i["source"], font(10), T["ink"])
-            write(middle.translated(0, 21), ", ".join(f"{x} {min(self.app.store.have(i, x), n)}/{n}" for x, n in parts(i)) or (i["how"] or [i["source"]])[0], font(9.5), T["muted"])
+            write(middle, "   ".join(x for x in (f"Level {i['level']}" if i["level"] else "", money(i)) if x) or de(i["source"]), font(10), T["ink"])
+            write(middle.translated(0, 21), ", ".join(f"{x} {min(self.app.store.have(i, x), n)}/{n}" for x, n in parts(i)) or de((i["how"] or [i["source"]])[0]), font(9.5), T["muted"])
         draw_marks(p, area.right() - marks + 14, area.center().y() + 10, effort(i)[0])
         p.restore()
 

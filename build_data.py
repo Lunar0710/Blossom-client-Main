@@ -243,6 +243,8 @@ if __name__ == "__main__":
     for r, steps in FIRST.items():
         routes[r]["way"] = steps + routes[r]["way"]
     print("regions without a way:", [r for r, w in routes.items() if not w.get("way")])
+    german = json.loads((Path(__file__).parent / "german.json").read_text(encoding="utf-8"))["texts"]
+    print("still English, add to german.json:", [x for x in {x for i in items for x in i.get("how", [])} | {x for r in routes.values() for x in r.get("way", [])} if x not in german and re.search(r"\b(the|is|can|with|from)\b", x)])
     print("items without a source:", [n for n, s in sources.items() if not s])
     looks = skins(page("Skins"), {i["name"] for i in items if i["kind"] == "rod"})
     assert len(looks) > 400, f"skins: {len(looks)}"

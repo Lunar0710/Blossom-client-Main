@@ -682,5 +682,13 @@ class App(unittest.TestCase):
         self.assertTrue(all(i["obtainable"] for i in w.rows))
 
 
+class German(unittest.TestCase):
+    def test_wiki_texts(self):
+        self.assertEqual(hunter.de("Purchasing 1,250,000 C$"), "Kaufen 1.250.000 C$")
+        self.assertEqual(hunter.de("Fishing Rod, Crab Cage"), "Angel, Crab Cage")
+        self.assertEqual(hunter.de("Autumn, Rain, Rainbow"), "Herbst, Regen, Rainbow")
+        self.assertEqual(hunter.de("GPS: -1800, 98, 260"), "GPS: -1800, 98, 260")
+
+
 if __name__ == "__main__":
     unittest.main()
