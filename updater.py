@@ -13,7 +13,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-DIST_URL = "https://raw.githubusercontent.com/Lunar0710/Crystal/masterline-hunter-dist/"
+DIST_URL = "https://raw.githubusercontent.com/Lunar0710/Blossom-client-Main/masterline-hunter-dist/"
 
 
 def parse(version):

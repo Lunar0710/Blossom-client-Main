@@ -1,0 +1,3431 @@
+{
+"rods": {
+"Abyssal Specter Rod": {
+"level": 60,
+"grand": "Golden Abyssal Specter Rod Skin",
+"quests": [
+{
+"name": "Echoes of the Abyss",
+"text": "Benutz die Conception Conch 50-mal",
+"total": 50,
+"totals": [
+50
+],
+"fish": [],
+"mutations": [],
+"reward": "Ghostly Conch Bobber"
+},
+{
+"name": "Ghostly Traps",
+"text": "Fang 200 Fische mit dem Crab Cage",
+"total": 200,
+"totals": [
+200
+],
+"fish": [],
+"mutations": [],
+"reward": "Ghostly Trapper Title"
+},
+{
+"name": "Spectral Phantasm",
+"text": "Fang 1 Abyssal Phantom Megalodon mit der Abyssal Specter Rod",
+"total": 1,
+"totals": [
+1
+],
+"fish": [
+"Phantom Megalodon"
+],
+"mutations": [
+"Abyssal"
+],
+"reward": "+25% Weight Buff, +10% Abyssal Rate, +5% Forced Progress Speed Enhancement for the Abyssal Specter Rod"
+}
+]
+},
+"Astraeus Serenade": {
+"level": 1000,
+"grand": "Riviere Astrale Skin",
+"quests": [
+{
+"name": "Perfection of the Stars",
+"text": "Fang 2 Serene Spectral Serpent mit Astraeus Serenade, alle mit Perfect Catch",
+"total": 2,
+"totals": [
+2
+],
+"fish": [
+"Spectral Serpent"
+],
+"mutations": [
+"Serene"
+],
+"reward": "Astraeus Bobber Bobber"
+},
+{
+"name": "Wind of the Gods",
+"text": "Fang 1 Breezed Profane Leviathan mit Astraeus Serenade, alle mit Perfect Catch",
+"total": 1,
+"totals": [
+1
+],
+"fish": [
+"Profane Leviathan"
+],
+"mutations": [
+"Breezed"
+],
+"reward": "🌌 Title"
+},
+{
+"name": "Astra Divinity",
+"text": "Fang 25 Astraeus Secret Fische mit Astraeus Serenade, alle mit Perfect Catch",
+"total": 25,
+"totals": [
+25
+],
+"fish": [],
+"mutations": [
+"Astraeus"
+],
+"reward": "Firefly Entity Enhancement for Astraeus Serenade"
+}
+]
+},
+"Aurora Rod": {
+"level": 20,
+"grand": "Golden Aurora Rod Skin",
+"quests": [
+{
+"name": "Lights of the North",
+"text": "Fang 70 Aurora Fische mit der Aurora Rod",
+"total": 70,
+"totals": [
+70
+],
+"fish": [],
+"mutations": [
+"Aurora"
+],
+"reward": "35.000 C$ and 50 Aurora Bait"
+},
+{
+"name": "Northern Trek",
+"text": "Fang 25 Aurora Captain's Goldfish mit der Aurora Rod",
+"total": 25,
+"totals": [
+25
+],
+"fish": [
+"Captain's Goldfish"
+],
+"mutations": [
+"Aurora"
+],
+"reward": "Aurora Light Lantern"
+},
+{
+"name": "Aurora Summoner",
+"text": "Benutz 3 Aurora Totems",
+"total": 3,
+"totals": [
+3
+],
+"fish": [],
+"mutations": [],
+"reward": "+30% Lure Speed, +10% Aurora Rate Enhancement for the Aurora Rod"
+}
+]
+},
+"Black Fairy": {
+"level": 650,
+"grand": "The Executioner Skin",
+"quests": [
+{
+"name": "Forced Penance",
+"text": "Fang 88 Guiltbound Harmonic Dove mit Black Fairy",
+"total": 88,
+"totals": [
+88
+],
+"fish": [
+"Harmonic Dove"
+],
+"mutations": [
+"Guiltbound"
+],
+"reward": "-Red Testament- Title and Soul Judgement can now start at the beginning of the reel for +28% Progress Enhancement for Black Fairy"
+},
+{
+"name": "Forest's Fog",
+"text": "Fang 1 Purgatorial Wyvern mit Black Fairy",
+"total": 1,
+"totals": [
+1
+],
+"fish": [
+"Wyvern"
+],
+"mutations": [
+"Purgatorial"
+],
+"reward": "Resurrection Supporter Halo and +58% chance to gain an +88% luck buff (38s) every catch Enhancement for Black Fairy"
+},
+{
+"name": "Share the Wealth",
+"text": "Hol 8-mal 888.888 C$ aus Lost Soul Orbs bei einem einzigen Fisch",
+"total": 0,
+"totals": [
+8,
+888,
+896
+],
+"fish": [],
+"mutations": [],
+"reward": "Upon orbs spawning, there is now a 38% chance to give a nearby player with Black Fairy 8% of the fish's value per orb Enhancement"
+},
+{
+"name": "A Familiar Stranger",
+"text": "Triff das Messer von Soul Judgement 188-mal",
+"total": 188,
+"totals": [
+188
+],
+"fish": [],
+"mutations": [],
+"reward": "+5% Otherworldly rate, +5% Guiltbound rate Enhancement"
+}
+]
+},
+"Blade Of Glorp": {
+"level": 1000,
+"grand": "Glorply Blade Skin",
+"quests": [
+{
+"name": "Enchanted Gleebs",
+"text": "Fang 10 Gleebous Enchant Relic mit Blade Of Glorp",
+"total": 10,
+"totals": [
+10
+],
+"fish": [
+"Enchant Relic"
+],
+"mutations": [
+"Gleebous"
+],
+"reward": "Glorply Title"
+},
+{
+"name": "Gleeb Stocks",
+"text": "Verkauf 150 Gleebous Fische",
+"total": 150,
+"totals": [
+150
+],
+"fish": [],
+"mutations": [
+"Gleebous"
+],
+"reward": "UFO Of Glorp Bobber"
+},
+{
+"name": "Perfect Destruction",
+"text": "Fang 250 Fische mit Blade Of Glorp, alle mit Perfect Catch",
+"total": 250,
+"totals": [
+250
+],
+"fish": [],
+"mutations": [],
+"reward": "+1 UFO (1/5 > 1/3 Chance to LASER, -30% Fish Movement during Warning), +36% Gleebous Chance, +3 Disturbance Enhancement for the Blade Of Glorp"
+}
+]
+},
+"Castbound": {
+"level": 1000,
+"grand": "Copperbound Skin",
+"quests": [
+{
+"name": "Anger",
+"text": "Fang 50 Fury Fische",
+"total": 50,
+"totals": [
+50
+],
+"fish": [],
+"mutations": [
+"Fury"
+],
+"reward": "Prisma Lantern"
+},
+{
+"name": "Like a Boss",
+"text": "Fang 3 Rotbloom mit Castbound, alle mit Perfect Catch",
+"total": 3,
+"totals": [
+3
+],
+"fish": [
+"Rotbloom"
+],
+"mutations": [],
+"reward": "Gemidium Bobber"
+},
+{
+"name": "The Journey's End?",
+"text": "Besitz diese fünf Rods: Igneous Rupturer, Tidemourner, Verdant Oath, Wind Elemental und Zeus's Thundermaul",
+"total": 0,
+"totals": [],
+"fish": [],
+"mutations": [],
+"reward": "+200 Durability, 3 More Chances , +50% Slash Rate, Perfect Casts = +10% Cosmos, +10% Nebula, +10% Energy, +10% Fury Base Chance & +5 Starting Progress Enhancement for Castbound"
+}
+]
+},
+"Celestial Rod": {
+"level": 800,
+"grand": "Falling Stars passive Enhancement",
+"quests": [
+{
+"name": "A Full Rotation",
+"text": "Fang 365 Celestial Fische",
+"total": 365,
+"totals": [
+365
+],
+"fish": [],
+"mutations": [
+"Celestial"
+],
+"reward": "Twinkle Stars"
+},
+{
+"name": "Stars Collide",
+"text": "Hol oder erneuere den Celestial-Buff 42-mal",
+"total": 42,
+"totals": [
+42
+],
+"fish": [],
+"mutations": [],
+"reward": "Doubled Celestial buff duration Enhancement"
+},
+{
+"name": "Celestial Infusion",
+"text": "Fang 2 Shiny Celestial Moon Wood",
+"total": 2,
+"totals": [
+2
+],
+"fish": [
+"Moon Wood"
+],
+"mutations": [
+"Celestial"
+],
+"reward": "+10% Starting Progress on base rod and Celestial buff Enhancement"
+}
+]
+},
+"Crew Rod": {
+"level": 500,
+"grand": "×3 Divine Secret Luck Enhancement for Crew Rod *While catching a Divine Secret fish: ** Increases Control by 0.1 ** +20% Progress Speed ** +10% ''Forced'' Progress Speed",
+"quests": [
+{
+"name": "5 Star Review",
+"text": "Komm auf eine eigene Crew-Wertung von 2.500",
+"total": 2500,
+"totals": [
+2500
+],
+"fish": [],
+"mutations": [],
+"reward": "Mastered Crew Rod Rod Skin"
+},
+{
+"name": "Wait. We need more Perfect Catch Quests!",
+"text": "Fang 100 Fische mit der Crew Rod, alle mit Perfect Catch",
+"total": 100,
+"totals": [
+100
+],
+"fish": [],
+"mutations": [],
+"reward": "Rainbow Totem"
+},
+{
+"name": "It's a SECRET...",
+"text": "Fang 15 Secret Fische mit der Crew Rod",
+"total": 15,
+"totals": [
+15
+],
+"fish": [],
+"mutations": [],
+"reward": "Brine Storm Totem"
+}
+]
+},
+"Depthseeker Rod": {
+"level": 20,
+"grand": "Golden Depthseeker Rod Skin",
+"quests": [
+{
+"name": "The Deep Dark",
+"text": "Fang 150 Fische in Atlantis mit der Depthseeker Rod",
+"total": 150,
+"totals": [
+150
+],
+"fish": [],
+"mutations": [],
+"reward": "+100% Darkened Rate While Underground Enhancement for Depthseeker Rod"
+},
+{
+"name": "Deepest Depths",
+"text": "Fang 300 Darkened Fische mit der Depthseeker Rod",
+"total": 300,
+"totals": [
+300
+],
+"fish": [],
+"mutations": [
+"Darkened"
+],
+"reward": "Seeker of Depths Title"
+}
+]
+},
+"Destiny Rod": {
+"level": 1,
+"grand": "Golden Destiny Rod Skin",
+"quests": [
+{
+"name": "Glistening Ascension",
+"text": "Fang 100 Shiny und Sparkling Fische mit der Destiny Rod",
+"total": 100,
+"totals": [
+100
+],
+"fish": [],
+"mutations": [],
+"reward": "+15% Progress Speed, +5% Shiny/Sparkling chance, +5% Blessed chance Enhancement for the Destiny Rod"
+},
+{
+"name": "Sparkling Perfection",
+"text": "Fang 150 Sparkling Fische mit der Destiny Rod, alle mit Perfect Catch",
+"total": 150,
+"totals": [
+150
+],
+"fish": [],
+"mutations": [],
+"reward": "Destiny Title"
+},
+{
+"name": "Shiny Offering",
+"text": "Fang 200 Shiny Mythical oder Legendary Fische mit der Destiny Rod",
+"total": 200,
+"totals": [
+200
+],
+"fish": [],
+"mutations": [],
+"reward": "Dark Destiny Skin"
+}
+]
+},
+"Dreambreaker": {
+"level": 750,
+"grand": "Dreamshredder Skin In Version 1.85.0, the Golden Dreambreaker Skin was replaced by the Dreamshredder Skin and is no longer obtainable. All previous owners will retain it.",
+"quests": [
+{
+"name": "Disruptor of Dreams",
+"text": "Fang 3 Distraught Leviathan mit Dreambreaker",
+"total": 3,
+"totals": [
+3
+],
+"fish": [
+"Leviathan"
+],
+"mutations": [
+"Distraught"
+],
+"reward": "Nightmare Bobber"
+},
+{
+"name": "Master of the Deep",
+"text": "Fang 1 Profane Leviathan mit Dreambreaker",
+"total": 1,
+"totals": [
+1
+],
+"fish": [
+"Profane Leviathan"
+],
+"mutations": [],
+"reward": "Distraught Title"
+},
+{
+"name": "Nightmare Hunter",
+"text": "Fang 50 Exotic Fische mit Dreambreaker, alle mit Perfect Catch",
+"total": 50,
+"totals": [
+50
+],
+"fish": [],
+"mutations": [],
+"reward": "+10% Progress Speed Enhancement for Dreambreaker"
+}
+]
+},
+"Duskwire": {
+"level": 325,
+"grand": "Crosslink Skin",
+"quests": [
+{
+"name": "Absolute Serenity",
+"text": "Fang 40 Serene Fische mit Duskwire",
+"total": 40,
+"totals": [
+40
+],
+"fish": [],
+"mutations": [
+"Serene"
+],
+"reward": "+20% Chaotic Rate , +3% Serene Rate (+7% for Perfect Catches) Enhancement for the Duskwire"
+},
+{
+"name": "Perfection of Dusk",
+"text": "Fang 200 Fische mit Duskwire, alle mit Perfect Catch",
+"total": 200,
+"totals": [
+200
+],
+"fish": [],
+"mutations": [],
+"reward": "Dusk Title"
+},
+{
+"name": "Pure Chaos",
+"text": "Fang 1000 Chaotic Legendary oder Mythical Fische mit Duskwire",
+"total": 1000,
+"totals": [
+1000
+],
+"fish": [],
+"mutations": [
+"Chaotic"
+],
+"reward": "Dusk Bobber Bobber"
+}
+]
+},
+"Elder Mossripper": {
+"level": 350,
+"grand": "Golden Elder Mossripper Skin",
+"quests": [
+{
+"name": "Shadows In The Mire",
+"text": "Fang 300 Legendary oder Mythical Shrouded Fische mit Elder Mossripper",
+"total": 300,
+"totals": [
+300
+],
+"fish": [],
+"mutations": [
+"Shrouded"
+],
+"reward": "Doubled Mossjaw Passive Catch Rate Enhancement for the Elder Mossripper"
+},
+{
+"name": "Roots Of Corruption",
+"text": "Fang 150 Mossy Fische mit Elder Mossripper, alle mit Perfect Catch",
+"total": 150,
+"totals": [
+150
+],
+"fish": [],
+"mutations": [
+"Mossy"
+],
+"reward": "Mossjaw Boat"
+},
+{
+"name": "Voice Of The Ancient Jaws",
+"text": "Fang 5 Mossjaw oder Elder Mossjaw mit Elder Mossripper, alle mit Perfect Catch",
+"total": 5,
+"totals": [
+5
+],
+"fish": [
+"Elder Mossjaw",
+"Mossjaw"
+],
+"mutations": [],
+"reward": "Elder Spirit Skin"
+}
+]
+},
+"Ethereal Prism Rod": {
+"level": 100,
+"grand": "Golden Ethereal Prism Rod Skin",
+"quests": [
+{
+"name": "Prismatic Visions",
+"text": "Verkauf 350 Stück von Shimmering Silverside, Crystal Corydoras, Ruby Rasbora oder Prismatic Parrotfish",
+"total": 350,
+"totals": [
+350
+],
+"fish": [
+"Shimmering Silverside",
+"Prismatic Parrotfish",
+"Crystal Corydoras",
+"Ruby Rasbora"
+],
+"mutations": [],
+"reward": "Prismatic Gem Bobber"
+},
+{
+"name": "Ethereal Mutations",
+"text": "Fang 250 Prismize Fische mit der Ethereal Prism Rod, alle mit Perfect Catch",
+"total": 250,
+"totals": [
+250
+],
+"fish": [],
+"mutations": [
+"Prismize"
+],
+"reward": "Ethereal Title"
+},
+{
+"name": "Crystallized Perfection",
+"text": "Fang 20 Prismize Crystallized Seadragon mit der Ethereal Prism Rod, alle mit Perfect Catch",
+"total": 20,
+"totals": [
+20
+],
+"fish": [
+"Crystallized Seadragon"
+],
+"mutations": [
+"Prismize"
+],
+"reward": "+10% Progress Speed, +5% Lure Speed, +10% Prismize Rate Enhancement for the Ethereal Prism Rod"
+}
+]
+},
+"Evil Pitchfork": {
+"level": 500,
+"grand": "Golden Evil Pitchfork Skin",
+"quests": [
+{
+"name": "Spirits of Ruin",
+"text": "Fang 5 Evil Enchant Relic mit Evil Pitchfork",
+"total": 5,
+"totals": [
+5
+],
+"fish": [
+"Enchant Relic"
+],
+"mutations": [
+"Evil"
+],
+"reward": "5× Value -> 10× Value Enhancement for the Evil Pitchfork"
+},
+{
+"name": "Unholy Perfection",
+"text": "Fang 100 Evil Fische mit Evil Pitchfork, alle mit Perfect Catch",
+"total": 100,
+"totals": [
+100
+],
+"fish": [],
+"mutations": [
+"Evil"
+],
+"reward": "Evil Title"
+},
+{
+"name": "Whispers Beyond the Veil",
+"text": "Fang 3 Colossal Ancient Dragon mit Evil Pitchfork, alle mit Perfect Catch",
+"total": 3,
+"totals": [
+3
+],
+"fish": [
+"Colossal Ancient Dragon"
+],
+"mutations": [],
+"reward": "Voidpiercer Skin"
+}
+]
+},
+"Fabulous Rod": {
+"level": 1000,
+"grand": "Golden Fabulous Rod Skin",
+"quests": [
+{
+"name": "Glamorous Haul",
+"text": "Fang 3 Fabulous Colossal Ethereal Dragon mit der Fabulous Rod",
+"total": 3,
+"totals": [
+3
+],
+"fish": [
+"Colossal Ethereal Dragon"
+],
+"mutations": [
+"Fabulous"
+],
+"reward": "+15% Fish Size Enhancement for Fabulous Rod, increased slash frequency while catching Fabulous fish"
+},
+{
+"name": "Style and Substance",
+"text": "Fang 10 Shiny, Sparkling Fische mit der Fabulous Rod",
+"total": 10,
+"totals": [
+10
+],
+"fish": [],
+"mutations": [],
+"reward": "Glistening Title, +5% chance for Shiny and Sparkling"
+},
+{
+"name": "Divine Collection",
+"text": "Fang 100 Fabulous Celestial Koi, Starlit Weaver oder Aurora Trout mit der Fabulous Rod, alle mit Perfect Catch",
+"total": 100,
+"totals": [
+100
+],
+"fish": [
+"Starlit Weaver",
+"Celestial Koi",
+"Aurora Trout"
+],
+"mutations": [
+"Fabulous"
+],
+"reward": "Fabulous Bobber Bobber"
+}
+]
+},
+"Flimsy Rod": {
+"level": 3,
+"grand": "Golden Flimsy Rod Skin",
+"quests": [
+{
+"name": "Fragile Beginnings",
+"text": "Fang 20 Fische mit der Flimsy Rod",
+"total": 20,
+"totals": [
+20
+],
+"fish": [],
+"mutations": [],
+"reward": "2.500 C$"
+},
+{
+"name": "The Perfect Cast",
+"text": "Fang 8 Fische mit der Flimsy Rod, alle mit Perfect Catch",
+"total": 8,
+"totals": [
+8
+],
+"fish": [],
+"mutations": [],
+"reward": "5000 XP"
+},
+{
+"name": "Flimsy Fortune",
+"text": "Verkauf 10 Fische",
+"total": 10,
+"totals": [
+10
+],
+"fish": [],
+"mutations": [],
+"reward": "20 Seaweed"
+}
+]
+},
+"Halibut Harpoon": {
+"level": 1000,
+"grand": "Flak Krakenling Skin",
+"quests": [
+{
+"name": "500 Suggestions",
+"text": "Fang 5 Limited-Fische mit der Halibut Harpoon. Der Harpoon Mode zählt nicht.",
+"total": 0,
+"totals": [],
+"fish": [],
+"mutations": [],
+"reward": "Limited and Special bait can be used Enhancement for Halibut Harpoon and Terminus Fragment"
+},
+{
+"name": "These are Pufferfish?",
+"text": "Fang je einen Greenland Halibut, Halibut und Hoarfrost Halibut mit Mutation Hadal mit der Halibut Harpoon. Der Harpoon Mode zählt nicht.",
+"total": 0,
+"totals": [],
+"fish": [
+"Greenland Halibut",
+"Hoarfrost Halibut",
+"Halibut"
+],
+"mutations": [
+"Hadal"
+],
+"reward": "Dreaming Puffers Supporter Halo, \"Hadopelagic\" Title, and Terminus Fragment"
+},
+{
+"name": "They fly now?",
+"text": "Fang einen Wyvern mit Mutation Hadal mit der Halibut Harpoon",
+"total": 0,
+"totals": [],
+"fish": [
+"Wyvern"
+],
+"mutations": [
+"Hadal"
+],
+"reward": "Pufferfish Balloon and Terminus Fragment"
+},
+{
+"name": "Terminus",
+"text": "Schaff die Terminus Challenge mit der Halibut Harpoon, ohne Companions und ohne Gloves. Du startest sie mit dem Item Terminus (drei Terminus Fragments aus den Quests davor) und fängst 25 Fische nacheinander: Frostwyrm, Livyatan, Scylla, Plesiosaur, Colossal Ethereal Dragon, Ancient Goldwraith, Bloop Fish, Wyvern, Ancestral Pliosaur, Elder Mossjaw, Awakened Omnithal, Profane Leviathan, Colossus Reef Titan, Ancient Kraken, Skeletal Leviathan, Ancestral Abaia, Veiled Charybdis, Photic Terrosunder, Tidecrasher Archon, Helios Sunray, Kerauno Wyrm, Legionnaire Lamprey, Styx Angler, Skolopendra, Olympian Devil. Köder werden dabei nicht verbraucht.",
+"total": 0,
+"totals": [],
+"fish": [
+"Colossal Ethereal Dragon",
+"Colossus Reef Titan",
+"Legionnaire Lamprey",
+"Ancient Goldwraith",
+"Photic Terrosunder",
+"Ancestral Pliosaur",
+"Skeletal Leviathan",
+"Tidecrasher Archon",
+"Awakened Omnithal",
+"Profane Leviathan",
+"Veiled Charybdis",
+"Ancestral Abaia",
+"Olympian Devil",
+"Ancient Kraken",
+"Helios Sunray",
+"Elder Mossjaw",
+"Kerauno Wyrm",
+"Styx Angler",
+"Skolopendra",
+"Bloop Fish",
+"Plesiosaur",
+"Frostwyrm",
+"Livyatan",
+"Scylla",
+"Wyvern"
+],
+"mutations": [],
+"reward": "Terminus Lantern and ??? Enhancement for Halibut Harpoon"
+}
+]
+},
+"Heaven's Rod": {
+"level": 300,
+"grand": "Golden Heaven's Rod Skin",
+"quests": [
+{
+"name": "Ascend the Basics",
+"text": "Fang 50 Fische mit der Heaven's Rod",
+"total": 50,
+"totals": [
+50
+],
+"fish": [],
+"mutations": [],
+"reward": "Heavenly Angler Title"
+},
+{
+"name": "Heavenly Rarities",
+"text": "Fang 100 Legendary Fische mit der Heaven's Rod",
+"total": 100,
+"totals": [
+100
+],
+"fish": [],
+"mutations": [],
+"reward": "+10% Progress Speed , +5% Heavenly chance Enhancement for the Heaven's Rod"
+},
+{
+"name": "Divine Offering",
+"text": "Fang 50 Heavenly Exotic Fische mit der Heaven's Rod",
+"total": 50,
+"totals": [
+50
+],
+"fish": [],
+"mutations": [
+"Heavenly"
+],
+"reward": "Heavenly Breeze Skin and ''Heavenly Beam Passive'' enhancement for the Heaven's Rod"
+}
+]
+},
+"Kings Rod": {
+"level": 25,
+"grand": "Golden Kings Rod Skin",
+"quests": [
+{
+"name": "Royal Decree",
+"text": "Fang 50 Mythical oder Legendary Fische mit der Kings Rod",
+"total": 50,
+"totals": [
+50
+],
+"fish": [],
+"mutations": [],
+"reward": "55.000 C$"
+},
+{
+"name": "Crown's Treasury",
+"text": "Verkauf 3 Great White Shark, 3 Whale Shark und 3 Great Hammerhead Shark",
+"total": 0,
+"totals": [
+3,
+9
+],
+"fish": [
+"Great Hammerhead Shark",
+"Great White Shark",
+"Whale Shark"
+],
+"mutations": [],
+"reward": "King of the Seas Title"
+},
+{
+"name": "King's Catch",
+"text": "Fang 8 Megalodon mit der Kings Rod",
+"total": 8,
+"totals": [
+8
+],
+"fish": [
+"Megalodon"
+],
+"mutations": [],
+"reward": "+10% Size, +20% Progress Speed Enhancement for the Kings Rod"
+},
+{
+"name": "Enlargement",
+"text": "Lass 150 Megalodon schätzen (Appraiser)",
+"total": 150,
+"totals": [
+150
+],
+"fish": [
+"Megalodon"
+],
+"mutations": [],
+"reward": "XL Kings Rod Skin"
+}
+]
+},
+"Lemonade Serenade": {
+"level": 333,
+"grand": "Bananade Serenade Rod Skin",
+"quests": [
+{
+"name": "Lime Fusion",
+"text": "Fang 333 Lemon Fische mit Lemonade Serenade",
+"total": 333,
+"totals": [
+333
+],
+"fish": [],
+"mutations": [
+"Lemon"
+],
+"reward": "Limeade Serenade Rod Skin"
+},
+{
+"name": "Got any lime?",
+"text": "Fang 133 Lime Leafscale Lemon Shark mit Lemonade Serenade",
+"total": 133,
+"totals": [
+133
+],
+"fish": [
+"Leafscale Lemon Shark"
+],
+"mutations": [
+"Lime"
+],
+"reward": "Berrynade Serenade Rod Skin"
+},
+{
+"name": "Fruity Collection",
+"text": "Fang 333 Strawberry Fische mit Lemonade Serenade",
+"total": 333,
+"totals": [
+333
+],
+"fish": [],
+"mutations": [
+"Strawberry"
+],
+"reward": "Lemon Bobber, Lime Bobber, Berry Bobber, and Banana Bobber"
+},
+{
+"name": "Sour Day",
+"text": "Fang 333 Tropfen im Minispiel der Lemonade Serenade",
+"total": 333,
+"totals": [
+333
+],
+"fish": [],
+"mutations": [],
+"reward": "50% faster squeeze, 2× more droplets, and +3% chance for Sour mutation per droplet caught Enhancement for Lemonade Serenade"
+}
+]
+},
+"Lullaby": {
+"level": 1000,
+"grand": "Serenity",
+"quests": [
+{
+"name": "Forever In Harmony",
+"text": "Halt 180 Sekunden lang alle fünf Effekte gleichzeitig: Resistant, Quickening, Strengthening, Fortuitous und Prismatic",
+"total": 0,
+"totals": [],
+"fish": [],
+"mutations": [],
+"reward": "Simon's Gift and Moon"
+},
+{
+"name": "The Climb",
+"text": "Bei Starfall 20 Fische mit Perfect Catch und ohne eine Metronom-Note zu verfehlen. Eins davon reicht: Prismatic bei Above The Clouds oder Abyssal Zenith, Rainbow in Sunken Depths oder The Depths, Mythical in der Kraken Lair. Mindestens eine Note musst du treffen.",
+"total": 0,
+"totals": [],
+"fish": [],
+"mutations": [
+"Prismatic",
+"Rainbow",
+"Mythical"
+],
+"reward": "Doubled Buff Durations Enhancement for Lullaby"
+},
+{
+"name": "The Collection",
+"text": "Fang diese sechs: Harmonic Dove, Ancient Depth Serpent und Mythic Fish mit Mutation Prismatic, dazu Voidglow Ghostfish, Ancient Kraken und Anglerfish mit Mutation Rainbow",
+"total": 0,
+"totals": [],
+"fish": [
+"Ancient Depth Serpent",
+"Voidglow Ghostfish",
+"Ancient Kraken",
+"Harmonic Dove",
+"Mythic Fish",
+"Anglerfish"
+],
+"mutations": [
+"Prismatic",
+"Rainbow"
+],
+"reward": "Increased progress speed on metronome hits Enhancement for Lullaby"
+},
+{
+"name": "True Ascension",
+"text": "Erst die drei anderen Quests. Dann bei Above The Clouds mit einem Fisch aus The Collection in der Hand links klicken, durch das Portal gehen und die Treppe hoch. Die Einstellung VFX Visibility muss an sein, sonst siehst du das Portal nicht.",
+"total": 0,
+"totals": [],
+"fish": [],
+"mutations": [],
+"reward": "Serenity Mode for Lullaby"
+}
+]
+},
+"Magnet Rod": {
+"level": 1,
+"grand": "Golden Magnet Rod Skin",
+"quests": [
+{
+"name": "Magnetic Pull",
+"text": "Fang 50 Bait Crate mit der Magnet Rod",
+"total": 50,
+"totals": [
+50
+],
+"fish": [
+"Bait Crate"
+],
+"mutations": [],
+"reward": "20.000 C$"
+},
+{
+"name": "Attract the Distance",
+"text": "Fang 75 Quality Bait Crate mit der Magnet Rod",
+"total": 75,
+"totals": [
+75
+],
+"fish": [
+"Quality Bait Crate"
+],
+"mutations": [],
+"reward": "+70% Lure Speed Enhancement for the Magnet Rod"
+},
+{
+"name": "Magnetic Call",
+"text": "Benutz 50 Magnets als Köder",
+"total": 50,
+"totals": [
+50
+],
+"fish": [],
+"mutations": [],
+"reward": "Magnet Boat"
+}
+]
+},
+"Masterline Rod": {
+"level": 1000,
+"grand": "Masterscepter Skin",
+"quests": [
+{
+"name": "Ascendant Mastery",
+"text": "Schaff ein Drittel aller anderen Mastery-Quests",
+"total": 0,
+"totals": [],
+"fish": [],
+"mutations": [],
+"reward": "Chromatic Crown Supporter Halo, The Ascended Title, and Activates 1 random passive every 5 minutes Enhancement for Masterline Rod"
+},
+{
+"name": "Transcendent Mastery",
+"text": "Schaff zwei Drittel aller anderen Mastery-Quests",
+"total": 0,
+"totals": [],
+"fish": [],
+"mutations": [],
+"reward": "Master Orb Bobber and Activates 2 random passives every 5 minutes Enhancement for Masterline Rod"
+},
+{
+"name": "Absolute Mastery",
+"text": "Schaff alle anderen Mastery-Quests",
+"total": 0,
+"totals": [],
+"fish": [],
+"mutations": [],
+"reward": "Trophy Star Lantern and Activates 3 random passives every 5 minutes, with Lock ability Enhancement for Masterline Rod"
+}
+]
+},
+"Midas Rod": {
+"level": 30,
+"grand": "Golden Midas Rod Skin",
+"quests": [
+{
+"name": "Touch of Gold",
+"text": "Fang 25 Mythical- oder Legendary-Fische mit Mutation Midas mit der Midas Rod",
+"total": 25,
+"totals": [
+25
+],
+"fish": [],
+"mutations": [
+"Midas"
+],
+"reward": "75.000 C$"
+},
+{
+"name": "Golden Perfection",
+"text": "Fang 50 Midas Fische mit der Midas Rod, alle mit Perfect Catch",
+"total": 50,
+"totals": [
+50
+],
+"fish": [],
+"mutations": [
+"Midas"
+],
+"reward": "+30% Resilience, +10% Progress Speed Enhancement for the Midas Rod"
+}
+]
+},
+"MiguRod": {
+"level": 1000,
+"grand": "Mankind's Demise Skin In Version 1.99.1, the Golden MiguRod Skin was replaced by the Mankind's Demise Skin and is no longer obtainable. All previous owners will retain it.",
+"quests": [
+{
+"name": "Final Battle",
+"text": "Fang 1 Redlip Batfish mit MiguRod",
+"total": 1,
+"totals": [
+1
+],
+"fish": [
+"Redlip Batfish"
+],
+"mutations": [],
+"reward": "??? Enhancement for MiguRod"
+},
+{
+"name": "Crimson Mesmerizer",
+"text": "Fang 1 Mesmerized Apex Fische mit MiguRod",
+"total": 1,
+"totals": [
+1
+],
+"fish": [],
+"mutations": [
+"Mesmerized"
+],
+"reward": "Mesmerizer Title and Mesmerized Title"
+},
+{
+"name": "Equipment Crafting",
+"text": "Fang 2 Shiny Mesmerized Boots mit MiguRod",
+"total": 2,
+"totals": [
+2
+],
+"fish": [
+"Boots"
+],
+"mutations": [
+"Mesmerized"
+],
+"reward": "Amphibian Boots"
+},
+{
+"name": "Regular Boring Mastery",
+"text": "Fang 401 Supersonic Fische mit MiguRod",
+"total": 401,
+"totals": [
+401
+],
+"fish": [],
+"mutations": [
+"Supersonic"
+],
+"reward": "Pear Lantern and Baguette Supporter Halo"
+}
+]
+},
+"Mythical Rod": {
+"level": 25,
+"grand": "Golden Mythical Rod Skin",
+"quests": [
+{
+"name": "Lights of the Rainbow",
+"text": "Fang 70 Mythical Fische mit der Mythical Rod",
+"total": 70,
+"totals": [
+70
+],
+"fish": [],
+"mutations": [
+"Mythical"
+],
+"reward": "35.000 C$ and 115 Coral"
+},
+{
+"name": "Mythical Rolling",
+"text": "Lass 100 Fische schätzen (Appraiser)",
+"total": 100,
+"totals": [
+100
+],
+"fish": [],
+"mutations": [],
+"reward": "Founders Rainbow Bobber"
+},
+{
+"name": "Mythical Perfectionist",
+"text": "Fang 100 Fische mit der Mythical Rod, alle mit Perfect Catch",
+"total": 100,
+"totals": [
+100
+],
+"fish": [],
+"mutations": [],
+"reward": "+35% Lure Speed, +5% Mythical Rate Enhancement for the Mythical Rod"
+}
+]
+},
+"Nico's Yarncaster": {
+"level": 500,
+"grand": "Golden Nico Companion Skin",
+"quests": [
+{
+"name": "meow",
+"text": "Fang 30 Skrunkly Opalescent Catfish mit Nico's Yarncaster",
+"total": 30,
+"totals": [
+30
+],
+"fish": [
+"Opalescent Catfish"
+],
+"mutations": [
+"Skrunkly"
+],
+"reward": "Doubled Fish Rate Enhancement for Nico's Yarncaster"
+},
+{
+"name": "mrrp",
+"text": "Fang 250 Nico's Nyantics Fische mit Nico's Yarncaster",
+"total": 250,
+"totals": [
+250
+],
+"fish": [
+"Nico"
+],
+"mutations": [],
+"reward": "Mitosis Enhancement for Nico's Yarncaster"
+},
+{
+"name": ":3",
+"text": "Fang 15 Catfish mit Nico's Yarncaster, alle mit Perfect Catch",
+"total": 15,
+"totals": [
+15
+],
+"fish": [
+"Catfish"
+],
+"mutations": [],
+"reward": "Nico"
+}
+]
+},
+"No-Life Rod": {
+"level": 30,
+"grand": "Golden No-Life Rod Skin",
+"quests": [
+{
+"name": "Endless Grind",
+"text": "Fang 500 Hexed Fische mit der No-Life Rod",
+"total": 500,
+"totals": [
+500
+],
+"fish": [],
+"mutations": [
+"Hexed"
+],
+"reward": "Hexed Luminescence Lantern"
+},
+{
+"name": "Mastered Merchant",
+"text": "Verkauf 20 Scylla",
+"total": 20,
+"totals": [
+20
+],
+"fish": [
+"Scylla"
+],
+"mutations": [],
+"reward": "Lifeless Merchant Title"
+},
+{
+"name": "Lifeless Perfection",
+"text": "Fang 500 Fische mit der No-Life Rod, alle mit Perfect Catch",
+"total": 500,
+"totals": [
+500
+],
+"fish": [],
+"mutations": [],
+"reward": "+25% Progress Speed, +0.05 Control, +10% Lure Speed Enhancement for the No-Life Rod"
+}
+]
+},
+"Noiseform": {
+"level": 1000,
+"grand": "Ravereign",
+"quests": [
+{
+"name": "A Noisy Throwback",
+"text": "Fang diese fünf mit Mutation Rhythmic: Megalodon, The Kraken, Shimmering Silverside, Scylla und Styx Angler",
+"total": 0,
+"totals": [],
+"fish": [
+"Shimmering Silverside",
+"Styx Angler",
+"The Kraken",
+"Megalodon",
+"Scylla"
+],
+"mutations": [
+"Rhythmic"
+],
+"reward": "Obelisk and +10% Soultorn chance Enhancement"
+},
+{
+"name": "Dance of the Green Titan",
+"text": "Fang einen Mossjaw oder Mosslurker, der Sparkling ist und Mutation Rhythmic hat",
+"total": 0,
+"totals": [],
+"fish": [
+"Mosslurker",
+"Mossjaw"
+],
+"mutations": [
+"Rhythmic"
+],
+"reward": "·•《caprine》•· Title and +2% Shiny, Sparkling chance Enhancement"
+},
+{
+"name": "Soul of the Devil",
+"text": "Fang einen Olympian Devil mit Mutation Soultorn",
+"total": 0,
+"totals": [],
+"fish": [
+"Olympian Devil"
+],
+"mutations": [
+"Soultorn"
+],
+"reward": "Soulwalker"
+},
+{
+"name": "Flow of Life",
+"text": "Fang einen Flower Guardian, der Shiny ist und Mutation Flowed hat",
+"total": 0,
+"totals": [],
+"fish": [
+"Flower Guardian"
+],
+"mutations": [
+"Flowed"
+],
+"reward": "Falling Arrow Time 1-10 → 1-5 Flowed chance 25% → 35% Incorrect Zone Penalty -28% → -20% Enhancement"
+}
+]
+},
+"Olympian Godbreaker": {
+"level": 1000,
+"grand": "Olympian Ascension Skin",
+"quests": [
+{
+"name": "War Against Bellona",
+"text": "Fang 197 Fische mit Perfect Catch, während War Surge läuft",
+"total": 197,
+"totals": [
+197
+],
+"fish": [],
+"mutations": [],
+"reward": "+2% Olympian chance and +3% Progress from Gravity Pull Enhancement"
+},
+{
+"name": "Apollo's Appeal",
+"text": "Fang 196 Fische in den Lichtstrahlen (Light Beams)",
+"total": 196,
+"totals": [
+196
+],
+"fish": [],
+"mutations": [],
+"reward": "+2% Olympian chance and -0.15 → -0.0981 Control during Starcaller Cry Enhancement"
+},
+{
+"name": "Poseidon's Pantheon",
+"text": "Fang 196 Fische während Storm Flood oder in Poseidons Whirlpools",
+"total": 196,
+"totals": [
+196
+],
+"fish": [],
+"mutations": [],
+"reward": "+2% Olympian chance and +2 catch duration on Disturbance buff from Starcaller Cry Enhancement"
+},
+{
+"name": "Zeus! Your Child has returned!",
+"text": "Fang 196 Fische in voll aufgeladenem Wasser",
+"total": 196,
+"totals": [
+196
+],
+"fish": [],
+"mutations": [],
+"reward": "+2% Olympian chance and +1 fish from Starcaller Cry Enhancement"
+},
+{
+"name": "Hades' Hatred",
+"text": "Fang 196 Fische in Soul Pools, Wisp Haunts oder während Soul Scourge",
+"total": 196,
+"totals": [
+196
+],
+"fish": [],
+"mutations": [],
+"reward": "+2% Olympian chance -75% → -60% Fixed Progress Speed while catching Progress Locked fish"
+}
+]
+},
+"Onirifalx": {
+"level": 1000,
+"grand": "Golden Onirifalx Skin",
+"quests": [
+{
+"name": "🤔",
+"text": "Fang 🐋, 🦈, 🦑, 🐡 oder 🐟 mit der Onirifalx",
+"total": 0,
+"totals": [],
+"fish": [
+"🦈",
+"🐋",
+"🐡",
+"🦑",
+"🐟"
+],
+"mutations": [],
+"reward": "XL Onirifalx Skin"
+},
+{
+"name": "Scylla Collection!",
+"text": "Fang 15 Scylla mit Onirifalx, alle mit Perfect Catch",
+"total": 15,
+"totals": [
+15
+],
+"fish": [
+"Scylla"
+],
+"mutations": [],
+"reward": "The Greatest Title"
+},
+{
+"name": "Floppy Floppy Floppy!",
+"text": "Fang 500 Floppy mit Onirifalx, alle mit Perfect Catch",
+"total": 500,
+"totals": [
+500
+],
+"fish": [
+"Floppy"
+],
+"mutations": [],
+"reward": "Floppy Bobber Bobber"
+},
+{
+"name": "Floppy Stocks!",
+"text": "Lass 500 Floppy schätzen (Appraiser)",
+"total": 500,
+"totals": [
+500
+],
+"fish": [
+"Floppy"
+],
+"mutations": [],
+"reward": "Floppinator Skin"
+},
+{
+"name": "The Finale...",
+"text": "Fang 10.000 Fische mit Onirifalx",
+"total": 10000,
+"totals": [
+10000
+],
+"fish": [],
+"mutations": [],
+"reward": "Pure Strength... Enhancement for Onirifalx and \"❌🌿\" Title"
+}
+]
+},
+"Part": {
+"level": 1,
+"grand": "Golden Part Skin",
+"quests": [
+{
+"name": "Part One",
+"text": "Fang 1.000 Fische mit Part",
+"total": 1000,
+"totals": [
+1000
+],
+"fish": [],
+"mutations": [],
+"reward": "Part Awakening Enchancement for Part"
+}
+]
+},
+"Pinion's Aria": {
+"level": 800,
+"grand": "Golden Pinion's Aria Skin",
+"quests": [
+{
+"name": "Harmony in Unison",
+"text": "Fang 100 Harmonized Harmonic Dove",
+"total": 100,
+"totals": [
+100
+],
+"fish": [
+"Harmonic Dove"
+],
+"mutations": [
+"Harmonized"
+],
+"reward": "Wings of Harmony"
+},
+{
+"name": "Perfected Resonance",
+"text": "Fang 142 Exotic-, Secret- oder Apex-Fische mit Pinion's Aria, ohne eine Note zu verfehlen",
+"total": 142,
+"totals": [
+142
+],
+"fish": [],
+"mutations": [],
+"reward": "Less punishing and more powerful notes Enhancement for Pinion's Aria"
+},
+{
+"name": "Tuning the Soul",
+"text": "Fang einen Wyvern mit Mutation Harmonized mit Pinion's Aria, ohne eine Note zu verfehlen",
+"total": 1,
+"totals": [
+1
+],
+"fish": [
+"Wyvern"
+],
+"mutations": [
+"Harmonized"
+],
+"reward": "Higher chances for Harmonized and Shiny Enhancement for Pinion's Aria"
+},
+{
+"name": "The Seventh Day",
+"text": "Fang 100 Shiny, Harmonized Fische mit Pinion's Aria",
+"total": 100,
+"totals": [
+100
+],
+"fish": [],
+"mutations": [
+"Harmonized"
+],
+"reward": "Harmonious Crown of Order and \"🕊️\" Title"
+}
+]
+},
+"Plaguereaver": {
+"level": 850,
+"grand": "Plaguecleaver Skin",
+"quests": [
+{
+"name": "Master of the Garden",
+"text": "Fang 1 Toxic Guardian mit Plaguereaver, alle mit Perfect Catch",
+"total": 1,
+"totals": [
+1
+],
+"fish": [
+"Toxic Guardian"
+],
+"mutations": [],
+"reward": "+25% Lure Speed, +2 Disturbance, +50 Durability"
+},
+{
+"name": "The Plague",
+"text": "Fang 400 Plagued Fische mit Plaguereaver",
+"total": 400,
+"totals": [
+400
+],
+"fish": [],
+"mutations": [
+"Plagued"
+],
+"reward": "Plague Doctor Title"
+},
+{
+"name": "A Great Disturbance",
+"text": "Trag mit Plaguereaver 25.000 Disturbance bei",
+"total": 25000,
+"totals": [
+25000
+],
+"fish": [],
+"mutations": [],
+"reward": "Wings of Wrath"
+}
+]
+},
+"Poseidon Rod": {
+"level": 500,
+"grand": "Golden Poseidon Rod Skin",
+"quests": [
+{
+"name": "Master of Tides",
+"text": "Fang 75 King's Blessing Fische mit der Poseidon Rod, alle mit Perfect Catch",
+"total": 75,
+"totals": [
+75
+],
+"fish": [],
+"mutations": [
+"King's Blessing"
+],
+"reward": "+10% King's Blessing Rate Enhancement for Poseidon Rod"
+},
+{
+"name": "Wrath of the Sea",
+"text": "Fang 30 Giant Fische mit der Poseidon Rod",
+"total": 30,
+"totals": [
+30
+],
+"fish": [],
+"mutations": [],
+"reward": "Occasional slashes Enhancement for Poseidon Rod"
+},
+{
+"name": "Blessing of the Sea",
+"text": "Fang 1 King's Blessing Ancient Kraken mit der Poseidon Rod",
+"total": 1,
+"totals": [
+1
+],
+"fish": [
+"Ancient Kraken"
+],
+"mutations": [
+"King's Blessing"
+],
+"reward": "🌊 Title"
+}
+]
+},
+"Random Rod": {
+"level": 1,
+"grand": "Mystery Box passive Enhancement for Random Rod",
+"quests": [
+{
+"name": "Please Stat Pity",
+"text": "Fang 100 Small Fische mit der Random Rod",
+"total": 100,
+"totals": [
+100
+],
+"fish": [],
+"mutations": [],
+"reward": "Better stat rolls Enhancement for Random Rod"
+},
+{
+"name": "Random Fishing",
+"text": "Fang 25 Glitched Fische",
+"total": 25,
+"totals": [
+25
+],
+"fish": [],
+"mutations": [
+"Glitched"
+],
+"reward": "Random Bobber When equipped, chooses a random favorited Bobber from the player's inventory."
+},
+{
+"name": "Random Light",
+"text": "Fang 100 Fische unter der Erde",
+"total": 100,
+"totals": [
+100
+],
+"fish": [],
+"mutations": [],
+"reward": "Random Lantern When equipped, chooses a random favorited Lantern from the player's inventory."
+},
+{
+"name": "Random Fit",
+"text": "Fang 25 Shiny oder Sparkling Fische",
+"total": 25,
+"totals": [
+25
+],
+"fish": [],
+"mutations": [],
+"reward": "Random Skin When equipped, chooses a random favorited Skin from the player's inventory."
+},
+{
+"name": "Random Traveling",
+"text": "Fang 100 Fische, während du in einem Boot sitzt",
+"total": 100,
+"totals": [
+100
+],
+"fish": [],
+"mutations": [],
+"reward": "Random Boat When equipped, chooses a random favorited Boat from the player's inventory."
+}
+]
+},
+"Record Breaker": {
+"level": 722,
+"grand": "Chroma Breaker Skin",
+"quests": [
+{
+"name": "Around the World",
+"text": "Bleib insgesamt 30 Minuten im Status Locked In",
+"total": 30,
+"totals": [
+30
+],
+"fish": [],
+"mutations": [],
+"reward": "Rhythm minigame appears more often Enhancement for Record Breaker"
+},
+{
+"name": "Ain't Nothing Like A...",
+"text": "Fang 100 Fische mit Mutation Rewind und 50 mit Mutation Wired mit Record Breaker",
+"total": 0,
+"totals": [
+50,
+100,
+150
+],
+"fish": [],
+"mutations": [
+"Wired",
+"Rewind"
+],
+"reward": "Life of the Party title and +5% Rewind, +8% Wired Enhancement for Record Breaker"
+},
+{
+"name": "Disco Maniac",
+"text": "Fang 10 Shiny oder Sparkling Wired DJ Spinopus mit Record Breaker",
+"total": 10,
+"totals": [
+10
+],
+"fish": [
+"DJ Spinopus"
+],
+"mutations": [
+"Wired"
+],
+"reward": "+1 Flowstate Energy per hit, increased Locked In duration Enhancement for Record Breaker"
+},
+{
+"name": "Spectator of Greatness",
+"text": "Lös mit Record Breaker 50-mal einen CRIT aus",
+"total": 50,
+"totals": [
+50
+],
+"fish": [],
+"mutations": [],
+"reward": "+25% Fish Weight on Bystander Enhancement for Record Breaker"
+}
+]
+},
+"Remembrance": {
+"level": 1000,
+"grand": "The \"The Butterfly's Wake\" skin",
+"quests": [
+{
+"name": "A Sorrow In You",
+"text": "Fang 300 Departed Butterfly mit Remembrance",
+"total": 300,
+"totals": [
+300
+],
+"fish": [
+"Butterfly"
+],
+"mutations": [
+"Departed"
+],
+"reward": "Increased chance for Departed + Butterfly can duplicate fish (Departed Mode Only) Enhancement."
+},
+{
+"name": "My Breath Of Life",
+"text": "Fang 300 Fluttering Butterfly mit Remembrance",
+"total": 300,
+"totals": [
+300
+],
+"fish": [
+"Butterfly"
+],
+"mutations": [
+"Fluttering"
+],
+"reward": "Increased chance for Fluttering + Butterfly Swarm can catch nearby fish (Living Mode Only) Enhancement."
+},
+{
+"name": "Mephistopheles",
+"text": "Fang 13 Departed Orca oder Ancient Orca mit Remembrance",
+"total": 13,
+"totals": [
+13
+],
+"fish": [
+"Ancient Orca",
+"Orca"
+],
+"mutations": [
+"Departed"
+],
+"reward": "The Mourned Title"
+},
+{
+"name": "Star Of The City",
+"text": "Fang 1 🦋 mit Remembrance",
+"total": 1,
+"totals": [
+1
+],
+"fish": [
+"🦋"
+],
+"mutations": [],
+"reward": "Wings of Lament"
+}
+]
+},
+"Requiem": {
+"level": 1000,
+"grand": "Ethereal Requiem",
+"quests": [
+{
+"name": "Requiem of the Hunt",
+"text": "Fang alle Hunts von Tidefall mit Mutation Husk, alle mit Perfect Catch",
+"total": 0,
+"totals": [],
+"fish": [],
+"mutations": [
+"Husk"
+],
+"reward": "+5% Husk chance Enhancement"
+},
+{
+"name": "Requies of the Hunt",
+"text": "Fang mit Requiem einen davon: Colossus Reef Titan mit Mutation Requies, Awakened Omnithal, Ancestral Pliosaur oder Ancient Goldwraith",
+"total": 1,
+"totals": [
+1
+],
+"fish": [
+"Colossus Reef Titan",
+"Ancient Goldwraith",
+"Ancestral Pliosaur",
+"Awakened Omnithal"
+],
+"mutations": [
+"Requies"
+],
+"reward": "The Requiem Title"
+},
+{
+"name": "Requiem of the Husk",
+"text": "Fang 250 Husk Fische mit Requiem",
+"total": 250,
+"totals": [
+250
+],
+"fish": [],
+"mutations": [
+"Husk"
+],
+"reward": "+0.5% click progress on Progress Locked Fish Enhancement"
+}
+]
+},
+"Rod Of The Depths": {
+"level": 20,
+"grand": "Golden Rod Of The Depths Skin",
+"quests": [
+{
+"name": "Plunge into Darkness",
+"text": "Fang 5 Enchant Relic mit der Rod Of The Depths",
+"total": 5,
+"totals": [
+5
+],
+"fish": [
+"Enchant Relic"
+],
+"mutations": [],
+"reward": "Abyssal Fischer Title"
+},
+{
+"name": "Value the Void",
+"text": "Lass 100 Ancient Depth Serpent schätzen (Appraiser)",
+"total": 100,
+"totals": [
+100
+],
+"fish": [
+"Ancient Depth Serpent"
+],
+"mutations": [],
+"reward": "Abyssal Glow Lantern"
+},
+{
+"name": "Ancient Depthseeker",
+"text": "Fang 20 Ancient Depth Serpent mit der Rod Of The Depths",
+"total": 20,
+"totals": [
+20
+],
+"fish": [
+"Ancient Depth Serpent"
+],
+"mutations": [],
+"reward": "Increased Spirit Catch Frequency Enhancement for the Rod Of The Depths"
+}
+]
+},
+"Rod Of The Exalted One": {
+"level": 450,
+"grand": "Golden Rod Of The Exalted One Skin",
+"quests": [
+{
+"name": "Exalted Greatness",
+"text": "Fang 1 Exalted Relic mit der Rod Of The Exalted One",
+"total": 1,
+"totals": [
+1
+],
+"fish": [
+"Exalted Relic"
+],
+"mutations": [],
+"reward": "Exalted Title"
+},
+{
+"name": "Exalted Glory",
+"text": "Fang 3 Exalted Relic mit der Rod Of The Exalted One",
+"total": 3,
+"totals": [
+3
+],
+"fish": [
+"Exalted Relic"
+],
+"mutations": [],
+"reward": "Exalted Bobber"
+},
+{
+"name": "Supreme Exaltations",
+"text": "Fang 8 Exalted Relic mit der Rod Of The Exalted One",
+"total": 8,
+"totals": [
+8
+],
+"fish": [
+"Exalted Relic"
+],
+"mutations": [],
+"reward": "Exalted Guardian Enhancement for the Rod Of The Exalted One"
+},
+{
+"name": "The Exalted One",
+"text": "Fang 10 Exalted Relic mit der Rod Of The Exalted One",
+"total": 10,
+"totals": [
+10
+],
+"fish": [
+"Exalted Relic"
+],
+"mutations": [],
+"reward": "2× chance for Sovereign Relic Enhancement for the Rod Of The Exalted One"
+}
+]
+},
+"Rod Of The Forgotten Fang": {
+"level": 750,
+"grand": "Golden Rod Of The Forgotten Fang Skin",
+"quests": [
+{
+"name": "Lost Fangs",
+"text": "Fang 20 Megalodon mit der Rod Of The Forgotten Fang",
+"total": 20,
+"totals": [
+20
+],
+"fish": [
+"Megalodon"
+],
+"mutations": [],
+"reward": "Forgotten Title"
+},
+{
+"name": "Ancient Fangs",
+"text": "Fang 15 Ancient Megalodon mit der Rod Of The Forgotten Fang",
+"total": 15,
+"totals": [
+15
+],
+"fish": [
+"Ancient Megalodon"
+],
+"mutations": [],
+"reward": "Ancient Megalodon Boat"
+},
+{
+"name": "Ghostly Fangs",
+"text": "Fang 2 Phantom Megalodon mit der Rod Of The Forgotten Fang",
+"total": 2,
+"totals": [
+2
+],
+"fish": [
+"Phantom Megalodon"
+],
+"mutations": [],
+"reward": "Megalodon Catch Frequency Increased Enhancement for the Rod Of The Forgotten Fang"
+}
+]
+},
+"Rod Of The Zenith": {
+"level": 80,
+"grand": "Golden Rod Of The Zenith Skin",
+"quests": [
+{
+"name": "Royalty of Perfection",
+"text": "Fang 3 Crowned Anglerfish mit der Rod Of The Zenith, alle mit Perfect Catch",
+"total": 3,
+"totals": [
+3
+],
+"fish": [
+"Crowned Anglerfish"
+],
+"mutations": [],
+"reward": "Mini Crowned Anglerfish Boat"
+},
+{
+"name": "Expression of Wrath",
+"text": "Fang 100 Legendary oder Mythical Wrath Fische mit der Rod Of The Zenith",
+"total": 100,
+"totals": [
+100
+],
+"fish": [],
+"mutations": [
+"Wrath"
+],
+"reward": "Wrath Title"
+},
+{
+"name": "The True Challenge",
+"text": "Fang 1 Scylla mit der Rod Of The Zenith, alle mit Perfect Catch",
+"total": 1,
+"totals": [
+1
+],
+"fish": [
+"Scylla"
+],
+"mutations": [],
+"reward": "+20% Progress Speed + Occasional Slashes Enhancement for the Rod Of The Zenith"
+}
+]
+},
+"Rod of the Singularity": {
+"level": 750,
+"grand": "Platinum Reverie skin",
+"quests": [
+{
+"name": "Infinitely Dense",
+"text": "Fang 30 Fische, die mehr als 186.000 kg wiegen, mit der Rod of the Singularity",
+"total": 0,
+"totals": [
+30,
+186000,
+186030
+],
+"fish": [],
+"mutations": [],
+"reward": "+40% Weight Boost Enhancement for the Rod of the Singularity"
+},
+{
+"name": "Gifts from the Event Horizon",
+"text": "Lös 3-mal die Verdreifachung der Rod of the Singularity aus",
+"total": 3,
+"totals": [
+3
+],
+"fish": [],
+"mutations": [],
+"reward": "+1% &rarr; +2% Forced Progress Speed per second Enhancement for the Rod of the Singularity"
+},
+{
+"name": "Stellar Abyss",
+"text": "Fang 287 Big Fische mit der Rod of the Singularity",
+"total": 287,
+"totals": [
+287
+],
+"fish": [],
+"mutations": [],
+"reward": "Event Horizon Bobber"
+},
+{
+"name": "Gravitational Collapse",
+"text": "Sammle mit der Rod of the Singularity insgesamt 2.870 % Forced Progress Speed",
+"total": 2870,
+"totals": [
+2870
+],
+"fish": [],
+"mutations": [],
+"reward": "+200 Durability, +4 Disturbance Enhancement for the Rod of the Singularity"
+}
+]
+},
+"Ruinous Oath": {
+"level": 1000,
+"grand": "Golden Ruinous Oath Skin",
+"quests": [
+{
+"name": "True Mastery",
+"text": "Fang 1.000 Mastered Fische mit Ruinous Oath",
+"total": 1000,
+"totals": [
+1000
+],
+"fish": [],
+"mutations": [
+"Mastered"
+],
+"reward": "+15% Fish Size Enhancement for the Ruinous Oath"
+},
+{
+"name": "Ruinous Cataclysm",
+"text": "Fang 5 Apex Fische mit Ruinous Oath",
+"total": 5,
+"totals": [
+5
+],
+"fish": [],
+"mutations": [],
+"reward": "Ruined Title"
+},
+{
+"name": "Ethereal King",
+"text": "Fang 2 Colossal Ethereal Dragon mit Ruinous Oath, alle mit Perfect Catch",
+"total": 2,
+"totals": [
+2
+],
+"fish": [
+"Colossal Ethereal Dragon"
+],
+"mutations": [],
+"reward": "Ethereal Bobber"
+}
+]
+},
+"Seraphic Rod": {
+"level": 1000,
+"grand": "Biblically Accurate Seraphic Rod Skin In Version 1.80.0, the Golden Seraphic Rod Skin was replaced by the Biblically Accurate Seraphic Rod Skin and is no longer obtainable. All previous owners will retain it.",
+"quests": [
+{
+"name": "Pure Blessings",
+"text": "Fang 1000 Blessed Fische mit der Seraphic Rod",
+"total": 1000,
+"totals": [
+1000
+],
+"fish": [],
+"mutations": [
+"Blessed"
+],
+"reward": "Blessed Gleam Lantern"
+},
+{
+"name": "Perfectionist of Danger",
+"text": "Fang 20 Apex Fische mit der Seraphic Rod, alle mit Perfect Catch",
+"total": 20,
+"totals": [
+20
+],
+"fish": [],
+"mutations": [],
+"reward": "Blessing Title"
+},
+{
+"name": "Perfection of the Skies",
+"text": "Fang 1000 Fische mit der Seraphic Rod, alle mit Perfect Catch",
+"total": 1000,
+"totals": [
+1000
+],
+"fish": [],
+"mutations": [],
+"reward": "??? Enhancement for the Seraphic Rod"
+}
+]
+},
+"Spiritbinder": {
+"level": 920,
+"grand": "Golden Spiritbinder Skin",
+"quests": [
+{
+"name": "Bulk Spirits",
+"text": "Fang 500 Spirit Fische mit Spiritbinder",
+"total": 500,
+"totals": [
+500
+],
+"fish": [],
+"mutations": [
+"Spirit"
+],
+"reward": "Passive Fish every 45 seconds Enhancement for the Spiritbinder"
+},
+{
+"name": "Perfection of Spirits",
+"text": "Fang 1000 Fische mit Spiritbinder, alle mit Perfect Catch",
+"total": 1000,
+"totals": [
+1000
+],
+"fish": [],
+"mutations": [],
+"reward": "Spirit Title"
+},
+{
+"name": "Secrets of the Spirits",
+"text": "Fang 100 Exotic oder Secret Fische mit Spiritbinder",
+"total": 100,
+"totals": [
+100
+],
+"fish": [],
+"mutations": [],
+"reward": "Spirit Bobber Bobber"
+}
+]
+},
+"Steady Rod": {
+"level": 5,
+"grand": "Golden Steady Rod Skin",
+"quests": [
+{
+"name": "Enduring Journey",
+"text": "Fang 25 Manta Ray mit der Steady Rod",
+"total": 25,
+"totals": [
+25
+],
+"fish": [
+"Manta Ray"
+],
+"mutations": [],
+"reward": "5.000 C$"
+},
+{
+"name": "Unwavering Line",
+"text": "Fang 5 Colossal Squid mit der Steady Rod",
+"total": 5,
+"totals": [
+5
+],
+"fish": [
+"Colossal Squid"
+],
+"mutations": [],
+"reward": "Steady Conqueror Title"
+},
+{
+"name": "Stable Sales",
+"text": "Verkauf 50 Fische",
+"total": 50,
+"totals": [
+50
+],
+"fish": [],
+"mutations": [],
+"reward": "+30% Lure Speed, +10% Progress Speed Enhancement for the Steady Rod"
+}
+]
+},
+"Stellarwave Melody": {
+"level": 888,
+"grand": "Nullwave Skin",
+"quests": [
+{
+"name": "Tuning the Tides",
+"text": "Klick 88-mal in einem Minispiel 4-mal hintereinander das richtige Sternzeichen",
+"total": 0,
+"totals": [
+4,
+88,
+92
+],
+"fish": [],
+"mutations": [],
+"reward": "+100 Durability, +1 Disturbance, +9 Hunt Focus (Goliath Siphonophore), +0.5s zodiac wheel lifetime Enhancement for the Stellarwave Melody"
+},
+{
+"name": "What is that Melody?",
+"text": "Fang 365 Melody Fische mit Stellarwave Melody",
+"total": 365,
+"totals": [
+365
+],
+"fish": [],
+"mutations": [
+"Melody"
+],
+"reward": "Zodiac Glider"
+},
+{
+"name": "Stellar Synth",
+"text": "Fang 88 Mythical oder Exotic oder Secret Synth Fische mit Stellarwave Melody",
+"total": 88,
+"totals": [
+88
+],
+"fish": [],
+"mutations": [
+"Synth"
+],
+"reward": "Piano Bobber"
+},
+{
+"name": "The Sequel",
+"text": "Fang 24 Spectral Serpent direkt, mit Mutation Synth oder Melody",
+"total": 24,
+"totals": [
+24
+],
+"fish": [
+"Spectral Serpent"
+],
+"mutations": [
+"Synth",
+"Melody"
+],
+"reward": "Spectre Title"
+},
+{
+"name": "Cosmic Crescendo",
+"text": "Fang 1 Sparkling, Melody, Synth Goliath Siphonophore mit Stellarwave Melody",
+"total": 1,
+"totals": [
+1
+],
+"fish": [
+"Goliath Siphonophore"
+],
+"mutations": [
+"Synth",
+"Melody"
+],
+"reward": "+5% → +8% Sparkling chance ( +8% → +12% total during Aurora Borealis/Starfall), +5% Aurora chance, +3.6% Melody chance, +3.6% Synth chance Enhancement for the Stellarwave Melody"
+},
+{
+"name": "Aurora Inception",
+"text": "Fang 108 Aurora Gar oder Aurora Trout direkt mit der Stellarwave Melody",
+"total": 108,
+"totals": [
+108
+],
+"fish": [
+"Aurora Trout",
+"Aurora Gar"
+],
+"mutations": [],
+"reward": "Stellar Compass and 108 Aurora Bait"
+}
+]
+},
+"Summit Rod": {
+"level": 50,
+"grand": "Golden Summit Rod Skin",
+"quests": [
+{
+"name": "Summit Spirits",
+"text": "Benutz 1 Avalanche Totem",
+"total": 1,
+"totals": [
+1
+],
+"fish": [],
+"mutations": [],
+"reward": "125.000 C$"
+},
+{
+"name": "Peak Catches",
+"text": "Fang 75 Stück von Icebeard Shark oder Borealis Snapper mit der Summit Rod",
+"total": 75,
+"totals": [
+75
+],
+"fish": [
+"Borealis Snapper",
+"Icebeard Shark"
+],
+"mutations": [],
+"reward": "+25% Lure Speed, +5% Rate to each Mutation Enhancement for the Summit Rod"
+},
+{
+"name": "Frostmaster of the Anchovy",
+"text": "Fang 15 Blighted Ice Anchovy mit der Summit Rod",
+"total": 15,
+"totals": [
+15
+],
+"fish": [
+"Ice Anchovy"
+],
+"mutations": [
+"Blighted"
+],
+"reward": "⛰️ Title"
+}
+]
+},
+"Sunken Rod": {
+"level": 1,
+"grand": "Golden Sunken Rod Skin",
+"quests": [
+{
+"name": "The Drowned",
+"text": "Fang 20 Sunken Fische mit der Sunken Rod",
+"total": 20,
+"totals": [
+20
+],
+"fish": [],
+"mutations": [
+"Sunken"
+],
+"reward": "2.500 C$"
+},
+{
+"name": "Sunken Rolling",
+"text": "Lass 50 Fische schätzen (Appraiser)",
+"total": 50,
+"totals": [
+50
+],
+"fish": [],
+"mutations": [],
+"reward": "Sunken Sailor Title"
+},
+{
+"name": "Sunken Perfection",
+"text": "Fang 100 Fische mit der Sunken Rod, alle mit Perfect Catch",
+"total": 100,
+"totals": [
+100
+],
+"fish": [],
+"mutations": [],
+"reward": "+35% Lure Speed and +5% Sunken Rate Enhancement for the Sunken Rod"
+}
+]
+},
+"Tempest Rod": {
+"level": 100,
+"grand": "Golden Tempest Rod Skin",
+"quests": [
+{
+"name": "Electrifying Tempest",
+"text": "Fang 150 Electric Fische mit der Tempest Rod",
+"total": 150,
+"totals": [
+150
+],
+"fish": [],
+"mutations": [
+"Electric"
+],
+"reward": "25% chance for Electric mutation (50% during Rain) Enhancement for Tempest Rod"
+},
+{
+"name": "Steadfast Tempest",
+"text": "Fang 500 Fische mit der Tempest Rod",
+"total": 500,
+"totals": [
+500
+],
+"fish": [],
+"mutations": [],
+"reward": "Tempest Title"
+}
+]
+},
+"The Boom Ball": {
+"level": 1,
+"grand": "Golden The Boom Ball Skin",
+"quests": [
+{
+"name": "What are you doing?",
+"text": "Fang 1.000 Exploded Fische mit The Boom Ball",
+"total": 1000,
+"totals": [
+1000
+],
+"fish": [],
+"mutations": [
+"Exploded"
+],
+"reward": "Guaranteed Explosions; with a sound boost! Enhancement for the The Boom Ball"
+}
+]
+},
+"Trident Rod": {
+"level": 30,
+"grand": "Golden Trident Rod Skin",
+"quests": [
+{
+"name": "Captain's Fury",
+"text": "Fang 25 Atlantean Captain's Goldfish mit der Trident Rod",
+"total": 25,
+"totals": [
+25
+],
+"fish": [
+"Captain's Goldfish"
+],
+"mutations": [
+"Atlantean"
+],
+"reward": "Atlantean Pontoon Boat"
+},
+{
+"name": "Poseidon's Seaweed",
+"text": "Benutz 120 Seaweed als Köder",
+"total": 120,
+"totals": [
+120
+],
+"fish": [],
+"mutations": [],
+"reward": "Poseidon's Light Lantern"
+},
+{
+"name": "Sea Mine Calling",
+"text": "Fang 3 Sea Mines mit Crab Cages",
+"total": 0,
+"totals": [],
+"fish": [
+"Sea Mine"
+],
+"mutations": [],
+"reward": "125.000 C$ and Boomer Title"
+},
+{
+"name": "Spear The Elusive",
+"text": "Fang 200 Mythical oder Legendary Fische mit der Trident Rod",
+"total": 200,
+"totals": [
+200
+],
+"fish": [],
+"mutations": [],
+"reward": "+35% Lure Speed Enhancement for the Trident Rod"
+}
+]
+},
+"Tryhard Rod": {
+"level": 1000,
+"grand": "Golden Tryhard Rod Skin",
+"quests": [
+{
+"name": "a lot of fish...",
+"text": "Fang 5.000 Fische mit der Tryhard Rod",
+"total": 5000,
+"totals": [
+5000
+],
+"fish": [],
+"mutations": [],
+"reward": "Tryhard Lantern"
+},
+{
+"name": "a lot of selling...",
+"text": "Verkauf 10.000 Fische",
+"total": 10000,
+"totals": [
+10000
+],
+"fish": [],
+"mutations": [],
+"reward": "Tryhard Bobber"
+},
+{
+"name": "THE TRUE TRYHARD!",
+"text": "Fang 30 Fische mit der Tryhard Rod, alle mit Perfect Catch",
+"total": 30,
+"totals": [
+30
+],
+"fish": [],
+"mutations": [],
+"reward": "+20% Lure Speed, +15% Forced Progress Speed, +10% Progress Speed Enhancement for the Tryhard Rod"
+}
+]
+},
+"Wind Elemental": {
+"level": 800,
+"grand": "Omni Elemental Mode",
+"quests": [
+{
+"name": "Second Nature",
+"text": "Fang 50 Breezed Fische mit Wind Elemental",
+"total": 50,
+"totals": [
+50
+],
+"fish": [],
+"mutations": [
+"Breezed"
+],
+"reward": "Earth Elemental Mode"
+},
+{
+"name": "Solid Ground",
+"text": "Fang 50 Terra Fische mit Wind Elemental",
+"total": 50,
+"totals": [
+50
+],
+"fish": [],
+"mutations": [
+"Terra"
+],
+"reward": "Fire Elemental Mode"
+},
+{
+"name": "Trial by Fire",
+"text": "Fang 50 Ignited Fische mit Wind Elemental",
+"total": 50,
+"totals": [
+50
+],
+"fish": [],
+"mutations": [
+"Ignited"
+],
+"reward": "Water Elemental Mode"
+},
+{
+"name": "Avatar of the Elements",
+"text": "Bring den vier Kristallen auf dem Gipfel der Northern Expedition: einen Wyvern mit Mutation Breezed, einen Flower Guardian mit Terra, einen Magma Leviathan mit Ignited und einen Blue Whale mit Stormy",
+"total": 0,
+"totals": [],
+"fish": [
+"Magma Leviathan",
+"Flower Guardian",
+"Blue Whale",
+"Wyvern"
+],
+"mutations": [],
+"reward": "Avatar Title"
+}
+]
+},
+"Wisdom Rod": {
+"level": 100,
+"grand": "Golden Wisdom Rod Skin",
+"quests": [
+{
+"name": "Wise Appraisal",
+"text": "Lass 50 Fische schätzen (Appraiser)",
+"total": 50,
+"totals": [
+50
+],
+"fish": [],
+"mutations": [],
+"reward": "150,000 XP"
+},
+{
+"name": "Seek Knowledge",
+"text": "Fang 50 Fische mit der Wisdom Rod",
+"total": 50,
+"totals": [
+50
+],
+"fish": [],
+"mutations": [],
+"reward": "300,000 XP"
+},
+{
+"name": "Enlightened Catches",
+"text": "Fang 200 Mythical oder Exotic Fische mit der Wisdom Rod",
+"total": 200,
+"totals": [
+200
+],
+"fish": [],
+"mutations": [],
+"reward": "Double XP gained from Passive Enhancement for the Wisdom Rod"
+}
+]
+},
+"Zeus Rod": {
+"level": 65,
+"grand": "Golden Zeus Rod Skin",
+"quests": [
+{
+"name": "Bolt of the Gods",
+"text": "Fang 25 Zeus' Herald mit der Zeus Rod und dem Köder Rapid Catcher",
+"total": 25,
+"totals": [
+25
+],
+"fish": [
+"Zeus' Herald"
+],
+"mutations": [],
+"reward": "750.000 C$"
+},
+{
+"name": "Summon the Storm",
+"text": "Benutz 3 Zeus Storm Totems",
+"total": 3,
+"totals": [
+3
+],
+"fish": [],
+"mutations": [],
+"reward": "Silver Bolt Skin"
+},
+{
+"name": "Electrified Haul",
+"text": "Fang 300 Electric Shock Fische mit der Zeus Rod",
+"total": 300,
+"totals": [
+300
+],
+"fish": [],
+"mutations": [
+"Electric Shock"
+],
+"reward": "Periodic slashes Enhancement for the Zeus Rod"
+}
+]
+}
+},
+"ways": {
+"Abyssal": [
+[
+"Rod Of The Depths",
+85.0,
+false
+],
+[
+"Rod Of The Depths",
+30.0,
+false
+],
+[
+"Abyssal Specter Rod",
+25.0,
+true
+],
+[
+"Enchantment Abyssal",
+20.0,
+false
+],
+[
+"",
+0.09,
+false
+]
+],
+"Astraeus": [
+[
+"Astraeus Serenade",
+18.0,
+false
+]
+],
+"Atlantean": [
+[
+"Trident Rod",
+30.0,
+false
+],
+[
+"Dead Man's Rod",
+20.0,
+false
+]
+],
+"Aurora": [
+[
+"Stellarwave Melody",
+25.0,
+false
+],
+[
+"Aurora Rod",
+15.0,
+true
+]
+],
+"Blessed": [
+[
+"Fallen Divinity",
+44.45,
+false
+],
+[
+"Seraphic Rod",
+35.0,
+true
+],
+[
+"Masterline Rod",
+25.0,
+false
+],
+[
+"Destiny Rod",
+5.0,
+true
+]
+],
+"Blighted": [
+[
+"Ice Warpers Rod",
+25.0,
+false
+],
+[
+"Summit Rod",
+15.0,
+true
+]
+],
+"Breezed": [],
+"Celestial": [
+[
+"Astraeus Serenade",
+11.0,
+false
+]
+],
+"Chaotic": [
+[
+"Duskwire",
+30.0,
+true
+],
+[
+"Enchantment Chaotic",
+12.0,
+false
+]
+],
+"Darkened": [
+[
+"Duskwire",
+68.0,
+false
+],
+[
+"Enchantment Noir",
+50.0,
+false
+],
+[
+"Depthseeker Rod",
+25.0,
+true
+],
+[
+"",
+1.09,
+false
+]
+],
+"Departed": [
+[
+"Remembrance",
+50.0,
+true
+]
+],
+"Distraught": [
+[
+"Dreambreaker",
+35.0,
+false
+]
+],
+"Electric": [
+[
+"Enchantment Storming",
+25.0,
+false
+],
+[
+"Tempest Rod",
+10.0,
+true
+],
+[
+"",
+0.55,
+false
+]
+],
+"Electric Shock": [],
+"Evil": [
+[
+"Evil Pitchfork",
+20.0,
+false
+]
+],
+"Exploded": [
+[
+"The Boom Ball",
+50.0,
+true
+]
+],
+"Fabulous": [
+[
+"Fabulous Rod",
+49.0,
+false
+]
+],
+"Flowed": [
+[
+"Noiseform",
+25.0,
+true
+]
+],
+"Fluttering": [
+[
+"Remembrance",
+50.0,
+true
+]
+],
+"Fury": [
+[
+"Castbound",
+25.0,
+false
+],
+[
+"Castbound",
+10.0,
+true
+]
+],
+"Gleebous": [
+[
+"Blade Of Glorp",
+36.0,
+true
+],
+[
+"",
+1.47,
+false
+]
+],
+"Glitched": [],
+"Guiltbound": [
+[
+"Black Fairy",
+30.0,
+false
+]
+],
+"Hadal": [
+[
+"Halibut Harpoon",
+20.0,
+false
+],
+[
+"Halibut Harpoon",
+10.0,
+false
+]
+],
+"Harmonized": [
+[
+"Pinion's Aria",
+42.0,
+true
+]
+],
+"Heavenly": [
+[
+"Fallen Divinity",
+44.45,
+false
+],
+[
+"Heaven's Rod",
+35.0,
+true
+],
+[
+"Seraphic Rod",
+10.0,
+false
+]
+],
+"Hexed": [
+[
+"No-Life Rod",
+50.0,
+false
+],
+[
+"Original No-Life Rod",
+20.0,
+false
+],
+[
+"Rod Of The Depths",
+15.0,
+false
+],
+[
+"",
+0.55,
+false
+]
+],
+"Husk": [
+[
+"Requiem",
+20.0,
+true
+]
+],
+"Ignited": [
+[
+"Wind Elemental",
+30.0,
+false
+],
+[
+"Wind Elemental",
+20.0,
+false
+]
+],
+"King's Blessing": [
+[
+"Poseidon Rod",
+10.0,
+true
+],
+[
+"Kings Rod",
+5.0,
+false
+]
+],
+"Lemon": [
+[
+"Lemonade Serenade",
+100.0,
+false
+],
+[
+"Lemonade Serenade",
+33.33,
+false
+]
+],
+"Lime": [
+[
+"Lemonade Serenade",
+100.0,
+false
+],
+[
+"Lemonade Serenade",
+33.33,
+false
+]
+],
+"Mastered": [
+[
+"Ruinous Oath",
+100.0,
+false
+],
+[
+"Ruinous Oath",
+25.0,
+false
+]
+],
+"Melody": [
+[
+"Stellarwave Melody",
+18.8,
+false
+],
+[
+"",
+0.65,
+false
+]
+],
+"Mesmerized": [
+[
+"MiguRod",
+100.0,
+false
+]
+],
+"Midas": [
+[
+"Midas Rod",
+100.0,
+false
+],
+[
+"",
+0.11,
+false
+]
+],
+"Mossy": [
+[
+"Elder Mossripper",
+100.0,
+false
+],
+[
+"Elder Mossripper",
+15.0,
+false
+]
+],
+"Mythical": [],
+"Plagued": [
+[
+"Plaguereaver",
+15.0,
+false
+]
+],
+"Prismatic": [
+[
+"Lullaby",
+24.0,
+false
+]
+],
+"Prismize": [
+[
+"Ethereal Prism Rod",
+50.0,
+true
+]
+],
+"Purgatorial": [
+[
+"Black Fairy",
+20.0,
+false
+]
+],
+"Rainbow": [],
+"Requies": [
+[
+"Requiem",
+100.0,
+true
+]
+],
+"Rewind": [
+[
+"Record Breaker",
+50.0,
+false
+]
+],
+"Rhythmic": [
+[
+"Noiseform",
+33.0,
+false
+]
+],
+"Serene": [
+[
+"Polaris Serenade",
+25.0,
+false
+],
+[
+"Astraeus Serenade",
+13.0,
+false
+],
+[
+"Duskwire",
+2.0,
+true
+]
+],
+"Shrouded": [
+[
+"Elder Mossripper",
+20.0,
+false
+],
+[
+"Vineweaver Rod",
+15.0,
+false
+],
+[
+"",
+0.03,
+false
+]
+],
+"Skrunkly": [
+[
+"Nico's Yarncaster",
+30.0,
+false
+]
+],
+"Soultorn": [
+[
+"Noiseform",
+100.0,
+false
+],
+[
+"Noiseform",
+35.0,
+true
+]
+],
+"Spirit": [
+[
+"Spiritbinder",
+100.0,
+false
+],
+[
+"Spiritbinder",
+100.0,
+false
+],
+[
+"SOULREAPER",
+100.0,
+false
+],
+[
+"Tranquility Rod",
+15.0,
+false
+],
+[
+"Spiritbinder",
+10.0,
+false
+],
+[
+"",
+0.05,
+false
+]
+],
+"Strawberry": [
+[
+"Lemonade Serenade",
+100.0,
+false
+],
+[
+"Lemonade Serenade",
+33.33,
+false
+]
+],
+"Sunken": [
+[
+"Dead Man's Rod",
+20.0,
+false
+],
+[
+"Fallen Divinity",
+16.7,
+false
+],
+[
+"Sunken Rod",
+8.0,
+true
+]
+],
+"Supersonic": [
+[
+"MiguRod",
+40.1,
+false
+]
+],
+"Synth": [],
+"Terra": [
+[
+"Wind Elemental",
+30.0,
+false
+],
+[
+"Wind Elemental",
+20.0,
+false
+]
+],
+"Wired": [
+[
+"Record Breaker",
+27.0,
+false
+]
+],
+"Wrath": [
+[
+"Rod Of The Zenith",
+70.0,
+false
+],
+[
+"Dead Man's Rod",
+20.0,
+false
+],
+[
+"Crimsonwrath",
+10.0,
+false
+]
+]
+}
+}

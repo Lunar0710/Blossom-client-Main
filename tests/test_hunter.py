@@ -21,6 +21,7 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 import hunter  # noqa: E402
 import keys  # noqa: E402
+import mastery  # noqa: E402
 import scan  # noqa: E402
 from check import JOINED, Check  # noqa: E402
 
@@ -41,6 +42,52 @@ for i in DATA["items"]:
     NAMES[i["kind"]].setdefault(i["location"], []).append(i["name"])
 NAMES["fish"].update({r: [n for p in parts for n in NAMES["fish"][p]] for r, parts in JOINED.items()})
 FISH, MUT = {scan.key(n): n for r in NAMES["fish"].values() for n in r}, {scan.key(n): n for n in DATA["mutations"]}
+
+
+class Mastery(unittest.TestCase):
+    RODS = mastery.load()["rods"]
+
+    def test_window_is_read(self):
+        img = QImage(str(ROOT / "tests/mastery.png"))
+        got = POOL.submit(lambda: mastery.read(scan.ocr(img), self.RODS, scan.best)).result()
+        self.assertEqual(got, ("Midas Rod", {"Touch of Gold": [0, 25], "Golden Perfection": [0, 50]}))
+        for other in ("bestiary.png", "ocean.jpg", "rods.jpg"):
+            self.assertIsNone(POOL.submit(lambda: mastery.read(scan.ocr(QImage(str(ROOT / "tests" / other))), self.RODS, scan.best)).result())
+
+    def test_progress(self):
+        self.assertEqual(mastery.progress("Catch 25 fish 12/25"), (12, 25))
+        self.assertEqual(mastery.progress("1,250 / 10,000"), (1250, 10000))
+        self.assertIsNone(mastery.progress("Catch 25 fish"))
+
+    def test_every_quest_is_german_and_shown(self):
+        for rod, m in self.RODS.items():
+            self.assertTrue(m["quests"], rod)
+            for q in m["quests"]:
+                self.assertNotRegex(q["text"], r"^(Catch|Perfect Catch|Sell|Appraise|Use)\b| fish\b", rod)
+
+    def test_tab_search_and_check(self):
+        main = hunter.Main(hunter.Store(Path(tempfile.mkdtemp())))
+        main.kind.setCurrentIndex(2)
+        self.assertEqual(len(main.rows), len(self.RODS))
+        main.search.setText("midas rod")
+        self.assertEqual(main.rows[0]["name"], "Midas Rod")
+        main.select(0)
+        self.assertIn("0/25", main.info.text())
+        main.mastery_until = time.monotonic() + 60
+        main.on_mastery(("Midas Rod", {"Touch of Gold": [25, 25], "Golden Perfection": [12, 50]}))
+        self.assertEqual(main.current["name"], "Midas Rod")
+        self.assertIn("Noch 38", main.info.text())
+        self.assertNotIn("Touch of Gold", main.overlay.body.text())
+        self.assertIn("Golden Perfection", main.overlay.body.text())
+        main.mastery_until = 0
+        main.count_item("done:Golden Perfection")
+        self.assertEqual(hunter.mastery_done(main.rods["Midas Rod"]), (2, 2))
+        for n in range(len(main.rows)):  # every rod can be shown, in the window and in the overlay
+            main.select(n)
+        main.grab()
+        main.kind.setCurrentIndex(1)
+        self.assertTrue(main.status.isVisibleTo(main))
+        main.close()
 
 
 class Keys(unittest.TestCase):

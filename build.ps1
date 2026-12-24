@@ -11,10 +11,10 @@ $n = ($version -replace '-.*').Split('.') -join ', '
 VSVersionInfo(ffi=FixedFileInfo(filevers=($n, 0), prodvers=($n, 0)), kids=[
   StringFileInfo([StringTable('040704B0', [StringStruct('FileDescription', 'Masterline Hunter'), StringStruct('ProductName', 'Masterline Hunter'),
     StringStruct('CompanyName', 'Lunar0710'), StringStruct('ProductVersion', '$version'), StringStruct('FileVersion', '$version'),
-    StringStruct('LegalCopyright', 'https://lunar0710.github.io/Crystal/hunter.html')])]),
+    StringStruct('LegalCopyright', 'https://lunar0710.github.io/Blossom-client-Main/hunter.html')])]),
   VarFileInfo([VarStruct('Translation', [1031, 1200])])])
 "@ | Out-File -Encoding utf8 build\version_info.txt
-& .venv\Scripts\pyinstaller.exe --noconfirm --clean --windowed --noupx --version-file "$PSScriptRoot\build\version_info.txt" --log-level WARN --name MasterlineHunter --add-data "$PSScriptRoot\data.json;." --add-data "$PSScriptRoot\german.json;." --add-data "$PSScriptRoot\masterline.png;." --add-data "$PSScriptRoot\masterline_bar.png;." --add-data "$PSScriptRoot\icon.png;." --icon "$PSScriptRoot\icon.ico" `
+& .venv\Scripts\pyinstaller.exe --noconfirm --clean --windowed --noupx --version-file "$PSScriptRoot\build\version_info.txt" --log-level WARN --name MasterlineHunter --add-data "$PSScriptRoot\data.json;." --add-data "$PSScriptRoot\german.json;." --add-data "$PSScriptRoot\mastery.json;." --add-data "$PSScriptRoot\masterline.png;." --add-data "$PSScriptRoot\masterline_bar.png;." --add-data "$PSScriptRoot\icon.png;." --icon "$PSScriptRoot\icon.ico" `
     --collect-submodules winrt --distpath build\dist --workpath build\work --specpath build hunter.py
 if ($LASTEXITCODE -ne 0) { throw "Build fehlgeschlagen" }
 # Part of Windows 10 and later; PyInstaller only picks them up from whatever program is on the PATH.

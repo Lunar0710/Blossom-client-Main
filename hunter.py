@@ -22,12 +22,13 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QGraphicsOpac
 
 import game
 import keys
+import mastery
 import scan
 import splash
 from check import JOINED, Check, Halt
 from pictures import Pictures
 
-VERSION = "0.2.5-beta"
+VERSION = "0.2.6-beta"
 HERE = Path(__file__).resolve().parent
 DATA = Path(os.environ["APPDATA"]) / "MasterlineHunter"
 WIKI = "https://fischipedia.org/wiki/"
@@ -48,7 +49,8 @@ THEMES = {
                         box=("rgba(22,30,78,240)", "rgba(12,15,36,240)", "rgba(54,26,72,240)")),
 }
 T = dict(THEMES["Schwarz"])
-WIKI_INFO = {"sources": {}, "routes": {}, "hidden": set(), "colours": {}, "have": lambda i, item: 0, "ways": {}, "own": lambda rod: False, "obtainable": set()}  # filled by Store: where items come from, ways, "???" places
+WIKI_INFO = {"sources": {}, "routes": {}, "hidden": set(), "colours": {}, "have": lambda i, item: 0, "ways": {}, "own": lambda rod: False, "obtainable": set(), "fish": {}, "progress": lambda i, q: (0, q["total"], False)}  # filled by Store: where items come from, ways, "???" places
+MASTERY = mastery.load()  # "rods": quests of every rod, "ways": what gives their mutations
 GERMAN = json.loads((HERE / "german.json").read_text(encoding="utf-8"))  # "texts": whole sentences, "words": weather, sources …
 GERMAN_WORDS = re.compile("|".join(rf"(?<!\w){re.escape(w)}(?!\w)" for w in sorted(GERMAN["words"], key=len, reverse=True)))
 # Sunken Chests: every 70 minutes for 10 minutes. The wiki's coordinates of where they can lie.
@@ -266,6 +268,51 @@ def needs_rows(i, have, sources=False):
     return "<br>".join(lines)
 
 
+def mastery_done(i):
+    """(finished quests, all quests) of a rod."""
+    quests = MASTERY["rods"][i["name"]]["quests"]
+    return sum(WIKI_INFO["progress"](i, q)[2] for q in quests), len(quests)
+
+
+def mastery_row(i, q, short=False):
+    """One quest: what to do, how far it is, and where its fish and its mutation come from."""
+    have, total, done = WIKI_INFO["progress"](i, q)
+    link = f"<a href='{'undone' if done else 'done'}:{q['name']}' style='color:{T['strong']}; text-decoration:none'>{'Doch nicht' if done else 'Erledigt'}</a>"
+    if done:
+        return f"<span style='color:{T['muted']}'>✓ {q['name']}</span>" + ("" if short else f"&nbsp; {link}")
+    count = f"&nbsp; <b style='color:{T['warm']}'>{have:,}/{total:,}</b>".replace(",", ".") if total > 1 else ""
+    lines = [f"<b>{q['name']}</b>{count}", re.sub(r"(?<![\d.])(\d{1,3})(\d{3})(?![\d.])", r"\1.\2", q["text"])]
+    if have and total > have:
+        lines.append(f"Noch {total - have:,}".replace(",", "."))
+    for name in q["fish"] if len(q["fish"]) <= (3 if short else 8) else ():
+        f = WIKI_INFO["fish"].get(name)
+        if f:
+            likes = [x for x in (f["bait"] and "Köder " + f["bait"], de(f["weather"]), de(f["time"]), de(f["season"]), f["gps"] and "GPS " + f["gps"]) if x]
+            spot = spots(f, 1).split("<br>")[0]
+            lines.append(f"<span style='color:{T['muted']}'>{name}: " + ", ".join([x for x in (de(f["location"]), spot if spot != f["location"] else "") if x] + likes) + "</span>")
+    for m in q["mutations"]:
+        ways = [w for w in MASTERY["ways"].get(m, []) if w[0]]
+        if i["name"] in q["text"] and any(w[0] == i["name"] for w in ways):  # the rod does it by itself
+            chance = next(w[1] for w in ways if w[0] == i["name"])
+            lines.append(f"<span style='color:{T['muted']}'>{tinted_mutations(m)}: macht die Rod selbst, {chance:g} %</span>".replace(f"{chance:g}", f"{chance:g}".replace(".", ",")))
+        elif ways:
+            ways.sort(key=lambda w: not w[0].startswith("Enchantment "))  # an enchantment works on the rod the quest asks for
+            lines.append(f"<span style='color:{T['muted']}'>{tinted_mutations(m)}: " + ", ".join(f"{w[0]} {w[1]:g} %".replace(".", ",") for w in ways[:3]) + "</span>")
+    if not short:
+        lines.append((f"<span style='color:{T['muted']}'>Dafür: {q['reward']}</span>&nbsp; " if q["reward"] else "") + link)
+    return "<br>".join(lines)
+
+
+def mastery_details(i):
+    """Everything still open first, then what is done."""
+    m = MASTERY["rods"][i["name"]]
+    done, of = mastery_done(i)
+    quests = sorted(m["quests"], key=lambda q: WIKI_INFO["progress"](i, q)[2])
+    top = [f"{done} von {of} Quests fertig", "Du hast diese Rod" if WIKI_INFO["own"](i["name"]) else "Diese Rod fehlt dir noch", f"ab Level {m['level']}" if m["level"] else ""]
+    return (f"<p>{', '.join(x for x in top if x)}</p>" + "".join(f"<p>{mastery_row(i, q)}</p>" for q in quests)
+            + (f"<p style='color:{T['muted']}'>Für alle zusammen: {m['grand']}</p>" if m["grand"] else ""))
+
+
 def shorten(value, length):
     return value if len(value) <= length else value[:length].rsplit(" ", 1)[0] + " …"
 
@@ -325,7 +372,8 @@ class Store(QObject):
         self.path = folder / "progress.json"
         data = json.loads((HERE / "data.json").read_text(encoding="utf-8"))
         self.items, self.mutations, self.skins = data["items"], data["mutations"], data["skins"]
-        WIKI_INFO.update(sources=data["sources"], ways=data["ways"], obtainable={i["name"] for i in self.items if i.get("obtainable")}, own=lambda rod: self.state.get(f"rod:{rod}") is True, routes=data["routes"], colours=data["colours"], have=self.have)
+        WIKI_INFO.update(sources=data["sources"], ways=data["ways"], obtainable={i["name"] for i in self.items if i.get("obtainable")}, own=lambda rod: self.state.get(f"rod:{rod}") is True, routes=data["routes"], colours=data["colours"], have=self.have,
+                         fish={i["name"]: i for i in self.items if i["kind"] == "fish"}, progress=self.progress)
         self.state = load(self.path, {})
         self.places()
 
@@ -346,6 +394,15 @@ class Store(QObject):
 
     def add(self, i, item, by):
         self.state[f"item:{i['name']}:{item}"] = max(0, min(dict(parts(i))[item], self.have(i, item) + by))
+        self.save()
+
+    def progress(self, i, q):
+        """(have, total, done) of a mastery quest, kept as "mastery:<rod>:<quest>": [have, total]."""
+        have, total = self.state.get(f"mastery:{i['name']}:{q['name']}", (0, q["total"]))
+        return have, total, bool(total) and have >= total
+
+    def set_progress(self, rod, quests):
+        self.state.update({f"mastery:{rod}:{name}": list(n) for name, n in quests.items()})
         self.save()
 
     def places(self):
@@ -674,7 +731,7 @@ class Overlay(QWidget):
         self.catch_box.hide()
         tabs = QHBoxLayout()
         tabs.setSpacing(18)
-        self.tabs = [QPushButton(label, objectName="smalltab", checkable=True, autoExclusive=True) for label in ("Fische", "Rods")]
+        self.tabs = [QPushButton(label, objectName="smalltab", checkable=True, autoExclusive=True) for label in ("Fische", "Rods", "Mastery")]
         for n, b in enumerate(self.tabs):
             b.clicked.connect(lambda _=False, n=n: app.kind.setCurrentIndex(n))
             tabs.addWidget(b)
@@ -719,6 +776,18 @@ class Overlay(QWidget):
         if i is not self.item:
             self.item = i
             animate(self, 0.45, 1, 220, self.setWindowOpacity)
+
+    def show_mastery(self, i, pos=0, total=0):
+        done, of = mastery_done(i)
+        self.head.setText(f"<div style='font: 17pt Bahnschrift; color:{color(i)}'>{tinted(i['name'], i.get('colours'))}</div>"
+                          f"<div style='font-size:11pt'>Mastery, {done} von {of} Quests fertig</div>")
+        open_ = [q for q in MASTERY["rods"][i["name"]]["quests"] if not WIKI_INFO["progress"](i, q)[2]]
+        self.body.setText("".join(f"<p>{mastery_row(i, q, short=True)}</p>" for q in open_[:4]) or "Alles geschafft.")
+        self.picture.show_item(i)
+        self.foot.setText(f"{pos} von {total}" if total else "")
+        self.finish(True)
+        self.marks.hide()
+        self.item = None
 
     def show_catch(self, mutation, value, i, new, target, item=""):
         self.catch.setText(
@@ -857,6 +926,14 @@ class Rows(QStyledItemDelegate):
             likes = [x for x in (i["bait"], *(de(i[k]) for k in ("weather", "time", "season"))) if x]
             write(middle.translated(0, 21), "   ".join(likes) or "Köder und Wetter egal", font(9.5), T["muted"])
         else:
+            if self.app.kind.currentData() == "mastery":
+                quests = MASTERY["rods"][i["name"]]["quests"]
+                left = [q for q in quests if not self.app.store.progress(i, q)[2]]
+                write(second, i["location"], font(9.5), T["muted"])
+                write(middle, f"{len(quests) - len(left)} von {len(quests)} Quests", font(10), T["ink"])
+                write(middle.translated(0, 21), left[0]["text"] if left else "Alles geschafft", font(9.5), T["muted"])
+                p.restore()
+                return
             write(second, i["location"], font(9.5), T["muted"])
             write(middle, "   ".join(x for x in (f"Level {i['level']}" if i["level"] else "", money(i)) if x) or de(i["source"]), font(10), T["ink"])
             write(middle.translated(0, 21), ", ".join(f"{x} {min(self.app.store.have(i, x), n)}/{n}" for x, n in parts(i)) or de((i["how"] or [i["source"]])[0]), font(9.5), T["muted"])
@@ -873,6 +950,7 @@ class Main(QWidget):
     moved = Signal(object)
     got_something = Signal()
     looked = Signal()
+    mastery_read = Signal(object)
 
     def __init__(self, store):
         super().__init__(None, Qt.Window | Qt.FramelessWindowHint | Qt.WindowSystemMenuHint | Qt.WindowMinMaxButtonsHint)
@@ -898,6 +976,7 @@ class Main(QWidget):
         self.kind = QComboBox()
         self.kind.addItem("Fische", "fish")
         self.kind.addItem("Rods", "rod")
+        self.kind.addItem("Mastery", "mastery")
         self.status = QComboBox()
         for label, value in (("Fehlt noch", "missing"), ("Noch nicht gelesen", "unread"), ("Hab ich", "caught"), ("Alle", "all")):
             self.status.addItem(label, value)
@@ -908,7 +987,7 @@ class Main(QWidget):
         self.optional = QCheckBox("Auch Limited und Secret")
         self.optional.setToolTip("Fische, die nicht für die Masterline Rod zählen, und Rods, die man zurzeit nicht bekommt")
         self.bar, self.share = RodBar(alive=True), QLabel(objectName="share")
-        self.tabs = [QPushButton(objectName="tab", checkable=True, autoExclusive=True, cursor=Qt.PointingHandCursor) for _ in range(2)]
+        self.tabs = [QPushButton(objectName="tab", checkable=True, autoExclusive=True, cursor=Qt.PointingHandCursor) for _ in range(3)]
         for n, b in enumerate(self.tabs):
             b.clicked.connect(lambda _=False, n=n: self.kind.setCurrentIndex(n))
         self.list = QListWidget(mouseTracking=True, verticalScrollMode=QListWidget.ScrollPerPixel, horizontalScrollBarPolicy=Qt.ScrollBarAlwaysOff)
@@ -995,6 +1074,8 @@ class Main(QWidget):
         lay.addLayout(bottom)
 
         self.check = self.pressed = None
+        self.mastery_until, self.mastery_rod = 0, None
+        self.mastery_read.connect(self.on_mastery)
         self.ground, self.ground_theme = QPixmap(), ""
         self.overlay = Overlay(self)
         self.overlay.move(*self.settings.get("overlay", [40, 160]))
@@ -1036,18 +1117,30 @@ class Main(QWidget):
     def refresh(self):
         kind, status, area, words = (self.kind.currentData(), self.status.currentData(), self.area.currentData(),
                                      self.search.text().lower().split())
-        pool = [i for i in self.store.items if i["kind"] == kind and (i["required"] or i.get("obtainable") or self.optional.isChecked())]
-        wanted = {"missing": (False,), "unread": (None,), "caught": (True,), "all": (True, False, None)}[status]
-        self.rows = [i for i in pool if self.store.get(i) in wanted and (not area or i["location"] == area)
-                     and all(w in " ".join(map(str, i.values())).lower() for w in words)]
+        for w in (self.area, self.order, self.optional, self.status, self.tick_btn):  # mastery has its own order: started ones first
+            w.setVisible(kind != "mastery")
+        if kind == "mastery":
+            text = lambda i: " ".join([i["name"]] + [f"{q['name']} {q['text']}" for q in MASTERY["rods"][i["name"]]["quests"]]).lower()
+            self.rows = [i for i in self.store.items if i["kind"] == "rod" and i["name"] in MASTERY["rods"] and all(w in text(i) for w in words)]
+        else:
+            pool = [i for i in self.store.items if i["kind"] == kind and (i["required"] or i.get("obtainable") or self.optional.isChecked())]
+            wanted = {"missing": (False,), "unread": (None,), "caught": (True,), "all": (True, False, None)}[status]
+            self.rows = [i for i in pool if self.store.get(i) in wanted and (not area or i["location"] == area)
+                         and all(w in " ".join(map(str, i.values())).lower() for w in words)]
         # Same difficulty: one place after the other, so there is less travelling. "Nach Ort" starts with the easy ones there.
         order = self.order.currentIndex()
         self.rows.sort(key=lambda i: (i["location"], effort(i)) if order == 1 else
                        (effort(i)[0] * (-1 if order else 1), i["location"], effort(i)[1]))
+        group = (lambda i: i["location"]) if order == 1 else (lambda i: LEVELS[effort(i)[0]])
+        if kind == "mastery":
+            names = ("Deine Rods", "Noch nicht deine", "Fertig")
+            at = lambda i: 2 if mastery_done(i)[0] == mastery_done(i)[1] else 0 if self.store.get(i) is True else 1
+            asked = " ".join(words)
+            self.rows.sort(key=lambda i: (at(i), asked not in i["name"].lower(), i["name"].lower()))
+            group = lambda i: names[at(i)]
         keep, row = self.current, max(self.row(), 0)
         for tabs in (self.tabs, self.overlay.tabs):
             tabs[self.kind.currentIndex()].setChecked(True)
-        group = (lambda i: i["location"]) if order == 1 else (lambda i: LEVELS[effort(i)[0]])
         counts = Counter(map(group, self.rows))
         self.list.blockSignals(True)
         self.list.clear()
@@ -1071,6 +1164,13 @@ class Main(QWidget):
             if k == kind:  # like the game: fish and rods each have their own percentage
                 self.show_percent()
                 self.unread.setText(f"{unread} noch nicht gelesen, mach den Check mit F2 zu Ende" if unread else "")
+        ready = [mastery_done(i) for i in self.store.items if i["kind"] == "rod" and i["name"] in MASTERY["rods"]]
+        self.tabs[2].setText(f"Mastery  {sum(a for a, _ in ready)} von {sum(b for _, b in ready)}")
+        if kind == "mastery":
+            self.show_percent()
+            self.unread.setText("")
+        self.search.setPlaceholderText("Rod, Quest oder Fisch suchen" if kind == "mastery" else "Name, Köder, Wetter oder Crab Cage suchen")
+        self.scan_btn.setText("Check beenden (F2)" if self.check or self.mastery_until else "Check Mastery (F2)" if kind == "mastery" else "Check Bestiary (F2)")
         # Caught or filtered out: go on with the one that moved up into its place.
         self.select(self.rows.index(keep) if keep in self.rows else min(row, len(self.rows) - 1))
 
@@ -1093,10 +1193,17 @@ class Main(QWidget):
         row = self.row()
         self.current = self.rows[row] if 0 <= row < len(self.rows) else None
         i = self.current
-        if i:
+        if i and self.kind.currentData() == "mastery":
+            self.info.setText(f"<div style='font: 20pt Bahnschrift; color:{color(i)}'>{tinted(i['name'], i.get('colours'))}</div>{mastery_details(i)}")
+            self.portrait.show_item(i)
+            self.shown_item = i
+            if not self.check:
+                self.overlay.show_mastery(i, row + 1, len(self.rows))
+        elif i:
             why = "Zurzeit nicht zu bekommen." if i.get("obtainable") is False else "" if i["required"] else "Zählt nicht für die Masterline Rod."
             note = f"<p style='color:{T['warm']}'>{why}</p>"
-            self.info.setText(f"<div style='font: 20pt Bahnschrift; color:{color(i)}'>{tinted(i['name'], i.get('colours'))}</div>{html_rows(details(i))}{note}")
+            more = f"<p><b>Mastery</b></p>{mastery_details(i)}" if i["kind"] == "rod" and i["name"] in MASTERY["rods"] else ""
+            self.info.setText(f"<div style='font: 20pt Bahnschrift; color:{color(i)}'>{tinted(i['name'], i.get('colours'))}</div>{html_rows(details(i))}{note}{more}")
             self.tick_btn.setText("Doch nicht" if self.store.get(i) else "Hab ich")
             self.portrait.show_item(i)
             if i is not self.shown_item:
@@ -1124,7 +1231,62 @@ class Main(QWidget):
             self.refresh()
 
     # ---- scan ----
+    # ---- mastery: reads whatever mastery window is open, until F2 or for three minutes ----
+    def toggle_mastery(self):
+        if self.mastery_until:
+            self.mastery_until = 0
+            self.refresh()
+            return
+        self.mastery_until, self.mastery_rod = time.monotonic() + 180, None
+        self.scan_btn.setText("Check beenden (F2)")
+        self.message.setText("Öffne in Fisch die Mastery einer Rod und scroll einmal bis unten. F2 beendet den Check.")
+        self.showMinimized()  # would cover the game
+        self.overlay.show()
+        self.overlay.show_text("Mastery-Check läuft", "Öffne in Fisch die Mastery einer Rod und scroll einmal bis unten. Danach kannst du gleich die nächste öffnen.")
+        self.look_mastery()
+
+    def look_mastery(self):
+        if not self.mastery_until:
+            return
+        if time.monotonic() > self.mastery_until:
+            self.toggle_mastery()
+            return
+        QTimer.singleShot(700, self.look_mastery)
+        if self.busy or not game.active():
+            return
+        self.busy = True
+
+        def work():
+            try:
+                self.mastery_read.emit(mastery.read(scan.ocr(game.picture()), MASTERY["rods"], scan.best))
+            except Exception as e:
+                self.mastery_read.emit(e)
+        self.pool.submit(work)
+
+    def on_mastery(self, found):
+        self.busy = False
+        if isinstance(found, Exception):
+            self.mastery_until = 0
+            self.overlay.show_text("Mastery-Check geht nicht", str(found))
+            self.refresh()
+        elif found and self.mastery_until:
+            rod, quests = found
+            i = self.rods[rod]
+            fresh = {n: v for n, v in quests.items() if self.store.state.get(f"mastery:{rod}:{n}") != v}
+            if not fresh and rod == self.mastery_rod:
+                return
+            self.mastery_rod, self.mastery_until = rod, time.monotonic() + 180
+            self.store.set_progress(rod, fresh)
+            self.search.clear()
+            self.refresh()
+            if i in self.rows:
+                self.select(self.rows.index(i))
+            self.overlay.show_mastery(i)
+
     def toggle_scan(self):
+        if self.mastery_until or self.kind.currentData() == "mastery" and not self.check:
+            self.toggle_mastery()
+            return
         if self.check:
             self.stop_check("Check abgebrochen.")
             return
@@ -1154,6 +1316,9 @@ class Main(QWidget):
         self.show_percent()
 
     def percent(self, kind):
+        if kind == "mastery":
+            done = [mastery_done(self.rods[name]) for name in MASTERY["rods"]]
+            return 100 * sum(a for a, _ in done) / sum(b for _, b in done)
         req = [i for i in self.store.items if i["kind"] == kind and i["required"]]
         have, seen = sum(self.store.get(i) is True for i in req), self.store.state.get(f"percent:{kind}")
         if seen is None:
@@ -1249,7 +1414,7 @@ class Main(QWidget):
 
     # ---- live catches ----
     def watch(self):
-        if self.busy or self.check or not game.active():
+        if self.busy or self.check or self.mastery_until or not game.active():
             return
         self.busy = True
         self.looks += 1
@@ -1281,6 +1446,13 @@ class Main(QWidget):
         self.pool.submit(work)
 
     def count_item(self, link):
+        what, _, quest = link.partition(":")
+        if what in ("done", "undone") and self.current:
+            q = next(q for q in MASTERY["rods"][self.current["name"]]["quests"] if q["name"] == quest)
+            total = self.store.progress(self.current, q)[1] or 1
+            self.store.set_progress(self.current["name"], {quest: [total if what == "done" else 0, total]})
+            self.refresh()
+            return
         if link == "made" and self.current:
             self.new_rod(self.current["name"])
         elif self.current and link[1:] in dict(parts(self.current)):
