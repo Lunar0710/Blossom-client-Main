@@ -22,15 +22,26 @@ NEEDS = {
     "Rod Of The Exalted One": [f"{m} Enchant Relic ×1" for m in PEDESTALS],
     "Bloomspire: Blooming Splendor": ["Living Lotus ×1"],
     "Bloomspire: Twisted Toxins": ["Toxic Lotus ×1"],
+    "Gemstone Rod": ["Dry Ice ×5", "Frozen Radiant Crystal ×1", "Glacial Log ×2", "Chilled Iron Chunk ×3", "Snowy Glacial Fragment ×1", "Cryogenic Crystal ×1"],
     "Nevermoor": ["Nevermoor Cloak ×1", "Skull of Nevermoor ×1", "FrostFormed Spinal-cord ×1"],
 }
 SOURCES = {
     **{f"{m} Enchant Relic": f"Enchant Relic mit Mutation {m}, für den {c} Sockel" for m, c in PEDESTALS.items()},
+    "Dry Ice": "Frozen Furnace: nachts bei Wind im Winter, mit Ice Flakes", "Frozen Radiant Crystal": "Radiant Crystal mit Mutation Frozen, in der Mineshaft",
+    "Glacial Log": "Log mit Mutation Glacial, mit Magnet", "Chilled Iron Chunk": "Iron Chunk mit Mutation Chilled, in der Mineshaft mit Magnet",
+    "Snowy Glacial Fragment": "Glacial Fragment mit Mutation Snowy, im Snowburrow auf Snowcap Island", "Cryogenic Crystal": "Corbin in Boreal Pines aus dem Eis befreien und ansprechen",
     "Living Lotus": "Living Seed im Living Garden pflanzen", "Toxic Lotus": "Rotted Seed im Living Garden pflanzen",
     "Nevermoor Cloak": "Quest von Yorick in Nevermoor", "Skull of Nevermoor": "Quest von Yorick in Nevermoor", "FrostFormed Spinal-cord": "Quest von Yorick in Nevermoor",
 }
 # Where a rod is handed out, if its page only links there; the arrow leads to it.
-PLACES = {"Rod Of The Exalted One": "Eingang: ein andersfarbiger Felsen hinten im Mushgrove Swamp, durch den du durchlaufen kannst (GPS 2730, 130, -825). Der Aufzug dahinter führt zu den sieben Sockeln."}
+PLACES = {"Rod Of The Exalted One": "Eingang: ein andersfarbiger Felsen hinten im Mushgrove Swamp, durch den du durchlaufen kannst (GPS 2730, 130, -825). Der Aufzug dahinter führt zu den sieben Sockeln.",
+          "Gemstone Rod": "Drei Quests beim Frost-Born Smith im Frozen Furnace: erst Reflame Smith's Fire, dann die sechs Materialien hier, dann Edelsteine (Ruby, Lapis Lazuli, Amethyst, Opal, Ashen Gem, Radiant Crystal, ein Moonstone oder Cinder Crystal und Glass Diamonds). Danach kostet das Bauen 1.500.000 C$.",
+          "Fallen Divinity": "Drei Prüfungen bei Sno, ganz oben auf Snowcap Island. Für die erste brauchst du den Halo of Divinity aus Above the Clouds (GPS 1450, 2600, -1725)."}
+# Said before the wiki's own words about a region.
+FIRST = {"Frozen Furnace": [
+    "Rein: Bring Dr. Isbert (GPS 19708, 143, 5300) einen heißen Fisch, einer davon reicht: Solarblaze Inferno Hide, Ember Inferno Wood, Igneous String oder Scorched Resin. Dafür gibt es Inferno Gloves und den Drill.",
+    "Anziehen: Inferno Gloves und ein Oxygen Tank, dazu etwas Warmes wie eine warme Laterne.",
+    "Angeln: Erst mit dem Drill ein Loch ins Eis bohren. Es friert wieder zu, wenn du länger weg bist."]}
 
 
 def page(name):
@@ -229,6 +240,8 @@ if __name__ == "__main__":
     gives = {m: ways(m, [i["name"] for i in items if i["kind"] == "rod"]) for m in wanted}
     print("mutations without a way:", [m for m, w in gives.items() if not w])
     routes = {r: route(r) for r in sorted({i["location"] for i in items if i["kind"] == "fish" and i["required"]})}
+    for r, steps in FIRST.items():
+        routes[r]["way"] = steps + routes[r]["way"]
     print("regions without a way:", [r for r, w in routes.items() if not w.get("way")])
     print("items without a source:", [n for n, s in sources.items() if not s])
     looks = skins(page("Skins"), {i["name"] for i in items if i["kind"] == "rod"})

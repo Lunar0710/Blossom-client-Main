@@ -25,7 +25,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QDialog, QHBoxLayout, QLabel, QLineEdit, QListWidget, QPushButton, QVBoxLayout)
 
 PUBLIC = "2d0a52725e6eee58aaceb7f7ec7d6dca9e6063e6ef6d4769305a6c2da9883779"
-SERVER = "https://hunter-keys.nexora-server-worker.workers.dev"
+SERVER = "https://hunter-keys.blossomclient.workers.dev"
 DATA = Path(os.environ["APPDATA"]) / "MasterlineHunter"
 DAY = 86400
 SPANS = (("1 Tag", DAY), ("7 Tage", 7 * DAY), ("1 Monat", 30 * DAY), ("Permanent", 0))

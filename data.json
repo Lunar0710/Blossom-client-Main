@@ -34728,7 +34728,8 @@
 },
 {
 "how": [
-"Rewarded by Sno on Snowcap Island for completing the Fallen Divinity questline."
+"Rewarded by Sno on Snowcap Island for completing the Fallen Divinity questline.",
+"Drei Prüfungen bei Sno, ganz oben auf Snowcap Island. Für die erste brauchst du den Halo of Divinity aus Above the Clouds (GPS 1450, 2600, -1725)."
 ],
 "needs": [],
 "level": 0,
@@ -35308,9 +35309,17 @@
 {
 "how": [
 "Crafted at Ancient Archives after helping the Frost-Born Smith.",
-"The Gemstone Rod can be crafted by using the Crafting anvil located inside the Ancient Archive and the Frozen Furnace upon completing Frost-Born Smith 's 3rd quest."
+"The Gemstone Rod can be crafted by using the Crafting anvil located inside the Ancient Archive and the Frozen Furnace upon completing Frost-Born Smith 's 3rd quest.",
+"Drei Quests beim Frost-Born Smith im Frozen Furnace: erst Reflame Smith's Fire, dann die sechs Materialien hier, dann Edelsteine (Ruby, Lapis Lazuli, Amethyst, Opal, Ashen Gem, Radiant Crystal, ein Moonstone oder Cinder Crystal und Glass Diamonds). Danach kostet das Bauen 1.500.000 C$."
 ],
-"needs": [],
+"needs": [
+"Dry Ice ×5",
+"Frozen Radiant Crystal ×1",
+"Glacial Log ×2",
+"Chilled Iron Chunk ×3",
+"Snowy Glacial Fragment ×1",
+"Cryogenic Crystal ×1"
+],
 "level": 0,
 "price": 1500000,
 "colours": [
@@ -36514,7 +36523,7 @@
 "name": "Nevermoor",
 "page": "Nevermoor",
 "location": "Frozen Furnace",
-"source": "Crafting",
+"source": "Crafting Yorick",
 "lure": "120%",
 "luck": "280%",
 "control": "0.12",
@@ -41566,8 +41575,10 @@
 "Ancient Thread": "Ancient Thread can be obtained from the following sources: Ollie Otter at a 1.84% chance",
 "Ancient Wood": "Sunstone Island, Fishing Rod",
 "Atlantean Driftwood": "Driftwood mit Mutation Atlantean, Regionless, Fishing Rod, Crab Cage, Ollie Otter",
+"Atlantean Enchant Relic": "Enchant Relic mit Mutation Atlantean, für den cyanfarbenen Sockel",
 "Awakened Omnithal": "Sunken Reliquary, Fishing Rod",
 "Canary Lotus": "Growing Canary Seed from Flowers (8%) in Garden Beds",
+"Crystalized Enchant Relic": "Enchant Relic mit Mutation Crystalized, für den orangen Sockel",
 "Cursed Touch Scrap Metal": "Scrap Metal mit Mutation Cursed Touch, Regionless, Fishing Rod, Crab Cage",
 "Cyan Lotus": "Growing Cyan Seed from Flowers (8%) in Garden Beds",
 "Dead Man's Tentacle": "Sunken Chest (0.015%) Mythic Sunken Chest (0.7%)",
@@ -41577,18 +41588,23 @@
 "Dune Thread": "Fishing (Drylands, 0.5%)",
 "Elder Mossjaw": "Lost Jungle, Fishing Rod",
 "Evil Sigil": "Completing Crimson King's quest",
+"Fossilized Enchant Relic": "Enchant Relic mit Mutation Fossilized, für den magentafarbenen Sockel",
 "Fossilized Opal": "Opal mit Mutation Fossilized, Ancient Isle, Meteors, Personal Aquarium",
 "Fossilized Plesiosaur": "Plesiosaur mit Mutation Fossilized, Tidefall, Fishing Rod",
+"FrostFormed Spinal-cord": "Quest von Yorick in Nevermoor",
 "Frozen Driftwood": "Driftwood mit Mutation Frozen, Regionless, Fishing Rod, Crab Cage, Ollie Otter",
 "Golden Sea Pearl": "Roslit Bay, Clam",
+"Greedy Enchant Relic": "Enchant Relic mit Mutation Greedy, für den gelben Sockel",
 "Hardened Chitin": "Zutat aus The Deep, Details im Wiki",
 "Hexed Colossal Blue Dragon": "Colossal Blue Dragon mit Mutation Hexed, Luminescent Cavern, Fishing Rod",
 "Hexed Driftwood": "Driftwood mit Mutation Hexed, Regionless, Fishing Rod, Crab Cage, Ollie Otter",
+"Hexed Enchant Relic": "Enchant Relic mit Mutation Hexed, für den roten Sockel",
 "Inferno Wood": "Roslit Volcano, Fishing Rod, Crab Cage",
 "Iron Chunk": "Mineshaft, Fishing Rod, Crab Cage",
 "Lapis Lazuli": "Ancient Isle, Meteors, Personal Aquarium",
 "Line of the Deep": "The Cartographer's Fifth quest",
 "Line of the Skies": "Keeper of the Sky's Sixth quest",
+"Living Lotus": "Living Seed im Living Garden pflanzen",
 "Lucid Reel": "Completing Tessael 's Quest",
 "Lunar Driftwood": "Driftwood mit Mutation Lunar, Regionless, Fishing Rod, Crab Cage, Ollie Otter",
 "Lunar Thread": "Lunar Thread can be obtained from the following sources: Fallen Stars from Starfall at a 10% chance",
@@ -41599,6 +41615,7 @@
 "Monstrous Cusk Tooth": "Monstrous Cusk",
 "Moon Wood": "Snowcap Island, Fishing Rod",
 "Moonstone": "Ancient Isle, Meteors, Personal Aquarium, Daily Shop",
+"Mosaic Enchant Relic": "Enchant Relic mit Mutation Mosaic, für den rosa Sockel",
 "Mossy Core": "",
 "Mourned Moonstone": "Moonstone mit Mutation Mourned, Ancient Isle, Meteors, Personal Aquarium, Daily Shop",
 "Murky Thread": "",
@@ -41606,6 +41623,7 @@
 "Mysterious Skull": "Purchased for 150,000 C$ at Dunehaven Merchant",
 "Mysterious Spine": "Rewarded upon completing Paleontologist Petri 's first quest",
 "Mythical Driftwood": "Driftwood mit Mutation Mythical, Regionless, Fishing Rod, Crab Cage, Ollie Otter",
+"Nevermoor Cloak": "Quest von Yorick in Nevermoor",
 "Opal": "Ancient Isle, Meteors, Personal Aquarium",
 "Oversized Leaf": "Living Garden, Fishing Rod, Crab Cage",
 "Petrified Empyrean Relic": "Empyrean Relic mit Mutation Petrified, Skycrest, Fishing Rod, Elder Kaito, Keeper Of The Sky",
@@ -41619,6 +41637,7 @@
 "Ruby": "Ancient Isle, Meteors, Personal Aquarium",
 "Scrap Metal": "Regionless, Fishing Rod, Crab Cage",
 "Shrouded Golden Sea Pearl": "Golden Sea Pearl mit Mutation Shrouded, Roslit Bay, Clam",
+"Skull of Nevermoor": "Quest von Yorick in Nevermoor",
 "Spirit Sea Mine": "Sea Mine mit Mutation Spirit, Desolate Deep, Crab Cage",
 "Spirit Speed Core": "Speed Core mit Mutation Spirit, Sunstone Island, Fishing Rod",
 "Squalled Abaia": "Abaia mit Mutation Squalled, Skycrest, Fishing Rod",
@@ -41629,26 +41648,22 @@
 "Titanium Shaft": "Sledge 's Fifth Quest",
 "Toxic Core": "",
 "Toxic Jellymass": "Toxic Grove, Fishing Rod, Crab Cage",
+"Toxic Lotus": "Rotted Seed im Living Garden pflanzen",
 "Toxinburst Handle": "Completing Caleb 's Quest",
 "Toxinburst Line": "Completing Plagued Reaper 's First Quest",
 "Toxinburst Shaft": "Completing Felix 's Quest",
+"Translucent Enchant Relic": "Enchant Relic mit Mutation Translucent, für den grünen Sockel",
 "Vine Line": "",
 "Vined Driftwood": "Driftwood mit Mutation Vined, Regionless, Fishing Rod, Crab Cage, Ollie Otter",
 "Vined Mauve Pearl": "Mauve Pearl mit Mutation Vined, Roslit Bay, Clam",
 "Violet Lotus": "Growing Violet Seed from Flowers (8%) in Garden Beds",
 "Void Wood": "Keepers Altar, Fishing Rod",
-"Hexed Enchant Relic": "Enchant Relic mit Mutation Hexed, für den roten Sockel",
-"Crystalized Enchant Relic": "Enchant Relic mit Mutation Crystalized, für den orangen Sockel",
-"Greedy Enchant Relic": "Enchant Relic mit Mutation Greedy, für den gelben Sockel",
-"Translucent Enchant Relic": "Enchant Relic mit Mutation Translucent, für den grünen Sockel",
-"Atlantean Enchant Relic": "Enchant Relic mit Mutation Atlantean, für den cyanfarbenen Sockel",
-"Fossilized Enchant Relic": "Enchant Relic mit Mutation Fossilized, für den magentafarbenen Sockel",
-"Mosaic Enchant Relic": "Enchant Relic mit Mutation Mosaic, für den rosa Sockel",
-"Living Lotus": "Living Seed im Living Garden pflanzen",
-"Toxic Lotus": "Rotted Seed im Living Garden pflanzen",
-"Nevermoor Cloak": "Quest von Yorick in Nevermoor",
-"Skull of Nevermoor": "Quest von Yorick in Nevermoor",
-"FrostFormed Spinal-cord": "Quest von Yorick in Nevermoor"
+"Dry Ice": "Frozen Furnace: nachts bei Wind im Winter, mit Ice Flakes",
+"Frozen Radiant Crystal": "Radiant Crystal mit Mutation Frozen, in der Mineshaft",
+"Glacial Log": "Log mit Mutation Glacial, mit Magnet",
+"Chilled Iron Chunk": "Iron Chunk mit Mutation Chilled, in der Mineshaft mit Magnet",
+"Snowy Glacial Fragment": "Glacial Fragment mit Mutation Snowy, im Snowburrow auf Snowcap Island",
+"Cryogenic Crystal": "Corbin in Boreal Pines aus dem Eis befreien und ansprechen"
 },
 "ways": {
 "Atlantean": [
@@ -41937,6 +41952,52 @@ false
 [
 "",
 0.14,
+false
+]
+],
+"Glacial": [
+[
+"Cryolash",
+25.0,
+false
+],
+[
+"Nevermoor",
+20.0,
+false
+],
+[
+"Fallen Snowblade",
+10.0,
+false
+],
+[
+"Frostbane Rod",
+1.0,
+false
+]
+],
+"Chilled": [
+[
+"Challenger's Rod",
+35.0,
+false
+],
+[
+"Frostbane Rod",
+10.0,
+false
+]
+],
+"Snowy": [
+[
+"Cryolash",
+35.0,
+false
+],
+[
+"Fallen Snowblade",
+20.0,
 false
 ]
 ]
@@ -42255,6 +42316,9 @@ false
 "in": "Northern Expedition",
 "gps": "20000, 133, 5300",
 "way": [
+"Rein: Bring Dr. Isbert (GPS 19708, 143, 5300) einen heißen Fisch, einer davon reicht: Solarblaze Inferno Hide, Ember Inferno Wood, Igneous String oder Scorched Resin. Dafür gibt es Inferno Gloves und den Drill.",
+"Anziehen: Inferno Gloves und ein Oxygen Tank, dazu etwas Warmes wie eine warme Laterne.",
+"Angeln: Erst mit dem Drill ein Loch ins Eis bohren. Es friert wieder zu, wenn du länger weg bist.",
 "The Frozen Furnace is a sub-location of the Northern Expedition that can be unlocked by completing Dr. Isbert 's first quest and can be entered through an entrance next to the NPC, at 19713, 144, 5311, then going down a path.",
 "In order to survive in this area and prevent from freezing, the player must have the Inferno Gloves, and any Oxygen Tank equipped, as well as having the entire Northern Expedition Bestiary completed.",
 "To catch fish, the player must use a Drill to make a hole in through the ice to reach water.",
