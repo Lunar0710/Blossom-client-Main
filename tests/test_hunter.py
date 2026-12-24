@@ -691,6 +691,13 @@ class German(unittest.TestCase):
         self.assertEqual(hunter.de("Autumn, Rain, Rainbow"), "Herbst, Regen, Rainbow")
         self.assertEqual(hunter.de("GPS: -1800, 98, 260"), "GPS: -1800, 98, 260")
 
+    def test_mutation_colour_in_materials(self):
+        store = hunter.Store(Path(tempfile.mkdtemp()))
+        rod = next(i for i in store.items if i["name"] == "Vineweaver Rod")
+        rows = hunter.needs_rows(rod, lambda i, item: 0)
+        self.assertRegex(rows, r"<b><span style='color:#\w+'>Vined</span> Driftwood</b>")
+        self.assertIn("<b>Vine Line</b>", rows)
+
     def test_more_about_fish(self):
         store = hunter.Store(Path(tempfile.mkdtemp()))
         fish = {i["name"]: i for i in store.items if i["kind"] == "fish"}

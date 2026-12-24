@@ -253,7 +253,9 @@ def needs_rows(i, have, sources=False):
     for item, total in parts(i):
         n = min(have(i, item), total)
         plus, minus = (f"<a href='{sign}{item}' style='color:{T['strong']}; text-decoration:none; font: 700 14pt Bahnschrift'>&nbsp;{sign}&nbsp;</a>" for sign in "+−")
-        name = f"<b>{item}</b>" if n < total else f"<span style='color:{T['muted']}'>✓ {item}</span>"
+        mutation = re.search(r"mit Mutation ([^,]+)", WIKI_INFO["sources"].get(item, ""))
+        shown = tinted_mutations(mutation[1]) + item[len(mutation[1]):] if mutation and item.startswith(mutation[1]) else item
+        name = f"<b>{shown}</b>" if n < total else f"<span style='color:{T['muted']}'>✓ {item}</span>"
         source = "<br>".join(x for x in (de(WIKI_INFO["sources"].get(item, "")) if sources else "", way_to(i, item) if n < total else "") if x)
         lines.append(f"{name}&nbsp; {n}/{total} {plus if n < total else ''}{minus if n else ''}"
                      + (f"<br><span style='color:{T['muted']}'>{source}</span>" if source else ""))
