@@ -395,10 +395,15 @@ def new_rod_in(rows, rods):
     lookup, verbs = {key(r): r for r in rods}, {v: v for v in GOT}
     for n, row in enumerate(rows):
         near = " ".join(rows[max(0, n - 1):n + 2]).split()
-        if any(key(x) in NOT_YET for x in near) or not any(best(x, verbs, 0.88)[1] for x in near):
+        # "Unlocked" is what the game says for a new rod: then other words around it, or a name of one word, do not matter.
+        around = " ".join(rows[max(0, n - 2):n + 3])
+        unlocked = re.search(r"unl[o0]cked", around, flags=re.I) is not None
+        if re.search(r"(not|be) unl[o0]cked|unl[o0]cked (at|by|after|when|with|from|\d)", around, flags=re.I):  # a hint, or a count
+            continue
+        if not unlocked and (any(key(x) in NOT_YET for x in near) or not any(best(x, verbs, 0.88)[1] for x in near)):
             continue
         words = row.split()
-        top = max((best(" ".join(words[a:b]), lookup, 0.88) for a in range(len(words)) for b in range(a + 2, min(len(words), a + 6) + 1)),
+        top = max((best(" ".join(words[a:b]), lookup, 0.88) for a in range(len(words)) for b in range(a + (1 if unlocked else 2), min(len(words), a + 6) + 1)),
                   default=(0, None))
         if top[1]:
             return top[1]
@@ -419,7 +424,7 @@ _WHITE = bytes(v >= 250 for v in range(256))
 def screen_rows(img):
     """All text in the middle of the screen, line by line: where the game announces things. [] when there is none."""
     w, h = img.width(), img.height()
-    if white(img, 0.2, 0.045, 0.6, 0.4) < 400 and white(img, 0.3, 0.55, 0.4, 0.35) < 500:
+    if white(img, 0.2, 0.045, 0.6, 0.4) < 200 and white(img, 0.3, 0.55, 0.4, 0.35) < 200:  # a rod's name is coloured, only the rest is white
         return []
     rows = []
     for g in sorted(ocr(img.copy(w // 5, h // 40, w * 3 // 5, h * 7 // 8), k=1), key=lambda g: g[2] + g[4] / 2):

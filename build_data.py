@@ -43,6 +43,27 @@ FIRST = {"Frozen Furnace": [
     "Anziehen: Inferno Gloves und ein Oxygen Tank, dazu etwas Warmes wie eine warme Laterne.",
     "Angeln: Erst mit dem Drill ein Loch ins Eis bohren. Es friert wieder zu, wenn du länger weg bist."]}
 
+# Coordinates the wiki gives for a place in a region, for the fish without their own.
+PINS = {
+    "Moosewood: Freshwater Pond": "525, 145, 310", "Moosewood: Docks": "365, 135, 275",
+    "Roslit Bay: Freshwater Pond": "-1775, 150, 680", "Snowcap Island: Freshwater Pond": "2800, 280, 2565", "Snowcap Island: Snowburrow": "2865, 141, 2557",
+    "Ancient Isle: Freshwater Pond": "6010, 190, 331", "Ancient Isle: Waterfall": "6000, 230, 591", "Terrapin Island: Olm Cave": "160, 125, 1970",
+    "Boreal Pines: Cave": "21698, 136, 3929", "Astral Observatory: Boreal Hollow": "21310, 255, 3780", "Astral Observatory: Boreal Pines - Astral Cavern": "21875, 110, 4255",
+    "Astral Observatory: Everturn Forest - Astral Cavern": "2520, 140, -2480", "Astral Observatory: Cryogenic Canal - Astral Cavern": "20095, 520, 5415",
+    "Astral Observatory: Snowcap Island - Astral Cavern": "2674, 145, 2578", "Astral Observatory: Abyssal Zenith - Astral Cavern": "-13800, -11230, 165"}
+# Where a region really is; routes[…]["gps"] is the way in, often far away or on the surface.
+INSIDE = {
+    "Volcanic Vents": "-2745, -2325, 865", "Challenger's Deep": "-2630, -3830, 755", "Abyssal Zenith": "-13515, -11050, 175", "Calm Zone": "-4145, -11210, 1395",
+    "Veil of the Forsaken": "-1659, -12355, -83", "Obsidian Trench": "-1659, -12355, -83",
+    "Ethereal Abyss": "-4107, -603, 1823", "Poseidon Temple": "-4299, -604, 1587", "Kraken Lair": "-4295, -991, 1792", "Sunken Depths": "-4606, -594, 1843", "Zeus's Sanctuary": "-4295, -583, 2021",
+    "Bellona's Frenzy of War": "-8634, -2345, 626", "Apollo's Song of Light": "-8802, -2905, 741", "Poseidon's Storm of Floods": "-8824, -3166, 589",
+    "Zeus's Thunder of Chaos": "-8756, -3495, 689", "Hades' Underworld of Indefinite": "-7678, -4260, 363", "Olympian Fissure": "-8830, -4243, -147",
+    "Overgrowth Caves": "20301, 272, 5470", "Frigid Cavern": "20301, 272, 5470", "Cryogenic Canal": "19937, 636, 5709", "Glacial Grotto": "20000, 1042, 5717", "Frozen Furnace": "19713, 144, 5311",
+    "Toxic Grove": "-2688, -313, -2182", "Living Garden": "-2397, -316, -2756", "Nectar Den": "-2081, -288, -3343", "Carrot Garden": "2672, 131, -652",
+    "Brine Pool": "-1725, -175, -3125", "Crimson Cavern": "-1066, -309, -4979", "Luminescent Cavern": "-928, -335, -4180", "Mineshaft": "-314, -864, -81",
+    "Roslit Volcano": "-1969, 182, 274", "Snowburrow": "2865, 141, 2557", "Coral Bastion": "2515, -1102, 764", "Tidefall": "3169, -1096, 786",
+    "Crystal Cove": "1302, -701, 1604", "Outer Deep": "-432, -2388, -12665"}
+
 
 def page(name):
     req = urllib.request.Request(BASE + name, headers={"User-Agent": "MasterlineHunter data build"})
@@ -173,6 +194,48 @@ def rods(src):
         }
 
 
+
+def wikitext(titles):
+    """title -> the source text of its page, fifty at a time."""
+    out = {}
+    for n in range(0, len(titles), 50):
+        ask = urllib.parse.urlencode({"action": "query", "prop": "revisions", "rvprop": "content", "rvslots": "main", "format": "json", "formatversion": 2, "titles": "|".join(titles[n:n + 50])})
+        req = urllib.request.Request("https://fischipedia.org/w/api.php?" + ask, headers={"User-Agent": "MasterlineHunter data build"})
+        for p in json.load(urllib.request.urlopen(req, timeout=60))["query"]["pages"]:
+            if "revisions" in p:
+                out[p["title"]] = p["revisions"][0]["slots"]["main"]["content"]
+        time.sleep(0.5)
+    return out
+
+
+def title(i):
+    return urllib.parse.unquote(i["page"]).split("#")[0].replace("_", " ")
+
+
+def more(fish, pages):
+    """What only a fish's own page says: the bestiary's hint, a rod that suits it, crates it comes from, and where to go if it has no coordinates."""
+    known = {}
+    for i in fish:
+        for s in i["spots"] if i["gps"] and i["location"] != "Ocean" else []:  # the sea is the same everywhere
+            if not re.search("Hunt|Event|Migration", s):
+                known.setdefault((i["location"], s), i["gps"])
+    for i in fish:
+        src = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", pages.get(title(i), ""))
+        src = re.sub(r"\{\{(?:Coordinates|GPS)\|([^{}]*)\}\}", lambda m: "GPS " + ", ".join(m[1].split("|")[:3]), src)
+        for _ in range(2):
+            src = re.sub(r"\{\{(?!Description|Fish Avail)[^{}|]*\|([^{}|]*)[^{}]*\}\}", r"\1", src)
+        hint = re.search(r"\{\{Description\|([^{}]*)\|Bestiary Hint", src)
+        rod = re.search(r"\|recommended\s*=\s*([^\n;}|]+)", src)
+        crates = re.findall(r"(?:from|or|,) (?:an? )?([A-Z][\w ]+?) at an? ~?([\d.]+)% chance", src.replace("'''", ""))
+        only = " can only be obtained with Spears or Harpoon Guns" in src.replace("'''", "")
+        gps = re.search(r"GPS (-?\d+), ?(-?\d+), ?(-?\d+)", src)
+        i["hint"] = " ".join(hint[1].replace("'''", "").split()) if hint else ""
+        i["rod"] = rod[1].strip() if rod else ""
+        i["also"] = "Nur mit Speer oder Harpoon Gun" if only else ", ".join(f"{c} ({p.replace('.', ',')} %)" for c, p in dict(crates).items() if re.search(r"(?<!Cosmetic )(Crate|Barrel|Geode|Strongbox)$", c))
+        i["pin"] = "" if i["gps"] else next((g for p, g in PINS.items() if any(s == p for s in i["spots"]) and p.startswith(i["location"] + ":")), "") \
+            or next((known[i["location"], s] for s in i["spots"] if s.startswith(i["location"] + ":") and (i["location"], s) in known), "") or (", ".join(gps.groups()) if gps else "")
+
+
 def colours(fragment):
     """The colours the wiki writes a name in: one, or several for a gradient. A nearly black one comes with its light outline."""
     style = re.search(r"--text-(?:color|gradient):[^\"]*", fragment)
@@ -228,6 +291,8 @@ def skins(src, names):
 
 if __name__ == "__main__":
     items = list(fish(page("All_Fish"), page("Fish"))) + list(rods(page("Fishing_Rods")))
+    wanted = [i for i in items if i["kind"] == "fish" and i["required"]]
+    more(wanted, wikitext(sorted({title(i) for i in wanted if i["page"]})))
     n = {k: sum(i["kind"] == k and i["required"] for i in items) for k in ("fish", "rod")}
     assert n["fish"] > 900 and n["rod"] > 120, f"wiki layout changed? {n}"
     assert sum(bool(i.get("source")) for i in items if i["kind"] == "fish") > 900, "no sources found"
@@ -242,6 +307,8 @@ if __name__ == "__main__":
     routes = {r: route(r) for r in sorted({i["location"] for i in items if i["kind"] == "fish" and i["required"]})}
     for r, steps in FIRST.items():
         routes[r]["way"] = steps + routes[r]["way"]
+    for r, gps in INSIDE.items():
+        routes[r]["inside"] = gps
     print("regions without a way:", [r for r, w in routes.items() if not w.get("way")])
     german = json.loads((Path(__file__).parent / "german.json").read_text(encoding="utf-8"))["texts"]
     print("still English, add to german.json:", [x for x in {x for i in items for x in i.get("how", [])} | {x for r in routes.values() for x in r.get("way", [])} if x not in german and re.search(r"\b(the|is|can|with|from)\b", x)])

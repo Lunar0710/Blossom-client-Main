@@ -507,7 +507,9 @@ class NewRod(unittest.TestCase):
         rods = [n for r in NAMES["rod"].values() for n in r]
         for rows, want in ((["You obtained the Voyager Rod!"], "Voyager Rod"), (["New Rod", "Voyager Rod"], "Voyager Rod"),
                            (["Successfully crafted", "Riptlde Rod"], "Riptide Rod"), (["Purchase Voyager Rod for 5,000C$?"], None),
-                           (["Voyager Rod"], None), (["You just caught a Void Wood at 5.2kg!"], None), (["Craft", "Voyager Rod", "Received x4 Maggot!"], None)):
+                           (["Voyager Rod"], None), (["You just caught a Void Wood at 5.2kg!"], None), (["Craft", "Voyager Rod", "Received x4 Maggot!"], None),
+                           (["You have unlocked the Duskwire!"], "Duskwire"), (["Unlocked", "Voyager Rod", "You just caught a Void Wood at 5.2kg!"], "Voyager Rod"),
+                           (["ROD UNLOCKED!", "", "Voyager Rod"], "Voyager Rod"), (["Unlocked at Level 80", "Voyager Rod"], None), (["Duskwire"], None)):
             self.assertEqual(scan.new_rod_in(rows, rods), want, rows)
 
     def test_made(self):
@@ -688,6 +690,20 @@ class German(unittest.TestCase):
         self.assertEqual(hunter.de("Fishing Rod, Crab Cage"), "Angel, Crab Cage")
         self.assertEqual(hunter.de("Autumn, Rain, Rainbow"), "Herbst, Regen, Rainbow")
         self.assertEqual(hunter.de("GPS: -1800, 98, 260"), "GPS: -1800, 98, 260")
+
+    def test_more_about_fish(self):
+        store = hunter.Store(Path(tempfile.mkdtemp()))
+        fish = {i["name"]: i for i in store.items if i["kind"] == "fish"}
+        shown = dict(hunter.facts(fish["Blue Tang"]))
+        self.assertEqual(shown["Tipp"], "Im Korallenriff von Roslit Bay.")
+        self.assertIn("Carbon Crate (4,55 %)", dict(hunter.details(fish["Amberjack"]))["Auch aus"])
+        w = hunter.Main(store)
+        w.live.stop()
+        w.chest, w.current = {**w.chest, "done": True}, next(i for i in fish.values() if i["location"] == "Kraken Lair" and i["required"] and not i["gps"])
+        w.here = (-3000, 130, 500)  # on the sea: to the way in; down there: to the lair itself
+        self.assertEqual(w.target()[1], (-4300, -580, 1800))
+        w.here = (-4295, -950, 1790)
+        self.assertEqual(w.target()[1], (-4295, -991, 1792))
 
 
 if __name__ == "__main__":

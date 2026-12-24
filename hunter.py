@@ -222,6 +222,11 @@ def directions(i, limit=99):
     return "<br>".join(gps + [x for x in map(de, r.get("way", [])) if x][:limit])
 
 
+def place_of(i):
+    """For a fish without coordinates of its own: its water, or at least its region."""
+    return i.get("pin") or WIKI_INFO["routes"].get(i["location"], {}).get("inside", "")
+
+
 def parts(i):
     """What a rod is crafted from: [(item, how many)]"""
     found = (re.match(r"(.+?)\s*×\s*(\d+)", x) for x in i.get("needs", []))
@@ -267,7 +272,8 @@ def facts(i):
     """The (label, value) lines for one entry; empty ones are left out."""
     if i["kind"] == "fish":
         rows = [("Fangen mit", f"<b>{de(i['source']) or 'steht nicht im Wiki'}</b>"), ("Ort", de(i["location"])), ("Genaue Stelle", spots(i, 3)), ("Lieblingsköder", i["bait"] or "egal"), ("Wetter", de(i["weather"]) or "egal"),
-                ("Uhrzeit", de(i["time"]) or "egal"), ("Jahreszeit", de(i["season"]) or "egal"), ("GPS", i["gps"])]
+                ("Uhrzeit", de(i["time"]) or "egal"), ("Jahreszeit", de(i["season"]) or "egal"), ("GPS", i["gps"] or (f"{place_of(i)} (ungefähr)" if place_of(i) else "")),
+                ("Tipp", GERMAN["texts"].get(i.get("hint"), ""))]
         if i["location"] in WIKI_INFO["hidden"]:
             rows.insert(1, ("Noch „???“", f"<b>{i['location']}</b> hast du noch nicht entdeckt.<br>" + shorten(directions(i, 1), 340)))
     else:
@@ -281,7 +287,7 @@ def facts(i):
 
 def details(i):
     if i["kind"] == "fish":
-        extra = [("Schwierigkeit", LEVELS[effort(i)[0]]), ("Seltenheit", i["rarity"].title()), ("Alle Stellen", spots(i) if len(i["spots"]) > 3 else ""), ("Hinkommen", directions(i))]
+        extra = [("Schwierigkeit", LEVELS[effort(i)[0]]), ("Seltenheit", i["rarity"].title()), ("Alle Stellen", spots(i) if len(i["spots"]) > 3 else ""), ("Auch aus" if "%" in i.get("also", "") else "Achtung", i.get("also", "")), ("Rod-Tipp im Wiki", i.get("rod", "")), ("Hinkommen", directions(i))]
     else:
         way = [de(x) for x in i["how"] if x not in i["needs"] and not x.startswith(("Ingredients:", "Level Requirement:", "Price:"))]
         return [("Du brauchst", needs_rows(i, WIKI_INFO["have"], sources=True)), ("Level", f"ab {i['level']}" if i["level"] else ""),
@@ -1254,7 +1260,7 @@ class Main(QWidget):
         img.setDevicePixelRatio(1)
 
         self.looks += 1
-        look_up, look_down = self.looks % 4 == 0, self.looks % 10 == 1  # not everything in every look, a game is running
+        look_up, look_down = self.looks % 2 == 0, self.looks % 10 == 1  # not everything in every look, a game is running
         look_around = self.looks % (2 if self.here is not None else 4) == 1
 
         def work():
@@ -1324,10 +1330,13 @@ class Main(QWidget):
         i = self.current
         if not i:
             return None
-        spot = spot_of(i.get("gps")) or (spot_of(" ".join(i["how"])) if i["kind"] == "rod" else None)
+        spot = spot_of(i.get("gps")) or spot_of(i.get("pin")) or (spot_of(" ".join(i["how"])) if i["kind"] == "rod" else None)
         if spot:
             return i["name"], spot
         spot = spot_of(directions(i, 0))
+        inside = spot_of(WIKI_INFO["routes"].get(i["location"], {}).get("inside"))
+        if inside and (not spot or math.dist(self.here, inside) < math.dist(self.here, spot)):  # first the way in, then the place itself
+            spot = inside
         return (i["location"], spot) if spot else None
 
     def on_position(self, here):
