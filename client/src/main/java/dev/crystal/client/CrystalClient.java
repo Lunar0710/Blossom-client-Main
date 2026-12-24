@@ -25,8 +25,8 @@ import org.slf4j.LoggerFactory;
 public class CrystalClient implements ClientModInitializer {
 
     public static final String MOD_ID = "crystal";
-    public static final String NAME = "Nexora Client";
-    public static final String VERSION = "1.7.1";
+    public static final String NAME = "Blossom Client";
+    public static final String VERSION = "2.0.0-beta.5";
     /** What players see: "1.2", with hotfixes named in the release, not the number. */
     public static final String DISPLAY_VERSION = VERSION.replaceFirst("^(\\d+\\.\\d+)\\..*$", "$1");
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
@@ -43,6 +43,7 @@ public class CrystalClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         instance = this;
+        dev.crystal.client.util.StartupTimer.initStarted();
         LOGGER.info("[{}] Initializing {} v{}", MOD_ID, NAME, VERSION);
 
         eventBus = new EventBus();
@@ -73,11 +74,13 @@ public class CrystalClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             eventBus.post(new dev.crystal.client.event.events.TickEvent(client));
-            dev.crystal.client.net.CrystalNet.tick(client);
+            if (!Lite.ON) dev.crystal.client.net.CrystalNet.tick(client);
         });
 
-        // Other Nexora players' emotes and cosmetics; off without a server address.
-        dev.crystal.client.net.CrystalNet.start();
+        // Other Blossom players' emotes and cosmetics; off without a server address.
+        // Blossom Lite has no cosmetics, friends or chat, so no connection either.
+        if (Lite.ON) LOGGER.info("[{}] Blossom Lite: only the FPS-first module set, no cosmetics or server connection", MOD_ID);
+        else dev.crystal.client.net.CrystalNet.start();
 
         // Drawn after every vanilla HUD element, on top of them.
         //? if >=1.21.6 {
@@ -89,23 +92,24 @@ public class CrystalClient implements ClientModInitializer {
         *///?}
 
         // Block outline, hitboxes and chunk borders draw in world space.
-        dev.crystal.client.render.WorldRenderHandler.register();
+        // None of them is part of Blossom Lite, so there no world pass is hooked at all.
+        if (!Lite.ON) dev.crystal.client.render.WorldRenderHandler.register();
 
         // Hats, masks, wings etc. from the launcher's Cosmetics page, on the player model.
-        registerCosmeticsRenderer();
+        if (!Lite.ON) registerCosmeticsRenderer();
 
         // Colour grading and motion blur post effects.
-        dev.crystal.client.util.PostEffects.register();
+        if (!Lite.ON) dev.crystal.client.util.PostEffects.register();
 
         // Frame rate per session, for the launcher's performance history.
         dev.crystal.client.util.PerfRecorder.register();
 
-        // Hits, misses and rounds for the PvP HUD (HitMarker, FightSummary).
+        // Hits, misses and rounds for the PvP HUD (HitMarker, SessionStats).
         dev.crystal.client.util.CombatTracker.register();
 
         // Joining a world or server: totem counts start over, and a profile
-        // tied to that server loads itself.
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+        // tied to that server loads itself. Blossom Lite has none of the three.
+        if (!Lite.ON) net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             dev.crystal.client.module.player.TotemPops.reset();
             dev.crystal.client.module.hud.TPSDisplay.reset();
             client.execute(dev.crystal.client.module.misc.Profiles::onJoin);
@@ -114,6 +118,14 @@ public class CrystalClient implements ClientModInitializer {
         // No-op unless started by the launcher's automated world test.
         dev.crystal.client.util.SmokeTest.registerIfRequested();
 
+        // Skin preview, friend chat, invites and Hypixel quickplay: all outside Blossom Lite.
+        if (!Lite.ON) registerCommands();
+
+        dev.crystal.client.util.StartupTimer.initFinished();
+        LOGGER.info("[{}] {} loaded successfully!", MOD_ID, NAME);
+    }
+
+    private void registerCommands() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             dispatcher.register(ClientCommandManager.literal("crystalskin")
                     .then(ClientCommandManager.argument("username", word())
@@ -126,13 +138,13 @@ public class CrystalClient implements ClientModInitializer {
                                             skin.setTargetUsername(name);
                                             skin.setEnabled(true);
                                             ctx.getSource().sendFeedback(Component.literal(
-                                                    "[Nexora] Previewing " + name + "'s skin"));
+                                                    "[Blossom] Previewing " + name + "'s skin"));
                                         });
                                 return 1;
                             })));
 
-            // Chat with a Nexora friend without leaving the game: /nmsg <name> <text>.
-            // Goes to the Nexora server only, never into the Minecraft server's chat.
+            // Chat with a Blossom friend without leaving the game: /nmsg <name> <text>.
+            // Goes to the Blossom server only, never into the Minecraft server's chat.
             dispatcher.register(ClientCommandManager.literal("nmsg")
                     .then(ClientCommandManager.argument("name", word())
                             .suggests((ctx, builder) -> {
@@ -143,12 +155,12 @@ public class CrystalClient implements ClientModInitializer {
                                     .executes(ctx -> {
                                         String name = getString(ctx, "name");
                                         String problem = dev.crystal.client.net.CrystalNet.sendChat(name, getString(ctx, "text"));
-                                        if (problem != null) ctx.getSource().sendError(Component.literal("[Nexora] " + problem));
+                                        if (problem != null) ctx.getSource().sendError(Component.literal("[Blossom] " + problem));
                                         else ctx.getSource().sendFeedback(Component.literal("\u2709 an " + name + ": " + getString(ctx, "text"))
                                                 .withStyle(net.minecraft.ChatFormatting.GRAY));
                                         return 1;
                                     }))));
-            // Invite a Nexora friend to the server you are on, and join one you were invited to.
+            // Invite a Blossom friend to the server you are on, and join one you were invited to.
             dispatcher.register(ClientCommandManager.literal("ninvite")
                     .then(ClientCommandManager.argument("name", word())
                             .suggests((ctx, builder) -> {
@@ -157,7 +169,7 @@ public class CrystalClient implements ClientModInitializer {
                             })
                             .executes(ctx -> {
                                 String problem = dev.crystal.client.net.CrystalNet.invite(getString(ctx, "name"));
-                                if (problem != null) ctx.getSource().sendError(Component.literal("[Nexora] " + problem));
+                                if (problem != null) ctx.getSource().sendError(Component.literal("[Blossom] " + problem));
                                 return 1;
                             })));
             dispatcher.register(ClientCommandManager.literal("njoin")
@@ -195,12 +207,10 @@ public class CrystalClient implements ClientModInitializer {
                                         .ifPresentOrElse(
                                                 q -> q.quickplay(mode),
                                                 () -> ctx.getSource().sendFeedback(Component.literal(
-                                                        "[Nexora] Enable the HypixelQuickplay module first.")));
+                                                        "[Blossom] Enable the HypixelQuickplay module first.")));
                                 return 1;
                             })));
         });
-
-        LOGGER.info("[{}] {} loaded successfully!", MOD_ID, NAME);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

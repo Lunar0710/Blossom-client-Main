@@ -45,7 +45,7 @@ public class DeathCoords extends Module {
         String coords = x + " " + y + " " + z;
         String dimension = mc.level.dimension() == net.minecraft.world.level.Level.NETHER ? "Nether"
                 : mc.level.dimension() == net.minecraft.world.level.Level.END ? "End" : "Oberwelt";
-        Component line = Component.literal("[Nexora] ").withStyle(ChatFormatting.RED)
+        Component line = Component.literal("[Blossom] ").withStyle(ChatFormatting.RED)
                 .append(Component.literal("Gestorben bei ").withStyle(ChatFormatting.GRAY))
                 .append(Component.literal(coords).withStyle(s -> s.withColor(ChatFormatting.WHITE).withUnderlined(true)
                         //? if >=1.21.5 {

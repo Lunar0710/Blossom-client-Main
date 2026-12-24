@@ -4,7 +4,7 @@ export interface PerfPoint {
   start: number
   instanceName: string
   version: string
-  perf: { avgFps?: number; lowFps?: number; nexora?: string; cpuAvg?: number; ramAvgMb?: number; ramPeakMb?: number }
+  perf: { avgFps?: number; lowFps?: number; nexora?: string; lite?: boolean; cpuAvg?: number; ramAvgMb?: number; ramPeakMb?: number }
 }
 
 const W = 640
@@ -19,7 +19,7 @@ function niceMax(v: number): number {
 /**
  * Frame rate per session: the average as a solid line in the accent colour,
  * the 1% low dashed in grey, so the two differ by more than colour. A thin
- * rule marks where the Nexora version changed, which is what shows whether an
+ * rule marks where the Blossom version changed, which is what shows whether an
  * update cost frames. Hovering a session shows all of its numbers.
  */
 export function PerfChart({ points }: { points: PerfPoint[] }) {
@@ -35,7 +35,7 @@ export function PerfChart({ points }: { points: PerfPoint[] }) {
     .filter(Boolean)
     .join(' ')
 
-  // Where the Nexora version differs from the session before.
+  // Where the Blossom version differs from the session before.
   const versionChanges = useMemo(() => points
     .map((p, i) => ({ i, v: p.perf.nexora }))
     .filter(({ i, v }) => i > 0 && v && points[i - 1].perf.nexora && v !== points[i - 1].perf.nexora), [points])
@@ -116,7 +116,7 @@ export function PerfChart({ points }: { points: PerfPoint[] }) {
             <p className="text-crystal-text font-medium truncate">{active.instanceName || 'Instanz'}</p>
             <p className="text-crystal-muted tabular">
               {new Date(active.start).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}
-              {active.perf.nexora ? `, Nexora ${active.perf.nexora}` : ''}
+              {active.perf.nexora ? `, Blossom ${active.perf.lite ? 'Lite ' : ''}${active.perf.nexora}` : ''}
             </p>
             <dl className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-0.5 tabular">
               <dt className="text-crystal-muted">Durchschnitt</dt><dd className="text-crystal-text text-right">{active.perf.avgFps ?? '–'} FPS</dd>
@@ -130,11 +130,11 @@ export function PerfChart({ points }: { points: PerfPoint[] }) {
 
       <table className="sr-only">
         <caption>FPS pro Sitzung</caption>
-        <thead><tr><th>Beginn</th><th>Instanz</th><th>Nexora</th><th>Durchschnitt</th><th>1%-Low</th></tr></thead>
+        <thead><tr><th>Beginn</th><th>Instanz</th><th>Blossom</th><th>Durchschnitt</th><th>1%-Low</th></tr></thead>
         <tbody>
           {points.map(p => (
             <tr key={p.start}>
-              <td>{new Date(p.start).toLocaleString('de-DE')}</td><td>{p.instanceName}</td><td>{p.perf.nexora ?? ''}</td>
+              <td>{new Date(p.start).toLocaleString('de-DE')}</td><td>{p.instanceName}</td><td>{p.perf.nexora ? `${p.perf.lite ? 'Lite ' : ''}${p.perf.nexora}` : ''}</td>
               <td>{p.perf.avgFps ?? ''}</td><td>{p.perf.lowFps ?? ''}</td>
             </tr>
           ))}

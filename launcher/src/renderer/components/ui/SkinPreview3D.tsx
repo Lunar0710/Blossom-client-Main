@@ -2,8 +2,10 @@ import React, { useRef, useEffect, useState } from 'react'
 import * as skinview3d from 'skinview3d'
 import * as THREE from 'three'
 import { RotateCw, Pause, Play } from 'lucide-react'
-import { CosmeticDef } from '../../data/cosmetics'
+import { CosmeticDef, CosmeticVariants, resolveCosmetic, variantOf } from '../../data/cosmetics'
 import { shapeFor, ShapeBox, PET_POS } from '../../data/cosmeticShapes'
+import { buildModel, animateModel, disposeObject, BuiltModel, auraSpriteUrl } from '../../data/cosmeticModels'
+import { spriteTexture } from '../../data/cosmeticThumbs'
 
 const COSMETIC_GROUP = 'crystal-cosmetics'
 
@@ -27,8 +29,11 @@ export function SkinPreview3D({
   backpack,
   aura,
   pet,
+  variants,
   width = 240,
   height = 320,
+  plain = false,
+  bust = false,
 }: {
   skinDataUrl: string | null
   slim?: boolean
@@ -40,8 +45,14 @@ export function SkinPreview3D({
   backpack?: CosmeticDef | null
   aura?: CosmeticDef | null
   pet?: CosmeticDef | null
+  /** Chosen colour variants, by item id. */
+  variants?: CosmeticVariants
   width?: number
   height?: number
+  /** Just the figure, without the buttons under it. */
+  plain?: boolean
+  /** Close up: head and chest, standing still. */
+  bust?: boolean
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const viewerRef = useRef<skinview3d.SkinViewer | null>(null)
@@ -49,18 +60,29 @@ export function SkinPreview3D({
   const auraRef = useRef<THREE.Points | null>(null)
   const petRef = useRef<THREE.Object3D | null>(null)
   const frameRef = useRef<number>(0)
+  const modelsRef = useRef<BuiltModel[]>([])
+  const walkingRef = useRef(true)
 
-  const [autoRotate, setAutoRotate] = useState(true)
-  const [walking, setWalking] = useState(true)
+  const [autoRotate, setAutoRotate] = useState(!plain)
+  const [walking, setWalking] = useState(!bust)
 
   useEffect(() => {
     if (!canvasRef.current) return
 
-    const viewer = new skinview3d.SkinViewer({ canvas: canvasRef.current, width, height })
-    viewer.controls.enableZoom = true
+    // Rendered at twice the screen's pixel density and scaled down: WebGL's
+    // plain output has stair-stepped edges and thin cosmetic details (halo,
+    // feathers) break up at this size; supersampling smooths both.
+    const pixelRatio = Math.min(4, (window.devicePixelRatio || 1) * 2)
+    const viewer = new skinview3d.SkinViewer({ canvas: canvasRef.current, width, height, pixelRatio })
+    viewer.controls.enableZoom = !bust
     viewer.controls.enablePan = false
-    viewer.zoom = 0.82
-    viewer.animation = new skinview3d.WalkingAnimation()
+    viewer.zoom = bust ? 1.6 : 0.82
+    viewer.animation = bust ? new skinview3d.IdleAnimation() : new skinview3d.WalkingAnimation()
+    if (bust) {
+      viewer.camera.position.y += 10.5
+      viewer.controls.target.y += 10.5
+      viewer.controls.update()
+    }
     viewerRef.current = viewer
 
     // Wings flap and aura particles drift on their own clock, independent of
@@ -69,12 +91,16 @@ export function SkinPreview3D({
     const tick = () => {
       const t = clock.getElapsedTime()
 
+      // Wings flap faster and wider while walking, like in-game (CosmeticModelRenderer.flap).
+      const move = walkingRef.current ? 0.6 : 0
+      const flap = Math.sin(t * (2 + move * 2.2)) * (0.16 + move * 0.2)
       if (wingRefs.current) {
-        // Swept back (-z is behind the player here), flapping like in-game.
-        const sweep = 0.8 + Math.sin(t * 2) * 0.22
+        // Swept back (-z is behind the player here).
+        const sweep = 0.8 + flap
         wingRefs.current.right.rotation.y = sweep
         wingRefs.current.left.rotation.y = -sweep
       }
+      for (const built of modelsRef.current) animateModel(built, { time: t, move, flap })
 
       if (petRef.current) {
         // Bobs and looks around slowly, the same motion as in-game.
@@ -148,6 +174,7 @@ export function SkinPreview3D({
       viewerRef.current = null
       wingRefs.current = null
       auraRef.current = null
+      modelsRef.current = []
     }
   }, [width, height])
 
@@ -156,12 +183,14 @@ export function SkinPreview3D({
     if (!viewer) return
     viewer.autoRotate = autoRotate
     viewer.autoRotateSpeed = 0.6
+    if (plain) viewer.playerWrapper.rotation.y = bust ? -0.3 : -0.45
   }, [autoRotate])
 
   useEffect(() => {
     const viewer = viewerRef.current
     if (!viewer?.animation) return
-    viewer.animation.paused = !walking
+    viewer.animation.paused = !walking && !bust
+    walkingRef.current = walking
   }, [walking])
 
   useEffect(() => {
@@ -183,28 +212,39 @@ export function SkinPreview3D({
     const viewer = viewerRef.current
     if (!viewer) return
 
-    const player = viewer.playerObject.skin as unknown as THREE.Object3D
-    const previous = player.getObjectByName(COSMETIC_GROUP)
-    if (previous) {
-      previous.removeFromParent()
-      previous.traverse(obj => {
-        const mesh = obj as THREE.Mesh
-        mesh.geometry?.dispose()
-        const material = mesh.material as THREE.Material | THREE.Material[] | undefined
-        if (Array.isArray(material)) material.forEach(m => m.dispose())
-        else material?.dispose()
-      })
+    const skin = viewer.playerObject.skin
+    const player = skin as unknown as THREE.Object3D
+    // Old cosmetics hang off the skin, its head and its body.
+    for (const holder of [player, skin.head as unknown as THREE.Object3D, skin.body as unknown as THREE.Object3D]) {
+      let previous = holder.getObjectByName(COSMETIC_GROUP)
+      while (previous) {
+        previous.removeFromParent()
+        disposeObject(previous)
+        previous = holder.getObjectByName(COSMETIC_GROUP)
+      }
     }
     wingRefs.current = null
     auraRef.current = null
     petRef.current = null
+    modelsRef.current = []
 
     const group = new THREE.Group()
     group.name = COSMETIC_GROUP
     // Hat, bandana and mask coordinates are relative to the head's centre.
+    // They ride on the head itself, so they turn and nod with it.
     const head = new THREE.Group()
+    head.name = COSMETIC_GROUP
     head.position.y = HEAD_CENTER_Y
-    group.add(head)
+    ;(skin.head as unknown as THREE.Object3D).add(head)
+
+    // A model cosmetic, in its chosen variant, hung on a parent at its origin.
+    const addModel = (parent: THREE.Object3D, def: CosmeticDef) => {
+      const built = buildModel(def.model!, variantOf(def, variants)?.id)
+      if (!built) return false
+      parent.add(built.root)
+      modelsRef.current.push(built)
+      return true
+    }
 
     // One shape source for preview and game (data/cosmeticShapes.ts).
     const addBoxes = (parent: THREE.Object3D, boxes: ShapeBox[], mirror = 1) => {
@@ -218,29 +258,43 @@ export function SkinPreview3D({
       }
     }
 
-    for (const def of [hat, bandana, mask]) {
+    for (const raw of [hat, bandana, mask]) {
+      if (raw?.model && addModel(head, raw)) continue
+      const def = resolveCosmetic(raw ?? null, variants)
       const shape = def ? shapeFor(def) : null
       if (shape) addBoxes(head, shape.boxes)
     }
-    const packShape = backpack ? shapeFor(backpack) : null
-    if (packShape) addBoxes(group, packShape.boxes)
+    if (backpack?.model) addModel(group, backpack)
+    else {
+      const packShape = backpack ? shapeFor(resolveCosmetic(backpack, variants)!) : null
+      if (packShape) addBoxes(group, packShape.boxes)
+    }
 
-    const petShape = pet ? shapeFor(pet) : null
-    if (petShape) {
+    if (pet) {
       const holder = new THREE.Group()
       holder.position.set(PET_POS.x, PET_POS.y, PET_POS.z)
-      addBoxes(holder, petShape.boxes)
+      if (!(pet.model && addModel(holder, pet))) {
+        const petShape = shapeFor(resolveCosmetic(pet, variants)!)
+        if (petShape) addBoxes(holder, petShape.boxes)
+      }
       group.add(holder)
       petRef.current = holder
     }
 
-    const wingShape = wings ? shapeFor(wings) : null
-    if (wingShape) {
+    const wingShape = wings && !wings.model ? shapeFor(resolveCosmetic(wings, variants)!) : null
+    if (wingShape || wings?.model) {
       const makeWing = (side: 1 | -1) => {
         // Hinge on the upper back; boxes extend along +x and are mirrored for the left wing.
         const pivot = new THREE.Group()
         pivot.position.set(side * 1.5, -2.5, BODY_BACK_Z - 0.6)
-        addBoxes(pivot, wingShape.boxes, side)
+        if (wingShape) addBoxes(pivot, wingShape.boxes, side)
+        else {
+          // A model wing is one right wing; the left one is its mirror image.
+          const holder = new THREE.Group()
+          holder.scale.x = side
+          addModel(holder, wings!)
+          pivot.add(holder)
+        }
         return pivot
       }
       const right = makeWing(1)
@@ -333,16 +387,20 @@ export function SkinPreview3D({
       const geometry = new THREE.BufferGeometry()
       geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
 
+      // Each aura's own pixel-art particle (a snowflake, a flame, a heart...), as in game.
+      const sprite = auraSpriteUrl(aura.model)
       const points = new THREE.Points(
         geometry,
-        new THREE.PointsMaterial({
-          color: new THREE.Color(aura.color),
-          size: shape.size,
-          transparent: true,
-          opacity: 0.85,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-        })
+        sprite
+          ? new THREE.PointsMaterial({ map: spriteTexture(sprite), size: shape.size * 2.4, alphaTest: 0.5, transparent: false })
+          : new THREE.PointsMaterial({
+            color: new THREE.Color(aura.color),
+            size: shape.size,
+            transparent: true,
+            opacity: 0.85,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+          })
       )
       points.userData.phases = phases
       points.userData.variant = aura.variant ?? 'orbit'
@@ -353,7 +411,9 @@ export function SkinPreview3D({
     }
 
     player.add(group)
-  }, [hat, bandana, mask, wings, backpack, aura, pet])
+    // Spread wings reach past the shoulders; step back so they stay in frame.
+    if (!bust) viewer.zoom = wings ? 0.68 : 0.82
+  }, [hat, bandana, mask, wings, backpack, aura, pet, variants])
 
   return (
     <div className="relative flex flex-col items-center gap-2">
@@ -366,7 +426,7 @@ export function SkinPreview3D({
         )}
       </div>
 
-      <div className="flex items-center gap-1.5">
+      {!plain && <div className="flex items-center gap-1.5">
         <button
           onClick={() => setAutoRotate(v => !v)}
           title={autoRotate ? 'Auto-Drehung stoppen' : 'Auto-Drehung starten'}
@@ -386,7 +446,7 @@ export function SkinPreview3D({
           {walking ? <Pause size={13} /> : <Play size={13} />}
         </button>
         <span className="text-crystal-muted text-[10px] ml-1">Ziehen zum Drehen · Scrollen zum Zoomen</span>
-      </div>
+      </div>}
     </div>
   )
 }

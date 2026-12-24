@@ -21,6 +21,8 @@ contextBridge.exposeInMainWorld('crystal', {
   getProfile:     () => ipcRenderer.invoke('auth:getProfile'),
   logout:         () => ipcRenderer.invoke('auth:logout'),
   getRank:        () => ipcRenderer.invoke('auth:getRank'),
+  betaAccess:     () => ipcRenderer.invoke('beta:access'),
+  betaLogin:      () => ipcRenderer.invoke('beta:login'),
   listAccounts:   () => ipcRenderer.invoke('auth:listAccounts'),
   switchAccount:  (uuid: string) => ipcRenderer.invoke('auth:switchAccount', uuid),
   removeAccount:  (uuid: string) => ipcRenderer.invoke('auth:removeAccount', uuid),
@@ -38,13 +40,15 @@ contextBridge.exposeInMainWorld('crystal', {
   analyzeFailure: (instanceId: string, log: string) => ipcRenderer.invoke('autofix:analyze', instanceId, log),
   applyFix:       (instanceId: string, fix: unknown) => ipcRenderer.invoke('autofix:apply', instanceId, fix),
   previewFix:     (instanceId: string, fix: unknown) => ipcRenderer.invoke('autofix:preview', instanceId, fix),
-  uploadCrashLog: (instanceId: string) => ipcRenderer.invoke('autofix:uploadLog', instanceId),
+  trustMod:       (instanceId: string, modFile: string) => ipcRenderer.invoke('autofix:trustMod', instanceId, modFile),
+  uploadCrashLog: (instanceId: string, id?: string) => ipcRenderer.invoke('autofix:uploadLog', instanceId, id),
+  keepCrashLog:   (instanceId: string, id: string) => ipcRenderer.invoke('autofix:keepCrashLog', instanceId, id),
 
   // Rank management (server-side gated to the owner rank, see ipc.ts)
   listRankGrants:  () => ipcRenderer.invoke('ranks:list'),
   grantRank:       (username: string, rank: string, durationMs?: number) => ipcRenderer.invoke('ranks:grant', username, rank, durationMs),
   revokeRankGrant: (username: string) => ipcRenderer.invoke('ranks:revoke', username),
-  setRankTester:   (username: string, tester: boolean) => ipcRenderer.invoke('ranks:setTester', username, tester),
+  setRankMark:     (username: string, mark: 'tester' | 'early', on: boolean) => ipcRenderer.invoke('ranks:setMark', username, mark, on),
   hasRankToken:    () => ipcRenderer.invoke('ranks:hasToken'),
   setRankToken:    (token: string) => ipcRenderer.invoke('ranks:setToken', token),
   publishRanks:    () => ipcRenderer.invoke('ranks:publishNow'),
@@ -64,14 +68,12 @@ contextBridge.exposeInMainWorld('crystal', {
   listRunningGames: () => ipcRenderer.invoke('games:list'),
   closeGame:        (instanceId: string) => ipcRenderer.invoke('games:close', instanceId),
   analyzePerformance: (instanceId: string) => ipcRenderer.invoke('perfDoctor:analyze', instanceId),
-  listFights:       () => ipcRenderer.invoke('fights:list'),
-  saveFightImage:   (rect: object, name: string) => ipcRenderer.invoke('fights:saveImage', rect, name),
+  saveCardImage:    (rect: object, name: string) => ipcRenderer.invoke('card:saveImage', rect, name),
   listWorlds:       (instanceId: string) => ipcRenderer.invoke('worlds:list', instanceId),
   checkModUpdates:  (instanceId: string) => ipcRenderer.invoke('modrinth:checkModUpdates', instanceId),
   updateMods:       (instanceId: string, updates: object[]) => ipcRenderer.invoke('modrinth:updateMods', instanceId, updates),
   backupWorld:      (instanceId: string, world: string) => ipcRenderer.invoke('worlds:backup', instanceId, world),
   restoreWorld:     (instanceId: string, world: string, stamp: string) => ipcRenderer.invoke('worlds:restore', instanceId, world, stamp),
-  readFight:        (instanceId: string, file: string) => ipcRenderer.invoke('fights:read', instanceId, file),
   applyPerformanceFix: (instanceId: string, fix: object) => ipcRenderer.invoke('perfDoctor:fix', instanceId, fix),
   tryWithCrystal:   (instanceId: string) => ipcRenderer.invoke('tryCrystal:run', instanceId),
   selectGameDir:    () => ipcRenderer.invoke('minecraft:selectDir'),
@@ -115,7 +117,7 @@ contextBridge.exposeInMainWorld('crystal', {
   addFriend:    (username: string) => ipcRenderer.invoke('friends:add', username),
   removeFriend: (id: string) => ipcRenderer.invoke('friends:remove', id),
   friendsPresence: () => ipcRenderer.invoke('friends:presence'),
-  // Friends and chat (Nexora server)
+  // Friends and chat (Blossom server)
   socialSnapshot: () => ipcRenderer.invoke('social:snapshot'),
   socialSend: (message: Record<string, unknown>) => ipcRenderer.invoke('social:send', message),
   socialReconnect: () => ipcRenderer.invoke('social:reconnect'),
@@ -128,12 +130,6 @@ contextBridge.exposeInMainWorld('crystal', {
   launchExternalClient:  (id: string) => ipcRenderer.invoke('externalClients:launch', id),
 
   // Branding (rank-gated app icon picker)
-  listIcons:      () => ipcRenderer.invoke('branding:list'),
-  getCurrentIcon: () => ipcRenderer.invoke('branding:getCurrent'),
-  setCurrentIcon: (id: string) => ipcRenderer.invoke('branding:setCurrent', id),
-  getLogo:        () => ipcRenderer.invoke('branding:getLogo'),
-  pickLogo:       () => ipcRenderer.invoke('branding:pickLogo'),
-  resetLogo:      () => ipcRenderer.invoke('branding:resetLogo'),
 
   // Skin preview + cosmetics loadout
   fetchSkin:   (username: string) => ipcRenderer.invoke('skin:fetch', username),
@@ -146,6 +142,9 @@ contextBridge.exposeInMainWorld('crystal', {
   cacheCape: (id: string, dataUrl: string) => ipcRenderer.invoke('cosmetics:cacheCape', id, dataUrl),
   capeCacheDone: (version: string) => ipcRenderer.invoke('cosmetics:capeCacheDone', version),
   syncLoadout: (items: unknown) => ipcRenderer.invoke('cosmetics:syncLoadout', items),
+  syncCatalog: (catalog: unknown) => ipcRenderer.invoke('cosmetics:syncCatalog', catalog),
+  syncEmoteWheel: (emotes: string[]) => ipcRenderer.invoke('cosmetics:syncEmoteWheel', emotes),
+  adoptGameSelection: () => ipcRenderer.invoke('cosmetics:adoptGameSelection'),
 
   // Cosmetics / capes
   listCustomCapes: () => ipcRenderer.invoke('capes:listCustom'),

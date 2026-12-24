@@ -25,9 +25,9 @@ const api = (window as any).crystal
 
 /** Green under 80 ms, amber under 180, red above, like the bars in the multiplayer menu. */
 function pingTone(ms: number) {
-  if (ms < 80) return 'text-emerald-400'
-  if (ms < 180) return 'text-amber-400'
-  return 'text-red-400'
+  if (ms < 80) return 'text-crystal-success'
+  if (ms < 180) return 'text-crystal-warning'
+  return 'text-crystal-danger'
 }
 
 export function Servers() {
@@ -116,8 +116,8 @@ export function Servers() {
             const loading = st === 'loading' || st === undefined
             const info = loading ? null : st as ServerStatus
             return (
-              <div key={server.id} className="crystal-card p-3 flex items-center gap-3">
-                <div className="w-12 h-12 rounded-md bg-crystal-panel shrink-0 overflow-hidden flex items-center justify-center">
+              <div key={server.id} className="crystal-card p-4 flex items-center gap-4">
+                <div className="w-16 h-16 rounded-[12px] bg-crystal-card shrink-0 overflow-hidden flex items-center justify-center">
                   {info?.favicon
                     ? <img src={info.favicon} alt="" className="w-full h-full [image-rendering:pixelated]" />
                     : <ServerIcon size={20} className="text-crystal-muted" />}
@@ -125,15 +125,15 @@ export function Servers() {
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2 min-w-0">
-                    <p className="text-[13px] font-semibold text-crystal-text truncate">{server.name}</p>
-                    <p className="text-[11px] text-crystal-muted truncate">{server.address}</p>
+                    <p className="text-[17px] font-semibold text-crystal-text truncate">{server.name}</p>
+                    <p className="text-[13px] text-crystal-muted truncate">{server.address}</p>
                   </div>
-                  <p className="text-[12px] text-crystal-muted truncate mt-0.5">
+                  <p className="text-[14px] text-crystal-muted truncate mt-0.5">
                     {loading ? 'Wird abgefragt...' : info?.online ? (info.motd?.split('\n')[0] || info.version || 'Online') : info?.error || 'Offline'}
                   </p>
                 </div>
 
-                <div className="flex flex-col items-end gap-0.5 shrink-0 text-[12px] tabular-nums">
+                <div className="flex flex-col items-end gap-1 shrink-0 text-[14px] tabular-nums">
                   {info?.online ? (
                     <>
                       <span className="inline-flex items-center gap-1 text-crystal-text">
@@ -151,7 +151,7 @@ export function Servers() {
 
                 <button
                   onClick={() => navigate(`/launch?join=${encodeURIComponent(server.address)}`)}
-                  className="crystal-btn-primary text-[13px] inline-flex items-center gap-1.5 shrink-0"
+                  className="crystal-btn bg-crystal-card text-crystal-text hover:bg-crystal-accent hover:text-on-accent text-[14px] inline-flex items-center gap-1.5 shrink-0"
                 >
                   <Play size={13} /> Beitreten
                 </button>

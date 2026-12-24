@@ -29,7 +29,7 @@ stonecutter.replacements.regex(at26) {
     r 'method = "render"', 'method = "extractRenderState"'
     r '\\bscrollbarVisible\\(\\)', 'scrollable()'
     // HUD parts (mixin targets in the in-game HUD).
-    r '"render(OverlayMessage|Title|Crosshair)"', '"extract$1"'
+    r '"render(OverlayMessage|Title|Crosshair|Food)"', '"extract$1"'
 
     // Screens are owned by Minecraft.gui now.
     r '\\.setScreen\\(', '.gui.setScreen('
@@ -59,6 +59,11 @@ stonecutter.replacements.regex(at26) {
 
     // Moved packages.
     r 'net([./])minecraft([./])client([./])GuiMessage', 'net$1minecraft$2client$3multiplayer$3chat$3GuiMessage'
+    r '\\bShareToLanScreen\\b', 'MultiplayerOptionsScreen'
+    r '"menu\\.shareToLan"', '"menu.multiplayerOptions.button"'
+    r '\\bLocatorBarRenderer\\b', 'LocatorBar'
+    r '\\bPlayerFaceRenderer\\.draw\\(', 'PlayerFaceExtractor.extractRenderState('
+    r '\\bPlayerFaceRenderer\\b', 'PlayerFaceExtractor'
     r 'renderer([./])state([./])(CameraRenderState|BlockOutlineRenderState|SkyRenderState)', 'renderer$1state$2level$2$3'
 }
 

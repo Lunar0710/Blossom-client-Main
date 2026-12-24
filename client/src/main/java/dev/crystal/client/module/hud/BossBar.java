@@ -17,7 +17,6 @@ public class BossBar extends Module {
 
     public BossBar() {
         super("BossBar", "Custom rendering for boss health bars", ModuleCategory.HUD);
-        setEnabled(true);
     }
 
     public int getBarColor() { return barColor; }

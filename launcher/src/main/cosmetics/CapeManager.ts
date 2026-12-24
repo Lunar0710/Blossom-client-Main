@@ -106,7 +106,7 @@ export class CapeManager {
   }
 
   getSelected(): string {
-    return (this.store.get('cosmetics.selectedCape') as string) || 'builtin:solid-0'
+    return (this.store.get('cosmetics.selectedCape') as string) || 'builtin:art-2'
   }
 
   setSelected(id: string) {

@@ -15,7 +15,7 @@ import net.minecraft.world.entity.LivingEntity;
 import java.util.List;
 
 /**
- * Kill effect (Nexora+): a burst where an opponent you were fighting falls
+ * Kill effect (Blossom+): a burst where an opponent you were fighting falls
  * (CombatTracker decides that). Only you see it; nothing is sent anywhere.
  */
 public class KillEffect extends Module {

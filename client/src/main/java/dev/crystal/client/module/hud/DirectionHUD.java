@@ -18,7 +18,6 @@ public class DirectionHUD extends HudModule {
 
     public DirectionHUD() {
         super("DirectionHUD", "Displays a compass showing the direction you're facing", 4, 64);
-        setEnabled(true);
     }
 
     @Override

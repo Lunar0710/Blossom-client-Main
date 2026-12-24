@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The key that opens the Nexora menu, and the accent colour the client's own
+ * The key that opens the Blossom menu, and the accent colour the client's own
  * screens use. Both work whether this module is on or off; the module only
  * exists so they have a place in the menu.
  */
@@ -35,7 +35,7 @@ public class CrystalMenu extends Module {
         ACCENTS.put("Gold", 0xFFD4AF5A);
         ACCENTS.put("Orange", 0xFFF08C3A);
         ACCENTS.put("Rot", 0xFFE5484D);
-        ACCENTS.put("Pink", 0xFFE86AA6);
+        ACCENTS.put("Pink", 0xFFFF4FAB);
         ACCENTS.put("Lila", 0xFF8E6BEF);
     }
 
@@ -48,7 +48,7 @@ public class CrystalMenu extends Module {
     private static boolean menuFps = true;
 
     public CrystalMenu() {
-        super("NexoraMenu", "Menu key and the accent colour of Nexora's screens", ModuleCategory.MISC);
+        super("BlossomMenu", "Menu key and the accent colour of Blossom's screens", ModuleCategory.MISC);
     }
 
     /** The menu key; Right Shift when unbound or Escape, so the menu can never be locked out. */
@@ -57,7 +57,7 @@ public class CrystalMenu extends Module {
     }
 
     /**
-     * How much Nexora's menu is scaled on top of Minecraft's GUI scale. The menu
+     * How much Blossom's menu is scaled on top of Minecraft's GUI scale. The menu
      * aims at a fixed on-screen scale instead: twice a pixel at 1080p (what
      * Feather's menus look like, and at 720p), three times at 1440p, one step less or more
      * for Klein and Groß. Whole numbers keep the font sharp.

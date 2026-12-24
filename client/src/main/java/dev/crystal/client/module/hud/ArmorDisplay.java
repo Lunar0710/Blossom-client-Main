@@ -36,7 +36,6 @@ public class ArmorDisplay extends HudModule {
 
     public ArmorDisplay() {
         super("ArmorDisplay", "Shows your armor and its durability", 4, 80);
-        setEnabled(true);
     }
 
     public boolean isIconStyle() { return STYLE_ICONS.equals(style); }

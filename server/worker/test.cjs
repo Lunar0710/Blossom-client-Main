@@ -1,5 +1,5 @@
 'use strict'
-// End-to-end test of the Nexora Worker, run against `wrangler dev` with
+// End-to-end test of the Blossom Worker, run against `wrangler dev` with
 // FAKE_AUTH=1 (the Mojang check skipped). Starts wrangler itself.
 const { spawn } = require('child_process')
 const assert = require('assert')

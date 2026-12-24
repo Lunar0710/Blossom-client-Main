@@ -42,7 +42,12 @@ export interface RankGrant {
    * auto builder) in the game. A tester without a rank is a grant with rank 'member'.
    */
   tester?: boolean
+  /** Early Access, on top of the rank: gets the updates that only go to these players. */
+  early?: boolean
 }
+
+/** What a player can have besides a rank. */
+export type RankMark = 'tester' | 'early'
 
 export class AuthManager {
   private store: Store
@@ -79,7 +84,7 @@ export class AuthManager {
   async loginMicrosoft(win: BrowserWindow): Promise<AuthProfile | null> {
     try {
       const xboxToken = await this.auth.launch('electron', {
-        title: 'Nexora: Mit Microsoft anmelden',
+        title: 'Blossom: Mit Microsoft anmelden',
         width: 520,
         height: 650,
         parent: win,
@@ -318,14 +323,14 @@ export class AuthManager {
     this.store.delete('auth.xboxCache')
   }
 
-  // NOTE: There is no Nexora account server yet, so this is a purely local,
+  // NOTE: There is no Blossom account server yet, so this is a purely local,
   // cosmetic preference — not a real permission system. Nothing server-side
   // verifies it, so it must never be trusted as an authorization check.
   //
   // A grant made here only ever applies on THIS install: it's keyed by
   // username and checked against whichever profile is currently logged in on
   // this machine. Granting a rank to a friend's username does nothing on
-  // their own separate install of Nexora — there's no shared backend to sync
+  // their own separate install of Blossom — there's no shared backend to sync
   // it to. It's real and useful for managing alts/testing on one device, and
   // for owner's own rank; it is not a way to remotely rank other people.
   getRank(): RankId {
@@ -339,32 +344,42 @@ export class AuthManager {
       if (local) return local.rank
 
       const remote = this.getRemoteGrant(key)
-      if (remote) return remote.rank
+      // 'member' only carries marks such as Early Access; it must not hide the rank set here.
+      if (remote && remote.rank !== 'member') return remote.rank
     }
     return (this.store.get('account.rank') as RankId) || 'member'
   }
 
   /** Whether the logged-in player may try test features: the owner, and anyone marked tester. */
   isTester(): boolean {
+    return this.hasMark('tester')
+  }
+
+  /** Whether the logged-in player gets updates marked "Nur für Early Access": the owner, and anyone given it. */
+  hasEarlyAccess(): boolean {
+    return this.hasMark('early')
+  }
+
+  private hasMark(mark: RankMark): boolean {
     if (this.getRank() === 'owner') return true
     const profile = this.getStoredProfile()
     if (!profile) return false
     const key = profile.username.toLowerCase()
-    return !!(this.getGrants()[key]?.tester || this.getRemoteGrant(key)?.tester)
+    return !!(this.getGrants()[key]?.[mark] || this.getRemoteGrant(key)?.[mark])
   }
 
   /** Only ever call this after confirming the caller is the owner — see ipc.ts. */
-  setTester(username: string, tester: boolean): void {
+  setMark(username: string, mark: RankMark, on: boolean): void {
     const grants = this.getGrants()
     const key = username.toLowerCase()
     const grant = grants[key]
     if (grant) {
-      if (tester) grant.tester = true
-      else delete grant.tester
-      // A tester-only entry has nothing left once the tester mark goes.
-      if (!tester && grant.rank === 'member') delete grants[key]
-    } else if (tester) {
-      grants[key] = { username, rank: 'member', grantedAt: Date.now(), tester: true }
+      if (on) grant[mark] = true
+      else delete grant[mark]
+      // An entry without a rank has nothing left once its last mark goes.
+      if (grant.rank === 'member' && !grant.tester && !grant.early) delete grants[key]
+    } else if (on) {
+      grants[key] = { username, rank: 'member', grantedAt: Date.now(), [mark]: true }
     }
     this.store.set('account.rankGrants', grants)
   }
@@ -408,8 +423,9 @@ export class AuthManager {
       rank,
       grantedAt: Date.now(),
       ...(durationMs ? { expiresAt: Date.now() + durationMs } : {}),
-      // A new rank keeps the tester mark.
+      // A new rank keeps the marks.
       ...(previous?.tester ? { tester: true } : {}),
+      ...(previous?.early ? { early: true } : {}),
     }
     this.store.set('account.rankGrants', grants)
   }

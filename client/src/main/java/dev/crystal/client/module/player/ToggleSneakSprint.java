@@ -11,24 +11,21 @@ import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 
 /**
- * Re-asserts sneak/sprint at the end of every tick, after vanilla's own input
- * handling already ran — so a single tap latches the state on until tapped
- * again, instead of needing the key held down.
+ * Sneak and sprint as toggles, through Minecraft's own "Toggle" options.
+ *
+ * It must stay vanilla's own doing: this module once forced sprinting on at the
+ * end of every tick, even standing still, walking backwards or eating. A server's
+ * anticheat takes that for cheating and pulls the player back until nobody can move.
  */
 public class ToggleSneakSprint extends Module {
 
     private boolean toggleSneak = true;
     private boolean toggleSprint = true;
-    private boolean sneakToggled = false;
-    private boolean sprintToggled = false;
-    private boolean wasSneakPressed = false;
-    private boolean wasSprintPressed = false;
 
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public ToggleSneakSprint() {
         super("ToggleSneakSprint", "Turns sneak and sprint into toggles instead of hold-to-activate", ModuleCategory.PLAYER);
-        setEnabled(true);
     }
 
     @Override
@@ -39,24 +36,17 @@ public class ToggleSneakSprint extends Module {
     @Override
     public void onDisable() {
         CrystalClient.getInstance().getEventBus().unsubscribe(TickEvent.class, tickListener);
-        sneakToggled = false;
-        sprintToggled = false;
+        apply(Minecraft.getInstance(), false, false);
     }
 
     private void onTick(TickEvent event) {
-        Minecraft mc = event.getClient();
-        if (mc.player == null) return;
+        apply(event.getClient(), toggleSneak, toggleSprint);
+    }
 
-        boolean sneakPressed = toggleSneak && mc.options.keyShift.isDown();
-        if (sneakPressed && !wasSneakPressed) sneakToggled = !sneakToggled;
-        wasSneakPressed = sneakPressed;
-
-        boolean sprintPressed = toggleSprint && mc.options.keySprint.isDown();
-        if (sprintPressed && !wasSprintPressed) sprintToggled = !sprintToggled;
-        wasSprintPressed = sprintPressed;
-
-        if (sneakToggled) mc.player.setShiftKeyDown(true);
-        if (sprintToggled) mc.player.setSprinting(true);
+    private static void apply(Minecraft mc, boolean sneak, boolean sprint) {
+        if (mc == null || mc.options == null) return;
+        if (mc.options.toggleCrouch().get() != sneak) mc.options.toggleCrouch().set(sneak);
+        if (mc.options.toggleSprint().get() != sprint) mc.options.toggleSprint().set(sprint);
     }
 
     @Override

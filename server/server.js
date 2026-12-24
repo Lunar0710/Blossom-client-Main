@@ -171,7 +171,7 @@ async function handle(client, message) {
 
 function start(port = PORT) {
   const server = http.createServer((req, res) => {
-    // Which of up to 100 players (dashed uuids) are playing with Nexora right
+    // Which of up to 100 players (dashed uuids) are playing with Blossom right
     // now. Only that yes or no, never where: the room stays private.
     const url = new URL(req.url || '/', 'http://localhost')
     if (url.pathname === '/presence') {

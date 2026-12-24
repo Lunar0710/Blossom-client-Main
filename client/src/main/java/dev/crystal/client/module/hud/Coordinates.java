@@ -20,7 +20,6 @@ public class Coordinates extends HudModule {
 
     public Coordinates() {
         super("Coordinates", "Your position, the direction you face and nether coordinates", 4, 40);
-        setEnabled(true);
     }
 
     @Override

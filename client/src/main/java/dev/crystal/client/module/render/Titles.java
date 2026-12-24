@@ -17,7 +17,6 @@ public class Titles extends Module {
 
     public Titles() {
         super("Titles", "Restyled rendering for server title/subtitle messages", ModuleCategory.RENDER);
-        setEnabled(true);
     }
 
     public int getTitleColor() { return titleColor; }

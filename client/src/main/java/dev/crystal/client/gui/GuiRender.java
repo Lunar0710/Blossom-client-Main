@@ -1,15 +1,17 @@
 package dev.crystal.client.gui;
 
+import dev.crystal.client.Lite;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 //? if >=1.21.9
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 
 /**
- * Drawing primitives the Nexora menu is built from.
+ * Drawing primitives the Blossom menu is built from.
  *
  * Minecraft only gives us axis-aligned rectangles and text, so rounded corners
  * are faked by notching the corner pixels — at GUI scale that reads as a 2px
@@ -19,28 +21,37 @@ public final class GuiRender {
 
     private GuiRender() {}
 
-    // ================================================================ Nexora UI kit
+    // ================================================================ Blossom UI kit
     //
-    // The pieces Nexora's own screens are built from: its own typeface (Geist,
-    // a real TTF instead of Minecraft's pixel font), panels in a "double bezel"
-    // (a faint shell with a hairline around a darker core with a lit top edge),
-    // soft shadows and glows stacked from see-through layers, and easing curves
-    // that settle like a spring instead of sliding linearly.
+    // The pieces Blossom's own screens are built from: its own typeface
+    // (Geist), dark pills with a pink
+    // hairline, surfaces tinted with the theme's accent, and easing curves that
+    // settle like a spring instead of sliding linearly.
+
+    /**
+     * Geist lives in the ui_font pack, which Blossom Lite never registers (no TTF
+     * is loaded there). Lite draws the menu in Minecraft's own font instead;
+     * headings get its bold style so they still stand out.
+     */
+    private static Identifier uiFontId(String path) {
+        return Lite.ON ? Identifier.fromNamespaceAndPath("minecraft", "default") : Identifier.fromNamespaceAndPath("crystal", path);
+    }
 
     //? if >=1.21.9 {
-    private static final FontDescription UI_FONT = new FontDescription.Resource(Identifier.fromNamespaceAndPath("crystal", "ui"));
-    private static final FontDescription UI_BOLD = new FontDescription.Resource(Identifier.fromNamespaceAndPath("crystal", "ui_bold"));
+    private static final FontDescription UI_FONT = new FontDescription.Resource(uiFontId("ui"));
+    private static final FontDescription UI_BOLD = new FontDescription.Resource(uiFontId("ui_bold"));
     //?} else {
-    /*private static final Identifier UI_FONT = Identifier.fromNamespaceAndPath("crystal", "ui");
-    private static final Identifier UI_BOLD = Identifier.fromNamespaceAndPath("crystal", "ui_bold");
+    /*private static final Identifier UI_FONT = uiFontId("ui");
+    private static final Identifier UI_BOLD = uiFontId("ui_bold");
     *///?}
 
-    /** Colours shared by every Nexora screen. */
-    public static final int INK = 0xFFF4F4F5, ASH = 0xFF9B9BA1, DIM = 0xFF5F5F66;
+    /** Colours shared by every Blossom screen. */
+    public static final int INK = 0xFFF4F3F5, ASH = 0xFFA3A1A8, DIM = 0xFF6C6A72;
     public static final int HAIR = 0x14FFFFFF, HAIR_STRONG = 0x24FFFFFF;
-    public static final int CORE_TOP = 0xFF0C0C0D, CORE_BOTTOM = 0xFF060607;
+    /** Text on a light accent such as the pink: near black with a hint of it. */
+    public static final int ON_ACCENT = 0xFF1C0411;
 
-    /** Text in Nexora's typeface. */
+    /** Text in Blossom's typeface. */
     public static Component ui(String text) {
         return Component.literal(text).withStyle(st -> st.withFont(UI_FONT));
     }
@@ -51,7 +62,7 @@ public final class GuiRender {
 
     /** Headings: the same face, one weight up. */
     public static Component uiBold(String text) {
-        return Component.literal(text).withStyle(st -> st.withFont(UI_BOLD));
+        return Component.literal(text).withStyle(st -> Lite.ON ? st.withFont(UI_BOLD).withBold(true) : st.withFont(UI_BOLD));
     }
 
     public static void text(GuiGraphics ctx, String text, int x, int y, int color) {
@@ -134,35 +145,55 @@ public final class GuiRender {
 
     /** A soft round glow of {@code color} centred on (cx, cy). */
     public static void glow(GuiGraphics ctx, int cx, int cy, int radius, int color, float strength) {
-        // Four soft steps; more cost far more than they show.
-        int steps = 4;
-        for (int i = 0; i < steps; i++) {
-            int r = Math.round(radius * (1f - i / (float) steps));
-            int a = Math.round(255 * strength / steps);
-            if (r < 1 || a <= 0) continue;
-            roundedRect(ctx, cx - r, cy - r, cx + r, cy + r, r, withAlpha(color, a));
+        ctx.blit(RenderPipelines.GUI_TEXTURED, GLOW, cx - radius, cy - radius, 0f, 0f, radius * 2, radius * 2, 128, 128, 128, 128,
+                withAlpha(color, Math.round(255 * strength)));
+    }
+
+    // Round corners are cut out of pictures of a circle (dev/font/shapes.py), four
+    // texture pixels to a GUI pixel, so they come out smooth at every GUI scale.
+    private static final int SHAPE_MIN = 2, SHAPE_MAX = 33, SHAPE_SCALE = 4;
+    private static final Identifier GLOW = shape("glow");
+    private static final Identifier[] DISC = new Identifier[SHAPE_MAX + 1], RING = new Identifier[SHAPE_MAX + 1];
+
+    static {
+        for (int r = SHAPE_MIN; r <= SHAPE_MAX; r++) {
+            DISC[r] = shape("c" + r);
+            RING[r] = shape("o" + r);
         }
     }
 
-    /**
-     * The double bezel every Nexora panel sits in: a faint shell with a
-     * hairline, and inside it the core with its own lit top edge, so the panel
-     * reads like a plate set into a frame rather than a flat box.
-     */
-    public static void bezel(GuiGraphics ctx, int x1, int y1, int x2, int y2, int radius, int pad, float alpha) {
-        int a = Math.round(255 * Math.max(0f, Math.min(1f, alpha)));
-        roundedRect(ctx, x1, y1, x2, y2, radius, withAlpha(0x0AFFFFFF, Math.round(0x0A * a / 255f)));
-        roundedOutline(ctx, x1, y1, x2, y2, radius, withAlpha(HAIR, Math.round(0x14 * a / 255f)));
-        core(ctx, x1 + pad, y1 + pad, x2 - pad, y2 - pad, Math.max(2, radius - pad), a);
+    private static Identifier shape(String name) {
+        return Identifier.fromNamespaceAndPath("crystal", "textures/gui/shape/" + name + ".png");
     }
 
-    /** The inner plate of a bezel on its own: dark gradient, lit top edge, faint hairline. */
-    public static void core(GuiGraphics ctx, int x1, int y1, int x2, int y2, int radius, int alpha) {
-        roundedGradient(ctx, x1, y1, x2, y2, radius, withAlpha(CORE_TOP, alpha), withAlpha(CORE_BOTTOM, alpha));
-        roundedOutline(ctx, x1, y1, x2, y2, radius, withAlpha(0x0FFFFFFF, Math.round(0x0F * alpha / 255f)));
-        int r = Math.min(radius, (x2 - x1) / 2);
-        ctx.fill(x1 + r, y1, x2 - r, y1 + 1, withAlpha(0x1FFFFFFF, Math.round(0x1F * alpha / 255f)));
+    /** The four quarters of a circle picture in the corners of a box. */
+    private static void corners(GuiGraphics ctx, Identifier[] set, int x1, int y1, int x2, int y2, int r, int color) {
+        int q = r * SHAPE_SCALE, full = q * 2;
+        ctx.blit(RenderPipelines.GUI_TEXTURED, set[r], x1, y1, 0f, 0f, r, r, q, q, full, full, color);
+        ctx.blit(RenderPipelines.GUI_TEXTURED, set[r], x2 - r, y1, (float) q, 0f, r, r, q, q, full, full, color);
+        ctx.blit(RenderPipelines.GUI_TEXTURED, set[r], x1, y2 - r, 0f, (float) q, r, r, q, q, full, full, color);
+        ctx.blit(RenderPipelines.GUI_TEXTURED, set[r], x2 - r, y2 - r, (float) q, (float) q, r, r, q, q, full, full, color);
     }
+
+    /** The upper or the lower part of a rounded card: two corners of radius {@code r}, the other edge straight. */
+    public static void roundedPart(GuiGraphics ctx, int x1, int y1, int x2, int y2, int r, boolean top, int color) {
+        int q = r * SHAPE_SCALE, full = q * 2, cy = top ? y1 : y2 - r;
+        float v = top ? 0f : q;
+        ctx.blit(RenderPipelines.GUI_TEXTURED, DISC[r], x1, cy, 0f, v, r, r, q, q, full, full, color);
+        ctx.blit(RenderPipelines.GUI_TEXTURED, DISC[r], x2 - r, cy, (float) q, v, r, r, q, q, full, full, color);
+        ctx.fill(x1 + r, cy, x2 - r, cy + r, color);
+        if (y2 - y1 > r) ctx.fill(x1, top ? y1 + r : y1, x2, top ? y2 : y2 - r, color);
+    }
+
+    /** A white icon picture (textures/gui/icon) drawn {@code size} wide in {@code color}. */
+    public static void icon(GuiGraphics ctx, String name, int x, int y, int size, int color) {
+        int n = size > 10 ? 64 : 32;
+        Identifier id = ICONS.computeIfAbsent(size > 10 ? name : name + "_s",
+                k -> Identifier.fromNamespaceAndPath("crystal", "textures/gui/icon/" + k + ".png"));
+        ctx.blit(RenderPipelines.GUI_TEXTURED, id, x, y, 0f, 0f, size, size, n, n, n, n, color);
+    }
+
+    private static final java.util.Map<String, Identifier> ICONS = new java.util.HashMap<>();
 
     /** A card inside a panel: faint fill, hairline and lit top edge; brighter as {@code lift} goes to 1. */
     public static void card(GuiGraphics ctx, int x1, int y1, int x2, int y2, int radius, float lift, int tint) {
@@ -175,38 +206,50 @@ public final class GuiRender {
     }
 
     /**
-     * A menu row in Nexora's style: a pill with a hairline and a lit top edge,
-     * the icon in its own small circle on the left, the label next to it. The
-     * primary row is filled with the accent and carries a soft glow. {@code hover}
-     * and {@code appear} run from 0 to 1.
+     * A button of the main and the pause menu: a dark pill with a pink hairline
+     * and its label in the middle. The primary one is filled with the accent,
+     * the one that leaves is red. {@code hover} and {@code appear} run from 0 to 1.
      */
-    public static void menuRow(GuiGraphics ctx, int x, int y, int w, int h, Component label, boolean primary,
-                               float hover, float appear, int accent, java.util.function.BiConsumer<Integer, Integer> icon, int iconColorOut[]) {
-        int a = Math.round(255 * appear);
-        int x2 = x + w, y2 = y + h;
-        // Every row is dark; the primary one is only a shade lighter, with a
-        // short accent mark at its left end. No bright filled bars.
-        int base = primary ? 0x10 : 0x08;
-        pill(ctx, x, y, x2, y2, withAlpha(0xFFFFFF, Math.round((base + 0x0E * hover) * appear)));
-        pillOutline(ctx, x, y, x2, y2, withAlpha(0xFFFFFF, Math.round(((primary ? 0x22 : 0x16) + 0x14 * hover) * appear)));
-        if (primary) roundedRect(ctx, x + 3, y + h / 2 - 4, x + 5, y + h / 2 + 4, 1, withAlpha(accent, Math.round(0xC0 * appear)));
-        int wellR = h / 2 - 3, wellX = x + 6 + wellR, wellY = y + h / 2;
-        int iconColor = withAlpha(blend(primary ? 0xFFE4E4E7 : 0xFFB4B4BA, 0xFFFFFFFF, hover), a);
-        if (iconColorOut != null && iconColorOut.length > 0) iconColorOut[0] = iconColor;
-        icon.accept(wellX, wellY);
-        int text = blend(primary ? 0xFFF1F1F3 : 0xFFD4D4D8, 0xFFFFFFFF, hover);
-        int onAccent = 0xFFFFFFFF;
-        Font font = Minecraft.getInstance().font;
-        ctx.drawString(font, ui(label), x + h + 4, y + (h - 8) / 2, withAlpha(text, a), false);
-        // A small arrow on the right slides in under the pointer.
-        if (hover > 0.01f) {
-            int ax = x2 - 12 + Math.round(2 * hover), ay = y + h / 2;
-            int c = withAlpha(primary ? onAccent : 0xFFFFFFFF, Math.round(a * hover));
-            for (int i = 0; i < 3; i++) {
-                ctx.fill(ax + i, ay - 3 + i, ax + i + 1, ay - 2 + i, c);
-                ctx.fill(ax + i, ay + 2 - i, ax + i + 1, ay + 3 - i, c);
-            }
-        }
+    public static void menuPill(GuiGraphics ctx, int x, int y, int w, int h, Component label, boolean primary, boolean danger,
+                                float hover, float appear, int accent) {
+        int fill = primary ? blend(accent, 0xFFFFFFFF, 0.18f * hover) : blend(0xBD0C050A, blend(0xE6000000, 0xE6000000 | accent & 0xFFFFFF, 0.27f), hover);
+        int line = primary ? withAlpha(0xFFFFFF, 0x50) : blend(withAlpha(blend(0xFFFFFFFF, accent, 0.35f), 0x61), accent, hover);
+        int text = primary ? onAccent(accent) : danger ? blend(0xFFFF8A86, 0xFFFFB3B0, hover) : 0xFFFFFFFF;
+        pill(ctx, x, y, x + w, y + h, fade(fill, appear));
+        pillOutline(ctx, x, y, x + w, y + h, fade(line, appear));
+        text(ctx, label, x + (w - width(label)) / 2, y + (h - 7) / 2, fade(text, appear));
+    }
+
+    /** The BLOSSOM lettering, {@code w} wide with its top edge at {@code y}; returns its height. */
+    public static int logo(GuiGraphics ctx, int cx, int y, int w, float appear) {
+        int h = Math.round(w * 214f / 1040f);
+        ctx.blit(RenderPipelines.GUI_TEXTURED, LOGO, cx - w / 2, y, 0f, 0f, w, h, 1040, 214, 1040, 214, fade(0xFFFFFFFF, appear));
+        return h;
+    }
+
+    private static final Identifier LOGO = Identifier.fromNamespaceAndPath("crystal", "textures/gui/logo.png");
+
+    /** A colour of that much strength: black and greys for surfaces and hairlines, the accent only from about a third on. */
+    public static int tone(int accent, float amount) {
+        int grey = blend(0xFF0C0C0E, 0xFFFFFFFF, amount * 0.55f);
+        return blend(grey, blend(0xFF0C0C0E, 0xFF000000 | accent, amount), Math.max(0f, Math.min(1f, (amount - 0.24f) / 0.16f)));
+    }
+
+    /** Dark or white text, whichever reads on the accent. */
+    public static int onAccent(int accent) {
+        float luma = 0.299f * channel(accent, 16) + 0.587f * channel(accent, 8) + 0.114f * channel(accent, 0);
+        return luma > 135 ? ON_ACCENT : 0xFFFFFFFF;
+    }
+
+    /** {@code color} with its own alpha multiplied by {@code amount}. */
+    private static int fade(int color, float amount) {
+        return withAlpha(color, Math.round(channel(color, 24) * Math.max(0f, Math.min(1f, amount))));
+    }
+
+    /** The Blossom sign: the white flower on a tile in the accent. */
+    public static void sign(GuiGraphics ctx, int x, int y, int size, int accent) {
+        roundedRect(ctx, x, y, x + size, y + size, Math.max(3, size / 4), accent);
+        blossomMark(ctx, x + size / 2f, y + size / 2f, size * 0.74f, 0xFFFFFFFF);
     }
 
     /** A fully round pill. */
@@ -220,7 +263,10 @@ public final class GuiRender {
 
     /** A filled circle. */
     public static void circle(GuiGraphics ctx, int cx, int cy, int r, int color) {
-        roundedRect(ctx, cx - r, cy - r, cx + r, cy + r, r, color);
+        if (r < SHAPE_MIN) ctx.fill(cx - r, cy - r, cx + r, cy + r, color);
+        else if (r > SHAPE_MAX) roundedRect(ctx, cx - r, cy - r, cx + r, cy + r, r, color);
+        else ctx.blit(RenderPipelines.GUI_TEXTURED, DISC[r], cx - r, cy - r, 0f, 0f, r * 2, r * 2,
+                r * 2 * SHAPE_SCALE, r * 2 * SHAPE_SCALE, r * 2 * SHAPE_SCALE, r * 2 * SHAPE_SCALE, color);
     }
 
     /**
@@ -267,7 +313,16 @@ public final class GuiRender {
      */
     public static void roundedRect(GuiGraphics ctx, int x1, int y1, int x2, int y2, int radius, int color) {
         int r = Math.min(radius, Math.min(x2 - x1, y2 - y1) / 2);
-        if (r <= 2) { roundedRect(ctx, x1, y1, x2, y2, color); return; }
+        if (r <= 1) { ctx.fill(x1, y1, x2, y2, color); return; }
+        if (r <= SHAPE_MAX) {
+            corners(ctx, DISC, x1, y1, x2, y2, r, color);
+            if (x2 - r > x1 + r) ctx.fill(x1 + r, y1, x2 - r, y2, color);
+            if (y2 - r > y1 + r) {
+                ctx.fill(x1, y1 + r, x1 + r, y2 - r, color);
+                ctx.fill(x2 - r, y1 + r, x2, y2 - r, color);
+            }
+            return;
+        }
         // Rows with the same inset are drawn as one fill; the rows next to the
         // straight middle part (inset 0) join the middle fill.
         int i = 0;
@@ -286,7 +341,19 @@ public final class GuiRender {
     /** 1px outline for {@link #roundedRect(GuiGraphics, int, int, int, int, int, int)}. */
     public static void roundedOutline(GuiGraphics ctx, int x1, int y1, int x2, int y2, int radius, int color) {
         int r = Math.min(radius, Math.min(x2 - x1, y2 - y1) / 2);
-        if (r <= 2) { roundedOutline(ctx, x1, y1, x2, y2, color); return; }
+        if (r <= 1) { roundedOutline(ctx, x1, y1, x2, y2, color); return; }
+        if (r <= SHAPE_MAX) {
+            corners(ctx, RING, x1, y1, x2, y2, r, color);
+            if (x2 - r > x1 + r) {
+                ctx.fill(x1 + r, y1, x2 - r, y1 + 1, color);
+                ctx.fill(x1 + r, y2 - 1, x2 - r, y2, color);
+            }
+            if (y2 - r > y1 + r) {
+                ctx.fill(x1, y1 + r, x1 + 1, y2 - r, color);
+                ctx.fill(x2 - 1, y1 + r, x2, y2 - r, color);
+            }
+            return;
+        }
         for (int i = 0; i < r; i++) {
             int in = cornerInset(r, i);
             // The next row's inset tells how wide this row's visible edge is.
@@ -386,42 +453,79 @@ public final class GuiRender {
     private static int channel(int color, int shift) {
         return (color >> shift) & 0xFF;
     }
-/**
-     * The Nexora mark: a ring with a gap, the N inside it and the spark sitting
-     * in the gap. Drawn from rectangles so it needs no texture and takes the
-     * theme's colour, at any size ({@code size} is the width of the whole mark).
+
+    /** The runs of filled pixels of a mark so many pixels wide, as x1, y, x2 triples; each size is worked out once. */
+    private static final java.util.Map<Integer, int[]> MARK_RUNS = new java.util.HashMap<>();
+
+    /**
+     * The Blossom mark: five separate cherry petals around a dot. Drawn from
+     * rectangles so it needs no texture and takes the theme's colour, on the
+     * screen's real pixels so the petals stay round ({@code size} is the width of
+     * the whole mark in GUI pixels).
      */
-    public static void nexoraMark(GuiGraphics ctx, float cx, float cy, float size, int color) {
-        float r = size * 0.38f;
-        float thick = Math.max(1f, size * 0.075f);
-        // Ring: short segments around the circle, with a gap at the top right for the spark.
-        for (int i = 0; i < 96; i++) {
-            double t = i / 96.0 * Math.PI * 2;
-            double degrees = Math.toDegrees(t);
-            if (degrees > 295 || degrees < 25) continue; // the gap (screen y grows downwards)
-            float x = cx + (float) Math.cos(t) * r;
-            float y = cy + (float) Math.sin(t) * r;
-            ctx.fill(Math.round(x - thick / 2), Math.round(y - thick / 2),
-                    Math.round(x + thick / 2), Math.round(y + thick / 2), color);
+    public static void blossomMark(GuiGraphics ctx, float cx, float cy, float size, int color) {
+        float px = Math.max(1f, (float) Minecraft.getInstance().getWindow().getGuiScale());
+        int n = Math.max(7, Math.round(size * px));
+        int[] runs = MARK_RUNS.computeIfAbsent(n, GuiRender::markRuns);
+        float scale = size / n;
+        ctx.pose().pushMatrix();
+        ctx.pose().translate(cx - size / 2f, cy - size / 2f);
+        ctx.pose().scale(scale, scale);
+        for (int i = 0; i < runs.length; i += 3) ctx.fill(runs[i], runs[i + 1], runs[i + 2], runs[i + 1] + 1, color);
+        ctx.pose().popMatrix();
+    }
+
+    private static int[] markRuns(int n) {
+        java.util.List<Integer> out = new java.util.ArrayList<>();
+        for (int y = 0; y < n; y++) {
+            int start = -1;
+            for (int x = 0; x <= n; x++) {
+                boolean in = x < n && inBlossom((x + 0.5) / n * 2 - 1, (y + 0.5) / n * 2 - 1);
+                if (in && start < 0) start = x;
+                if (!in && start >= 0) {
+                    java.util.Collections.addAll(out, start, y, x);
+                    start = -1;
+                }
+            }
         }
-        // N: two uprights and the diagonal between them.
-        float half = size * 0.19f;
-        float bar = Math.max(1.5f, size * 0.1f);
-        ctx.fill(Math.round(cx - half), Math.round(cy - half), Math.round(cx - half + bar), Math.round(cy + half), color);
-        ctx.fill(Math.round(cx + half - bar), Math.round(cy - half), Math.round(cx + half), Math.round(cy + half), color);
-        // One slice per row instead of squares along the line: the squares
-        // overlap, and where the colour is see-through those overlaps stack into
-        // a bright streak, which is what the watermark showed.
-        int top = Math.round(cy - half), bottom = Math.round(cy + half);
-        for (int y = top; y < bottom; y++) {
-            float f = (y - (cy - half)) / Math.max(1f, 2 * half);
-            float x = cx - half + f * (2 * half - bar);
-            ctx.fill(Math.round(x), y, Math.round(x + bar), y + 1, color);
+        return out.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    /** Whether a point (both axes -1 to 1, y down) lies on one of the five petals. */
+    private static boolean inBlossom(double x, double y) {
+        double step = Math.PI * 2 / 5;
+        double angle = Math.atan2(x, -y);
+        angle -= Math.round(angle / step) * step; // from the middle line of the nearest petal
+        double r = Math.hypot(x, y);
+        double along = r * Math.cos(angle), across = Math.abs(r * Math.sin(angle));
+        if (r < 0.14) return true; // the dot in the middle
+        if (along < 0.2 || along > 1) return false;
+        double half = along > 0.7
+                ? 0.355 * Math.sqrt(1 - Math.pow((along - 0.7) / 0.3, 2))
+                : 0.355 * Math.pow((along - 0.2) / 0.5, 0.7);
+        return across < half;
+    }
+
+    /**
+     * Petals drifting down a screen, a few pixels each. Their place comes from
+     * the clock alone, so there is nothing to tick or keep.
+     */
+    public static void petals(GuiGraphics ctx, int width, int height, int color, float strength) {
+        double now = (System.nanoTime() / 1_000_000L) / 1000.0;
+        for (int i = 0; i < 16; i++) {
+            double seconds = 14 + i * 7 % 9;
+            double t = (now / seconds + i * 0.381966) % 1.0;
+            double x = (i * 0.618034 % 1.0) * width + Math.sin(now * 0.6 + i) * 10 + t * 50;
+            int size = 5 + i % 4;
+            int alpha = (int) Math.round(150 * strength * Math.min(1, Math.min(t, 1 - t) * 6));
+            if (alpha < 4) continue;
+            ctx.pose().pushMatrix();
+            ctx.pose().translate((float) x, (float) (t * (height + 20) - 10));
+            // Turning over while it falls: the petal gets narrow and wide again.
+            ctx.pose().scale(size / 8f * (float) (0.35 + 0.65 * Math.abs(Math.cos(now * 0.9 + i * 1.7))), size / 8f);
+            int c = withAlpha(color, alpha);
+            icon(ctx, "petal", -5, -5, 10, c);
+            ctx.pose().popMatrix();
         }
-        // Spark in the gap: a small four pointed star.
-        float sx = cx + r * 0.75f, sy = cy - r * 0.75f;
-        float arm = size * 0.11f, waist = Math.max(1f, size * 0.03f);
-        ctx.fill(Math.round(sx - waist / 2), Math.round(sy - arm), Math.round(sx + waist / 2), Math.round(sy + arm), color);
-        ctx.fill(Math.round(sx - arm), Math.round(sy - waist / 2), Math.round(sx + arm), Math.round(sy + waist / 2), color);
     }
 }

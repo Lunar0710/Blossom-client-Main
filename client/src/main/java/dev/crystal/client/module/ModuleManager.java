@@ -36,13 +36,13 @@ public class ModuleManager {
         register(new InventoryCleanup());
         register(new AutoTool());
         register(new dev.crystal.client.module.player.Emotes());
+        register(new dev.crystal.client.module.player.CosmeticsMenu());
         register(new dev.crystal.client.module.player.AutoBuilder());
         register(new Cooldowns());
         register(new PotionEffectsDisplay());
         register(new SaturationDisplay());
         register(new ToggleSneakSprint());
         register(new NickHider());
-        register(new UHCOverlay());
         register(new LowHealthWarning());
         register(new DurabilityWarning());
 
@@ -70,7 +70,6 @@ public class ModuleManager {
         register(new dev.crystal.client.module.render.RenderLimits());
         register(new dev.crystal.client.module.render.HitMarker());
         register(new dev.crystal.client.module.hud.PotCounter());
-        register(new dev.crystal.client.module.hud.FightSummary());
         register(new dev.crystal.client.module.player.TotemPops());
         register(new dev.crystal.client.module.render.LowFire());
         register(new dev.crystal.client.module.render.KillEffect());
@@ -78,12 +77,10 @@ public class ModuleManager {
         register(new dev.crystal.client.module.hud.TPSDisplay());
         register(new dev.crystal.client.module.hud.SessionStats());
         register(new dev.crystal.client.module.hud.OpponentArmor());
-        register(new dev.crystal.client.module.hud.HealthDisplay());
         register(new dev.crystal.client.module.hud.ArrowCounter());
         register(new dev.crystal.client.module.player.DeathCoords());
-        register(new dev.crystal.client.module.hud.KillCam());
-        register(new dev.crystal.client.module.hud.SpotifyHUD());
-        register(new dev.crystal.client.module.hud.SpotifyLyrics());
+        register(new dev.crystal.client.module.hud.MediaPlayer());
+        register(new dev.crystal.client.module.hud.MediaLyrics());
         register(new PerformanceMode());
         register(new BackgroundFps());
         register(new CapeFlutter());
@@ -121,6 +118,8 @@ public class ModuleManager {
         register(new Keystrokes());
         register(new TargetHUD());
         register(new BossBar());
+        //? if >=1.21.6
+        register(new LocatorBarHUD());
         register(new DirectionHUD());
         register(new Scoreboard());
         register(new ComboCounter());
@@ -193,6 +192,13 @@ public class ModuleManager {
      * unmodifiable view each frame - the HUD iterates this every frame.
      */
     private final List<Module> modulesView = Collections.unmodifiableList(modules);
+
+    /** The modules the menus and the HUD show: all of them, or only the Lite set in Blossom Lite. */
+    public List<Module> visibleModules() {
+        if (visible == null) visible = modules.stream().filter(m -> dev.crystal.client.Lite.allows(m.getName())).toList();
+        return visible;
+    }
+    private List<Module> visible;
 
     public List<Module> getModules() {
         return modulesView;
