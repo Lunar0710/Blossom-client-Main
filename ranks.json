@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1798055709230,
+  "updatedAt": 1798120530811,
   "grants": {
     "benstpro": {
       "username": "benstpro",
@@ -9,9 +9,10 @@
     },
     "_bnja": {
       "username": "_BNJa",
-      "rank": "member",
-      "grantedAt": 1798055709230,
-      "early": true
+      "rank": "co_owner",
+      "grantedAt": 1798120530811,
+      "early": true,
+      "expiresAt": 1800798930811
     },
     "questions_": {
       "username": "Questions_",
