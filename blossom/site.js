@@ -2,58 +2,77 @@ import { logo } from './logo.js'
 const $ = id => document.getElementById(id), still = document.documentElement.classList.contains('still')
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
 
-// ---- the night with the cherry tree: painted here, one canvas pixel is four on the screen ----
+// ---- the night: moon, hills and cherry branches, painted once into layers that then move in the wind ----
 const rnd = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296 }
-const PINK = ['#5a1440', '#8f2263', '#c93887', '#ff5fb3', '#ff93cc', '#ffd0e8']
-function night(canvas, { px = 4, tree = null, seed = 7, grow = false }) {
-  const W = canvas.width = Math.ceil(canvas.clientWidth / px), H = canvas.height = Math.ceil(canvas.clientHeight / px)
-  const c = canvas.getContext('2d'), r = rnd(seed), dot = (x, y, w, h, f) => { c.fillStyle = f; c.fillRect(Math.round(x), Math.round(y), w, h) }
-  const sky = ['#120812', '#170a18', '#1e0d20', '#280f29', '#351331', '#481a3d', '#602449']
-  sky.forEach((f, i) => { dot(0, H * .86 * i / 7, W, H, f); if (i) for (let x = i % 2; x < W; x += 2) dot(x, H * .86 * i / 7 - 1, 1, 1, f) })
-  for (let i = 0; i < W * H / 900; i++) dot(r() * W, r() * H * .55, 1, 1, ['#6b4463', '#a8839c', '#ffe3f2'][r() * 3 | 0])
-  // hills
-  for (const [base, f, a, b] of [[.74, '#33122f', .021, 9], [.81, '#260d24', .034, 6]]) for (let x = 0; x < W; x++) dot(x, H * base + Math.sin(x * a + seed) * b + Math.sin(x * a * 2.7) * b * .4, 1, H, f)
-  const floor = x => Math.round(H * .885 + Math.sin(x * .017 + 1) * 3)
-  for (let x = 0; x < W; x++) { const y = floor(x); dot(x, y, 1, H, '#190916'); dot(x, y, 1, 2, r() > .3 ? '#4a1d3e' : '#6d2a58'); if (r() > .8) dot(x, y - 1, 1, 1, '#6d2a58') }
-  if (!tree) return
-  const X = W * tree.x, S = Math.min(H / 200, 1.35) * tree.size, ends = [], ops = [], put = (at, x, y, w, h, f) => ops.push([at, x, y, w, h, f])
-  const limb = (x, y, angle, len, thick, deep, at) => {
-    for (let i = 0; i < len; i++) {
-      angle = Math.max(-2.95, Math.min(-.19, angle + (r() - .5) * .16)); x += Math.cos(angle); y += Math.sin(angle)
-      const t = Math.max(1, Math.round(thick * (1 - i / len * .35)))
-      put(at + i, x - t / 2, y, t, 1.5, '#2b1020'); put(at + i, x - t / 2, y, Math.ceil(t * .6), 1, '#56253a'); put(at + i, x - t / 2, y, Math.max(1, t * .2 | 0), 1, '#8a4456')
+const LEAF = new Path2D('M0-4C-10-9-19-21-17-33C-15-45-5-46 1-42C9-47 18-41 18-29C17-16 9-9 0-4Z')
+const sheet = (w, h, draw) => { const cv = make('canvas', { width: Math.max(1, Math.ceil(w)), height: Math.max(1, Math.ceil(h)) }); draw(cv.getContext('2d')); return cv }
+const petalSprite = (a, b, d) => sheet(48, 60, c => { c.translate(24, 55); const g = c.createLinearGradient(-18, -40, 18, 0); g.addColorStop(0, a); g.addColorStop(.6, b); g.addColorStop(1, d); c.fillStyle = g; c.fill(LEAF) })
+// three depths: far and dark, the middle, close to the moonlight
+const TONES = [['#c0457f', '#8d2459', '#4d0c2f'], ['#ffb9dc', '#f573b4', '#a81c65'], ['#fff0f8', '#ffb1d8', '#d6408f']]
+const flower = ([a, b, d], r) => sheet(96, 96, c => {
+  c.translate(48, 48); c.scale(1, .72 + r() * .28); c.rotate(r() * 6.3)
+  for (let i = 0; i < 5; i++) { c.save(); c.rotate(i * 1.2566 + (r() - .5) * .16); c.shadowColor = 'rgba(60,0,34,.5)'; c.shadowBlur = 4; const g = c.createLinearGradient(-14, -44, 10, 0); g.addColorStop(0, a); g.addColorStop(.55, b); g.addColorStop(1, d); c.fillStyle = g; c.fill(LEAF); c.restore() }
+  c.strokeStyle = a; c.lineWidth = 1.2; for (let i = 0; i < 9; i++) { const q = i * .698, l = 11 + (i % 3) * 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(q) * l, Math.sin(q) * l); c.stroke(); c.fillStyle = '#ffd98a'; c.fillRect(Math.cos(q) * l - 1.4, Math.sin(q) * l - 1.4, 2.8, 2.8) }
+})
+function night(canvas, { tree = false, seed = 7, grow = false }) {
+  const D = Math.min(devicePixelRatio || 1, 1.5), W = canvas.clientWidth, H = canvas.clientHeight, small = W < 860, r = rnd(seed)
+  canvas.width = W * D; canvas.height = H * D
+  const layer = draw => sheet(W * D, H * D, c => { c.scale(D, D); draw?.(c) })
+  const mx = small ? W * .6 : W * .72, my = small ? H * .4 : H * .42, mr = small ? W * .27 : Math.min(H * .25, W * .16)
+  const sky = layer(c => {
+    let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#070206'); g.addColorStop(.45, '#14040e'); g.addColorStop(.8, '#3d0b29'); g.addColorStop(1, '#5a1039'); c.fillStyle = g; c.fillRect(0, 0, W, H)
+    for (let i = 0; i < W * H / 6500; i++) { c.globalAlpha = .15 + r() * .6; c.fillStyle = r() > .5 ? '#fff' : '#ffc6e2'; c.beginPath(); c.arc(r() * W, r() * H * .7, .4 + r() * .9, 0, 7); c.fill() } c.globalAlpha = 1
+    if (tree) {
+      g = c.createRadialGradient(mx, my, mr * .5, mx, my, mr * 3.6); g.addColorStop(0, 'rgba(255,96,176,.62)'); g.addColorStop(.35, 'rgba(226,40,132,.24)'); g.addColorStop(1, 'rgba(160,10,90,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H)
+      g = c.createRadialGradient(mx - mr * .3, my - mr * .35, mr * .1, mx, my, mr); g.addColorStop(0, '#fff6fb'); g.addColorStop(.55, '#ffd0e8'); g.addColorStop(1, '#ff8dc6'); c.fillStyle = g; c.beginPath(); c.arc(mx, my, mr, 0, 7); c.fill()
+      c.save(); c.clip(); for (let i = 0; i < 13; i++) { const x = mx + (r() - .5) * mr * 1.9, y = my + (r() - .5) * mr * 1.9, s = mr * (.06 + r() * .22); g = c.createRadialGradient(x, y, 0, x, y, s); g.addColorStop(0, 'rgba(240,110,176,.34)'); g.addColorStop(1, 'rgba(240,110,176,0)'); c.fillStyle = g; c.fillRect(x - s, y - s, s * 2, s * 2) } c.restore()
     }
-    if (deep === 0) { ends.push([x, y]); return }
-    const n = deep > 2 ? 3 : 2
-    for (let i = 0; i < n; i++) limb(x, y, angle + (i - (n - 1) / 2) * (.72 + r() * .3) + (r() - .5) * .25, len * (.66 + r() * .16), thick * .62, deep - 1, at + len)
-    if (deep < 3) ends.push([x, y])
-  }
-  for (let i = -9; i <= 9; i++) dot(X + i * S * 1.3, floor(X) - Math.max(0, 5 - Math.abs(i) * .7) * S, Math.ceil(S * 1.5), 12, Math.abs(i) < 4 ? '#56253a' : '#2b1020')
-  limb(X, floor(X), -1.68, 40 * S, 15 * S, 4, 0)
-  const wood = ops.reduce((m, o) => Math.max(m, o[0]), 0)
-  // blossom: every tuft a disc, lit from the upper left, back ones darker
-  const tufts = ends.flatMap(([x, y]) => [0, 1, 2].map(() => [x + (r() - .5) * 26 * S, y + (r() - .5) * 18 * S, (6 + r() * 8) * S])).filter(t => t[1] + t[2] < floor(X) - 48 * S).sort((a, b) => b[1] + b[2] - a[1] - a[2])
-  tufts.forEach(([x, y, R], n) => {
-    const back = n < tufts.length * .3 ? 1 : 0
-    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
-      const d = Math.hypot(i, j) / R + (r() - .5) * .28; if (d > 1) continue
-      const light = 2.75 - (i * .5 + j * .85) / R * 1.7 - back + (r() - .5) * 1.1
-      put(wood * (.75 + n / tufts.length * 1.1), x + i, y + j, 1, 1, PINK[Math.max(0, Math.min(5, light | 0))])
-    }
+    ;[[.76, '#360a25', 46], [.83, '#22061a', 34], [.91, '#0d030a', 20]].forEach(([y, f, a], n) => {
+      c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) c.lineTo(x, H * y + Math.sin(x * .0031 * (n + 1) + seed + n * 2) * a + Math.sin(x * .0083 + n) * a * .3); c.lineTo(W, H)
+      g = c.createLinearGradient(0, H * y - a, 0, H * y + 150); g.addColorStop(0, f); g.addColorStop(1, '#070206'); c.fillStyle = g; c.fill()
+    })
+    g = c.createLinearGradient(0, H * .86, 0, H); g.addColorStop(0, 'rgba(7,2,6,0)'); g.addColorStop(1, '#070206'); c.fillStyle = g; c.fillRect(0, H * .86, W, H * .15)
   })
-  for (let i = 0; i < 260 * S; i++) { const x = X + (r() + r() + r() - 1.5) * 130 * S; put(wood * (1.5 + r() * .5), x, floor(x) + r() * 9, r() > .6 ? 2 : 1, 1, PINK[2 + r() * 3 | 0]) }
-  // it grows: trunk, branches, then the blossom
-  ops.sort((a, b) => a[0] - b[0])
-  let n = 0; const run = canvas.run = {}, from = performance.now(), upto = at => { while (n < ops.length && ops[n][0] <= at) { const [, x, y, w, h, f] = ops[n++]; dot(x, y, w, h, f) } }
-  if (!grow) return upto(Infinity)
-  const step = now => { if (canvas.run !== run) return; upto((now - from) / 2300 * wood * 2); if (n < ops.length) requestAnimationFrame(step) }
-  requestAnimationFrame(step)
+  const x = canvas.getContext('2d'), flat = l => { x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(l, 0, 0) }
+  canvas.stop?.(); if (!tree) return flat(sky)
+
+  const layers = [layer(), layer(), layer()], ctx = layers.map(l => { const c = l.getContext('2d'); c.lineCap = 'round'; return c }), ops = []
+  const S = Math.min(small ? W / 520 : W / 1440, H / 700), kinds = TONES.map(t => [0, 1, 2, 3, 4, 5].map(() => flower(t, r)))
+  const blossom = (l, px, py, size, at) => { const k = kinds[l][r() * 6 | 0], a = r() * 6.3; ops.push([at, () => { const c = ctx[l]; c.save(); c.translate(px, py); c.rotate(a); c.drawImage(k, -size / 2, -size / 2, size, size); c.restore() }]) }
+  const limb = (l, px, py, a, len, thick, deep, at) => {
+    const n = Math.max(4, len / 7 | 0), bend = (r() - .5) * .05
+    for (let i = 0; i < n; i++) {
+      const ox = px, oy = py, t = thick * (1 - i / n * .42); a += bend + (r() - .5) * .13; px += Math.cos(a) * len / n; py += Math.sin(a) * len / n
+      const nx = px, ny = py
+      ops.push([at + i, () => { const c = ctx[l]; c.strokeStyle = l ? '#1f0915' : '#2c0c1f'; c.lineWidth = t; c.beginPath(); c.moveTo(ox, oy); c.lineTo(nx, ny); c.stroke(); if (t > 2) { c.strokeStyle = l ? 'rgba(255,140,196,.34)' : 'rgba(200,70,130,.25)'; c.lineWidth = t * .16; c.beginPath(); c.moveTo(ox - t * .3, oy - t * .3); c.lineTo(nx - t * .3, ny - t * .3); c.stroke() } }])
+      if (deep < 2) for (let k = 0; k < (deep ? 1 : 3); k++) if (r() < .82) { const w = (deep ? 13 : 21) * S; blossom(l, px + (r() + r() - 1) * w, py + (r() + r() - 1) * w, (l === 2 ? 25 : 20) * S * (.75 + r() * .6), 70 + at + i + r() * 50) }
+    }
+    if (deep) for (let i = 0, m = 2 + (r() > .35 ? 1 : 0); i < m; i++) limb(l, px, py, a + (i - (m - 1) / 2) * (.62 + r() * .3), len * (.62 + r() * .22), thick * .58, deep - 1, at + n)
+  }
+  const X = small ? W * 1.04 : W * 1.02
+  // far twigs, the tree itself, and one branch right in front
+  limb(0, X, H * .30, 3.5, 150 * S, 9 * S, 3, 0); limb(0, X, H * .62, 3.05, 170 * S, 10 * S, 3, 0)
+  limb(1, X, H * (small ? .8 : .98), -2.02, 250 * S, 40 * S, 4, 0); limb(1, X, H * .12, 2.75, 210 * S, 16 * S, 3, 10)
+  limb(2, X, H * .06, 2.62, 190 * S, 9 * S, 2, 40); limb(2, X, H * .72, 3.45, 170 * S, 8 * S, 2, 40)
+  ops.sort((a, b) => a[0] - b[0]); const last = ops[ops.length - 1][0]
+  let n = 0, on = true, id = 0; const from = performance.now(), upto = at => { while (n < ops.length && ops[n][0] <= at) ops[n++][1]() }
+  if (!grow) upto(Infinity)
+  const frame = now => {
+    const t = now / 1000; if (n < ops.length) upto((now - from) / 2600 * last)
+    flat(sky)
+    layers.forEach((l, i) => { // held at the right edge, so the tips move most
+      const a = still ? 0 : (Math.sin(t * .7 + i * 1.3) * .5 + Math.sin(t * 1.63 + i) * .22) * (.0045 + i * .004)
+      x.setTransform(1, 0, 0, 1, W * D, H * D * .55); x.rotate(a); x.drawImage(l, -W * D, -H * D * .55)
+    })
+    if (!still && on) id = requestAnimationFrame(frame)
+  }
+  const eye = new IntersectionObserver(([e]) => { cancelAnimationFrame(id); on = e.isIntersecting; if (on) id = requestAnimationFrame(frame) }); eye.observe(canvas)
+  canvas.stop = () => { eye.disconnect(); on = false; cancelAnimationFrame(id) }
 }
 const paint = grow => {
-  const small = innerWidth < 860
-  night($('tree'), { tree: { x: small ? .5 : .745, size: 1 }, grow: grow === true && !still })
+  night($('tree'), { tree: true, grow: grow === true && !still, seed: 11 })
   night($('ground'), { seed: 3 })
-  logo($('word'), 'BLOSSOM', small ? 7 : 11)
+  logo($('word'), 'BLOSSOM', innerWidth < 860 ? 7 : 11)
 }
 paint(true)
 // only a new width needs a new picture; phones change the height whenever their address bar moves
@@ -62,7 +81,7 @@ let later, wide = innerWidth; addEventListener('resize', () => { clearTimeout(la
 // the bar: where you are, and the three dots
 {
   const spy = new IntersectionObserver(es => es.forEach(e => document.querySelector(`.top nav a[href="#${e.target.id}"]`)?.classList.toggle('on', e.isIntersecting)), { rootMargin: '-45% 0px -50%' })
-  for (const id of ['launcher', 'cosmetics', 'fragen']) spy.observe($(id))
+  for (const id of ['launcher', 'spiel', 'cosmetics', 'fragen']) spy.observe($(id))
   const more = $('more'); addEventListener('click', e => { if (more.open && (!more.contains(e.target) || e.target.closest('.menu a'))) more.open = false })
   $('motion').textContent = still ? 'Animationen einschalten' : 'Animationen ausschalten'
   $('motion').onclick = () => { try { localStorage.still = still ? '' : '1' } catch { /* private window */ } location.reload() }
@@ -71,23 +90,25 @@ let later, wide = innerWidth; addEventListener('resize', () => { clearTimeout(la
 
 // petals drift with the wind through the whole page; the mouse and scrolling push them, a click lets some fly up
 {
-  const cv = $('petals'), c = cv.getContext('2d'), P = [], m = { x: -99, y: -99 }; let last = scrollY
-  const fresh = (p, any) => Object.assign(p, { x: Math.random() * (cv.width + 60), y: any ? Math.random() * cv.height : -4, s: .25 + Math.random() * .35, w: Math.random() * 6, vx: 0, vy: 0, f: PINK[3 + Math.random() * 3 | 0], big: Math.random() > .5 })
-  const fit = () => { cv.width = Math.ceil(innerWidth / 4); cv.height = Math.ceil(innerHeight / 4) }
-  fit(); addEventListener('resize', fit); for (let i = 0; i < 46; i++) P.push(fresh({}, true))
-  addEventListener('pointermove', e => { m.x = e.clientX / 4; m.y = e.clientY / 4 }, { passive: true })
-  if (!still) addEventListener('pointerdown', e => { for (let i = 0; i < 16; i++) { const a = Math.random() * 6.28, v = .6 + Math.random() * 1.6; P.push(Object.assign(fresh({}), { x: e.clientX / 4, y: e.clientY / 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, once: true })) } })
+  const cv = $('petals'), c = cv.getContext('2d'), P = [], m = { x: -999, y: -999 }, D = Math.min(devicePixelRatio || 1, 2), MANY = innerWidth < 860 ? 18 : 34; let last = scrollY, W, H
+  const looks = TONES.map(t => petalSprite(...t))
+  const fresh = (p, any) => { const z = Math.random(); return Object.assign(p, { z, x: Math.random() * (W + 300), y: any ? Math.random() * H : -30, s: .45 + z * 1.1, w: Math.random() * 6, a: Math.random() * 6, spin: (Math.random() - .5) * .03, vx: 0, vy: 0, k: .16 + z * z * .34, f: looks[Math.min(2, z * 3 | 0)] }) }
+  const fit = () => { W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D }
+  fit(); addEventListener('resize', fit); for (let i = 0; i < MANY; i++) P.push(fresh({}, true))
+  addEventListener('pointermove', e => { m.x = e.clientX; m.y = e.clientY }, { passive: true })
+  if (!still) addEventListener('pointerdown', e => { for (let i = 0; i < 14; i++) { const a = Math.random() * 6.28, v = 3 + Math.random() * 7; P.push(Object.assign(fresh({}), { x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4, once: true })) } })
   const step = t => {
-    const deep = Math.min(1, scrollY / innerHeight), wind = Math.max(-9, Math.min(9, (scrollY - last) / 14)); last = scrollY
-    c.clearRect(0, 0, cv.width, cv.height)
+    const deep = Math.min(1, scrollY / innerHeight), wind = Math.max(-34, Math.min(34, (scrollY - last) / 4)); last = scrollY
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height)
     for (let i = P.length; i--;) {
       const p = P[i], dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy) || 1
-      if (d < 22) { p.vx += dx / d * .22; p.vy += dy / d * .12 }
-      p.vx *= .94; p.vy *= .92; p.x += p.vx - .22 + Math.sin(t / 900 + p.w) * .16; p.y += p.s + p.vy - wind * (.4 + p.s)
-      if (p.y > cv.height + 4 || p.x < -6) { if (p.once) { P.splice(i, 1); continue } fresh(p) } else if (p.y < -8) p.y = cv.height
-      if (!p.once && i > 46 - deep * 32) continue
-      c.globalAlpha = p.once ? 1 : 1 - deep * .5
-      c.fillStyle = p.f; c.fillRect(p.x | 0, p.y | 0, p.big ? 2 : 1, Math.sin(t / 260 + p.w) > 0 && p.big ? 2 : 1)
+      if (d < 90) { p.vx += dx / d * .7; p.vy += dy / d * .4 }
+      p.vx *= .95; p.vy *= .94; p.x += p.vx - .5 - p.z * .7 + Math.sin(t / 900 + p.w) * .6; p.y += p.s + p.vy - wind * (.25 + p.z * .75); p.a += p.spin + p.vx * .004
+      if (p.y > H + 34 || p.x < -34) { if (p.once) { P.splice(i, 1); continue } fresh(p) } else if (p.y < -40) p.y = H + 20
+      if (!p.once && i > MANY - deep * MANY * .7) continue
+      c.globalAlpha = p.once ? 1 : 1 - deep * .45
+      const turn = Math.cos(t / 700 + p.w), k = p.k * D, q = Math.cos(p.a) * k, s = Math.sin(p.a) * k
+      c.setTransform(q * (.25 + .75 * Math.abs(turn)), s * (.25 + .75 * Math.abs(turn)), -s, q, p.x * D, p.y * D); c.drawImage(p.f, -24, -30)
     }
     if (!still) requestAnimationFrame(step)
   }
@@ -121,6 +142,15 @@ let later, wide = innerWidth; addEventListener('resize', () => { clearTimeout(la
   // big download, so it waits until you are close; on phones until you ask for it
   if (!small.matches) new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); load() } }, { rootMargin: '300px' }).observe($('stage'))
 }
+
+// ---- pictures out of the game ----
+{
+  const S = [['title', 'Hauptmenü', 'Das Hauptmenü mit Kirschzweigen vor dem Mond'], ['pause', 'Pause', 'Das Pausenmenü mit deiner Figur und ihren Cosmetics'], ['menu', 'Module', 'Das Modul-Menü mit allen Modulen als Kacheln'], ['cross', 'Fadenkreuz', 'Der Editor, in dem du dein Fadenkreuz selbst malst']], img = $('shot')
+  const show = ([f, , alt], b) => { img.src = `blossom/ig-${f}.webp`; img.alt = alt; for (const o of $('shots').children) o.setAttribute('aria-pressed', o === b) }
+  for (const s of S) { const b = make('button', { type: 'button', textContent: s[1], onclick: () => show(s, b) }); $('shots').append(b) }
+  show(S[0], $('shots').firstChild)
+}
+
 
 // ---- cosmetics ----
 {
