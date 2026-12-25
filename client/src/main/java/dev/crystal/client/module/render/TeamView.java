@@ -23,8 +23,7 @@ public class TeamView extends Module {
     private boolean markEnemies = true;
 
     public TeamView() {
-        super("TeamView", "Marks teammates and opponents with a coloured dot on their nametag", ModuleCategory.RENDER);
-        setEnabled(true);
+        super("TeamView", "Farbiger Punkt am Namen von Mitspielern und Gegnern", ModuleCategory.RENDER);
     }
 
     public Component decorate(Component name, Player player) {

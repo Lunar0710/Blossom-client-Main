@@ -24,7 +24,7 @@ public class ParticleChanger extends Module {
     private boolean alwaysSharpness = false;
 
     public ParticleChanger() {
-        super("ParticleChanger", "More crit and sharpness particles when you hit", ModuleCategory.RENDER);
+        super("ParticleChanger", "Mehr Partikel bei kritischen und starken Treffern", ModuleCategory.RENDER);
     }
 
     public void onAttack(Entity target) {

@@ -18,7 +18,7 @@ public class Keystrokes extends HudModule {
     private boolean showClicks = true;
 
     public Keystrokes() {
-        super("Keystrokes", "Shows WASD and click inputs on screen", 4, 200);
+        super("Keystrokes", "Zeigt WASD und deine Mausklicks", 4, 200);
     }
 
     public boolean forward() { return Minecraft.getInstance().options.keyUp.isDown(); }

@@ -17,7 +17,7 @@ public class ChunkBorders extends Module {
     private float lineWidth = 2f;
 
     public ChunkBorders() {
-        super("ChunkBorders", "Outlines the chunk you're standing in, from bedrock to build limit", ModuleCategory.RENDER);
+        super("ChunkBorders", "Zeigt die Grenzen des Chunks, in dem du stehst", ModuleCategory.RENDER);
     }
 
     public int getBorderColor() { return ColorUtil.withAlphaPercent(color, alpha); }

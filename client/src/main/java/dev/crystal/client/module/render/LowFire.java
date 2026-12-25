@@ -16,7 +16,7 @@ public class LowFire extends Module {
     private float lower = 30f;
 
     public LowFire() {
-        super("LowFire", "Moves the burning overlay down so it covers less of the screen", ModuleCategory.RENDER);
+        super("LowFire", "Das Feuer auf dem Bildschirm sitzt tiefer und verdeckt weniger", ModuleCategory.RENDER);
     }
 
     /** How far down, in the overlay's own units (its height is about 1). */

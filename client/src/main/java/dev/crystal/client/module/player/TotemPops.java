@@ -33,7 +33,7 @@ public class TotemPops extends Module {
     private boolean selfAlert = true;
 
     public TotemPops() {
-        super("TotemPops", "Counts how many totems each player has popped since they last died", ModuleCategory.PLAYER);
+        super("TotemPops", "Zählt, wie viele Totems jeder Spieler seit seinem letzten Tod verbraucht hat", ModuleCategory.PLAYER);
     }
 
     private static TotemPops active() {

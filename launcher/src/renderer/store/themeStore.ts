@@ -15,8 +15,8 @@ function applyTheme(id: string) {
 export const CUSTOM_KEYS = ['bg', 'panel', 'card', 'border', 'accent', 'accent-2', 'text', 'muted'] as const
 export type CustomColors = Record<(typeof CUSTOM_KEYS)[number], string>
 export const CUSTOM_DEFAULT: CustomColors = {
-  bg: '#000000', panel: '#111113', card: '#17171a', border: '#26272a',
-  accent: '#c3493a', 'accent-2': '#d6685a', text: '#f0f0f0', muted: '#8a8a8c',
+  bg: '#0c0c0e', panel: '#151518', card: '#1e1e22', border: '#2a2a2f',
+  accent: '#ff4fab', 'accent-2': '#ff93cc', text: '#f4f3f5', muted: '#a3a1a8',
 }
 
 function triplet(hex: string): string {
@@ -70,14 +70,19 @@ export const useThemeStore = create<ThemeStore>(set => ({
   },
 }))
 
+export function applyCursor(own: boolean) {
+  document.documentElement.setAttribute('data-cursor', own ? 'own' : 'system')
+}
+
 export async function initTheme() {
+  applyCursor((await api?.getSetting('ownCursor')) !== false)
   const saved = (await api?.getSetting('theme')) as string | undefined
   let theme = resolveTheme(saved)
-  // 1.7 made Nexora Rot the default. Everyone still on the old default is
-  // moved once; picking Mono again afterwards sticks.
-  if (saved === 'crystal-blue' && !(await api?.getSetting('themeRedMoved'))) {
-    theme = 'nexora-red'
-    api?.setSetting('themeRedMoved', true)
+  // 1.9 is the Blossom rebrand: everyone on one of the old standard looks (red
+  // or Mono) starts it in Black Pink once; picking another theme afterwards sticks.
+  if (!(await api?.getSetting('themeBlossomMoved'))) {
+    if (saved === 'nexora-red' || saved === 'crystal-blue') theme = DEFAULT_THEME
+    api?.setSetting('themeBlossomMoved', true)
   }
 
   clearLegacyCustomColors()

@@ -16,8 +16,7 @@ public class CPSDisplay extends HudModule {
     private boolean showRight = true;
 
     public CPSDisplay() {
-        super("CPS", "Displays clicks per second, left and right", 4, 28);
-        setEnabled(true);
+        super("CPS", "Klicks pro Sekunde, links und rechts", 4, 28);
     }
 
     @Override

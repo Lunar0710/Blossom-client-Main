@@ -29,7 +29,7 @@ public class Hitbox extends Module {
     private float rainbowSpeed = 2f;
 
     public Hitbox() {
-        super("Hitbox", "Draws entity hitboxes — visual only, does not affect visibility through blocks", ModuleCategory.RENDER);
+        super("Hitbox", "Zeigt die Trefferflächen von Mobs und Spielern, nicht durch Wände", ModuleCategory.RENDER);
     }
 
     /** Per-entity colour, so Health mode can tint each target by how hurt it is. */

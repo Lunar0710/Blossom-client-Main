@@ -16,7 +16,7 @@ public class ConfigManager {
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
     public ConfigManager() {
-        configDir = FabricLoader.getInstance().getGameDir().resolve(".crystal").resolve("config");
+        configDir = dev.crystal.client.util.CrystalPaths.inGame().resolve("config");
         configFile = configDir.resolve("crystal.json");
     }
 
@@ -41,7 +41,17 @@ public class ConfigManager {
      * key and accent colour, which are the player's, not the situation's.
      */
     private static boolean inProfile(Module module) {
-        return !module.getName().equals("Profiles") && !module.getName().equals("NexoraMenu");
+        return !module.getName().equals("Profiles") && !module.getName().equals("BlossomMenu");
+    }
+
+    /**
+     * A saved config. Until 1.8 the client was called Nexora, and option names
+     * and values carried that name; they are read as the Blossom ones.
+     */
+    private static JsonObject read(Path file) throws IOException {
+        String json = Files.readString(file).replace("(Nexora+)", "(Blossom+)").replace("\"NexoraMenu\"", "\"BlossomMenu\"")
+                .replaceAll("(\"Look\"\\s*:\\s*)\"Nexora\"", "$1\"Blossom\"");
+        return JsonParser.parseString(json).getAsJsonObject();
     }
 
     private Path profileFile(int slot) {
@@ -72,7 +82,7 @@ public class ConfigManager {
     /** Puts profile {@code slot} into effect and keeps it as the current config. */
     public boolean loadProfile(int slot) {
         try {
-            JsonObject root = JsonParser.parseString(Files.readString(profileFile(slot))).getAsJsonObject();
+            JsonObject root = read(profileFile(slot));
             if (!root.has("modules")) return false;
             apply(root.getAsJsonObject("modules"), ConfigManager::inProfile);
             save();
@@ -83,20 +93,54 @@ public class ConfigManager {
         }
     }
 
-    /** The saved name of profile {@code slot}, or null when the slot is empty. */
     /** The server address profile {@code slot} loads itself on, or null. */
     public String profileServer(int slot) {
         try {
-            JsonObject root = JsonParser.parseString(Files.readString(profileFile(slot))).getAsJsonObject();
+            JsonObject root = read(profileFile(slot));
             return root.has("server") ? root.get("server").getAsString() : null;
         } catch (Exception e) {
             return null;
         }
     }
 
+    /** Gives profile {@code slot} another name or server and leaves its modules alone. */
+    public void renameProfile(int slot, String name, String server) {
+        try {
+            JsonObject root = read(profileFile(slot));
+            root.addProperty("name", name);
+            root.remove("server");
+            if (server != null && !server.isBlank()) root.addProperty("server", server.trim().toLowerCase(java.util.Locale.ROOT));
+            Files.writeString(profileFile(slot), gson.toJson(root));
+        } catch (Exception e) {
+            CrystalClient.LOGGER.error("Failed to rename profile {}: {}", slot, e.getMessage());
+        }
+    }
+
+    public void deleteProfile(int slot) {
+        try {
+            Files.deleteIfExists(profileFile(slot));
+        } catch (IOException e) {
+            CrystalClient.LOGGER.error("Failed to delete profile {}: {}", slot, e.getMessage());
+        }
+    }
+
+    /** How many modules profile {@code slot} has switched on. */
+    public int profileModulesOn(int slot) {
+        try {
+            int on = 0;
+            for (var entry : read(profileFile(slot)).getAsJsonObject("modules").entrySet()) {
+                if (entry.getValue().getAsJsonObject().get("enabled").getAsBoolean()) on++;
+            }
+            return on;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    /** The saved name of profile {@code slot}, or null when the slot is empty. */
     public String profileName(int slot) {
         try {
-            JsonObject root = JsonParser.parseString(Files.readString(profileFile(slot))).getAsJsonObject();
+            JsonObject root = read(profileFile(slot));
             return root.has("name") ? root.get("name").getAsString() : "Profil " + slot;
         } catch (Exception e) {
             return null;
@@ -130,13 +174,12 @@ public class ConfigManager {
         if (!Files.exists(configFile)) return false;
 
         try {
-            String json = Files.readString(configFile);
-            JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+            JsonObject root = read(configFile);
 
             if (!root.has("modules")) return false;
             apply(root.getAsJsonObject("modules"), m -> true);
 
-            CrystalClient.LOGGER.info("[Nexora] Config loaded.");
+            CrystalClient.LOGGER.info("[Blossom] Config loaded.");
             return true;
         } catch (Exception e) {
             CrystalClient.LOGGER.error("Failed to load config: {}", e.getMessage());
@@ -145,6 +188,8 @@ public class ConfigManager {
     }
 
     private void apply(JsonObject modules, java.util.function.Predicate<Module> include) {
+        // Called "Spotify" until 1.8: keep its place, keys and whether it was on.
+        if (modules.has("Spotify") && !modules.has("MediaPlayer")) modules.add("MediaPlayer", modules.get("Spotify"));
         for (Module module : CrystalClient.getInstance().getModuleManager().getModules()) {
             if (!include.test(module) || !modules.has(module.getName())) continue;
             JsonObject mObj = modules.getAsJsonObject(module.getName());

@@ -12,8 +12,8 @@ const TONES = [['#c0457f', '#8d2459', '#4d0c2f'], ['#ffb9dc', '#f573b4', '#a81c6
 function night(canvas, seed) {
   const D = Math.min(devicePixelRatio || 1, 1.5), W = canvas.clientWidth, H = canvas.clientHeight, r = rnd(seed), c = canvas.getContext('2d')
   canvas.width = W * D; canvas.height = H * D; c.scale(D, D)
-  let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(61,11,41,0)'); g.addColorStop(.35, 'rgba(61,11,41,.25)'); g.addColorStop(.8, '#3d0b29'); g.addColorStop(1, '#5a1039'); c.fillStyle = g; c.fillRect(0, 0, W, H)
-  for (let i = 0; i < W * H / 6500; i++) { c.globalAlpha = .15 + r() * .6; c.fillStyle = r() > .5 ? '#fff' : '#ffc6e2'; c.beginPath(); c.arc(r() * W, H * (.12 + r() * .58), .4 + r() * .9, 0, 7); c.fill() } c.globalAlpha = 1
+  let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#070206'); g.addColorStop(.45, '#14040e'); g.addColorStop(.8, '#3d0b29'); g.addColorStop(1, '#5a1039'); c.fillStyle = g; c.fillRect(0, 0, W, H)
+  for (let i = 0; i < W * H / 6500; i++) { c.globalAlpha = .15 + r() * .6; c.fillStyle = r() > .5 ? '#fff' : '#ffc6e2'; c.beginPath(); c.arc(r() * W, r() * H * .7, .4 + r() * .9, 0, 7); c.fill() } c.globalAlpha = 1
   ;[[.76, '#360a25', 46], [.83, '#22061a', 34], [.91, '#0d030a', 20]].forEach(([y, f, a], n) => {
     c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) c.lineTo(x, H * y + Math.sin(x * .0031 * (n + 1) + seed + n * 2) * a + Math.sin(x * .0083 + n) * a * .3); c.lineTo(W, H)
     g = c.createLinearGradient(0, H * y - a, 0, H * y + 150); g.addColorStop(0, f); g.addColorStop(1, '#070206'); c.fillStyle = g; c.fill()

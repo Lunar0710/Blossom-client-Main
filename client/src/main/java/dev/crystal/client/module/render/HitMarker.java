@@ -23,7 +23,7 @@ public class HitMarker extends Module {
     private float size = 4f;
 
     public HitMarker() {
-        super("HitMarker", "Shows a small X at the crosshair when a hit really lands", ModuleCategory.RENDER);
+        super("HitMarker", "Kleines X am Fadenkreuz, wenn ein Treffer wirklich zählt", ModuleCategory.RENDER);
     }
 
     public void draw(GuiGraphics ctx, int width, int height) {

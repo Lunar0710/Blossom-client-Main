@@ -31,7 +31,7 @@ public class CapeFlutter extends Module {
     private float thickness = 1.5f;
 
     public CapeFlutter() {
-        super("CapeFlutter", "Capes flutter and ripple like cloth instead of hanging stiff", ModuleCategory.RENDER);
+        super("CapeFlutter", "Capes wehen wie Stoff, statt steif zu hängen", ModuleCategory.RENDER);
         setEnabled(true);
     }
 

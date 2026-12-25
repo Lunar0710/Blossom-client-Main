@@ -24,7 +24,7 @@ public class ColorSaturation extends Module {
     private float contrast = 1.0f;
 
     public ColorSaturation() {
-        super("ColorSaturation", "Changes the world's saturation, hue, brightness and contrast", ModuleCategory.RENDER);
+        super("ColorSaturation", "Sättigung, Farbton, Helligkeit und Kontrast der Welt", ModuleCategory.RENDER);
     }
 
     public float getSaturation() { return saturation; }

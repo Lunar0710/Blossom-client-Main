@@ -12,7 +12,6 @@
 const path = require('path')
 const fs = require('fs')
 const os = require('os')
-const { spawn, spawnSync } = require('child_process')
 const Module = require('module')
 
 const launcherRoot = path.resolve(__dirname, '..')
@@ -38,48 +37,7 @@ const { MinecraftManager } = require(path.join(launcherRoot, 'dist/main/minecraf
 
 const { requiredJavaMajor } = require(path.join(launcherRoot, 'dist/main/minecraft/versions.js'))
 const log = (...a) => console.log('[smoke-world]', ...a)
-const { prepareOptions, threadDump } = require('./smoke-common.cjs')
-
-/** A Java new enough to run this version's server. */
-function findServerJava() {
-  for (const candidate of platform.javaCandidates()) {
-    if (candidate !== 'java' && !fs.existsSync(candidate)) continue
-    const out = spawnSync(candidate, ['-version'], { encoding: 'utf8' })
-    const m = ((out.stderr || '') + (out.stdout || '')).match(/version "(\d+)/)
-    if (m && parseInt(m[1], 10) >= requiredJavaMajor(VERSION)) return candidate
-  }
-  return null
-}
-
-async function generateWorld(java) {
-  const serverDir = path.join(dataRoot, 'smoke-server')
-  const worldDir = path.join(serverDir, 'world')
-  if (fs.existsSync(path.join(worldDir, 'level.dat'))) return worldDir
-
-  fs.mkdirSync(serverDir, { recursive: true })
-  const manifest = await (await fetch('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json')).json()
-  const versionJson = await (await fetch(manifest.versions.find(v => v.id === VERSION).url)).json()
-  const jar = path.join(serverDir, 'server.jar')
-  if (!fs.existsSync(jar)) {
-    log('downloading server jar')
-    fs.writeFileSync(jar, Buffer.from(await (await fetch(versionJson.downloads.server.url)).arrayBuffer()))
-  }
-  fs.writeFileSync(path.join(serverDir, 'eula.txt'), 'eula=true\n')
-  fs.writeFileSync(path.join(serverDir, 'server.properties'),
-    'level-type=minecraft\\:flat\nonline-mode=false\nspawn-protection=0\ngenerate-structures=false\nspawn-monsters=false\nserver-port=25599\n')
-
-  log('generating world')
-  await new Promise((resolve, reject) => {
-    const proc = spawn(java, ['-Xmx1G', '-jar', 'server.jar', 'nogui'], { cwd: serverDir })
-    const timer = setTimeout(() => { proc.kill(); reject(new Error('server timeout')) }, 5 * 60 * 1000)
-    proc.stdout.on('data', chunk => {
-      if (/Done \(/.test(chunk.toString())) proc.stdin.write('stop\n')
-    })
-    proc.on('exit', () => { clearTimeout(timer); resolve() })
-  })
-  if (!fs.existsSync(path.join(worldDir, 'level.dat'))) throw new Error('world was not generated')
-  return worldDir
-}
+const { prepareOptions, threadDump, findServerJava, generateWorld } = require('./smoke-common.cjs')
 
 function writeTestSettings(gameDir) {
   const configDir = path.join(gameDir, '.crystal', 'config')
@@ -103,7 +61,6 @@ function writeTestSettings(gameDir) {
       // 1.6: runs its distance checks on every entity and block entity drawn.
       RenderLimits: { enabled: true },
       PotCounter: { enabled: true },
-      FightSummary: { enabled: true },
       HitMarker: { enabled: true },
       TotemPops: { enabled: true },
       LowFire: { enabled: true },
@@ -118,11 +75,15 @@ function writeTestSettings(gameDir) {
       ReachDisplay: { enabled: true },
       PerformanceMode: { enabled: true },
       // 1.7 wave 1: new and reworked modules, in a column of their own so the screenshot reads.
-      HealthDisplay: { enabled: true, settings: { X: 150, Y: 40 } },
+      HeldItem: { enabled: true, settings: { Size: 0.6 } },
+      MinecraftHUD: { enabled: true, settings: { 'Herzen X': -60, 'Herzen Y': 12, 'Hunger X': 60, 'Hunger Y': 12, 'Hunger Größe': 1.2 } },
+      ShulkerPreview: { enabled: true },
+      ChatHeads: { enabled: true },
+      SmartDisconnect: { enabled: true },
       ArrowCounter: { enabled: true, settings: { X: 150, Y: 52, 'Nur mit Bogen in der Hand': false } },
-      SessionStats: { enabled: true, settings: { X: 150, Y: 64 } },
       DayCounter: { enabled: true, settings: { X: 150, Y: 76, 'Zeit bis Nacht/Tag': true } },
-      Saturation: { enabled: true, settings: { X: 150, Y: 88 } },
+      MemoryUsage: { enabled: true, settings: { X: 150, Y: 88 } },
+      Saturation: { enabled: true },
       Stopwatch: { enabled: true, settings: { X: 150, Y: 100, Zehntelsekunden: true } },
       DirectionHUD: { enabled: true, settings: { X: 150, Y: 112 } },
       BiomeDisplay: { enabled: true, settings: { X: 150, Y: 124, 'Dimension zeigen': true } },
@@ -137,9 +98,9 @@ function writeTestSettings(gameDir) {
       WorldEditCUI: { enabled: true },
       // Crystal+ HUD styles, one per line at the default top-left positions,
       // so the screenshot shows each of them (the profile below unlocks them).
-      FPS: { enabled: true, settings: { Background: true, 'BG Opacity': 70, 'BG Style': 'Gradient (Crystal+)' } },
-      CPS: { enabled: true, settings: { Background: true, 'BG Opacity': 70, 'BG Style': 'Split (Crystal+)' } },
-      Coordinates: { enabled: true, settings: { Background: true, 'BG Opacity': 70, 'BG Style': 'Rainbow (Crystal+)' } },
+      FPS: { enabled: true, settings: { Background: true, 'BG Opacity': 70, 'BG Style': 'Gradient (Blossom+)' } },
+      CPS: { enabled: true, settings: { Background: true, 'BG Opacity': 70, 'BG Style': 'Split (Blossom+)' } },
+      Coordinates: { enabled: true, settings: { Background: true, 'BG Opacity': 70, 'BG Style': 'Rainbow (Blossom+)' } },
     },
   }, null, 2))
 
@@ -149,6 +110,7 @@ function writeTestSettings(gameDir) {
   fs.writeFileSync(path.join(profileDir, 'profile.json'), JSON.stringify({ perks: true, rank: 'owner' }))
   // CRYSTAL_SMOKE_THEME: the launcher theme the game should take its colours from (theme.json, as ThemeSync writes it).
   const THEMES = {
+    blossom: { accent: '0xFFFF4F9A', accent2: '0xFFFF9CC8', bg: '0xFF000000', panel: '0xFF0D080B', card: '0xFF150D11', border: '0xFF321C27', text: '0xFFFAEEF4', muted: '0xFFA08693' },
     'nexora-red': { accent: '0xFFC3493A', accent2: '0xFFD6685A', bg: '0xFF000000', panel: '0xFF111113', card: '0xFF17171A', border: '0xFF26272A', text: '0xFFF0F0F0', muted: '0xFF8A8A8C' },
     void: { accent: '0xFFFFFFFF', accent2: '0xFFB4B4D2', bg: '0xFF030306', panel: '0xFF08080E', card: '0xFF0D0D16', border: '0xFF181826', text: '0xFFF0F0FA', muted: '0xFF78788C' },
     custom: { accent: '0xFF3A7BD5', accent2: '0xFF34D399', bg: '0xFF05080F', panel: '0xFF0B1220', card: '0xFF111A2C', border: '0xFF1E2A44', text: '0xFFE8EEFA', muted: '0xFF8090A8' },
@@ -163,7 +125,7 @@ function writeTestSettings(gameDir) {
   const esbuild = require(path.join(launcherRoot, 'node_modules/esbuild'))
   const out = esbuild.buildSync({
     stdin: {
-      contents: "export { COSMETICS_BY_SLOT } from './cosmetics'; export { shapeFor } from './cosmeticShapes'",
+      contents: "export { COSMETICS_BY_SLOT, gameItem, buildGameCatalog } from './cosmetics'",
       resolveDir: path.join(launcherRoot, 'src/renderer/data'),
       loader: 'ts',
     },
@@ -171,19 +133,22 @@ function writeTestSettings(gameDir) {
   })
   const mod = { exports: {} }
   new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, require)
-  const { COSMETICS_BY_SLOT, shapeFor } = mod.exports
+  const { COSMETICS_BY_SLOT, gameItem, buildGameCatalog } = mod.exports
 
-  const pick = { hat: 'ht-propeller', mask: 'mk-glasses', wings: 'wg-angel', backpack: 'bp-guitar', aura: 'au-hearts', pet: 'pt-fox' }
+  // 3D model cosmetics (hat, wings, backpack) next to block ones (mask, pet)
+  // and an aura, the way the launcher writes them.
+  const pick = { hat: 'md-wizard-hat', mask: 'mk-glasses', wings: 'md-seraph-wings', backpack: 'md-expedition-pack', aura: 'au-hearts', pet: 'md-pet-fox' }
   const loadout = {}
   for (const [slot, id] of Object.entries(pick)) {
     const def = COSMETICS_BY_SLOT[slot].find(d => d.id === id)
-    const shape = shapeFor(def)
-    loadout[slot] = {
-      color: def.color, secondary: def.secondary ?? null, variant: def.variant ?? null, plusOnly: !!def.requiredRank,
-      anchor: shape ? shape.anchor : null, boxes: shape ? shape.boxes : [],
-    }
+    loadout[slot] = gameItem(def, {})
   }
   fs.writeFileSync(path.join(cosmeticsDir, 'loadout.json'), JSON.stringify(loadout, null, 2))
+
+  // The catalog for the in-game Cosmetics menu, with two outfits; rank items show up locked.
+  fs.writeFileSync(path.join(cosmeticsDir, 'catalog.json'), JSON.stringify(buildGameCatalog({
+    canUse: def => !def.requiredRank, capes: [], outfits: [{ name: 'PvP', loadout: pick }, { name: 'Bauen', loadout: {} }],
+  })))
 
   // A striped cape, so CapeFlutter's Wavy Cloth shows up as bent stripes in
   // the back-view screenshot (a flat cape would keep them straight).
@@ -228,11 +193,11 @@ function stripedCapePng() {
 ;(async () => {
   log(`platform=${process.platform} dataRoot=${dataRoot} version=${VERSION}`)
   // Without a new enough Java installed, use the one the launcher downloads for this version.
-  const java = findServerJava()
+  const java = findServerJava(platform, requiredJavaMajor(VERSION))
     || await new MinecraftManager(new Store({ cwd: dataRoot, name: 'smoke-store' })).ensureJava(VERSION, () => {})
   if (!java) throw new Error(`no Java ${requiredJavaMajor(VERSION)} found for the world generator`)
 
-  const worldDir = await generateWorld(java)
+  const worldDir = await generateWorld(dataRoot, VERSION, java, log)
   const gameDir = path.join(dataRoot, 'instances', 'smoke-world')
   const saveDir = path.join(gameDir, 'saves', 'smoke')
   fs.rmSync(saveDir, { recursive: true, force: true })
@@ -245,7 +210,7 @@ function stripedCapePng() {
   fs.rmSync(path.join(gameDir, 'screenshots', shotName), { force: true })
 
   const manager = new MinecraftManager(new Store({ cwd: dataRoot, name: 'smoke-store' }))
-  const profile = { username: 'CrystalSmoke', uuid: '00196142-0019-3019-8001-00196142c1a5', accessToken: 'offline', type: 'offline' }
+  const profile = { username: 'BlossomTester', uuid: '00196142-0019-3019-8001-00196142c1a5', accessToken: 'offline', type: 'offline' }
   let pid = null
   // Players get the performance pack on their first Crystal launch, so the test
   // plays with it too (proves Crystal still renders correctly next to Sodium).
@@ -280,7 +245,7 @@ function stripedCapePng() {
     loader: 'fabric', injectCrystal: true,
     // CRYSTAL_SMOKE_JVM adds flags for special runs, e.g. -Dcrystal.smoke.bench=1.
     extraJvmArgs: [`-Dcrystal.smoke.screenshot=${shotName}`, ...peers.jvmArgs, ...(process.env.CRYSTAL_SMOKE_JVM || '').split(' ').filter(Boolean)],
-    extraGameArgs: ['--quickPlaySingleplayer', 'smoke'],
+    extraGameArgs: ['--quickPlaySingleplayer', 'smoke', '--width', '1920', '--height', '1080'],
   }, (event, data) => {
     if (event === 'launch:started') pid = data.pid
     else if (event === 'launch:error') log('launch:error', String(data).slice(0, 2000))
@@ -314,10 +279,11 @@ function stripedCapePng() {
   const culling = /Culling test PASS/.test(text)
   const peer = /Peer test PASS/.test(text)
   const builder = /AutoBuilder test PASS/.test(text)
+  const shulker = /Shulker test PASS/.test(text)
   // The AutoBuilder is an owner-only preview until 1.4: its result is reported, not required.
   const passed = done && culling && peer && fs.existsSync(shot)
   if (!builder) console.log('WARN: AutoBuilder test did not pass (owner-only preview, not blocking)')
-  console.log(`${passed ? 'PASS' : 'FAIL'}: world test finished=${done} culling=${culling} peer=${peer} builder=${builder} screenshot=${fs.existsSync(shot) ? shot : 'missing'}`)
+  console.log(`${passed ? 'PASS' : 'FAIL'}: world test finished=${done} culling=${culling} peer=${peer} builder=${builder} shulker=${shulker} screenshot=${fs.existsSync(shot) ? shot : 'missing'}`)
   console.log(problems.length ? `log problems:\n${problems.slice(0, 25).join('\n')}` : 'log problems: none')
   process.exit(passed ? 0 : 1)
 })().catch(err => { console.log('FAIL:', err.message); process.exit(1) })

@@ -22,7 +22,12 @@ import net.minecraft.util.Mth;
 
 /**
  * Draws the launcher's hats, bandanas, masks, backpacks, wings and auras on the
- * local player.
+ * local player and on other Blossom players.
+ *
+ * 3D model items (CosmeticModels) are drawn from their baked model; block
+ * items, and model items this game doesn't have, from their boxes. Hats and
+ * face items step aside for a helmet, wings and backpacks for an elytra, and
+ * a backpack moves out over a chestplate. Wings flap with the wearer's pace.
  *
  * Shapes are not defined here: the launcher sends the exact boxes its 3D
  * preview draws (cosmeticShapes.ts) in cosmetics/loadout.json, so the preview
@@ -53,8 +58,8 @@ public class CosmeticsFeatureRenderer extends RenderLayer<AvatarRenderState, Pla
     public void submit(PoseStack matrices, SubmitNodeCollector queue, int light, AvatarRenderState state, float limbAngle, float limbDistance) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || state.isInvisible) return;
-        // Your own loadout comes from the launcher's file, other Nexora
-        // players' from the Nexora server (already checked for their rank there).
+        // Your own loadout comes from the launcher's file, other Blossom
+        // players' from the Blossom server (already checked for their rank there).
         java.util.function.Function<String, Item> itemIn;
         if (state.id == mc.player.getId()) {
             if (CosmeticLoadout.isEmpty()) return;
@@ -67,77 +72,197 @@ public class CosmeticsFeatureRenderer extends RenderLayer<AvatarRenderState, Pla
 
         RenderType layer = RenderTypes.entityCutoutNoCull(WHITE);
         PlayerModel model = getParentModel();
+        float age = state.ageInTicks;
+        float move = Mth.clamp(state.walkAnimationSpeed, 0f, 1f);
+        boolean helmet = !state.headEquipment.isEmpty();
+        boolean elytra = state.chestEquipment.is(net.minecraft.world.item.Items.ELYTRA);
+        boolean chestplate = !elytra && !state.chestEquipment.isEmpty();
 
-        for (String slot : new String[]{CosmeticLoadout.HAT, CosmeticLoadout.BANDANA, CosmeticLoadout.MASK}) {
-            Item item = itemIn.apply(slot);
-            if (item == null || item.boxes().isEmpty()) continue;
-            matrices.pushPose();
-            model.head.translateAndRotate(matrices);
-            matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
-            // Head-centre space: the head cuboid spans y -8..0 in model space.
-            matrices.translate(0f, -4f, 0f);
-            submit(matrices, queue, layer, light, item.boxes(), 1);
-            matrices.popPose();
+        // A helmet covers the head: hats and face items would only poke through it.
+        if (!helmet) {
+            for (String slot : HEAD_SLOTS) {
+                Item item = itemIn.apply(slot);
+                if (item == null) continue;
+                CosmeticModels.Model m = CosmeticModels.get(item.model());
+                if (m == null && item.boxes().isEmpty()) continue;
+                matrices.pushPose();
+                model.head.translateAndRotate(matrices);
+                matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
+                // Head-centre space: the head cuboid spans y -8..0 in model space.
+                matrices.translate(0f, -4f, 0f);
+                if (m != null) CosmeticModelRenderer.render(matrices, queue, light, m, item.skin(), age, move, 0f, 1);
+                else submit(matrices, queue, layer, light, item.boxes(), 1);
+                matrices.popPose();
+            }
         }
 
-        Item backpack = itemIn.apply(CosmeticLoadout.BACKPACK);
-        Item wings = itemIn.apply(CosmeticLoadout.WINGS);
-        if ((backpack != null && !backpack.boxes().isEmpty()) || (wings != null && !wings.boxes().isEmpty())) {
+        // An elytra takes the back: no wings or backpack over it.
+        Item backpack = elytra ? null : itemIn.apply(CosmeticLoadout.BACKPACK);
+        Item wings = elytra ? null : itemIn.apply(CosmeticLoadout.WINGS);
+        CosmeticModels.Model packModel = backpack == null ? null : CosmeticModels.get(backpack.model());
+        CosmeticModels.Model wingModel = wings == null ? null : CosmeticModels.get(wings.model());
+        boolean drawPack = backpack != null && (packModel != null || !backpack.boxes().isEmpty());
+        boolean drawWings = wings != null && (wingModel != null || !wings.boxes().isEmpty());
+        if (drawPack || drawWings) {
             matrices.pushPose();
             model.body.translateAndRotate(matrices);
             matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
-            if (backpack != null) submit(matrices, queue, layer, light, backpack.boxes(), 1);
-            if (wings != null) renderWings(matrices, queue, layer, light, wings, state.ageInTicks);
+            // A chestplate is a pixel thicker than the body: the pack sits on it, not in it.
+            if (chestplate) matrices.translate(0f, 0f, 1f);
+            if (drawPack) {
+                if (packModel != null) CosmeticModelRenderer.render(matrices, queue, light, packModel, backpack.skin(), age, move, 0f, 1);
+                else submit(matrices, queue, layer, light, backpack.boxes(), 1);
+            }
+            if (drawWings) renderWings(matrices, queue, layer, light, wings, wingModel, state);
             matrices.popPose();
         }
 
         Item aura = itemIn.apply(CosmeticLoadout.AURA);
         if (aura != null) renderAura(matrices, queue, layer, aura, state.ageInTicks);
 
+        // Pets are textured models now; the boxes stay for games without the model.
         Item pet = itemIn.apply(CosmeticLoadout.PET);
-        if (pet != null && !pet.boxes().isEmpty()) renderPet(matrices, queue, layer, light, model, pet, state.ageInTicks);
+        CosmeticModels.Model petModel = pet == null ? null : CosmeticModels.get(pet.model());
+        if (pet != null && (petModel != null || !pet.boxes().isEmpty())) {
+            boolean hat = helmet || itemIn.apply(CosmeticLoadout.HAT) != null;
+            renderPet(matrices, queue, layer, light, model, pet, petModel, state, hat, move);
+        }
     }
+
+    private static final String[] HEAD_SLOTS = {CosmeticLoadout.HAT, CosmeticLoadout.BANDANA, CosmeticLoadout.MASK};
 
     /** Where a pet floats, in preview space (cosmeticShapes.ts PET_POS): beside the right shoulder. */
     private static final float PET_X = -10f, PET_Y = 3f, PET_Z = 0f;
 
+    private enum Spot { HEAD, SHOULDER, GROUND, AROUND, HOVER }
+
+    /** Where a pet likes to be, its size there and how far its feet are below its centre. */
+    private record Place(Spot spot, float size, float feet) {}
+
+    // The same table as PET_PLACE in the launcher's cosmeticShapes.ts.
+    private static final java.util.Map<String, Place> PLACES = java.util.Map.ofEntries(
+            java.util.Map.entry("pet_chick", new Place(Spot.HEAD, 0.85f, 4.8f)),
+            java.util.Map.entry("pet_turtle", new Place(Spot.HEAD, 0.75f, 2.6f)),
+            java.util.Map.entry("pet_frog", new Place(Spot.HEAD, 0.85f, 5f)),
+            java.util.Map.entry("pet_cat", new Place(Spot.SHOULDER, 0.8f, 4.5f)),
+            java.util.Map.entry("pet_fox", new Place(Spot.SHOULDER, 0.8f, 4.5f)),
+            java.util.Map.entry("pet_wolf", new Place(Spot.GROUND, 1.25f, 4.8f)),
+            java.util.Map.entry("pet_pig", new Place(Spot.GROUND, 1.25f, 4.8f)),
+            java.util.Map.entry("pet_cow", new Place(Spot.GROUND, 1.25f, 4.9f)),
+            java.util.Map.entry("pet_sheep", new Place(Spot.GROUND, 1.25f, 4.9f)),
+            java.util.Map.entry("pet_panda", new Place(Spot.GROUND, 1.25f, 4.7f)),
+            java.util.Map.entry("pet_bunny", new Place(Spot.GROUND, 1f, 4.7f)),
+            java.util.Map.entry("pet_bee", new Place(Spot.AROUND, 0.8f, 0f)));
+    private static final Place FLOATING = new Place(Spot.HOVER, 1f, 0f);
+
     /**
-     * The pet beside the shoulder, bobbing and slowly looking around, the same
-     * motion as the launcher preview. It rides on the body so it turns with you.
+     * Every pet has its own place: small ones sit on the head or the shoulder,
+     * the bigger ones trot along next to you, the bee circles your head, the
+     * rest floats beside the shoulder. The same motion as the launcher preview.
      */
     private static void renderPet(PoseStack matrices, SubmitNodeCollector queue, RenderType layer, int light,
-                                  PlayerModel model, Item pet, float age) {
+                                  PlayerModel model, Item pet, CosmeticModels.Model petModel,
+                                  AvatarRenderState state, boolean hat, float move) {
+        float age = state.ageInTicks, size;
+        Place place = petModel == null ? FLOATING : PLACES.getOrDefault(pet.model(), FLOATING);
+        Spot spot = place.spot();
+        // Something is on the head already: the shoulder is free.
+        if (spot == Spot.HEAD && hat) spot = Spot.SHOULDER;
+        // Nobody walks next to a swimmer, a flyer or a rider.
+        if (spot == Spot.GROUND && (state.swimAmount > 0f || state.isFallFlying || state.isPassenger)) spot = Spot.HOVER;
+        size = spot == Spot.HOVER ? 1f : place.size();
+
         matrices.pushPose();
-        model.body.translateAndRotate(matrices);
-        matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
-        float bob = Mth.sin(age * 0.1f) * 0.8f;
         // Preview space is y up and +z forward; model space is y down and +z back.
-        matrices.translate(PET_X, -(PET_Y + bob), -PET_Z);
-        matrices.mulPose(Axis.YP.rotation(Mth.sin(age * 0.03f) * 0.35f));
-        submit(matrices, queue, layer, light, pet.boxes(), 1);
+        switch (spot) {
+            case HEAD -> {
+                model.head.translateAndRotate(matrices);
+                matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
+                matrices.translate(0f, -(8.3f + place.feet() * size), 0f);
+            }
+            case SHOULDER -> {
+                model.body.translateAndRotate(matrices);
+                matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
+                matrices.translate(-6.4f, -(0.2f + place.feet() * size), 0f);
+                matrices.mulPose(Axis.YP.rotation(Mth.sin(age * 0.03f) * 0.2f));
+            }
+            case GROUND -> {
+                matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
+                float hop = Math.abs(Mth.sin(age * 0.45f)) * 2.2f * move;
+                matrices.translate(-13f, 24f - place.feet() * size - hop, 2f);
+                matrices.mulPose(Axis.YP.rotation(Mth.sin(age * 0.03f) * 0.35f * (1f - move)));
+            }
+            case AROUND -> {
+                model.body.translateAndRotate(matrices);
+                matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
+                float turn = age * 0.06f;
+                matrices.translate(Mth.cos(turn) * 11f, -(7f + Mth.sin(age * 0.13f) * 1.6f), Mth.sin(turn) * 11f);
+                // It looks where it flies.
+                matrices.mulPose(Axis.YP.rotation((float) Math.PI - turn));
+            }
+            default -> {
+                model.body.translateAndRotate(matrices);
+                matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
+                matrices.translate(PET_X, -(PET_Y + Mth.sin(age * 0.1f) * 0.8f), -PET_Z);
+                matrices.mulPose(Axis.YP.rotation(Mth.sin(age * 0.03f) * 0.35f));
+            }
+        }
+        matrices.scale(size, size, size);
+        if (petModel != null) CosmeticModelRenderer.render(matrices, queue, light, petModel, pet.skin(), age, spot == Spot.GROUND ? move : 0f, 0f, 1);
+        else submit(matrices, queue, layer, light, pet.boxes(), 1);
         matrices.popPose();
+    }
+
+    private static final int[] SIDES = {1, -1};
+
+    /**
+     * How far the wings swing this frame, radians around the hinge. They
+     * beat slowly while standing, faster and wider when walking, and fold in
+     * when sneaking.
+     * Same numbers as the launcher preview (SkinPreview3D).
+     */
+    static float flap(AvatarRenderState state) {
+        float move = Mth.clamp(state.walkAnimationSpeed, 0f, 1f);
+        float speed = 0.1f + move * 0.11f;
+        float amp = 0.16f + move * 0.2f;
+        if (state.isCrouching) amp *= 0.35f;
+        return Mth.sin(state.ageInTicks * speed) * amp;
     }
 
     /**
      * Both wings from the one right-wing shape: the left is mirrored. Each is
-     * hinged on the upper back, swept backwards and flapping slowly.
+     * hinged on the upper back, swept backwards and flapping with the pace.
      */
-    private static void renderWings(PoseStack matrices, SubmitNodeCollector queue, RenderType layer, int light, Item wings, float age) {
-        float flap = Mth.sin(age * 0.12f) * 0.22f;
-        for (int side : new int[]{1, -1}) {
+    private static void renderWings(PoseStack matrices, SubmitNodeCollector queue, RenderType layer, int light,
+                                    Item wings, CosmeticModels.Model wingModel, AvatarRenderState state) {
+        float flap = flap(state);
+        // Sneaking folds them further back.
+        float rest = state.isCrouching ? 1.1f : 0.8f;
+        float move = Mth.clamp(state.walkAnimationSpeed, 0f, 1f);
+        for (int side : SIDES) {
             matrices.pushPose();
             // Hinge: upper back, just off the spine (model space: y down, +z = back).
             matrices.translate(side * 1.5f, 2.5f, 2.6f);
             // Positive x swings toward -z (front) for a positive angle, so the
             // right wing takes a negative one to sweep back, the left a positive one.
-            matrices.mulPose(Axis.YP.rotation(-side * (0.8f + flap)));
-            submit(matrices, queue, layer, light, wings.boxes(), side);
+            matrices.mulPose(Axis.YP.rotation(-side * (rest + flap)));
+            if (wingModel != null) CosmeticModelRenderer.render(matrices, queue, light, wingModel, wings.skin(), state.ageInTicks, move, flap, side);
+            else submit(matrices, queue, layer, light, wings.boxes(), side);
             matrices.popPose();
         }
     }
 
-    /** A glowing ring of small cubes turning around the feet, bobbing gently. */
+    /**
+     * The aura's particles moving around the player, each style its own way.
+     * With the aura's pixel-art sprite in the jar (a snowflake, a flame, a
+     * heart...), every particle is a small cube wearing that sprite; games
+     * sent an aura they don't know draw plain coloured cubes as before.
+     */
     private static void renderAura(PoseStack matrices, SubmitNodeCollector queue, RenderType layer, Item aura, float age) {
+        Identifier sprite = CosmeticPictures.auraSprite(aura.model());
+        if (sprite != null) layer = RenderTypes.entityCutoutNoCull(sprite);
+        // A sprite needs a little more room than a plain cube to read.
+        float grow = sprite != null ? 1.7f : 1f;
         matrices.pushPose();
         matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
         // Every style moves differently, otherwise each aura is just a recolour
@@ -232,6 +357,13 @@ public class CosmeticsFeatureRenderer extends RenderLayer<AvatarRenderState, Pla
                     boxes.add(new Box(Mth.cos(a) * r, -18f + bob + (i % 3) * 2.5f, Mth.sin(a) * r, 1.3f, 1.3f, 1.3f, 0f, color, true));
                 }
             }
+        }
+        if (sprite != null) {
+            List<Box> sprites = new java.util.ArrayList<>(boxes.size());
+            for (Box b : boxes) {
+                sprites.add(new Box(b.x(), b.y(), b.z(), b.w() * grow, b.h() * grow, Math.max(b.d(), b.w()) * grow, b.rz(), 0xFFFFFFFF, true));
+            }
+            boxes = sprites;
         }
         submit(matrices, queue, layer, GLOW_LIGHT, boxes, 1);
         matrices.popPose();

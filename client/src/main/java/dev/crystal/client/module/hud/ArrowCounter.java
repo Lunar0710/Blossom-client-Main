@@ -18,7 +18,7 @@ public class ArrowCounter extends HudModule {
     private boolean onlyWithBow = true;
 
     public ArrowCounter() {
-        super("ArrowCounter", "Arrows left in your inventory, while you hold a bow or crossbow", 4, 268);
+        super("ArrowCounter", "Pfeile im Inventar, solange du Bogen oder Armbrust hältst", 4, 268);
     }
 
     private int count() {

@@ -50,7 +50,7 @@ public class Freelook extends Module {
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public Freelook() {
-        super("Freelook", "Hold a key to look around your character without turning it", ModuleCategory.MOVEMENT);
+        super("Freelook", "Umsehen, ohne dass sich deine Figur dreht, solange du die Taste hältst", ModuleCategory.MOVEMENT);
         setEnabled(true);
     }
 

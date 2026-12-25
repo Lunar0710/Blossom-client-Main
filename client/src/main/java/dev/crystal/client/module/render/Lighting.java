@@ -23,7 +23,7 @@ public class Lighting extends Module {
     private boolean applied = false;
 
     public Lighting() {
-        super("Lighting", "Maxes out brightness so dark areas are fully lit — visual only", ModuleCategory.RENDER);
+        super("Lighting", "Volle Helligkeit, auch in dunklen Höhlen", ModuleCategory.RENDER);
     }
 
     @Override

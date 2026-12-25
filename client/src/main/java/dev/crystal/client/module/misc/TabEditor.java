@@ -18,7 +18,7 @@ public class TabEditor extends Module {
     private float columnWidth = 90f;
 
     public TabEditor() {
-        super("TabEditor", "Customizes the layout and columns of the player list (Tab) screen", ModuleCategory.MISC);
+        super("TabEditor", "Aufbau und Spalten der Spielerliste (Tab)", ModuleCategory.MISC);
         setEnabled(true);
     }
 

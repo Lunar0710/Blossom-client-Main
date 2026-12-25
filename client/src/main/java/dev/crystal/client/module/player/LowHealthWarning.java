@@ -20,7 +20,7 @@ public class LowHealthWarning extends Module {
     private int color = 0xFFDC2626;
 
     public LowHealthWarning() {
-        super("LowHealthWarning", "Red pulsing screen edge when your health is low", ModuleCategory.PLAYER);
+        super("LowHealthWarning", "Roter Rand, wenn du wenig Leben hast", ModuleCategory.PLAYER);
     }
 
     /** Health in half-hearts (vanilla units) at which the warning starts. */

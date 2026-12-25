@@ -25,7 +25,7 @@ public class ServerAddressDisplay extends HudModule {
 
     public ServerAddressDisplay() {
         // Below the icon Armor HUD, which runs from y=80 to about 153.
-        super("ServerAddress", "Displays the address of the server you're connected to", 4, 158);
+        super("ServerAddress", "Adresse des Servers, auf dem du spielst", 4, 158);
     }
 
     @Override
@@ -54,7 +54,7 @@ public class ServerAddressDisplay extends HudModule {
                 mc.getTextureManager().register(LOGO_ID, TextureCompat.create(LOGO_ID::toString, image));
                 uploadFailed = false;
             } catch (Exception e) {
-                CrystalClient.LOGGER.warn("[Nexora] Server logo could not be read: {}", e.getMessage());
+                CrystalClient.LOGGER.warn("[Blossom] Server logo could not be read: {}", e.getMessage());
                 uploadFailed = true; // same broken image isn't retried every frame
             }
         }

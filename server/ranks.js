@@ -5,7 +5,7 @@
  * only in their own launcher, so owners come from the OWNERS setting.
  */
 const RANK_ORDER = ['owner', 'co_owner', 'admin', 'staff', 'developer', 'media', 'crystal_plus', 'member']
-const DEFAULT_URL = 'https://raw.githubusercontent.com/Lunar0710/Crystal/main/ranks.json'
+const DEFAULT_URL = 'https://raw.githubusercontent.com/Lunar0710/Blossom-client-Main/main/ranks.json'
 const REFRESH_MS = 5 * 60 * 1000
 
 /** Same rule as the launcher's meetsRank: at or above the required rank. */

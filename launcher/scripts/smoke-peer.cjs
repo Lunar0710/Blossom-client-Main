@@ -11,7 +11,7 @@ const serverDir = path.resolve(__dirname, '..', '..', 'server')
 /** Same room the game computes for -Dcrystal.net.testRoom=smoke (CrystalNet.currentRoom). */
 const ROOM = crypto.createHash('sha256').update('crystal:smoke').digest('hex').slice(0, 32)
 const PEER = 'PeerBot'
-const CAPE = 'plus-0'
+const CAPE = 'collection-0'
 
 /** A 64x32 cape texture in loud stripes, so it is unmistakable in the screenshot. */
 function stripedCapePng() {

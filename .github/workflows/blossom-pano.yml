@@ -1,0 +1,91 @@
+# Test pictures: a cherry grove panorama with a shader pack, for the menu.
+name: Blossom panorama
+
+on:
+  push:
+    branches: [blossom-pano]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blossom-pano
+  cancel-in-progress: true
+
+jobs:
+  mod:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      runs: ${{ steps.plan.outputs.runs }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - id: plan
+        run: echo "runs=$(jq -c . launcher/scripts/pano.json)" >> "$GITHUB_OUTPUT"
+      - name: Build client mod
+        working-directory: client
+        run: |
+          set -o pipefail
+          for i in 1 2 3; do
+            bash ./gradlew ":1.21.11:build" --no-daemon 2>&1 | tee ../log.txt && exit 0
+            grep -qE 'was not found in any of|Could not (GET|HEAD|resolve|download)|timed out|Connection reset' ../log.txt || break
+            sleep 30
+          done
+          echo "::error::$(grep -E 'error: |went wrong|FAILED' -A3 ../log.txt | head -c 3500 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with: { name: mod, path: client/build/libs/, retention-days: 1 }
+
+  shoot:
+    needs: mod
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        run: ${{ fromJSON(needs.mod.outputs.runs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - uses: actions/download-artifact@v4
+        with: { name: mod, path: client/build/libs/ }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: launcher/package-lock.json }
+      - working-directory: launcher
+        run: npm ci && npm run build:main
+      - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils imagemagick
+      # The mods and the shader pack come from their own pages on Modrinth and stay on this machine.
+      - name: Fetch mods and shader
+        run: |
+          mkdir -p "$RUNNER_TEMP/dl" && cd "$RUNNER_TEMP/dl"
+          for v in rkdTcxoT ka9PDlsN 6R8q1g3h; do
+            curl -s "https://api.modrinth.com/v2/version/$v" | jq -r '.files[] | select(.primary) | .url + " " + .filename' | while read -r u f; do curl -sSL -o "$f" "$u"; done
+          done
+          ls -la
+      - name: Take the pictures
+        working-directory: launcher
+        env:
+          PANO_ROOT: ${{ runner.temp }}/pano
+        run: |
+          mkdir -p "$PANO_ROOT"
+          while read -r line; do echo "$line" >> "$RUNNER_TEMP/env"; done < <(jq -r 'to_entries[] | "export PANO_\(.key|ascii_upcase)=\(.value|tostring|@sh)"' <<< '${{ toJSON(matrix.run) }}')
+          . "$RUNNER_TEMP/env"
+          export PANO_MODS=$(ls "$RUNNER_TEMP"/dl/*.jar | paste -sd';') PANO_SHADER=$(ls "$RUNNER_TEMP"/dl/*.zip)
+          xvfb-run -a -s "-screen 0 ${PANO_W}x${PANO_H}x24" sh -c 'glxinfo -B | grep -E "renderer|core profile version"; node scripts/pano.cjs'
+      - name: Hand over the pictures
+        if: always()
+        run: |
+          mkdir out && cd out
+          G="$RUNNER_TEMP/pano/instances/pano"
+          cp "$G"/screenshots/*.png . || true
+          cp "$G/crystal-launch.log" launch.log || true
+          cp "$G"/crash-reports/*.txt . || true
+          if [ "${{ matrix.run.mode }}" = scout ]; then for f in *.png; do convert "$f" -quality 90 "${f%.png}.jpg" && rm "$f"; done; fi
+          B="blossom-pano-out-${{ matrix.run.id }}"
+          echo "$GITHUB_SHA" > commit && git init -q -b "$B"
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Panorama pictures"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"

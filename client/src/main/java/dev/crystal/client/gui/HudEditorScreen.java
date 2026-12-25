@@ -3,6 +3,7 @@ package dev.crystal.client.gui;
 import dev.crystal.client.CrystalClient;
 import dev.crystal.client.module.Module;
 import dev.crystal.client.module.hud.HudModule;
+import dev.crystal.client.module.hud.VanillaHud;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -17,8 +18,9 @@ import net.minecraft.network.chat.Component;
  * What Right Shift opens: the HUD stays live on screen and every enabled HUD
  * element can be dragged into place, resized with the mouse wheel, or
  * right-clicked for its settings. Every element is named, the one under the
- * pointer carries a settings and an off button, and a small panel in the middle
- * leads to the modules, the settings, the grid and the way out.
+ * pointer carries a settings and an off button. A small window in the middle
+ * leads to the modules, the cosmetics and the settings; the bar on top holds
+ * the grid and the way out. Both step aside while something is being dragged.
  *
  * Elements snap to a small grid and to the screen's centre lines and edges, so
  * rows of HUD text line up without typing X/Y numbers.
@@ -27,24 +29,21 @@ public class HudEditorScreen extends Screen {
 
     private static final int SNAP = 4;
     private static final int EDGE = 4;
-    private static final int MODS_W = 116;
-    private static final int MODS_H = 46;
+    private static final int HUB_W = 156;
 
     private final int accent;
     private final long openedAt = System.currentTimeMillis();
 
     private static final int BADGE = 13;
-    private static final int QUICK_SLOT = 22;
-    private static final int QUICK_COUNT = 4;
-    private int quickX, quickY;
     private int gearX, removeX, badgeY = -100;
     private HudModule dragging = null;
     private int grabDX, grabDY;
     private boolean snapToGrid = true;
     private boolean guideX, guideY;
 
-    private int modsX1, modsY1, modsX2, modsY2;
-    private int gridX1, gridX2, doneX1, doneX2, barY1, barY2;
+    private PanelScreen.Box hub, modules, cosmetics, settings, grid, done;
+    private float chrome = 1f, modulesHover;
+    private long lastFrame = System.currentTimeMillis();
 
     public HudEditorScreen() {
         super(Component.literal("HUD"));
@@ -70,8 +69,9 @@ public class HudEditorScreen extends Screen {
 
     private List<HudModule> hudModules() {
         List<HudModule> list = new ArrayList<>();
-        for (Module m : CrystalClient.getInstance().getModuleManager().getModules()) {
+        for (Module m : CrystalClient.getInstance().getModuleManager().visibleModules()) {
             if (m instanceof HudModule hud && m.isEnabled()) list.add(hud);
+            if (m instanceof VanillaHud vanilla && m.isEnabled()) list.addAll(vanilla.parts);
         }
         return list;
     }
@@ -80,7 +80,9 @@ public class HudEditorScreen extends Screen {
     public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
         super.render(ctx, mouseX, mouseY, delta);
         CrystalHUD hud = CrystalClient.getInstance().getHud();
-        float appear = Math.min(1f, (System.currentTimeMillis() - openedAt) / 180f);
+        long now = System.currentTimeMillis();
+        float dt = Math.min(0.1f, (now - lastFrame) / 1000f);
+        lastFrame = now;
 
         // Centre guides while dragging something onto the middle.
         if (dragging != null) {
@@ -91,7 +93,7 @@ public class HudEditorScreen extends Screen {
         // Outline every element and write its name underneath, so the whole
         // layout can be read at a glance rather than one box at a time. The one
         // under the pointer gets the accent and its two small buttons.
-        HudModule hovered = dragging != null ? dragging : elementAt(mouseX, mouseY);
+        HudModule hovered = dragging != null ? dragging : overChrome(mouseX, mouseY) ? null : elementAt(mouseX, mouseY);
         // Names only go where they fit: stacked text lines sit 12px apart, and
         // a name under each would land on the next element and hide both.
         List<int[]> taken = new ArrayList<>();
@@ -99,7 +101,7 @@ public class HudEditorScreen extends Screen {
         for (HudModule module : hudModules()) {
             int[] b = hud.bounds(module);
             boolean active = module == hovered;
-            int color = active ? GuiRender.withAlpha(accent, 0xFF) : 0x66FFFFFF;
+            int color = GuiRender.withAlpha(active ? accent : GuiRender.blend(0xFFFFFFFF, 0xFF000000 | accent, 0.45f), active ? 0xFF : 0x80);
             if (active) ctx.fill(b[0], b[1], b[2], b[3], GuiRender.withAlpha(accent, 0x22));
             dashedRect(ctx, b[0] - 1, b[1] - 1, b[2] + 1, b[3] + 1, color);
 
@@ -108,7 +110,7 @@ public class HudEditorScreen extends Screen {
                     : module.getName();
             int ly = b[3] + 2;
             if (ly + 9 > height) ly = b[1] - 11;
-            int[] label = {b[0] - 2, ly - 1, b[0] + font.width(name) + 2, ly + 9};
+            int[] label = {b[0] - 2, ly - 1, b[0] + GuiRender.width(name) + 3, ly + 9};
             boolean fits = true;
             for (int[] other : taken) {
                 if (label[0] < other[2] && label[2] > other[0] && label[1] < other[3] && label[3] > other[1]) {
@@ -117,8 +119,8 @@ public class HudEditorScreen extends Screen {
                 }
             }
             if (active || fits) {
-                if (active) GuiRender.roundedRect(ctx, label[0], label[1], label[2], label[3], 2, 0xE60C0C0D);
-                ctx.drawString(font, name, b[0], ly, active ? 0xFFFFFFFF : 0xFF9A9A9F, !active);
+                GuiRender.roundedRect(ctx, label[0], label[1], label[2], label[3], 2, active ? GuiRender.withAlpha(accent, 0xFF) : 0x99120A0F);
+                GuiRender.text(ctx, name, b[0], ly, active ? GuiRender.onAccent(accent) : 0xFFD9CCD3);
                 // Placed names count as taken, so two names never share a spot.
                 if (!active) taken.add(label);
             }
@@ -129,62 +131,70 @@ public class HudEditorScreen extends Screen {
                 removeX = b[2] + 1 - BADGE;
                 badgeY = Math.max(0, b[1] - 1 - BADGE - 2);
                 drawBadge(ctx, gearX, badgeY, mouseX, mouseY, accent, true);
-                drawBadge(ctx, removeX, badgeY, mouseX, mouseY, 0xFFD24B4B, false);
+                drawBadge(ctx, removeX, badgeY, mouseX, mouseY, PanelScreen.COL_DANGER, false);
             }
         }
         if (hovered == null) badgeY = -100;
 
-        // The quick panel in the middle: a caption over a row of small buttons,
-        // instead of one big MODS block.
-        modsX1 = width / 2 - MODS_W / 2;
-        modsY1 = height / 2 - MODS_H / 2;
-        modsX2 = modsX1 + MODS_W;
-        modsY2 = modsY1 + MODS_H;
-        int panelAlpha = Math.round(0xE6 * appear);
-        GuiRender.roundedRect(ctx, modsX1, modsY1, modsX2, modsY2, 8, GuiRender.withAlpha(0xFF111112, panelAlpha));
-        GuiRender.roundedOutline(ctx, modsX1, modsY1, modsX2, modsY2, 8, GuiRender.withAlpha(0xFFFFFFFF, Math.round(0x22 * appear)));
+        // The window and the bar fade while something is dragged, so it can be
+        // seen (and dropped) behind them.
+        float open = GuiRender.spring((now - openedAt) / 220f);
+        chrome = GuiRender.approach(chrome, dragging != null ? 0f : 1f, dt, 14f);
+        layoutChrome();
+        if (chrome * open < 0.15f) return;
+        ctx.pose().pushMatrix();
+        ctx.pose().translate(0f, (1f - chrome * open) * -10f);
+        renderBar(ctx, mouseX, mouseY);
+        ctx.pose().popMatrix();
+        if (dragging != null) return;
+        renderHub(ctx, mouseX, mouseY, dt);
+    }
 
-        String caption = "NEXORA";
-        ctx.drawString(font, caption, width / 2 - font.width(caption) / 2, modsY1 + 6, 0xFF9A9A9F, false);
+    private void layoutChrome() {
+        int cx = width / 2, x1 = cx - HUB_W / 2, y1 = height / 2 - 45;
+        hub = new PanelScreen.Box(x1, y1, x1 + HUB_W, y1 + 90);
+        modules = new PanelScreen.Box(x1 + 10, y1 + 38, x1 + HUB_W - 10, y1 + 58);
+        // Blossom Lite has no cosmetics, so the settings get the whole row there.
+        boolean lite = dev.crystal.client.Lite.ON;
+        cosmetics = lite ? null : new PanelScreen.Box(x1 + 10, y1 + 64, cx - 2, y1 + 80);
+        settings = new PanelScreen.Box(lite ? x1 + 10 : cx + 2, y1 + 64, x1 + HUB_W - 10, y1 + 80);
+    }
 
-        // Modules, settings, grid, done - in that order.
-        int rowW = QUICK_COUNT * QUICK_SLOT + (QUICK_COUNT - 1) * 4;
-        quickX = width / 2 - rowW / 2;
-        quickY = modsY1 + 18;
-        for (int i = 0; i < QUICK_COUNT; i++) {
-            int bx = quickX + i * (QUICK_SLOT + 4);
-            boolean hover = dragging == null && mouseX >= bx && mouseX < bx + QUICK_SLOT
-                    && mouseY >= quickY && mouseY < quickY + QUICK_SLOT;
-            boolean on = i != 2 || snapToGrid;
-            int fill = hover ? GuiRender.withAlpha(accent, 0xFF) : on ? 0x1FFFFFFF : 0x12FFFFFF;
-            GuiRender.roundedRect(ctx, bx, quickY, bx + QUICK_SLOT, quickY + QUICK_SLOT, 5, fill);
-            drawQuickIcon(ctx, i, bx + QUICK_SLOT / 2, quickY + QUICK_SLOT / 2,
-                    hover ? 0xFF0C0C0D : on ? 0xFFFFFFFF : 0xFF6E6E70);
-        }
+    /** The window in the middle: the lettering, the way to the modules, and the two smaller ones. */
+    private void renderHub(GuiGraphics ctx, int mouseX, int mouseY, float dt) {
+        GuiRender.roundedRect(ctx, hub.x1, hub.y1, hub.x2, hub.y2, 10, 0xA0080809); // denser: HUD elements lie right behind it
+        PanelScreen.surface(ctx, hub.x1, hub.y1, hub.x2, hub.y2, 10, accent);
+        GuiRender.logo(ctx, width / 2, hub.y1 + 9, 108, 1f);
+        modulesHover = GuiRender.approach(modulesHover, modules.contains(mouseX, mouseY) ? 1f : 0f, dt, 18f);
+        GuiRender.menuPill(ctx, modules.x1, modules.y1, modules.x2 - modules.x1, modules.y2 - modules.y1,
+                Component.literal("Module"), true, false, modulesHover, 1f, accent);
+        if (cosmetics != null) PanelScreen.chip(ctx, cosmetics, "Cosmetics", false, cosmetics.contains(mouseX, mouseY), accent);
+        PanelScreen.chip(ctx, settings, "Optionen", false, settings.contains(mouseX, mouseY), accent);
+    }
 
-        // Bottom bar: help text and two buttons.
-        barY1 = height - 26;
-        barY2 = height - 8;
-        String help = "Ziehen: verschieben  ·  Mausrad: Größe  ·  Rechtsklick: Einstellungen";
-        int helpW = font.width(help);
-        String grid = snapToGrid ? "Raster: an" : "Raster: aus";
-        int gridW = font.width(grid) + 14;
-        String done = "Fertig";
-        int doneW = font.width(done) + 18;
-        int total = helpW + 12 + gridW + 6 + doneW;
-        int x = Math.max(6, width / 2 - total / 2);
-        GuiRender.roundedRect(ctx, x - 8, barY1 - 4, x + total + 8, barY2 + 4, 0xCC0C0C0D);
-        ctx.drawString(font, help, x, barY1 + 5, 0xFFB5B5B9, false);
-        gridX1 = x + helpW + 12;
-        gridX2 = gridX1 + gridW;
-        boolean gridHover = mouseX >= gridX1 && mouseX < gridX2 && mouseY >= barY1 && mouseY < barY2;
-        GuiRender.roundedRect(ctx, gridX1, barY1, gridX2, barY2, gridHover ? 0x33FFFFFF : 0x1AFFFFFF);
-        ctx.drawString(font, grid, gridX1 + 7, barY1 + 5, snapToGrid ? 0xFFFFFFFF : 0xFF8F8F95, false);
-        doneX1 = gridX2 + 6;
-        doneX2 = doneX1 + doneW;
-        boolean doneHover = mouseX >= doneX1 && mouseX < doneX2 && mouseY >= barY1 && mouseY < barY2;
-        GuiRender.roundedRect(ctx, doneX1, barY1, doneX2, barY2, GuiRender.withAlpha(accent, doneHover ? 0xFF : 0xCC));
-        ctx.drawString(font, done, doneX1 + 9, barY1 + 5, 0xFF0C0C0D, false);
+    /** The bar on top: what the mouse does, the grid and the way out. */
+    private void renderBar(GuiGraphics ctx, int mouseX, int mouseY) {
+        String help = "Ziehen verschiebt, Mausrad ändert die Größe";
+        String gridLabel = "Raster";
+        String doneLabel = "Fertig";
+        int gridW = GuiRender.width(gridLabel) + 16, doneW = GuiRender.width(doneLabel) + 18;
+        int helpW = GuiRender.width(help) + 12;
+        if (helpW + gridW + doneW + 32 > width) helpW = 0;
+        int total = helpW + gridW + 4 + doneW, x = width / 2 - total / 2;
+        GuiRender.pill(ctx, x - (helpW > 0 ? 12 : 4), 8, x + total + 4, 30, 0xE60C050A);
+        GuiRender.pillOutline(ctx, x - (helpW > 0 ? 12 : 4), 8, x + total + 4, 30, GuiRender.withAlpha(accent, 0x55));
+        if (helpW > 0) GuiRender.text(ctx, help, x, 15, 0xFFE9DFE4);
+        grid = new PanelScreen.Box(x + helpW, 12, x + helpW + gridW, 26);
+        done = new PanelScreen.Box(grid.x2 + 4, 12, grid.x2 + 4 + doneW, 26);
+        PanelScreen.chip(ctx, grid, gridLabel, false, grid.contains(mouseX, mouseY), accent);
+        // A dot in the grid button says whether it is on.
+        GuiRender.circle(ctx, grid.x2 - 4, grid.y1 + 3, 2, snapToGrid ? GuiRender.withAlpha(accent, 0xFF) : 0xFF5A4E55);
+        PanelScreen.chip(ctx, done, doneLabel, true, done.contains(mouseX, mouseY), accent);
+    }
+
+    /** Whether the pointer is on the window or a button of the bar rather than on the HUD behind them. */
+    private boolean overChrome(double mx, double my) {
+        return hub != null && hub.contains(mx, my) || grid != null && (grid.contains(mx, my) || done.contains(mx, my));
     }
 
     /** Topmost element under the mouse; later modules draw on top, so they win. */
@@ -198,45 +208,17 @@ public class HudEditorScreen extends Screen {
         return null;
     }
 
-    /** The four drawings in the quick panel, built from rectangles. */
-    private void drawQuickIcon(GuiGraphics ctx, int index, int cx, int cy, int ink) {
-        switch (index) {
-            // Modules: four tiles.
-            case 0 -> {
-                for (int i = 0; i < 4; i++) {
-                    int x = cx - 5 + (i % 2) * 6, y = cy - 5 + (i / 2) * 6;
-                    ctx.fill(x, y, x + 4, y + 4, ink);
-                }
-            }
-            // Settings: three sliders.
-            case 1 -> {
-                for (int i = 0; i < 2; i++) {
-                    int y = cy - 3 + i * 5;
-                    ctx.fill(cx - 5, y, cx + 5, y + 1, ink);
-                    ctx.fill(cx - 3 + i * 5, y - 1, cx - 1 + i * 5, y + 2, ink);
-                }
-            }
-            // Grid.
-            case 2 -> {
-                for (int i = 0; i <= 2; i++) {
-                    ctx.fill(cx - 5 + i * 5, cy - 5, cx - 4 + i * 5, cy + 5, ink);
-                    ctx.fill(cx - 5, cy - 5 + i * 5, cx + 5, cy - 4 + i * 5, ink);
-                }
-            }
-            // Done: a tick.
-            default -> {
-                for (int i = 0; i < 3; i++) ctx.fill(cx - 5 + i, cy - 1 + i, cx - 4 + i, cy + 2 + i, ink);
-                for (int i = 0; i < 5; i++) ctx.fill(cx - 2 + i, cy + 2 - i, cx - 1 + i, cy + 4 - i, ink);
-            }
-        }
+    /** Minecraft's own pieces share one settings page. */
+    private static Module settingsOf(HudModule hit) {
+        return hit instanceof VanillaHud.Part ? CrystalClient.getInstance().getModuleManager().get(VanillaHud.class) : hit;
     }
 
     /** One of the two round buttons on the hovered element: the gear, or the minus. */
     private void drawBadge(GuiGraphics ctx, int x, int y, int mouseX, int mouseY, int color, boolean gear) {
         boolean hover = mouseX >= x && mouseX < x + BADGE && mouseY >= y && mouseY < y + BADGE;
-        GuiRender.roundedRect(ctx, x, y, x + BADGE, y + BADGE, 4,
-                hover ? GuiRender.withAlpha(color, 0xFF) : 0xE6111112);
-        int ink = hover ? 0xFF0C0C0D : color;
+        GuiRender.roundedRect(ctx, x, y, x + BADGE, y + BADGE, 4, hover ? GuiRender.withAlpha(color, 0xFF) : 0xF2120A0F);
+        GuiRender.roundedOutline(ctx, x, y, x + BADGE, y + BADGE, 4, GuiRender.withAlpha(color, 0x80));
+        int ink = hover ? GuiRender.onAccent(color) : color;
         int cx = x + BADGE / 2, cy = y + BADGE / 2;
         if (gear) {
             // Three sliders, the same drawing the options row uses.
@@ -266,29 +248,18 @@ public class HudEditorScreen extends Screen {
         double mx = click.x(), my = click.y();
         boolean right = click.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
 
-        if (mx >= modsX1 && mx < modsX2 && my >= modsY1 && my < modsY2) {
-            if (my >= quickY && my < quickY + QUICK_SLOT) {
-                int index = (int) (mx - quickX) / (QUICK_SLOT + 4);
-                int within = (int) (mx - quickX) % (QUICK_SLOT + 4);
-                if (index >= 0 && index < QUICK_COUNT && within < QUICK_SLOT) {
-                    switch (index) {
-                        case 0 -> minecraft.setScreen(new CrystalClientScreen());
-                        case 1 -> {
-                            CrystalClientScreen menu = new CrystalClientScreen();
-                            menu.openSettingsForTest("NexoraMenu");
-                            minecraft.setScreen(menu);
-                        }
-                        case 2 -> snapToGrid = !snapToGrid;
-                        default -> onClose();
-                    }
-                }
+        if (hub != null && hub.contains(mx, my)) {
+            if (modules.contains(mx, my)) minecraft.setScreen(new CrystalClientScreen());
+            else if (cosmetics != null && cosmetics.contains(mx, my)) minecraft.setScreen(new CosmeticsScreen());
+            else if (settings.contains(mx, my)) {
+                CrystalClientScreen menu = new CrystalClientScreen();
+                menu.openSettingsForTest("BlossomMenu");
+                minecraft.setScreen(menu);
             }
             return true;
         }
-        if (my >= barY1 && my < barY2) {
-            if (mx >= gridX1 && mx < gridX2) { snapToGrid = !snapToGrid; return true; }
-            if (mx >= doneX1 && mx < doneX2) { onClose(); return true; }
-        }
+        if (grid != null && grid.contains(mx, my)) { snapToGrid = !snapToGrid; return true; }
+        if (done != null && done.contains(mx, my)) { onClose(); return true; }
 
         HudModule hit = elementAt(mx, my);
         if (hit == null) return super.mouseClicked(click, doubled);
@@ -297,7 +268,7 @@ public class HudEditorScreen extends Screen {
         if (my >= badgeY && my < badgeY + BADGE) {
             if (mx >= gearX && mx < gearX + BADGE) {
                 CrystalClientScreen menu = new CrystalClientScreen();
-                menu.openSettingsFor(hit);
+                menu.openSettingsFor(settingsOf(hit));
                 minecraft.setScreen(menu);
                 return true;
             }
@@ -309,7 +280,7 @@ public class HudEditorScreen extends Screen {
 
         if (right) {
             CrystalClientScreen menu = new CrystalClientScreen();
-            menu.openSettingsFor(hit);
+            menu.openSettingsFor(settingsOf(hit));
             minecraft.setScreen(menu);
             return true;
         }
@@ -341,8 +312,9 @@ public class HudEditorScreen extends Screen {
         guideY = Math.abs((boxY + h / 2) - height / 2) <= 3;
         if (guideX) boxX = width / 2 - w / 2;
         if (guideY) boxY = height / 2 - h / 2;
-        boxX = Math.max(EDGE, Math.min(width - EDGE - w, boxX));
-        boxY = Math.max(EDGE, Math.min(height - EDGE - h, boxY));
+        int edge = dragging instanceof VanillaHud.Part ? 0 : EDGE; // the hotbar belongs on the very edge
+        boxX = Math.max(edge, Math.min(width - edge - w, boxX));
+        boxY = Math.max(edge, Math.min(height - edge - h, boxY));
         dragging.setPosition(boxX - offX, boxY - offY);
         return true;
     }

@@ -19,7 +19,7 @@ public class Skins3D extends Module {
     private float voxelSize = 1.1f;
 
     public Skins3D() {
-        super("3D Skins", "Gives the outer skin layer real 3D depth, one cube per pixel", ModuleCategory.RENDER);
+        super("3D Skins", "Die äußere Skin-Schicht steht räumlich ab, Pixel für Pixel", ModuleCategory.RENDER);
     }
 
     public double getRangeSquared() { return range * range; }

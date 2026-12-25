@@ -14,7 +14,7 @@ public class InventoryHUD extends HudModule {
     private boolean panel = true;
 
     public InventoryHUD() {
-        super("InventoryHUD", "Shows your main inventory on screen", 4, 300);
+        super("InventoryHUD", "Dein Inventar direkt im Bild", 4, 300);
     }
 
     public boolean hasPanel() { return panel; }

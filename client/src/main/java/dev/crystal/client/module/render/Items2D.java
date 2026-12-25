@@ -9,6 +9,6 @@ import dev.crystal.client.module.ModuleCategory;
  */
 public class Items2D extends Module {
     public Items2D() {
-        super("2D Items", "Dropped items always face you like flat sprites and stop bobbing", ModuleCategory.RENDER);
+        super("2D Items", "Items am Boden sehen flach aus und drehen sich zu dir", ModuleCategory.RENDER);
     }
 }

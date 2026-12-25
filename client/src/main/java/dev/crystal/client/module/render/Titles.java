@@ -16,8 +16,7 @@ public class Titles extends Module {
     private float scale = 1f;
 
     public Titles() {
-        super("Titles", "Restyled rendering for server title/subtitle messages", ModuleCategory.RENDER);
-        setEnabled(true);
+        super("Titles", "Schönere Darstellung der großen Server-Titel", ModuleCategory.RENDER);
     }
 
     public int getTitleColor() { return titleColor; }

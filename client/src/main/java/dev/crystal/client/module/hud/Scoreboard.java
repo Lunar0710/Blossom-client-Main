@@ -17,7 +17,7 @@ public class Scoreboard extends Module {
     private boolean showScores = true;
 
     public Scoreboard() {
-        super("Scoreboard", "Restyled sidebar scoreboard rendering", ModuleCategory.HUD);
+        super("Scoreboard", "Schönere Punktetafel am Rand", ModuleCategory.HUD);
         setEnabled(true);
     }
 

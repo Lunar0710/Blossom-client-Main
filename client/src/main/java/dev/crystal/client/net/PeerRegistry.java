@@ -9,12 +9,12 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Other Nexora players on the same Minecraft server, as the Nexora server
+ * Other Blossom players on the same Minecraft server, as the Blossom server
  * last described them. Filled from the network thread, read while rendering.
  */
 public final class PeerRegistry {
 
-    /** What another Nexora player wears and is doing. */
+    /** What another Blossom player wears and is doing. */
     public record Peer(UUID uuid, String name, String capeId, Map<String, Item> items, String emote, long emoteStartedAt) {
         Peer withEmote(String id) {
             return new Peer(uuid, name, capeId, items, id, System.currentTimeMillis());

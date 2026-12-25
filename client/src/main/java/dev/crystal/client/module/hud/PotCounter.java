@@ -28,7 +28,7 @@ public class PotCounter extends HudModule {
     private boolean countObsidian = false;
 
     public PotCounter() {
-        super("PotCounter", "Counts healing potions and other fight supplies left in your inventory", 4, 216);
+        super("PotCounter", "Heiltränke und andere Vorräte für den Kampf", 4, 216);
     }
 
     private static boolean isHealing(ItemStack stack) {

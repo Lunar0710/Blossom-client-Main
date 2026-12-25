@@ -1,0 +1,16 @@
+{
+  "version": "2.0.0-beta.8",
+  "title": "Blossom 2.0 Beta 8 ist da",
+  "points": [
+    "Dein Skin auf der Startseite lebt: Er atmet, winkt, streckt sich und schaut deiner Maus nach",
+    "Neues Modul: Attack Indicator, als Balken, Ring oder Prozent, mit eigener Farbe wenn der Schlag bereit ist",
+    "Blossom Rust: jede Farbe frei wählbar, Schieberegler, Regenbogen, Zurücksetzen und Vorschau bei den Kampf-Modulen",
+    "Blossom Rust: HUD verschieben jetzt im Blossom-Stil",
+    "Fadenkreuz: Lücke, Deckkraft, schwarzer Rand und eine andere Farbe auf Gegnern",
+    "Trefferfarbe: Regenbogen und Vorschau, und der Regler für die Stärke läuft jetzt richtig herum",
+    "Combo, PvP-Info und Trefferton zählen nur noch Treffer, die der Server bestätigt",
+    "Item-Zähler merkt sich sein Item, die Stoppuhr lässt sich anhalten, und die Tageszeit ist frei einstellbar",
+    "Das Update aus Beta 7, das immer wieder kam, ist behoben"
+  ],
+  "note": "Für alle mit der Rolle Early Access. Wer schon eine Beta hat, bekommt das Update im Launcher, alle anderen laden sie hier:"
+}

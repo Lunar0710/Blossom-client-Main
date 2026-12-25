@@ -20,7 +20,7 @@ import net.minecraft.server.packs.repository.PackRepository;
 import java.util.List;
 
 /**
- * Swaps the font used everywhere: chat, menus, item names and Nexora's own
+ * Swaps the font used everywhere: chat, menus, item names and Blossom's own
  * HUD and menus, since they all draw through Minecraft's text renderer.
  *
  * Smooth and Mono are built-in resource packs shipped in the mod jar
@@ -44,22 +44,33 @@ public class TextStyle extends Module {
     private String font = FONT_SMOOTH;
 
     public TextStyle() {
-        super("TextStyle", "Changes the font in the game and in the Nexora menus", ModuleCategory.RENDER);
-        CrystalClient.getInstance().getEventBus().subscribe(TickEvent.class, e -> sync());
+        super("TextStyle", "Schriftart im Spiel und in den Blossom-Menüs", ModuleCategory.RENDER);
+        // Blossom Lite never registers the font packs (see registerPacks), so there is nothing to keep in line.
+        if (runsInThisMode()) CrystalClient.getInstance().getEventBus().subscribe(TickEvent.class, e -> sync());
     }
 
     public static void registerPacks() {
+        // Blossom Lite: no TrueType fonts, not even the menu's. Without the packs registered, a font
+        // pack still selected from a full Blossom session is dropped at startup
+        // instead of loading its TTF, and nothing reloads the resources later.
+        if (dev.crystal.client.Lite.ON) return;
         var crystal = FabricLoader.getInstance().getModContainer(CrystalClient.MOD_ID).orElseThrow();
+        // The Blossom menus' own typeface (Geist, fonts crystal:ui and crystal:ui_bold,
+        // see GuiRender). A pack of its own so Lite never loads the TTF; always on.
         //? if >=1.21.11 {
+        ResourceLoader.registerBuiltinPack(Identifier.fromNamespaceAndPath(CrystalClient.MOD_ID, "ui_font"), crystal,
+                Component.literal("Blossom: Menu Font"), PackActivationType.ALWAYS_ENABLED);
         ResourceLoader.registerBuiltinPack(Identifier.fromNamespaceAndPath(CrystalClient.MOD_ID, "smooth_font"), crystal,
-                Component.literal("Nexora: Smooth Font"), PackActivationType.NORMAL);
+                Component.literal("Blossom: Smooth Font"), PackActivationType.NORMAL);
         ResourceLoader.registerBuiltinPack(Identifier.fromNamespaceAndPath(CrystalClient.MOD_ID, "mono_font"), crystal,
-                Component.literal("Nexora: Mono Font"), PackActivationType.NORMAL);
+                Component.literal("Blossom: Mono Font"), PackActivationType.NORMAL);
         //?} else {
-        /*ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(CrystalClient.MOD_ID, "smooth_font"), crystal,
-                Component.literal("Nexora: Smooth Font"), ResourcePackActivationType.NORMAL);
+        /*ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(CrystalClient.MOD_ID, "ui_font"), crystal,
+                Component.literal("Blossom: Menu Font"), ResourcePackActivationType.ALWAYS_ENABLED);
+        ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(CrystalClient.MOD_ID, "smooth_font"), crystal,
+                Component.literal("Blossom: Smooth Font"), ResourcePackActivationType.NORMAL);
         ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(CrystalClient.MOD_ID, "mono_font"), crystal,
-                Component.literal("Nexora: Mono Font"), ResourcePackActivationType.NORMAL);
+                Component.literal("Blossom: Mono Font"), ResourcePackActivationType.NORMAL);
         *///?}
     }
 

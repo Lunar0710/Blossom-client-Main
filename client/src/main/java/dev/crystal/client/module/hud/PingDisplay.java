@@ -6,8 +6,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 public class PingDisplay extends HudModule {
 
         public PingDisplay() {
-        super("Ping", "Displays current server ping", 4, 52);
-        setEnabled(true);
+        super("Ping", "Dein Ping zum Server", 4, 52);
     }
 
     /** Green up to 80 ms, yellow up to 150, red above: where hits start to feel late. */
