@@ -1,5 +1,6 @@
 package dev.crystal.client.module.render;
 
+import dev.crystal.client.module.SliderSetting;
 import dev.crystal.client.module.BooleanSetting;
 import dev.crystal.client.module.EnumSetting;
 import dev.crystal.client.module.Module;
@@ -15,24 +16,27 @@ import net.minecraft.world.entity.LivingEntity;
 import java.util.List;
 
 /**
- * Kill effect (Nexora+): a burst where an opponent you were fighting falls
+ * Kill effect (Blossom+): a burst where an opponent you were fighting falls
  * (CombatTracker decides that). Only you see it; nothing is sent anywhere.
  */
 public class KillEffect extends Module {
 
-    private static final List<String> STYLES = List.of("Totem", "Funken", "Seelen", "Herzen");
+    private static final List<String> STYLES = List.of("Totem", "Funken", "Seelen", "Herzen", "Flammen", "Sterne");
 
     private String style = "Totem";
     private boolean sound = true;
+    private float amount = 60f;
 
     public KillEffect() {
-        super("KillEffect", "A burst of particles where an opponent you fought falls", ModuleCategory.RENDER);
+        super("KillEffect", "Partikel an der Stelle, an der dein Gegner stirbt", ModuleCategory.RENDER);
     }
 
     private ParticleOptions particle() {
         return switch (style) {
             case "Funken" -> ParticleTypes.FIREWORK;
             case "Seelen" -> ParticleTypes.SOUL_FIRE_FLAME;
+            case "Flammen" -> ParticleTypes.FLAME;
+            case "Sterne" -> ParticleTypes.END_ROD;
             case "Herzen" -> ParticleTypes.HEART;
             default -> ParticleTypes.TOTEM_OF_UNDYING;
         };
@@ -45,7 +49,7 @@ public class KillEffect extends Module {
         double x = opponent.getX(), y = opponent.getY() + opponent.getBbHeight() / 2, z = opponent.getZ();
         ParticleOptions p = particle();
         var random = mc.level.getRandom();
-        for (int i = 0; i < 60; i++) {
+        for (int i = 0; i < Math.round(amount); i++) {
             double a = random.nextDouble() * Math.PI * 2, up = random.nextDouble() * 0.6;
             mc.level.addParticle(p, x, y, z, Math.cos(a) * 0.35, 0.1 + up, Math.sin(a) * 0.35);
         }
@@ -56,6 +60,7 @@ public class KillEffect extends Module {
     public List<Setting<?>> getSettings() {
         return List.of(
                 new EnumSetting("Stil", () -> style, v -> style = STYLES.contains(v) ? v : "Totem", STYLES),
+                new SliderSetting("Menge", () -> amount, v -> amount = v, 20f, 200f, 10f, 0),
                 new BooleanSetting("Ton", () -> sound, v -> sound = v, true));
     }
 }

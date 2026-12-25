@@ -24,7 +24,7 @@ public class NameTags extends Module {
     private float backgroundOpacity = 25f;
 
     public NameTags() {
-        super("NameTags", "Your own nametag in third person, player health and background opacity", ModuleCategory.RENDER);
+        super("NameTags", "Dein eigener Name in der Außensicht, Leben der Spieler und Hintergrund", ModuleCategory.RENDER);
         setEnabled(true);
     }
 

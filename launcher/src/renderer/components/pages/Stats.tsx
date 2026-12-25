@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react'
-import { Clock, Gamepad2, Flame, Timer, type LucideIcon } from 'lucide-react'
 import { Page, PageHeader, EmptyState } from '../ui/Page'
 import { PerfChart, type PerfPoint } from '../ui/PerfChart'
 
@@ -50,24 +49,27 @@ export function Stats() {
       <PageHeader
         title="Statistik"
         description={stats?.trackedSince
-          ? `Deine Spielzeit mit Nexora, aufgezeichnet seit ${new Date(stats.trackedSince).toLocaleDateString('de-DE')}.`
-          : 'Deine Spielzeit mit Nexora.'}
+          ? `Deine Spielzeit mit Blossom, aufgezeichnet seit ${new Date(stats.trackedSince).toLocaleDateString('de-DE')}.`
+          : 'Deine Spielzeit mit Blossom.'}
       />
 
-      {stats === null && <div className="h-40 rounded-[10px] bg-crystal-card animate-pulse" />}
+      {stats === null && <div className="h-40 rounded-[16px] bg-crystal-panel animate-pulse" />}
 
       {stats && (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <Tile icon={Clock} label="Spielzeit gesamt" value={duration(stats.playtimeMs)} />
-            <Tile icon={Gamepad2} label="Sitzungen" value={stats.sessions.toLocaleString('de-DE')} />
-            <Tile icon={Timer} label="Längste Sitzung" value={hasHistory ? duration(stats.longestSessionMs) : '–'} />
-            <Tile icon={Flame} label="Tage am Stück" value={hasHistory ? String(stats.streakDays) : '–'} />
-          </div>
+          {hasHistory && (
+            <div className="pb-4">
+              <p className="nexora-display text-[64px] leading-none text-crystal-accent tabular">{duration(stats.playtimeMs)}</p>
+              <p className="mt-3 text-[17px] text-crystal-text max-w-[60ch]">
+                gespielt in {stats.sessions === 1 ? 'einer Runde' : `${stats.sessions.toLocaleString('de-DE')} Runden`}, die längste ging {duration(stats.longestSessionMs)}.
+                {stats.streakDays > 1 && ` Du spielst seit ${stats.streakDays} Tagen jeden Tag.`}
+              </p>
+            </div>
+          )}
 
           {!hasHistory ? (
-            <EmptyState title="Noch keine Sitzungen aufgezeichnet">
-              <p className="text-xs text-crystal-muted">Ab deiner nächsten Runde zeigt Nexora hier, wann, mit welcher Version und auf welchen Servern du gespielt hast.</p>
+            <EmptyState title="Noch nicht gespielt">
+              Ab deiner nächsten Runde siehst du hier, wann, mit welcher Version und auf welchen Servern du gespielt hast.
             </EmptyState>
           ) : (
             <>
@@ -76,7 +78,7 @@ export function Stats() {
                 <PerfChart points={stats.perf} />
               ) : (
                 <p className="crystal-card px-4 py-3 text-xs text-crystal-muted">
-                  Leistung pro Sitzung: Ab der nächsten Runde mit Nexora 1.5 steht hier, wie viele FPS du hattest, mit welcher Version, und wie viel CPU und RAM das Spiel brauchte.
+                  Leistung pro Sitzung: Ab der nächsten Runde mit Blossom 1.5 steht hier, wie viele FPS du hattest, mit welcher Version, und wie viel CPU und RAM das Spiel brauchte.
                 </p>
               )}
               <div className="grid lg:grid-cols-3 gap-3">
@@ -92,15 +94,6 @@ export function Stats() {
   )
 }
 
-function Tile({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
-  return (
-    <div className="crystal-card px-4 py-3">
-      <p className="flex items-center gap-1.5 text-xs text-crystal-muted"><Icon size={13} /> {label}</p>
-      <p className="mt-1 text-xl font-semibold text-crystal-text tabular">{value}</p>
-    </div>
-  )
-}
-
 /** Playtime per day as bars; hovering a day shows its date and time. */
 function DayChart({ days }: { days: StatsSummary['days'] }) {
   const [hover, setHover] = useState<number | null>(null)
@@ -109,9 +102,9 @@ function DayChart({ days }: { days: StatsSummary['days'] }) {
   const active = hover === null ? null : days[hover]
 
   return (
-    <div className="crystal-card p-4">
+    <div className="crystal-card p-5">
       <div className="flex items-baseline justify-between mb-3">
-        <h2 className="text-[13px] font-semibold text-crystal-text">Letzte 30 Tage</h2>
+        <h2 className="text-[16px] font-semibold text-crystal-text">Letzte 30 Tage</h2>
         <p className="text-xs text-crystal-muted tabular">
           {active ? `${shortDate(active.date)}: ${duration(active.ms)}` : `Zusammen ${duration(total)}`}
         </p>
@@ -153,13 +146,13 @@ function DayChart({ days }: { days: StatsSummary['days'] }) {
 function RankList({ title, items, empty }: { title: string; items: Ranked[]; empty: string }) {
   const max = Math.max(...items.map(i => i.ms), 1)
   return (
-    <div className="crystal-card p-4">
-      <h2 className="text-[13px] font-semibold text-crystal-text mb-3">{title}</h2>
+    <div className="crystal-card p-5">
+      <h2 className="text-[16px] font-semibold text-crystal-text mb-3">{title}</h2>
       {items.length === 0 && <p className="text-xs text-crystal-muted">{empty}</p>}
       <ul className="space-y-2.5">
         {items.map(item => (
           <li key={item.name}>
-            <div className="flex items-baseline justify-between gap-2 text-xs">
+            <div className="flex items-baseline justify-between gap-2 text-[14px]">
               <span className="truncate text-crystal-text">{item.name}</span>
               <span className="shrink-0 text-crystal-muted tabular">{duration(item.ms)}</span>
             </div>

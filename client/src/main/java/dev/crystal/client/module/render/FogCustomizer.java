@@ -18,7 +18,7 @@ public class FogCustomizer extends Module {
     private int color = 0xFFC0D8FF;
 
     public FogCustomizer() {
-        super("FogCustomizer", "Adjusts or disables render-distance fog", ModuleCategory.RENDER);
+        super("FogCustomizer", "Nebel in der Ferne anpassen oder ausschalten", ModuleCategory.RENDER);
     }
 
     public boolean isDisableFog() { return disableFog; }

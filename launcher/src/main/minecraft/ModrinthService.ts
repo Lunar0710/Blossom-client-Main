@@ -40,6 +40,9 @@ export interface ModrinthVersion {
   game_versions: string[]
   loaders: string[]
   files: ModrinthVersionFile[]
+  dependencies?: { project_id: string | null; dependency_type: string; version_id?: string | null }[]
+  version_type?: string
+  date_published?: string
 }
 
 export interface ModInstallResult {
@@ -52,6 +55,8 @@ export interface ModpackInstallResult {
   success: boolean
   name?: string
   filesInstalled?: number
+  /** Files no source delivered (or only damaged). */
+  missing?: string[]
   error?: string
 }
 
@@ -72,25 +77,82 @@ interface MrpackIndex {
 
 const API_BASE = 'https://api.modrinth.com/v2'
 // Modrinth asks for project/version (contact); a vague one gets blocked sooner.
-const HEADERS = { 'User-Agent': 'Lunar0710/Nexora-Launcher (github.com/Lunar0710/Crystal)' }
+const HEADERS = { 'User-Agent': 'Lunar0710/Blossom-Launcher (github.com/Lunar0710/Blossom-client-Main)' }
+
+export interface KnownVersion { id: string; project_id: string; files: { url: string; size: number; hashes: { sha1: string; sha512: string } }[] }
 
 /** Modrinth's answer per file hash, kept for the session: a jar's version doesn't change. */
-const versionByHash = new Map<string, { id: string; project_id: string } | null>()
+const versionByHash = new Map<string, KnownVersion | null>()
+
+/** Fabric API's project on Modrinth. */
+const FABRIC_API = 'P7dR8mSH'
 
 export type ContentType = 'mod' | 'resourcepack' | 'shader'
 
 /**
- * Well-established client-side performance mods, each checked to exist for
- * 1.21.11 on Fabric. None of them change gameplay, so they are safe on any
- * server. (ModernFix was considered but has no 1.21.11 build.)
+ * The mods every Blossom instance starts with: OneClient's performance bundle
+ * (Polyfrost/DataStorage, oneclient/mrpacks/1.21.11-fabric/Performance, read
+ * 2026-12-23) without its Linux keyboard fix and its Hypixel SkyBlock library,
+ * plus Remove Reloading Screen from its QoL bundle. Which ones exist differs
+ * per Minecraft version; a mod without a build for the instance's version is
+ * left out quietly, not counted as a failure. The libraries they need come
+ * along by themselves (installPerformancePack).
+ *
+ * Config files are not written: their formats change between versions, so a
+ * file written by the launcher could only break something.
  */
-export const PERFORMANCE_PACK: { slug: string; title: string; purpose: string }[] = [
-  { slug: 'sodium',          title: 'Sodium',          purpose: 'Schnellere Chunk-Darstellung, meist der größte FPS-Gewinn' },
-  { slug: 'lithium',         title: 'Lithium',         purpose: 'Effizientere Spiellogik, weniger Laggs in Einzelspieler-Welten' },
-  { slug: 'ferrite-core',    title: 'FerriteCore',     purpose: 'Deutlich weniger Arbeitsspeicher-Verbrauch' },
-  { slug: 'entityculling',   title: 'EntityCulling',   purpose: 'Unsichtbare Mobs und Blöcke werden nicht gezeichnet' },
+export const PERFORMANCE_PACK: { slug: string; title: string; purpose: string; later?: true }[] = [
+  { slug: 'sodium', title: 'Sodium', purpose: 'Schnellere Chunk-Darstellung, meist der größte FPS-Gewinn' },
+  { slug: 'sodium-extra', title: 'Sodium Extra', purpose: 'Mehr Grafik-Schalter für Sodium, zum Beispiel Partikel und Wetter aus' },
+  { slug: 'iris', title: 'Iris', purpose: 'Shader, die mit Sodium laufen' },
+  { slug: 'lithium', title: 'Lithium', purpose: 'Effizientere Spiellogik, weniger Laggs in Einzelspieler-Welten' },
+  { slug: 'ferrite-core', title: 'FerriteCore', purpose: 'Deutlich weniger Arbeitsspeicher-Verbrauch' },
+  { slug: 'entityculling', title: 'EntityCulling', purpose: 'Unsichtbare Mobs und Blöcke werden nicht gezeichnet' },
   { slug: 'immediatelyfast', title: 'ImmediatelyFast', purpose: 'Schnelleres HUD, Text und Partikel' },
+  { slug: 'badoptimizations', title: 'BadOptimizations', purpose: 'Spart Arbeit bei Himmel, Licht und Farben' },
+  { slug: 'better-block-entities', title: 'Better Block Entities', purpose: 'Kisten, Schilder und Betten kosten weniger FPS' },
+  { slug: 'cull-fewer-leaves', title: 'Cull Fewer Leaves', purpose: 'Innere Blätter werden nicht gezeichnet' },
+  { slug: 'better-mipmaps', title: 'Better Mipmaps', purpose: 'Hochauflösende Texture Packs flimmern in der Ferne weniger' },
+  { slug: 'optipainting-reloaded', title: 'OptiPainting', purpose: 'Gemälde kosten weniger FPS' },
+  { slug: 'quick-pack', title: 'Quick Pack', purpose: 'Texture Packs laden schneller' },
+  { slug: 'rrls', title: 'Remove Reloading Screen', purpose: 'Texture Packs laden im Hintergrund, du kannst weiterspielen' },
+  { slug: 'language-reload', title: 'Language Reload', purpose: 'Sprache wechseln ohne langes Neuladen' },
+  { slug: 'c2me-fabric', title: 'C2ME', purpose: 'Chunks laden und entstehen auf mehreren Kernen' },
+  { slug: 'scalablelux', title: 'ScalableLux', purpose: 'Schnellere Lichtberechnung' },
+  { slug: 'modernfix', title: 'ModernFix', purpose: 'Schnellerer Start und weniger Arbeitsspeicher' },
+  { slug: 'modernfix-mvus', title: 'ModernFix mVUS', purpose: 'Schnellerer Start und weniger Arbeitsspeicher' },
+  { slug: 'ixeris', title: 'Ixeris', purpose: 'Mausbewegungen kosten keine FPS mehr' },
+  { slug: 'dynamic-fps', title: 'Dynamic FPS', purpose: 'Spart Leistung, wenn Minecraft im Hintergrund ist' },
+  { slug: 'forcecloseworldloadingscreen', title: 'Force Close Loading Screen', purpose: 'Der Ladebildschirm beim Weltwechsel verschwindet sofort' },
+  { slug: 'fastquit', title: 'FastQuit', purpose: 'Zurück ins Menü, während die Welt noch speichert' },
+  { slug: 'fastserverpings', title: 'Fast Server Pings', purpose: 'Die Serverliste lädt schneller' },
+  { slug: 'debugify', title: 'Debugify', purpose: 'Behebt viele bekannte Minecraft-Fehler' },
+  { slug: 'noxesium', title: 'Noxesium', purpose: 'Besseres Spielgefühl auf Servern, die es unterstützen' },
+  { slug: 'sciophobia', title: 'Sciophobia', purpose: 'Textschatten einstellen' },
+  { slug: 'log-cleaner', title: 'Log Cleaner', purpose: 'Löscht alte Log-Dateien' },
+  // later: came with Beta 11. Instances that have the pack already get just these, once.
+  { slug: 'windows-priority-boost', title: 'Windows Priority Boost', purpose: 'Windows behandelt Minecraft als Spiel und gibt ihm Vorrang', later: true },
+  { slug: 'faster-shadow-mapper', title: 'Faster Shadow Mapper', purpose: 'Schatten in Shadern werden schneller berechnet', later: true },
+  { slug: 'zfastnoise', title: 'ZFastNoise', purpose: 'Neue Chunks entstehen schneller im Einzelspieler', later: true },
+  { slug: 'structure-layout-optimizer', title: 'Structure Layout Optimizer', purpose: 'Dörfer und andere Bauwerke entstehen schneller im Einzelspieler', later: true },
 ]
+
+/** Whether a version is in one of Fabric's "<1.2.3" or "<=1.2.3" ranges; what follows the numbers doesn't count. */
+export function inRange(version: string, ranges: string | string[] | undefined): boolean {
+  const numbers = (v: string) => v.split(/[+-]/)[0].split('.').map(Number)
+  return [ranges ?? []].flat().some(range => {
+    const m = /^(<=?)\s*(\d[\d.]*)/.exec(range)
+    if (!m) return range === '*'
+    const a = numbers(version), b = numbers(m[2])
+    for (let i = 0; i < Math.max(a.length, b.length); i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) < (b[i] ?? 0)
+    return m[1] === '<='
+  })
+}
+
+/** Minecraft versions the performance pack is offered for: the ones Blossom runs on. */
+export function performancePackFits(gameVersion: string): boolean {
+  return /^1\.21(\.|$)/.test(gameVersion) || /^2\d\.\d/.test(gameVersion)
+}
 
 // Resourcepacks and shaders aren't loader-specific, so the loader facet is
 // only applied to actual mods — adding it elsewhere returns zero results.
@@ -230,48 +292,216 @@ export class ModrinthService {
    * that is already there (matched by Modrinth project, not by file name, so a
    * manually installed Sodium isn't downloaded a second time).
    */
-  async installPerformancePack(instanceId: string, gameVersion: string): Promise<{
+  async installPerformancePack(instanceId: string, gameVersion: string, onProgress?: (title: string, part: number) => void, onlyLater = false): Promise<{
     installed: string[]
     skipped: string[]
+    /** Pack members without a build for this Minecraft version: left out, not an error. */
+    unavailable: string[]
     failed: { title: string; error: string }[]
   }> {
     const present = new Set(Object.values(await this.identifyFolder(instanceId, 'mod')).map(i => i.projectId))
     const installed: string[] = []
     const skipped: string[] = []
+    const unavailable: string[] = []
     const failed: { title: string; error: string }[] = []
 
-    for (const mod of PERFORMANCE_PACK) {
-      let projectId = mod.slug
-      try {
-        const res = await fetch(`${API_BASE}/project/${mod.slug}`, { headers: HEADERS })
-        if (res.ok) projectId = (await res.json()).id
-      } catch { /* fall back to the slug, which the version endpoint also accepts */ }
-
-      if (present.has(projectId)) {
-        skipped.push(mod.title)
+    // Grows while it runs: the libraries a mod needs are added behind it.
+    const queue: { slug: string; title: string; library?: boolean }[] = PERFORMANCE_PACK.filter(m => !onlyLater || m.later)
+    for (const [i, mod] of queue.entries()) {
+      onProgress?.(mod.title, i / queue.length)
+      const found = await this.packVersions(mod.slug, gameVersion)
+      if (found === null) {
+        failed.push({ title: mod.title, error: 'Modrinth nicht erreichbar' })
         continue
       }
-      const result = await this.install(instanceId, mod.slug, gameVersion, 'fabric', 'mod')
-      if (result.success) installed.push(mod.title)
-      else failed.push({ title: mod.title, error: result.error || 'unbekannter Fehler' })
+      if (present.has(found.projectId)) {
+        if (!mod.library) skipped.push(mod.title)
+        continue
+      }
+      // A stable build where there is one; a beta only when nothing else exists (Sodium for 1.21.5).
+      const pick = found.versions.find(v => v.version_type === 'release') ?? found.versions[0]
+      if (!pick) {
+        unavailable.push(mod.title)
+        continue
+      }
+      const result = await this.install(instanceId, mod.slug, gameVersion, 'fabric', 'mod', pick.id)
+      if (result.success) {
+        present.add(found.projectId)
+        if (!mod.library) installed.push(mod.title)
+        for (const d of pick.dependencies ?? []) {
+          // The launcher puts Fabric API in itself, see MinecraftManager.
+          if (d.dependency_type === 'required' && d.project_id && d.project_id !== FABRIC_API && !queue.some(m => m.slug === d.project_id)) {
+            queue.push({ slug: d.project_id, title: `Bibliothek für ${mod.title}`, library: true })
+          }
+        }
+      } else failed.push({ title: mod.title, error: result.error || 'unbekannter Fehler' })
     }
 
-    logger.info('client', `Performance-Paket: ${installed.length} installiert, ${skipped.length} vorhanden, ${failed.length} fehlgeschlagen`)
-    return { installed, skipped, failed }
+    await this.fixSodiumForIris(instanceId, gameVersion)
+    logger.info('client', `Performance-Paket für ${gameVersion}: ${installed.length} installiert, ${skipped.length} vorhanden, `
+      + `${unavailable.length} ohne passende Version, ${failed.length} fehlgeschlagen`)
+    return { installed, skipped, unavailable, failed }
   }
 
-  /** Which pack members are already in the instance, for the UI. */
-  async performancePackStatus(instanceId: string): Promise<{ slug: string; title: string; purpose: string; installed: boolean }[]> {
+  /**
+   * One mod with the libraries it needs. Null when it has no build for this version. All or nothing: when a
+   * library can't be had, what already came is taken out again, since the game wouldn't start with half of it.
+   */
+  async installWithLibraries(instanceId: string, slug: string, gameVersion: string): Promise<{ files: string[]; error?: string } | null> {
     const present = new Set(Object.values(await this.identifyFolder(instanceId, 'mod')).map(i => i.projectId))
-    const ids = await Promise.all(PERFORMANCE_PACK.map(async mod => {
-      try {
-        const res = await fetch(`${API_BASE}/project/${mod.slug}`, { headers: HEADERS })
-        return res.ok ? (await res.json()).id as string : mod.slug
-      } catch {
-        return mod.slug
+    const files: string[] = [], queue = [slug]
+    let error = ''
+    for (const mod of queue) {
+      const found = await this.packVersions(mod, gameVersion)
+      if (!found) { error = 'Modrinth ist nicht erreichbar.'; break }
+      if (present.has(found.projectId)) continue
+      const pick = found.versions.find(v => v.version_type === 'release') ?? found.versions[0]
+      if (!pick) {
+        if (mod === slug) return null
+        error = `Eine Bibliothek für ${slug} gibt es für ${gameVersion} nicht.`
+        break
       }
+      const result = await this.install(instanceId, mod, gameVersion, 'fabric', 'mod', pick.id)
+      if (!result.success) { error = result.error || 'Download fehlgeschlagen'; break }
+      present.add(found.projectId)
+      files.push(result.fileName!)
+      for (const d of pick.dependencies ?? []) {
+        if (d.dependency_type === 'required' && d.project_id && d.project_id !== FABRIC_API && !queue.includes(d.project_id)) queue.push(d.project_id)
+      }
+    }
+    if (!error) return { files }
+    for (const file of files) fs.rmSync(path.join(this.gameDir(instanceId), 'mods', file), { force: true })
+    return { files: [], error }
+  }
+
+  /**
+   * Brings the performance mods an instance has to their newest stable build. Mods the player put in
+   * stay as they are, and so do the ones put aside because the new build doesn't get along with Iris.
+   * Returns how many changed, or null when Modrinth couldn't be asked.
+   */
+  async updatePerformancePack(instanceId: string, gameVersion: string): Promise<number | null> {
+    const ids = await fetch(`${API_BASE}/projects?ids=${encodeURIComponent(JSON.stringify(PERFORMANCE_PACK.map(m => m.slug)))}`, { headers: HEADERS })
+      .then(r => (r.ok ? r.json() : null)).catch(() => null) as { id: string }[] | null
+    if (!ids) return null
+    const pack = new Set(ids.map(p => p.id)), dir = path.join(this.gameDir(instanceId), 'mods')
+    let changed = 0
+    for (const [file, known] of Object.entries(await this.identifyFolder(instanceId, 'mod'))) {
+      if (!pack.has(known.projectId) || !file.endsWith('.jar')) continue
+      const builds = await this.getVersions(known.projectId, gameVersion, 'fabric')
+      const now = builds.findIndex(v => v.id === known.versionId), newest = builds.findIndex(v => v.version_type === 'release')
+      // Only ever forwards: someone on a beta newer than the last release keeps it.
+      if (now < 1 || newest < 0 || newest >= now) continue
+      const target = builds[newest].files.find(f => f.primary) ?? builds[newest].files[0]
+      if (!target || fs.existsSync(path.join(dir, `${target.filename}.disabled`))) continue
+      const done = await this.switchVersion(instanceId, 'mod', file, builds[newest].id)
+      if (!done.success) return null
+      changed++
+      logger.info('client', `${file} aktualisiert auf ${done.fileName}`)
+      for (const d of builds[newest].dependencies ?? []) {
+        if (d.dependency_type === 'required' && d.project_id && d.project_id !== FABRIC_API) await this.installWithLibraries(instanceId, d.project_id, gameVersion)
+      }
+    }
+    if (changed) {
+      await this.fixSodiumForIris(instanceId, gameVersion)
+      await this.fixSodiumExtra(instanceId, gameVersion)
+    }
+    return changed
+  }
+
+  /**
+   * Sodium Extra before 0.9.4 has empty tooltips, and Sodium 0.8.15 stops the
+   * whole game over them ("Tooltip must not be blank"). The old copy is put
+   * aside and the newest one for this Minecraft version takes its place.
+   */
+  async fixSodiumExtra(instanceId: string, gameVersion: string): Promise<void> {
+    try {
+      const dir = path.join(this.gameDir(instanceId), 'mods')
+      const files = fs.existsSync(dir) ? fs.readdirSync(dir) : []
+      const old = files.find(f => /^sodium-extra-fabric-0\.[0-8]\..*\.jar$/.test(f))
+      if (!old || !files.some(f => /^sodium-fabric-0\.(8\.1[5-9]|9)/.test(f))) return
+      const pick = (await this.getVersions('sodium-extra', gameVersion, 'fabric')).find(v => (v as { version_type?: string }).version_type === 'release')
+      if (!pick || pick.files.some(f => f.filename === old)) return
+      const done = await this.install(instanceId, 'sodium-extra', gameVersion, 'fabric', 'mod', pick.id)
+      if (!done.success) return
+      fs.renameSync(path.join(dir, old), path.join(dir, old + '.disabled'))
+      logger.info('client', `${old} durch ${done.fileName} ersetzt, die alte stürzt mit dem neuen Sodium ab`)
+    } catch (err) {
+      logger.warn('client', 'Sodium Extra konnte nicht geprüft werden', String(err))
+    }
+  }
+
+  /**
+   * A new Sodium often refuses the Iris of the day ("breaks" in its fabric.mod.json), and Minecraft
+   * then doesn't start at all until Iris follows. Until it does, Sodium goes back to the build Iris
+   * was made for, and the mods tied to Sodium to what was current then. The newer copies are put aside.
+   */
+  async fixSodiumForIris(instanceId: string, gameVersion: string): Promise<void> {
+    try {
+      const dir = path.join(this.gameDir(instanceId), 'mods')
+      const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.jar')) : []
+      const sodium = files.find(f => f.startsWith('sodium-fabric-')), iris = files.find(f => f.startsWith('iris-'))
+      if (!sodium || !iris) return
+      const meta = (f: string) => new JarReader(path.join(dir, f)).readJson<{ version: string; breaks?: Record<string, string | string[]> }>('fabric.mod.json')
+      const irisVersion = meta(iris)?.version ?? ''
+      if (!inRange(irisVersion, meta(sodium)?.breaks?.iris)) return
+
+      const irisBuild = (await this.getVersions('iris', gameVersion, 'fabric')).find(v => v.version_number.startsWith(irisVersion.split('+')[0]))
+      const wanted = irisBuild?.dependencies?.find(d => d.dependency_type === 'required' && d.version_id)?.version_id
+      const builds = (await this.getVersions('sodium', gameVersion, 'fabric')).filter(v => v.version_type === 'release')
+      const at = builds.findIndex(v => v.id === wanted)
+      if (at < 1) return
+      const until = builds[at - 1].date_published ?? ''
+      for (const [slug, prefix] of [['sodium', 'sodium-fabric-'], ['sodium-extra', 'sodium-extra-'], ['better-block-entities', 'bbe-']]) {
+        const old = files.find(f => f.startsWith(prefix))
+        if (!old) continue
+        const pick = slug === 'sodium' ? builds[at]
+          : (await this.getVersions(slug, gameVersion, 'fabric')).find(v => v.version_type === 'release' && (v.date_published ?? '') < until)
+        if (pick?.files.some(f => f.filename === old)) continue
+        // Without a build from back then the mod only steps aside.
+        if (pick && !(await this.install(instanceId, slug, gameVersion, 'fabric', 'mod', pick.id)).success) return
+        fs.renameSync(path.join(dir, old), path.join(dir, old + '.disabled'))
+        logger.info('client', `${old} passt nicht zu ${iris}, stattdessen: ${pick?.version_number ?? 'keine'}`)
+      }
+    } catch (err) {
+      logger.warn('client', 'Sodium und Iris konnten nicht geprüft werden', String(err))
+    }
+  }
+
+  /**
+   * A pack member's Modrinth project id and its Fabric builds for this
+   * Minecraft version (empty when there are none), or null when Modrinth
+   * could not be asked. Unlike getVersions, "none" and "no answer" differ here:
+   * only the second is worth another try at the next start.
+   */
+  private async packVersions(slug: string, gameVersion: string): Promise<{ projectId: string; versions: (ModrinthVersion & { version_type?: string })[] } | null> {
+    try {
+      const project = await fetch(`${API_BASE}/project/${slug}`, { headers: HEADERS })
+      if (!project.ok) return null
+      const projectId = (await project.json()).id as string
+      const url = `${API_BASE}/project/${slug}/version?game_versions=${encodeURIComponent(JSON.stringify([gameVersion]))}`
+        + `&loaders=${encodeURIComponent(JSON.stringify(['fabric']))}`
+      const res = await fetch(url, { headers: HEADERS })
+      if (!res.ok) return null
+      return { projectId, versions: await res.json() }
+    } catch {
+      return null
+    }
+  }
+
+  /** Which pack members are already in the instance, and which exist for its Minecraft version, for the UI. */
+  async performancePackStatus(instanceId: string, gameVersion?: string): Promise<{ slug: string; title: string; purpose: string; installed: boolean; available: boolean }[]> {
+    const present = new Set(Object.values(await this.identifyFolder(instanceId, 'mod')).map(i => i.projectId))
+    const found = await Promise.all(PERFORMANCE_PACK.map(mod => gameVersion
+      ? this.packVersions(mod.slug, gameVersion)
+      : fetch(`${API_BASE}/project/${mod.slug}`, { headers: HEADERS })
+          .then(async res => res.ok ? { projectId: (await res.json()).id as string, versions: null } : null)
+          .catch(() => null)))
+    return PERFORMANCE_PACK.map((mod, i) => ({
+      ...mod,
+      installed: present.has(found[i]?.projectId ?? mod.slug),
+      // Unknown (no version given, Modrinth unreachable) counts as available.
+      available: !found[i]?.versions || found[i]!.versions!.length > 0,
     }))
-    return PERFORMANCE_PACK.map((mod, i) => ({ ...mod, installed: present.has(ids[i]) }))
   }
 
   /** sha1 per file, keyed by path + size + mtime so unchanged jars are never re-hashed. */
@@ -307,38 +537,65 @@ export class ModrinthService {
     }
     if (byHash.size === 0) return {}
 
+    const result: Record<string, { projectId: string; versionId: string }> = {}
+    for (const [hash, version] of Object.entries(await this.versionsByHash([...byHash.keys()]))) {
+      const fileName = byHash.get(hash)
+      if (fileName) result[fileName] = { projectId: version.project_id, versionId: version.id }
+    }
+    return result
+  }
+
+  /** The Modrinth version behind each sha1; hashes Modrinth doesn't know are left out, and all of them when it can't be reached. */
+  async versionsByHash(hashes: string[]): Promise<Record<string, KnownVersion>> {
+    if (hashes.length === 0) return {}
     try {
       const res = await (globalThis as any).fetch(`${API_BASE}/version_files`, {
         method: 'POST',
         headers: { ...HEADERS, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ hashes: [...byHash.keys()], algorithm: 'sha1' }),
+        body: JSON.stringify({ hashes, algorithm: 'sha1' }),
       })
       // Modrinth's firewall sometimes refuses the bulk request (403 with a web
       // page); then each file is asked for on its own, which it lets through.
-      const data: Record<string, { id: string; project_id: string }> = res.ok && /json/.test(res.headers.get('content-type') || '')
-        ? await res.json()
-        : await this.identifyOneByOne([...byHash.keys()])
-      const result: Record<string, { projectId: string; versionId: string }> = {}
-      for (const [hash, version] of Object.entries(data)) {
-        const fileName = byHash.get(hash)
-        if (fileName) result[fileName] = { projectId: version.project_id, versionId: version.id }
-      }
-      return result
+      return res.ok && /json/.test(res.headers.get('content-type') || '') ? await res.json() : await this.identifyOneByOne(hashes)
     } catch (err) {
       logger.warn('client', 'Modrinth-Sammelabfrage fehlgeschlagen', String(err))
       return {}
     }
   }
 
+  /** A file by its hash, from Modrinth's own download server, or null unless exactly that file arrives. */
+  async downloadKnown(version: KnownVersion | undefined, sha1: string): Promise<Buffer | null> {
+    const url = version?.files?.find(f => f.hashes?.sha1 === sha1)?.url
+    if (!url?.startsWith('https://cdn.modrinth.com/')) return null
+    const data = await this.downloadFirstWorking([url])
+    return data && createHash('sha1').update(data).digest('hex') === sha1 ? data : null
+  }
+
+  /** Mods, resource packs and shaders of an instance without disabled ones and Blossom's own jar, which the launcher adds at start. */
+  contentFiles(instanceId: string): { rel: string; file: string; sha1: string }[] {
+    const content: { rel: string; file: string; sha1: string }[] = []
+    for (const folder of ['mods', 'resourcepacks', 'shaderpacks']) {
+      const dir = path.join(this.gameDir(instanceId), folder)
+      if (!fs.existsSync(dir)) continue
+      for (const name of fs.readdirSync(dir)) {
+        const file = path.join(dir, name)
+        if (name.endsWith('.disabled') || /^(?:blossom|nexora|crystal-client)-\d.*\.jar$/.test(name) || !fs.statSync(file).isFile()) continue
+        const sha1 = this.sha1Of(file)
+        if (sha1) content.push({ rel: `${folder}/${name}`, file, sha1 })
+      }
+    }
+    return content
+  }
+
   /** One request per file hash, six at a time, answers cached. */
-  private async identifyOneByOne(hashes: string[]): Promise<Record<string, { id: string; project_id: string }>> {
-    const result: Record<string, { id: string; project_id: string }> = {}
+  private async identifyOneByOne(hashes: string[]): Promise<Record<string, KnownVersion>> {
+    const result: Record<string, KnownVersion> = {}
     const queue = hashes.filter(h => { const known = versionByHash.get(h); if (known) result[h] = known; return !versionByHash.has(h) })
     const worker = async () => {
       for (let hash = queue.shift(); hash; hash = queue.shift()) {
         try {
           const res = await (globalThis as any).fetch(`${API_BASE}/version_file/${hash}?algorithm=sha1`, { headers: HEADERS })
-          const version = res.ok ? await res.json() as { id: string; project_id: string } : null
+          const version = res.ok ? await res.json() as KnownVersion : null
           versionByHash.set(hash, version && version.id ? version : null)
           if (version && version.id) result[hash] = version
         } catch { /* left out, asked again next time */ }
@@ -526,7 +783,7 @@ export class ModrinthService {
    * Packs an instance as a .mrpack a friend can import (here or in any
    * Modrinth-compatible launcher). Mods, resource packs and shaders Modrinth
    * knows go in as download links; anything else, plus config/ and
-   * options.txt, is bundled as an override. Disabled files and Nexora's own
+   * options.txt, is bundled as an override. Disabled files and Blossom's own
    * jar (the launcher adds it at start) are left out. Worlds are not included.
    */
   async exportModpack(instanceId: string, outPath: string): Promise<{ ok: boolean; message: string }> {
@@ -535,31 +792,8 @@ export class ModrinthService {
     const gameDir = this.gameDir(instance.id)
     const zip = new ZipWriter()
 
-    // Every content file by sha1, looked up with one request.
-    const content: { rel: string; file: string; sha1: string }[] = []
-    for (const folder of ['mods', 'resourcepacks', 'shaderpacks']) {
-      const dir = path.join(gameDir, folder)
-      if (!fs.existsSync(dir)) continue
-      for (const name of fs.readdirSync(dir)) {
-        const file = path.join(dir, name)
-        if (name.endsWith('.disabled') || /^(?:nexora|crystal-client)-\d.*\.jar$/.test(name) || !fs.statSync(file).isFile()) continue
-        const sha1 = this.sha1Of(file)
-        if (sha1) content.push({ rel: `${folder}/${name}`, file, sha1 })
-      }
-    }
-    let known: Record<string, { files: { url: string; size: number; hashes: { sha1: string; sha512: string } }[] }> = {}
-    if (content.length > 0) {
-      try {
-        const res = await (globalThis as any).fetch(`${API_BASE}/version_files`, {
-          method: 'POST',
-          headers: { ...HEADERS, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ hashes: content.map(c => c.sha1), algorithm: 'sha1' }),
-        })
-        if (res.ok) known = await res.json() as typeof known
-      } catch (err) {
-        logger.warn('client', 'Modrinth-Abfrage für den Export fehlgeschlagen, alles wird mitgepackt', String(err))
-      }
-    }
+    const content = this.contentFiles(instance.id)
+    const known = await this.versionsByHash(content.map(c => c.sha1))
 
     const files: MrpackFile[] = []
     let bundled = 0
@@ -582,7 +816,10 @@ export class ModrinthService {
       }
     }
     if (fs.existsSync(path.join(gameDir, 'config'))) addTree(path.join(gameDir, 'config'), 'config')
-    if (fs.existsSync(path.join(gameDir, 'options.txt'))) zip.add('overrides/options.txt', fs.readFileSync(path.join(gameDir, 'options.txt')))
+    if (fs.existsSync(path.join(gameDir, 'options.txt'))) {
+      // Without the server the player was on last: that is nobody else's business.
+      zip.add('overrides/options.txt', Buffer.from(fs.readFileSync(path.join(gameDir, 'options.txt'), 'utf8').replace(/^lastServer:.*\r?\n?/m, '')))
+    }
 
     const dependencies: Record<string, string> = { minecraft: instance.version }
     if (instance.loader === 'fabric') {
@@ -595,11 +832,24 @@ export class ModrinthService {
         return { ok: false, message: 'Die Fabric-Version konnte nicht ermittelt werden. Bist du online?' }
       }
     }
-    const index = { formatVersion: 1, game: 'minecraft', versionId: '1.0.0', name: instance.name, summary: 'Exportiert aus Nexora', files, dependencies }
+    const index = { formatVersion: 1, game: 'minecraft', versionId: '1.0.0', name: instance.name, summary: 'Exportiert aus Blossom', files, dependencies }
     zip.add('modrinth.index.json', Buffer.from(JSON.stringify(index, null, 2)))
     zip.writeTo(outPath)
     logger.info('client', `Instanz "${instance.name}" exportiert: ${files.length} von Modrinth, ${bundled} mitgepackt`)
     return { ok: true, message: `Gespeichert: ${path.basename(outPath)} (${files.length} Dateien von Modrinth, ${bundled} mitgepackt)` }
+  }
+
+  /** What a .mrpack says about itself, before an instance is made for it. */
+  readMrpack(filePath: string): { name?: string; version?: string; error?: string } {
+    try {
+      const index = new JarReader(filePath).readJson<MrpackIndex>('modrinth.index.json')
+      if (!index || !Array.isArray(index.files)) return { error: 'In diesem Modpack fehlt modrinth.index.json, die Datei ist beschädigt.' }
+      if (index.dependencies?.neoforge) return { error: 'Dieses Modpack braucht NeoForge. Blossom-Instanzen laufen auf Fabric.' }
+      return { name: index.name, version: index.dependencies?.minecraft }
+    } catch (err) {
+      logger.warn('client', '.mrpack nicht lesbar', String(err))
+      return { error: 'Die .mrpack-Datei ist beschädigt.' }
+    }
   }
 
   /** Same install as {@link installModpack}, but from a .mrpack file already on disk — used by the "Datei importieren" picker. */
@@ -644,6 +894,7 @@ export class ModrinthService {
     fs.mkdirSync(gameDir, { recursive: true })
 
     let installed = 0
+    const missing: string[] = []
     for (const entry of index.files) {
       if (entry.env?.client === 'unsupported') continue
 
@@ -654,9 +905,10 @@ export class ModrinthService {
       }
       fs.mkdirSync(path.dirname(destination), { recursive: true })
 
-      const downloaded = await this.downloadFirstWorking(entry.downloads)
+      const downloaded = await this.downloadFirstWorking(entry.downloads, entry.hashes?.sha1)
       if (!downloaded) {
         logger.warn('client', `Modpack-Datei "${entry.path}" konnte von keiner Quelle geladen werden`)
+        missing.push(path.basename(entry.path))
         continue
       }
       fs.writeFileSync(destination, downloaded)
@@ -679,14 +931,16 @@ export class ModrinthService {
     })
 
     logger.info('client', `Modpack "${index.name}" in "${instance.name}" installiert (${installed} Dateien)`)
-    return { success: true, name: index.name, filesInstalled: installed }
+    return { success: true, name: index.name, filesInstalled: installed, missing }
   }
 
-  private async downloadFirstWorking(urls: string[]): Promise<Buffer | null> {
+  private async downloadFirstWorking(urls: string[], sha1?: string): Promise<Buffer | null> {
     for (const url of urls) {
       try {
         const res = await fetch(url)
-        if (res.ok) return Buffer.from(await res.arrayBuffer())
+        if (!res.ok) continue
+        const data = Buffer.from(await res.arrayBuffer())
+        if (!sha1 || createHash('sha1').update(data).digest('hex') === sha1.toLowerCase()) return data
       } catch {
         // try the next mirror
       }

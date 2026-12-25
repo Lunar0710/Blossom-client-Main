@@ -1,5 +1,6 @@
 package dev.crystal.client.mixin;
 
+import dev.crystal.client.module.render.LiteBoost;
 import dev.crystal.client.module.render.PerformanceMode;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
@@ -11,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * PerformanceMode's particle limits. createParticle is where the world asks
+ * PerformanceMode's and LiteBoost's particle limits. createParticle is where the world asks
  * for a particle by type and position, so kinds and distance are filtered
  * there; add is where every particle ends up, including block-break ones
  * made directly, so the per-tick budget is kept there. Both signatures are
@@ -25,11 +26,15 @@ public class MixinParticleEngine {
                                 double vx, double vy, double vz, CallbackInfoReturnable<Particle> cir) {
         PerformanceMode perf = PerformanceMode.active();
         if (perf != null && perf.blocks(options, x, y, z)) cir.setReturnValue(null);
+        LiteBoost lite = LiteBoost.on();
+        if (lite != null && lite.blocks(options, x, y, z)) cir.setReturnValue(null);
     }
 
     @Inject(method = "add", at = @At("HEAD"), cancellable = true)
     private void crystal$budget(Particle particle, CallbackInfo ci) {
         PerformanceMode perf = PerformanceMode.active();
         if (perf != null && !perf.admits(particle)) ci.cancel();
+        LiteBoost lite = LiteBoost.on();
+        if (lite != null && !lite.admits(particle)) ci.cancel();
     }
 }

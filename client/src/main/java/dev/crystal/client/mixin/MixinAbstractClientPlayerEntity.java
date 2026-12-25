@@ -24,8 +24,8 @@ public class MixinAbstractClientPlayerEntity {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         if ((Object) this != mc.player) {
-            // Another Nexora player's cape, by id from the Nexora server.
-            var peer = dev.crystal.client.net.PeerRegistry.get(((AbstractClientPlayer) (Object) this).getUUID());
+            // Another Blossom player's cape, by id from the Blossom server.
+            var peer = dev.crystal.client.net.PeerRegistry.of((AbstractClientPlayer) (Object) this);
             Identifier peerCape = peer == null ? null : dev.crystal.client.net.PeerCapes.texture(peer.capeId());
             if (peerCape != null) cir.setReturnValue(SkinCompat.withCape(cir.getReturnValue(), peerCape));
             return;

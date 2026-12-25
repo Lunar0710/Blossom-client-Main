@@ -14,7 +14,7 @@ import java.util.Locale;
 public class ReachDisplay extends HudModule {
 
     public ReachDisplay() {
-        super("ReachDisplay", "The reach of your last hit, eyes to hitbox, like the server measures it", 4, 148);
+        super("ReachDisplay", "Reichweite deines letzten Treffers, gemessen wie auf dem Server", 4, 148);
     }
 
     @Override

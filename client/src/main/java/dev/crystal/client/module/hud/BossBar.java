@@ -16,8 +16,7 @@ public class BossBar extends Module {
     private boolean showPercent = true;
 
     public BossBar() {
-        super("BossBar", "Custom rendering for boss health bars", ModuleCategory.HUD);
-        setEnabled(true);
+        super("BossBar", "Schönere Lebensleiste für Bosse", ModuleCategory.HUD);
     }
 
     public int getBarColor() { return barColor; }

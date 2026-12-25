@@ -20,7 +20,7 @@ public class BlockOutline extends Module {
     private float rainbowSpeed = 2f;
 
     public BlockOutline() {
-        super("BlockOutline", "Customizes the color and thickness of the targeted block outline", ModuleCategory.RENDER);
+        super("BlockOutline", "Farbe und Dicke des Rahmens um den anvisierten Block", ModuleCategory.RENDER);
     }
 
     /** Final ARGB the renderer draws with, including the alpha slider and rainbow cycling. */

@@ -13,7 +13,7 @@ public class TPSDisplay extends HudModule {
     private static int count = 0;
 
     public TPSDisplay() {
-        super("TPSDisplay", "Estimates the server's ticks per second from its time updates", 4, 64);
+        super("TPSDisplay", "Wie flüssig der Server läuft, geschätzt aus seinen Zeitmeldungen", 4, 64);
     }
 
     /** From the time packet, on the game thread. */

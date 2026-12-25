@@ -23,12 +23,17 @@ public class Crosshair extends Module {
     private boolean dot = false;
     private String shape = SHAPE_CROSS;
     private boolean chroma = false;
+    private float opacity = 100f;
+    private float gap = 0f;
+    private boolean outline = false;
+    private boolean onEntity = false;
+    private int entityColor = 0xFFFF4040;
 
     public static final String SHAPE_CROSS = "Cross";
-    public static final String SHAPE_GAP = "Gap Cross (Nexora+)";
-    public static final String SHAPE_CIRCLE = "Circle (Nexora+)";
-    public static final String SHAPE_X = "X (Nexora+)";
-    public static final String SHAPE_BRACKETS = "Brackets (Nexora+)";
+    public static final String SHAPE_GAP = "Gap Cross (Blossom+)";
+    public static final String SHAPE_CIRCLE = "Circle (Blossom+)";
+    public static final String SHAPE_X = "X (Blossom+)";
+    public static final String SHAPE_BRACKETS = "Brackets (Blossom+)";
     public static final String SHAPE_CUSTOM = "Custom";
 
     /** The pixel editor's canvas is GRID x GRID pixels, centred on the screen centre. */
@@ -38,17 +43,17 @@ public class Crosshair extends Module {
     private String pixels = defaultPixels();
 
     public Crosshair() {
-        super("Crosshair", "Replaces the vanilla crosshair with a custom style", ModuleCategory.RENDER);
+        super("Crosshair", "Dein eigenes Fadenkreuz statt dem von Minecraft", ModuleCategory.RENDER);
     }
 
     public int getColor() {
-        return chroma && CrystalProfile.hasPerks() ? ColorUtil.rainbow(1.5f) : color;
+        return ColorUtil.withAlphaPercent(chroma && CrystalProfile.hasPerks() ? ColorUtil.rainbow(1.5f) : color, opacity);
     }
     public float getSize() { return size; }
     public float getThickness() { return thickness; }
     public boolean isDot() { return dot; }
 
-    /** Shape actually drawn; Nexora+ shapes fall back to the plain cross without the rank. */
+    /** Shape actually drawn; Blossom+ shapes fall back to the plain cross without the rank. */
     public String getShape() {
         return SHAPE_CROSS.equals(shape) || SHAPE_CUSTOM.equals(shape) || CrystalProfile.hasPerks() ? shape : SHAPE_CROSS;
     }
@@ -93,20 +98,47 @@ public class Crosshair extends Module {
                 new ColorSetting("Color", () -> color, v -> color = v, 0xFFFFFFFF),
                 new SliderSetting("Size", () -> size, v -> size = v, 2f, 12f, 1f, 0),
                 new SliderSetting("Thickness", () -> thickness, v -> thickness = v, 1f, 4f, 1f, 0),
+                new SliderSetting("Lücke", () -> gap, v -> gap = v, 0f, 8f, 1f, 0),
+                new SliderSetting("Opacity", () -> opacity, v -> opacity = v, 10f, 100f, 5f, 0),
+                new BooleanSetting("Schwarzer Rand", () -> outline, v -> outline = v, false),
+                new BooleanSetting("Andere Farbe auf Gegnern", () -> onEntity, v -> onEntity = v, false),
+                new ColorSetting("Farbe auf Gegnern", () -> entityColor, v -> entityColor = v, 0xFFFF4040),
                 new BooleanSetting("Dot Style", () -> dot, v -> dot = v, false),
                 new EnumSetting("Shape", () -> shape, v -> shape = v, List.of(SHAPE_CROSS, SHAPE_CUSTOM, SHAPE_GAP, SHAPE_CIRCLE, SHAPE_X, SHAPE_BRACKETS)),
                 new ButtonSetting("Eigenes Fadenkreuz", () -> "Editor öffnen", () ->
                         net.minecraft.client.Minecraft.getInstance().setScreen(new dev.crystal.client.gui.CrosshairEditorScreen(this))),
-                new BooleanSetting("Chroma (Nexora+)", () -> chroma, v -> chroma = v, false),
+                new BooleanSetting("Chroma (Blossom+)", () -> chroma, v -> chroma = v, false),
                 new HiddenTextSetting("Pixels", () -> pixels, v -> pixels = normalized(v))
         );
     }
 
     /** Draws the crosshair centred on (cx, cy): in-game by MixinInGameHud and in the menu's live preview. */
     public void draw(net.minecraft.client.gui.GuiGraphics context, int cx, int cy) {
+        draw(context, cx, cy, getColor());
+    }
+
+    /** As above, in the other colour while something living is under it. */
+    public void drawInGame(net.minecraft.client.gui.GuiGraphics context, int cx, int cy) {
+        boolean aiming = onEntity
+                && net.minecraft.client.Minecraft.getInstance().hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
+                && hit.getEntity() instanceof net.minecraft.world.entity.LivingEntity;
+        draw(context, cx, cy, aiming ? ColorUtil.withAlphaPercent(entityColor, opacity) : getColor());
+    }
+
+    private void draw(net.minecraft.client.gui.GuiGraphics context, int cx, int cy, int color) {
+        if (outline) {
+            int dark = ColorUtil.withAlphaPercent(0xFF000000, opacity);
+            for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
+                if (dx != 0 || dy != 0) paint(context, cx + dx, cy + dy, dark);
+            }
+        }
+        paint(context, cx, cy, color);
+    }
+
+    private void paint(net.minecraft.client.gui.GuiGraphics context, int cx, int cy, int color) {
         int size = Math.round(this.getSize());
         int thickness = Math.round(this.getThickness());
-        int color = this.getColor();
+        int space = Math.round(gap);
 
         if (this.isDot()) {
             context.fill(cx - thickness, cy - thickness, cx + thickness, cy + thickness, color);
@@ -127,7 +159,7 @@ public class Crosshair extends Module {
                 }
             }
             case SHAPE_GAP -> {
-                int gap = thickness + 2;
+                int gap = thickness + 2 + space;
                 context.fill(cx - size - gap, cy - thickness, cx - gap, cy + thickness, color);
                 context.fill(cx + gap, cy - thickness, cx + size + gap, cy + thickness, color);
                 context.fill(cx - thickness, cy - size - gap, cx + thickness, cy - gap, color);
@@ -165,6 +197,13 @@ public class Crosshair extends Module {
                 context.fill(cx, cy, cx + 1, cy + 1, color);
             }
             default -> {
+                if (space > 0) {
+                    context.fill(cx - size - space, cy - thickness, cx - space, cy + thickness, color);
+                    context.fill(cx + space, cy - thickness, cx + size + space, cy + thickness, color);
+                    context.fill(cx - thickness, cy - size - space, cx + thickness, cy - space, color);
+                    context.fill(cx - thickness, cy + space, cx + thickness, cy + size + space, color);
+                    return;
+                }
                 context.fill(cx - size, cy - thickness, cx + size, cy + thickness, color);
                 context.fill(cx - thickness, cy - size, cx + thickness, cy + size, color);
             }

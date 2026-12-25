@@ -15,7 +15,7 @@ public class TNTCountdown extends Module {
     private float scale = 1f;
 
     public TNTCountdown() {
-        super("TNTCountdown", "Shows a fuse countdown timer above nearby primed TNT", ModuleCategory.HUD);
+        super("TNTCountdown", "Zeit bis zur Explosion über gezündetem TNT", ModuleCategory.HUD);
     }
 
     public int getColor() { return color; }

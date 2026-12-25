@@ -12,7 +12,7 @@ import net.minecraft.world.phys.EntityHitResult;
 public class WAILA extends HudModule {
 
     public WAILA() {
-        super("WAILA", "\"What Am I Looking At\" — shows the name of the block/entity under your crosshair", 4, 304);
+        super("WAILA", "Zeigt, welchen Block oder Mob du gerade ansiehst", 4, 304);
     }
 
     @Override

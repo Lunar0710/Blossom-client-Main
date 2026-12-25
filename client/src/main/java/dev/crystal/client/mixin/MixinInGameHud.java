@@ -1,9 +1,13 @@
 package dev.crystal.client.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.crystal.client.CrystalClient;
+import dev.crystal.client.gui.FoodBar;
 import dev.crystal.client.gui.GuiRender;
 import dev.crystal.client.module.hud.Scoreboard;
 import dev.crystal.client.module.misc.ActionBarDisplay;
+import dev.crystal.client.module.player.SaturationDisplay;
+import dev.crystal.client.module.render.AttackIndicator;
 import dev.crystal.client.module.render.Crosshair;
 import dev.crystal.client.module.render.Titles;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -26,6 +31,7 @@ import net.minecraft.client.gui.Gui;
 //?}
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerScoreEntry;
 
@@ -53,14 +59,17 @@ public class MixinInGameHud {
     @Unique private boolean crystal$sidebarShowScores;
     @Unique private long crystal$sidebarBuiltAt;
 
+    /** Blossom Lite draws the HUD of the frame before again. */
+    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
+    private void crystal$reuse(CallbackInfo ci) {
+        if (dev.crystal.client.gui.HudReuse.reusing()) ci.cancel();
+    }
+
     @Inject(method = "renderOverlayMessage", at = @At("HEAD"), cancellable = true)
     private void onRenderOverlayMessage(GuiGraphics context, DeltaTracker tickCounter, CallbackInfo ci) {
         if (CrystalClient.getInstance() == null || overlayMessageString == null || overlayMessageTime <= 0) return;
 
-        ActionBarDisplay module = CrystalClient.getInstance().getModuleManager().getModuleByName("ActionBar")
-                .filter(m -> m.isEnabled())
-                .map(m -> (ActionBarDisplay) m)
-                .orElse(null);
+        ActionBarDisplay module = CrystalClient.getInstance().getModuleManager().getEnabled(ActionBarDisplay.class);
         if (module == null) return;
 
         ci.cancel();
@@ -89,10 +98,7 @@ public class MixinInGameHud {
     private void onRenderTitleAndSubtitle(GuiGraphics context, DeltaTracker tickCounter, CallbackInfo ci) {
         if (CrystalClient.getInstance() == null || title == null || titleTime <= 0) return;
 
-        Titles module = CrystalClient.getInstance().getModuleManager().getModuleByName("Titles")
-                .filter(m -> m.isEnabled())
-                .map(m -> (Titles) m)
-                .orElse(null);
+        Titles module = CrystalClient.getInstance().getModuleManager().getEnabled(Titles.class);
         if (module == null) return;
 
         ci.cancel();
@@ -129,19 +135,41 @@ public class MixinInGameHud {
         context.pose().popMatrix();
     }
 
+    /** Saturation: the gold rim and the food preview, on top of the finished hunger bar. */
+    @Inject(method = "renderFood", at = @At("TAIL"))
+    private void crystal$foodBar(GuiGraphics context, Player player, int y, int right, CallbackInfo ci) {
+        if (CrystalClient.getInstance() == null) return;
+        SaturationDisplay module = CrystalClient.getInstance().getModuleManager().getEnabled(SaturationDisplay.class);
+        if (module != null) FoodBar.overlay(context, player, right, y, module);
+    }
+
     @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
     private void onRenderCrosshair(GuiGraphics context, DeltaTracker tickCounter, CallbackInfo ci) {
         if (CrystalClient.getInstance() == null) return;
 
-        Crosshair module = CrystalClient.getInstance().getModuleManager().getModuleByName("Crosshair")
-                .filter(m -> m.isEnabled())
-                .map(m -> (Crosshair) m)
-                .orElse(null);
-        if (module == null) return;
+        // Every frame: a map probe, no Optional or lambdas.
+        Crosshair module = CrystalClient.getInstance().getModuleManager().getEnabled(Crosshair.class);
+        AttackIndicator attack = CrystalClient.getInstance().getModuleManager().getEnabled(AttackIndicator.class);
+        if (module == null && attack == null) return;
 
-        ci.cancel();
+        if (module != null) ci.cancel();
+        // Like Minecraft's own: not in third person, and nothing to aim at as a spectator.
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.player.isSpectator() || !mc.options.getCameraType().isFirstPerson()) return;
 
-        module.draw(context, context.guiWidth() / 2, context.guiHeight() / 2);
+        int cx = context.guiWidth() / 2, cy = context.guiHeight() / 2;
+        float charged = mc.player.getAttackStrengthScale(0f);
+        if (attack != null) attack.draw(context, charged, cx, cy);
+        else if (mc.options.attackIndicator().get() == AttackIndicatorStatus.CROSSHAIR) AttackIndicator.plain(context, charged, cx, cy);
+        if (module != null) module.drawInGame(context, cx, cy);
+    }
+
+    /** AttackIndicator takes the place of Minecraft's, at the crosshair and beside the hotbar. */
+    @ModifyExpressionValue(method = {"renderCrosshair", "renderItemHotbar"},
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
+    private Object crystal$ownAttackIndicator(Object value) {
+        if (!(value instanceof AttackIndicatorStatus) || CrystalClient.getInstance() == null) return value;
+        return CrystalClient.getInstance().getModuleManager().getEnabled(AttackIndicator.class) == null ? value : AttackIndicatorStatus.OFF;
     }
 
     @Inject(
@@ -151,10 +179,7 @@ public class MixinInGameHud {
     private void onRenderScoreboardSidebar(GuiGraphics context, Objective objective, CallbackInfo ci) {
         if (CrystalClient.getInstance() == null) return;
 
-        Scoreboard module = CrystalClient.getInstance().getModuleManager().getModuleByName("Scoreboard")
-                .filter(m -> m.isEnabled())
-                .map(m -> (Scoreboard) m)
-                .orElse(null);
+        Scoreboard module = CrystalClient.getInstance().getModuleManager().getEnabled(Scoreboard.class);
         if (module == null) return;
 
         ci.cancel();

@@ -17,7 +17,7 @@ public class WeatherChanger extends Module {
     private String weather = CLEAR;
 
     public WeatherChanger() {
-        super("WeatherChanger", "Client-side-only override of rain/snow/clear weather rendering", ModuleCategory.RENDER);
+        super("WeatherChanger", "Eigenes Wetter, nur für dich", ModuleCategory.RENDER);
     }
 
     public String getWeather() { return weather; }

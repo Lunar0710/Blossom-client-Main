@@ -10,6 +10,6 @@ import dev.crystal.client.module.ModuleCategory;
  */
 public class ItemPhysics extends Module {
     public ItemPhysics() {
-        super("ItemPhysics", "Dropped items lie flat on the ground instead of floating and spinning", ModuleCategory.RENDER);
+        super("ItemPhysics", "Items liegen am Boden, statt zu schweben", ModuleCategory.RENDER);
     }
 }

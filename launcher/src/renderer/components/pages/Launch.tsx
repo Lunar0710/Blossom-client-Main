@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { PanoramaBackdrop } from '../ui/PanoramaBackdrop'
-import { Play, ChevronDown, Plus, ExternalLink, X, FlaskConical, CheckCircle2, RotateCcw, AlertTriangle, Boxes, MonitorSmartphone } from 'lucide-react'
+import { Play, ChevronDown, Plus, ExternalLink, X, AlertTriangle, Boxes, MonitorSmartphone } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { notify } from '../../store/notificationStore'
 import { LoginPanel } from '../ui/LoginPanel'
@@ -48,8 +48,6 @@ export function Launch() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [launching, setLaunching] = useState(false)
   const [progress, setProgress] = useState<{ step: string; percent: number } | null>(null)
-  const [trying, setTrying] = useState(false)
-  const [tryStatus, setTryStatus] = useState<{ ok: boolean; message: string } | null>(null)
   const [problems, setProblems] = useState<DetectedProblem[] | null>(null)
   const [lastError, setLastError] = useState<string | null>(null)
   const [crashOpen, setCrashOpen] = useState(false)
@@ -113,7 +111,7 @@ export function Launch() {
       // The game still starts; this only says why it got less RAM than set.
       api?.on('launch:notice', (message: string) => notify({ type: 'warning', title: 'Wenig freier Speicher', message })),
       api?.on('launch:started', () => {
-        notify({ type: 'success', title: 'Nexora', message: 'Minecraft wurde gestartet. Du kannst jetzt eine weitere Instanz mit einem anderen Konto starten.' })
+        notify({ type: 'success', title: 'Blossom', message: 'Minecraft wurde gestartet. Du kannst jetzt eine weitere Instanz mit einem anderen Konto starten.' })
         setLaunching(false)
         setProgress(null)
       }),
@@ -157,30 +155,8 @@ export function Launch() {
 
   // One attempt only: the backend reverts the instance itself if it fails,
   // so there is deliberately no retry loop here.
-  async function tryWithCrystal() {
-    if (!instance) return
-    setTrying(true)
-    setTryStatus(null)
-    setProgress({ step: 'Teste Nexora...', percent: 0 })
-
-    const result = await api?.tryWithCrystal(instance.id)
-
-    setTrying(false)
-    setProgress(null)
-    refreshInstances()
-
-    if (result) {
-      setTryStatus({ ok: result.success, message: result.message })
-      notify({
-        type: result.success ? 'success' : 'warning',
-        title: 'Try with Nexora',
-        message: result.message,
-      })
-    }
-  }
-
   async function launch() {
-    if (!profile && !ownAccount) {
+    if (!profile && !ownAccount && instance?.loader !== 'bedrock') {
       notify({ type: 'error', title: 'Nicht angemeldet', message: 'Bitte zuerst anmelden.' })
       return
     }
@@ -208,7 +184,7 @@ export function Launch() {
     })
   }
 
-  const busy = launching || trying
+  const busy = launching
 
   // Ctrl+Enter starts the selected instance from anywhere on the page.
   const launchRef = useRef<() => void>(() => {})
@@ -243,7 +219,7 @@ export function Launch() {
   const instanceRunning = !!instance && runningGames.some(g => g.instanceId === instance.id)
   // The account this start plays on: the instance's own, or the active one.
   const ownAccount = instance?.accountUuid ? accounts.find(a => a.uuid === instance.accountUuid) : undefined
-  const launchAccount = ownAccount ?? profile
+  const launchAccount = instance?.loader === 'bedrock' ? null : ownAccount ?? profile
   const accountBusy = launchAccount ? runningGames.find(g => g.accountUuid === launchAccount.uuid) : undefined
 
   async function setInstanceAccount(uuid: string) {
@@ -258,32 +234,25 @@ export function Launch() {
     <Page>
       <PageHeader title="Starten" description="Wähle Konto und Instanz, dann kann es losgehen." />
 
-      {/* The start banner: version and play button on the Nexora backdrop, so
-          the thing you came for is the first thing on the page. */}
-      <section className="relative mb-5 overflow-hidden rounded-[18px] border border-crystal-border bg-crystal-card">
-        <PanoramaBackdrop version={instance?.version} />
-        <div className="relative flex flex-wrap items-end gap-4 p-6">
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-crystal-muted">
-              {instance ? (instance.useCrystalClient ? 'Nexora Client' : 'Vanilla mit Mods') : 'Keine Instanz'}
-            </p>
-            <p className="mt-1 text-[30px] font-semibold leading-none tracking-tight text-crystal-text tabular">
-              {instance ? instance.version : '—'}
-            </p>
-            <p className="mt-2 text-[13px] text-crystal-muted truncate">
-              {instance ? instance.name : 'Lege eine Instanz an, um zu spielen.'}
-            </p>
+      {/* The start banner: what starts and the button to do it, on the version's own panorama. */}
+      {instance && (
+        <section className="relative mb-6 overflow-hidden rounded-[20px] bg-crystal-card">
+          <PanoramaBackdrop version={instance.version} />
+          <div className="relative flex items-end gap-6 px-8 pb-8 pt-24">
+            <div className="min-w-0 flex-1">
+              <p className="nexora-display text-[38px] leading-[1.1] text-crystal-text truncate">{instance.name}</p>
+              <p className="mt-1.5 text-[15px] text-crystal-text/80">
+                {instance.loader === 'bedrock' ? `Minecraft Bedrock ${instance.version}` : <>Minecraft {instance.version} mit {instance.useCrystalClient ? 'Blossom' : 'eigenen Mods'} und {(maxRam / 1024).toLocaleString('de-DE', { maximumFractionDigits: 1 })} GB RAM</>}
+              </p>
+            </div>
+            <button onClick={launch} disabled={busy || instanceRunning} className="play-btn w-[230px] h-[64px] shrink-0 text-[24px] font-bold disabled:opacity-60" aria-live="polite">
+              {progress && <span className="absolute inset-y-0 left-0 bg-white/40 transition-[width] duration-300" style={{ width: `${Math.max(3, progress.percent)}%` }} />}
+              <span className="relative block leading-7">{playLabel}</span>
+              {progress && <span className="relative block px-4 text-[13px] leading-4 font-medium opacity-75 truncate">{progress.step}</span>}
+            </button>
           </div>
-          <button
-            onClick={launch}
-            disabled={busy || !instance || instanceRunning}
-            className="crystal-btn-primary px-7 py-3 text-[15px] disabled:opacity-60"
-          >
-            <Play size={16} />
-            {playLabel}
-          </button>
-        </div>
-      </section>
+        </section>
+      )}
 
       {joinServer && (
         <div className="crystal-card mb-5 px-4 py-3 flex items-center gap-3">
@@ -306,7 +275,7 @@ export function Launch() {
         <RunningGamesPanel games={runningGames} />
 
         <section>
-          <h2 className="text-[13px] font-semibold text-crystal-text mb-2 px-0.5">Konto</h2>
+          <h2 className="nexora-display text-[19px] text-crystal-text mb-3">Konto</h2>
           <LoginPanel profile={profile} onProfileChange={p => { setProfile(p); api?.listAccounts().then((list: Profile[]) => setAccounts(list || [])) }} />
           {accountBusy && !launching && !instanceRunning && (
             <p className="mt-2 px-0.5 text-xs text-crystal-warning">
@@ -317,7 +286,7 @@ export function Launch() {
 
         <section>
           <div className="flex items-baseline justify-between mb-2 px-0.5">
-            <h2 className="text-[13px] font-semibold text-crystal-text">Instanz</h2>
+            <h2 className="nexora-display text-[19px] text-crystal-text">Instanz</h2>
             <button onClick={() => navigate('/instances')} className="text-xs text-crystal-muted hover:text-crystal-text">
               Verwalten
             </button>
@@ -336,7 +305,7 @@ export function Launch() {
               <div className="relative">
                 <select
                   value={instanceId}
-                  onChange={e => { setInstanceId(e.target.value); setProblems(null); setTryStatus(null) }}
+                  onChange={e => { setInstanceId(e.target.value); setProblems(null) }}
                   disabled={busy}
                   className="crystal-input w-full appearance-none pr-9 cursor-pointer text-[13px]"
                 >
@@ -368,49 +337,10 @@ export function Launch() {
                     <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-crystal-muted pointer-events-none" />
                   </span>
                 </label>
-                <dl className="grid grid-cols-3 gap-3 text-xs">
-                  <div>
-                    <dt className="text-crystal-muted">Version</dt>
-                    <dd className="text-crystal-text mt-0.5 tabular">{instance.version}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-crystal-muted">Modus</dt>
-                    <dd className="text-crystal-text mt-0.5">{instance.useCrystalClient ? 'Nexora Client' : 'Vanilla mit Mods'}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-crystal-muted">Arbeitsspeicher</dt>
-                    <dd className="text-crystal-text mt-0.5 tabular">{(maxRam / 1024).toLocaleString('de-DE', { maximumFractionDigits: 1 })} GB</dd>
-                  </div>
-                </dl>
                 </>
               )}
 
-              {progress && (
-                <div className="space-y-1.5" aria-live="polite">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-crystal-muted truncate">{progress.step}</span>
-                    <span className="text-crystal-text tabular">{progress.percent}%</span>
-                  </div>
-                  <div className="h-1 bg-crystal-border rounded-full overflow-hidden">
-                    <div className="h-full bg-crystal-accent rounded-full transition-[width] duration-300" style={{ width: `${progress.percent}%` }} />
-                  </div>
-                </div>
-              )}
-
               <div className="flex gap-2">
-                <button onClick={launch} disabled={busy || !instance || instanceRunning} className="crystal-btn-primary flex-1 py-2.5 text-[14px] disabled:opacity-60">
-                  <Play size={15} fill="currentColor" />
-                  {playLabel}
-                </button>
-                <button
-                  onClick={tryWithCrystal}
-                  disabled={busy || !instance}
-                  title="Startet die Instanz einmal mit Nexora. Klappt es nicht, wird automatisch alles zurückgesetzt."
-                  className="crystal-btn-ghost border border-crystal-border text-crystal-text disabled:opacity-60"
-                >
-                  <FlaskConical size={14} strokeWidth={1.75} />
-                  {trying ? 'Teste…' : 'Mit Nexora testen'}
-                </button>
                 {navigator.userAgent.includes('Windows') && (
                   <button
                     onClick={async () => {
@@ -427,16 +357,6 @@ export function Launch() {
                 )}
               </div>
 
-              {tryStatus && (
-                <div className={`flex items-start gap-2.5 p-3 rounded-lg text-xs border ${
-                  tryStatus.ok ? 'border-crystal-success/30 bg-crystal-success/[0.07]' : 'border-crystal-warning/30 bg-crystal-warning/[0.07]'
-                }`}>
-                  {tryStatus.ok
-                    ? <CheckCircle2 size={14} className="text-crystal-success shrink-0 mt-px" />
-                    : <RotateCcw size={14} className="text-crystal-warning shrink-0 mt-px" />}
-                  <span className="text-crystal-text">{tryStatus.message}</span>
-                </div>
-              )}
             </div>
           )}
         </section>
@@ -471,9 +391,9 @@ export function Launch() {
         )}
 
         <section>
-          <h2 className="text-[13px] font-semibold text-crystal-text mb-0.5 px-0.5">Andere Clients</h2>
+          <h2 className="nexora-display text-[19px] text-crystal-text mb-0.5">Andere Clients</h2>
           <p className="text-xs text-crystal-muted mb-2 px-0.5">
-            Startet eine .exe oder .jar direkt. Nexora verändert deren Dateien nicht, die Einstellungen oben gelten dafür nicht.
+            Startet eine .exe oder .jar direkt. Blossom verändert deren Dateien nicht, die Einstellungen oben gelten dafür nicht.
           </p>
           <div className="flex flex-wrap gap-2">
             {externalClients.map(c => (

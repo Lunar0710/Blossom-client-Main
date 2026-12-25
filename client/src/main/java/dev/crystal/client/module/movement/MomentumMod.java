@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 public class MomentumMod extends HudModule {
 
         public MomentumMod() {
-        super("MomentumMod", "Visualizes your current movement vector on screen — display only, no speed change", ModuleCategory.MOVEMENT, 4, 208);
+        super("MomentumMod", "Zeigt, wohin und wie stark du dich gerade bewegst", ModuleCategory.MOVEMENT, 4, 208);
     }
 
     @Override

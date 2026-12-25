@@ -15,7 +15,7 @@ public class ActionBarDisplay extends Module {
     private boolean showBackground = true;
 
     public ActionBarDisplay() {
-        super("ActionBar", "Restyled rendering for server action bar messages", ModuleCategory.MISC);
+        super("ActionBar", "Schönere Darstellung der Meldungen über der Hotbar", ModuleCategory.MISC);
     }
 
     public int getTextColor() { return textColor; }

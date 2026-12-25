@@ -16,8 +16,7 @@ import net.minecraft.world.scores.Scoreboard;
 public class HypixelBedwars extends HudModule {
 
     public HypixelBedwars() {
-        super("HypixelBedwars", "Bed Wars specific overlays (bed status, team upgrades) on Hypixel", 4, 328);
-        setEnabled(true);
+        super("HypixelBedwars", "Bettstatus und Team-Upgrades für Bed Wars auf Hypixel", 4, 328);
     }
 
     @Override

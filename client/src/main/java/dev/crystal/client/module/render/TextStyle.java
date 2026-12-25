@@ -20,7 +20,7 @@ import net.minecraft.server.packs.repository.PackRepository;
 import java.util.List;
 
 /**
- * Swaps the font used everywhere: chat, menus, item names and Nexora's own
+ * Swaps the font used everywhere: chat, menus, item names and Blossom's own
  * HUD and menus, since they all draw through Minecraft's text renderer.
  *
  * Smooth and Mono are built-in resource packs shipped in the mod jar
@@ -44,22 +44,36 @@ public class TextStyle extends Module {
     private String font = FONT_SMOOTH;
 
     public TextStyle() {
-        super("TextStyle", "Changes the font in the game and in the Nexora menus", ModuleCategory.RENDER);
+        super("TextStyle", "Schriftart im Spiel und in den Blossom-Menüs", ModuleCategory.RENDER);
         CrystalClient.getInstance().getEventBus().subscribe(TickEvent.class, e -> sync());
     }
 
     public static void registerPacks() {
         var crystal = FabricLoader.getInstance().getModContainer(CrystalClient.MOD_ID).orElseThrow();
+        // The Blossom menus' own typeface (Geist, fonts crystal:ui and crystal:ui_bold,
+        // see GuiRender). Always on.
         //? if >=1.21.11 {
+        ResourceLoader.registerBuiltinPack(Identifier.fromNamespaceAndPath(CrystalClient.MOD_ID, "ui_font"), crystal,
+                Component.literal("Blossom: Menu Font"), PackActivationType.ALWAYS_ENABLED);
         ResourceLoader.registerBuiltinPack(Identifier.fromNamespaceAndPath(CrystalClient.MOD_ID, "smooth_font"), crystal,
-                Component.literal("Nexora: Smooth Font"), PackActivationType.NORMAL);
+                Component.literal("Blossom: Smooth Font"), PackActivationType.NORMAL);
         ResourceLoader.registerBuiltinPack(Identifier.fromNamespaceAndPath(CrystalClient.MOD_ID, "mono_font"), crystal,
-                Component.literal("Nexora: Mono Font"), PackActivationType.NORMAL);
+                Component.literal("Blossom: Mono Font"), PackActivationType.NORMAL);
+        if (dev.crystal.client.Lite.MORE) ResourceLoader.registerBuiltinPack(Identifier.fromNamespaceAndPath(CrystalClient.MOD_ID, "lite"), crystal,
+                Component.literal("Blossom Lite"), PackActivationType.ALWAYS_ENABLED);
+        if (dev.crystal.client.Lite.MORE) ResourceLoader.registerBuiltinPack(Identifier.fromNamespaceAndPath(CrystalClient.MOD_ID, "lite_no_plants"), crystal,
+                Component.literal("Blossom Lite: ohne Gras"), PackActivationType.NORMAL);
         //?} else {
-        /*ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(CrystalClient.MOD_ID, "smooth_font"), crystal,
-                Component.literal("Nexora: Smooth Font"), ResourcePackActivationType.NORMAL);
+        /*ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(CrystalClient.MOD_ID, "ui_font"), crystal,
+                Component.literal("Blossom: Menu Font"), ResourcePackActivationType.ALWAYS_ENABLED);
+        ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(CrystalClient.MOD_ID, "smooth_font"), crystal,
+                Component.literal("Blossom: Smooth Font"), ResourcePackActivationType.NORMAL);
         ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(CrystalClient.MOD_ID, "mono_font"), crystal,
-                Component.literal("Nexora: Mono Font"), ResourcePackActivationType.NORMAL);
+                Component.literal("Blossom: Mono Font"), ResourcePackActivationType.NORMAL);
+        if (dev.crystal.client.Lite.MORE) ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(CrystalClient.MOD_ID, "lite"), crystal,
+                Component.literal("Blossom Lite"), ResourcePackActivationType.ALWAYS_ENABLED);
+        if (dev.crystal.client.Lite.MORE) ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(CrystalClient.MOD_ID, "lite_no_plants"), crystal,
+                Component.literal("Blossom Lite: ohne Gras"), ResourcePackActivationType.NORMAL);
         *///?}
     }
 
@@ -73,6 +87,9 @@ public class TextStyle extends Module {
         if (mc.getOverlay() != null || mc.options == null) return;
         PackRepository packs = mc.getResourcePackRepository();
         String want = wanted();
+        // Asking for the chosen packs builds a list each time: right after a change here, else once a second.
+        if (want.equals(lastApplied) && ++waited < 20) return;
+        waited = 0;
 
         boolean smoothOn = packs.getSelectedIds().contains(PACK_SMOOTH);
         boolean monoOn = packs.getSelectedIds().contains(PACK_MONO);
@@ -103,6 +120,7 @@ public class TextStyle extends Module {
      * who enabled Force Unicode Font in Minecraft's own settings keeps it.
      */
     private String lastApplied = null;
+    private int waited;
 
     @Override
     public List<Setting<?>> getSettings() {

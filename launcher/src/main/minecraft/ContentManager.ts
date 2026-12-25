@@ -28,9 +28,9 @@ const EXTENSIONS: Record<ContentType, string[]> = {
 
 const DISABLED_SUFFIX = '.disabled'
 const PROFILES_FILE = 'crystal-mod-profiles.json'
-/** The launcher adds and removes the Nexora jar itself; profiles leave it alone. */
-// Nexora's own jar; "crystal-client-" is its name before 1.6, still found in older instances.
-const MANAGED_MOD = /^(?:nexora|crystal-client)-\d/
+/** The launcher adds and removes the Blossom jar itself; profiles leave it alone. */
+// Blossom's own jar; "crystal-client-" is its name before 1.6, still found in older instances.
+const MANAGED_MOD = /^(?:blossom|nexora|crystal-client)-\d/
 
 export interface ModProfiles {
   active: string | null
@@ -56,7 +56,7 @@ export class ContentManager {
 
   // Imported instances live wherever the user keeps them, so the registered
   // gameDir is the only reliable answer. The homedir path is just the fallback
-  // for instances Nexora created itself.
+  // for instances Blossom created itself.
   private instanceDir(instanceId: string): string {
     const gameDir = this.instances?.get(instanceId)?.gameDir
     if (gameDir) return gameDir

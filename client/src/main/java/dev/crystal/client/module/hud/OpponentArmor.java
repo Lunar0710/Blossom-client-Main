@@ -16,7 +16,7 @@ public class OpponentArmor extends HudModule {
     private static final String[] NAMES = {"Helm", "Brust", "Hose", "Schuhe"};
 
     public OpponentArmor() {
-        super("OpponentArmor", "Durability of your opponent's armour during a fight", 4, 240);
+        super("OpponentArmor", "Rüstung deines Gegners während des Kampfes", 4, 240);
     }
 
     /** Red or yellow by the opponent's weakest armour piece: that's where it breaks first. */

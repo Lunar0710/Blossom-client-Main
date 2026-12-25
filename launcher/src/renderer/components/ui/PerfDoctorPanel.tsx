@@ -20,7 +20,7 @@ const DOT: Record<PerfFinding['level'], string> = {
 
 /**
  * FPS-Doktor: checks one instance for what costs frames (mods doing the same
- * job twice, heavy mods, costly Nexora modules, RAM set too high or low) and
+ * job twice, heavy mods, costly Blossom modules, RAM set too high or low) and
  * fixes each with a click.
  */
 export function PerfDoctorPanel({ instanceId, running, onRamChanged }: {
@@ -63,7 +63,7 @@ export function PerfDoctorPanel({ instanceId, running, onRamChanged }: {
       </div>
       {findings === null ? (
         <p className="px-0.5 text-xs text-crystal-muted">
-          Sucht in dieser Instanz nach Mods, die doppelt arbeiten, schweren Mods, teuren Nexora-Modulen und falschem Arbeitsspeicher.
+          Sucht in dieser Instanz nach Mods, die doppelt arbeiten, schweren Mods, teuren Blossom-Modulen und falschem Arbeitsspeicher.
         </p>
       ) : findings.length === 0 ? (
         <div className="crystal-card flex items-center gap-2.5 px-4 py-3 text-[13px] text-crystal-text">

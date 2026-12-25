@@ -57,19 +57,6 @@ public abstract class HudModule extends Module implements HudRenderable {
         return cachedText;
     }
 
-    private String widthFor = null;
-    private int cachedWidth = 0;
-
-    /** Pixel width of the current display text, measured only when the text actually changed. */
-    public final int getDisplayWidth(net.minecraft.client.gui.Font renderer) {
-        String text = cachedText;
-        if (!text.equals(widthFor)) {
-            widthFor = text;
-            cachedWidth = renderer.width(text);
-        }
-        return cachedWidth;
-    }
-
     protected HudModule(String name, String description, int defaultX, int defaultY) {
         super(name, description, ModuleCategory.HUD);
         this.x = defaultX;
@@ -107,34 +94,38 @@ public abstract class HudModule extends Module implements HudRenderable {
     }
 
     public static final String STYLE_FLAT = "Flat";
-    public static final String STYLE_GLASS = "Glass (Nexora+)";
-    public static final String STYLE_NEON = "Neon (Nexora+)";
-    public static final String STYLE_PILL = "Pill (Nexora+)";
-    public static final String STYLE_GRADIENT = "Gradient (Nexora+)";
-    public static final String STYLE_SPLIT = "Split (Nexora+)";
-    public static final String STYLE_RAINBOW = "Rainbow (Nexora+)";
+    public static final String STYLE_GLASS = "Glass (Blossom+)";
+    public static final String STYLE_NEON = "Neon (Blossom+)";
+    public static final String STYLE_PILL = "Pill (Blossom+)";
+    public static final String STYLE_GRADIENT = "Gradient (Blossom+)";
+    public static final String STYLE_SPLIT = "Split (Blossom+)";
+    public static final String STYLE_RAINBOW = "Rainbow (Blossom+)";
 
     /**
-     * Nexora: a small dark panel with the label ("FPS") in the accent colour.
+     * Blossom: a small dark panel with the label ("FPS") in the accent colour.
      * Classic: the plain shadowed text every HUD line used before.
      */
-    public static final String LOOK_CRYSTAL = "Nexora";
+    public static final String LOOK_CRYSTAL = "Blossom";
     public static final String LOOK_CLASSIC = "Classic";
     private String look = LOOK_CRYSTAL;
+
+    private boolean symbol = true;
+    /** The Blossom look's small icon in front of the line. */
+    public boolean hasSymbol() { return symbol && isCrystalLook(); }
 
     public boolean isCrystalLook() { return LOOK_CRYSTAL.equals(look); }
 
     private String backgroundStyle = STYLE_FLAT;
     private boolean chroma = false;
 
-    /** The style actually drawn. Nexora+ styles quietly fall back to flat without the rank. */
+    /** The style actually drawn. Blossom+ styles quietly fall back to flat without the rank. */
     public String getEffectiveStyle() {
         if (STYLE_FLAT.equals(backgroundStyle) || !CrystalProfile.hasPerks()) return STYLE_FLAT;
         return backgroundStyle;
     }
 
     /**
-     * Text colour for this frame. Nexora+ chroma cycles the hue, offset by the
+     * Text colour for this frame. Blossom+ chroma cycles the hue, offset by the
      * module's position so a column of HUD lines reads as a gradient, not a blink.
      */
     public int getEffectiveTextColor() {
@@ -150,6 +141,9 @@ public abstract class HudModule extends Module implements HudRenderable {
      * the text colour. Only used while "Ampelfarben" is on.
      */
     public Integer valueColor() { return null; }
+
+    /** 0 to 1 draws a small bar behind the value (memory); below 0 there is none. */
+    public float share() { return -1f; }
 
     private boolean trafficLight = true;
     public boolean trafficLight() { return trafficLight; }
@@ -169,6 +163,7 @@ public abstract class HudModule extends Module implements HudRenderable {
     public final List<Setting<?>> getSettings() {
         List<Setting<?>> all = new ArrayList<>(getExtraSettings());
         all.add(new EnumSetting("Look", () -> look, v -> look = v, List.of(LOOK_CRYSTAL, LOOK_CLASSIC)));
+        all.add(new BooleanSetting("Symbol", () -> symbol, v -> symbol = v, true));
         all.add(new SliderSetting("X", () -> x, v -> x = v, 0f, 1920f, 1f, 0));
         all.add(new SliderSetting("Y", () -> y, v -> y = v, 0f, 1080f, 1f, 0));
         all.add(new ColorSetting("Text Color", () -> textColor, v -> textColor = v, 0xFFE8E8EA));
@@ -184,7 +179,7 @@ public abstract class HudModule extends Module implements HudRenderable {
         all.add(new ColorSetting("BG Color", () -> backgroundColor, v -> backgroundColor = v, 0xFF000000));
         all.add(new SliderSetting("BG Opacity", () -> backgroundOpacity, v -> backgroundOpacity = v, 0f, 100f, 5f, 0));
         all.add(new EnumSetting("BG Style", () -> backgroundStyle, v -> backgroundStyle = v, List.of(STYLE_FLAT, STYLE_GLASS, STYLE_NEON, STYLE_PILL, STYLE_GRADIENT, STYLE_SPLIT, STYLE_RAINBOW)));
-        all.add(new BooleanSetting("Chroma Text (Nexora+)", () -> chroma, v -> chroma = v, false));
+        all.add(new BooleanSetting("Chroma Text (Blossom+)", () -> chroma, v -> chroma = v, false));
         return all;
     }
 }
