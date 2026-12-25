@@ -2,79 +2,31 @@ import { logo } from './logo.js'
 const $ = id => document.getElementById(id), still = document.documentElement.classList.contains('still')
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
 
-// ---- the night: moon, hills and cherry branches, painted once into layers that then move in the wind ----
+// ---- the hills at the foot of the page; the night at the top is four pictures (launcher/dev/font/background.py) that site.css moves ----
 const rnd = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296 }
 const LEAF = new Path2D('M0-4C-10-9-19-21-17-33C-15-45-5-46 1-42C9-47 18-41 18-29C17-16 9-9 0-4Z')
 const sheet = (w, h, draw) => { const cv = make('canvas', { width: Math.max(1, Math.ceil(w)), height: Math.max(1, Math.ceil(h)) }); draw(cv.getContext('2d')); return cv }
 const petalSprite = (a, b, d) => sheet(48, 60, c => { c.translate(24, 55); const g = c.createLinearGradient(-18, -40, 18, 0); g.addColorStop(0, a); g.addColorStop(.6, b); g.addColorStop(1, d); c.fillStyle = g; c.fill(LEAF) })
 // three depths: far and dark, the middle, close to the moonlight
 const TONES = [['#c0457f', '#8d2459', '#4d0c2f'], ['#ffb9dc', '#f573b4', '#a81c65'], ['#fff0f8', '#ffb1d8', '#d6408f']]
-const flower = ([a, b, d], r) => sheet(96, 96, c => {
-  c.translate(48, 48); c.scale(1, .72 + r() * .28); c.rotate(r() * 6.3)
-  for (let i = 0; i < 5; i++) { c.save(); c.rotate(i * 1.2566 + (r() - .5) * .16); c.shadowColor = 'rgba(60,0,34,.5)'; c.shadowBlur = 4; const g = c.createLinearGradient(-14, -44, 10, 0); g.addColorStop(0, a); g.addColorStop(.55, b); g.addColorStop(1, d); c.fillStyle = g; c.fill(LEAF); c.restore() }
-  c.strokeStyle = a; c.lineWidth = 1.2; for (let i = 0; i < 9; i++) { const q = i * .698, l = 11 + (i % 3) * 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(q) * l, Math.sin(q) * l); c.stroke(); c.fillStyle = '#ffd98a'; c.fillRect(Math.cos(q) * l - 1.4, Math.sin(q) * l - 1.4, 2.8, 2.8) }
-})
-function night(canvas, { tree = false, seed = 7, grow = false }) {
-  const D = Math.min(devicePixelRatio || 1, 1.5), W = canvas.clientWidth, H = canvas.clientHeight, small = W < 860, r = rnd(seed)
-  canvas.width = W * D; canvas.height = H * D
-  const layer = draw => sheet(W * D, H * D, c => { c.scale(D, D); draw?.(c) })
-  const mx = small ? W * .6 : W * .72, my = small ? H * .4 : H * .42, mr = small ? W * .27 : Math.min(H * .25, W * .16)
-  const sky = layer(c => {
-    let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#070206'); g.addColorStop(.45, '#14040e'); g.addColorStop(.8, '#3d0b29'); g.addColorStop(1, '#5a1039'); c.fillStyle = g; c.fillRect(0, 0, W, H)
-    for (let i = 0; i < W * H / 6500; i++) { c.globalAlpha = .15 + r() * .6; c.fillStyle = r() > .5 ? '#fff' : '#ffc6e2'; c.beginPath(); c.arc(r() * W, r() * H * .7, .4 + r() * .9, 0, 7); c.fill() } c.globalAlpha = 1
-    if (tree) {
-      g = c.createRadialGradient(mx, my, mr * .5, mx, my, mr * 3.6); g.addColorStop(0, 'rgba(255,96,176,.62)'); g.addColorStop(.35, 'rgba(226,40,132,.24)'); g.addColorStop(1, 'rgba(160,10,90,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H)
-      g = c.createRadialGradient(mx - mr * .3, my - mr * .35, mr * .1, mx, my, mr); g.addColorStop(0, '#fff6fb'); g.addColorStop(.55, '#ffd0e8'); g.addColorStop(1, '#ff8dc6'); c.fillStyle = g; c.beginPath(); c.arc(mx, my, mr, 0, 7); c.fill()
-      c.save(); c.clip(); for (let i = 0; i < 13; i++) { const x = mx + (r() - .5) * mr * 1.9, y = my + (r() - .5) * mr * 1.9, s = mr * (.06 + r() * .22); g = c.createRadialGradient(x, y, 0, x, y, s); g.addColorStop(0, 'rgba(240,110,176,.34)'); g.addColorStop(1, 'rgba(240,110,176,0)'); c.fillStyle = g; c.fillRect(x - s, y - s, s * 2, s * 2) } c.restore()
-    }
-    ;[[.76, '#360a25', 46], [.83, '#22061a', 34], [.91, '#0d030a', 20]].forEach(([y, f, a], n) => {
-      c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) c.lineTo(x, H * y + Math.sin(x * .0031 * (n + 1) + seed + n * 2) * a + Math.sin(x * .0083 + n) * a * .3); c.lineTo(W, H)
-      g = c.createLinearGradient(0, H * y - a, 0, H * y + 150); g.addColorStop(0, f); g.addColorStop(1, '#070206'); c.fillStyle = g; c.fill()
-    })
-    g = c.createLinearGradient(0, H * .86, 0, H); g.addColorStop(0, 'rgba(7,2,6,0)'); g.addColorStop(1, '#070206'); c.fillStyle = g; c.fillRect(0, H * .86, W, H * .15)
+function night(canvas, seed) {
+  const D = Math.min(devicePixelRatio || 1, 1.5), W = canvas.clientWidth, H = canvas.clientHeight, r = rnd(seed), c = canvas.getContext('2d')
+  canvas.width = W * D; canvas.height = H * D; c.scale(D, D)
+  let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#070206'); g.addColorStop(.45, '#14040e'); g.addColorStop(.8, '#3d0b29'); g.addColorStop(1, '#5a1039'); c.fillStyle = g; c.fillRect(0, 0, W, H)
+  for (let i = 0; i < W * H / 6500; i++) { c.globalAlpha = .15 + r() * .6; c.fillStyle = r() > .5 ? '#fff' : '#ffc6e2'; c.beginPath(); c.arc(r() * W, r() * H * .7, .4 + r() * .9, 0, 7); c.fill() } c.globalAlpha = 1
+  ;[[.76, '#360a25', 46], [.83, '#22061a', 34], [.91, '#0d030a', 20]].forEach(([y, f, a], n) => {
+    c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) c.lineTo(x, H * y + Math.sin(x * .0031 * (n + 1) + seed + n * 2) * a + Math.sin(x * .0083 + n) * a * .3); c.lineTo(W, H)
+    g = c.createLinearGradient(0, H * y - a, 0, H * y + 150); g.addColorStop(0, f); g.addColorStop(1, '#070206'); c.fillStyle = g; c.fill()
   })
-  const x = canvas.getContext('2d'), flat = l => { x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(l, 0, 0) }
-  canvas.stop?.(); if (!tree) return flat(sky)
-
-  const layers = [layer(), layer(), layer()], ctx = layers.map(l => { const c = l.getContext('2d'); c.lineCap = 'round'; return c }), ops = []
-  const S = Math.min(small ? W / 520 : W / 1440, H / 700), kinds = TONES.map(t => [0, 1, 2, 3, 4, 5].map(() => flower(t, r)))
-  const blossom = (l, px, py, size, at) => { const k = kinds[l][r() * 6 | 0], a = r() * 6.3; ops.push([at, () => { const c = ctx[l]; c.save(); c.translate(px, py); c.rotate(a); c.drawImage(k, -size / 2, -size / 2, size, size); c.restore() }]) }
-  const limb = (l, px, py, a, len, thick, deep, at) => {
-    const n = Math.max(4, len / 7 | 0), bend = (r() - .5) * .05
-    for (let i = 0; i < n; i++) {
-      const ox = px, oy = py, t = thick * (1 - i / n * .42); a += bend + (r() - .5) * .13; px += Math.cos(a) * len / n; py += Math.sin(a) * len / n
-      const nx = px, ny = py
-      ops.push([at + i, () => { const c = ctx[l]; c.strokeStyle = l ? '#1f0915' : '#2c0c1f'; c.lineWidth = t; c.beginPath(); c.moveTo(ox, oy); c.lineTo(nx, ny); c.stroke(); if (t > 2) { c.strokeStyle = l ? 'rgba(255,140,196,.34)' : 'rgba(200,70,130,.25)'; c.lineWidth = t * .16; c.beginPath(); c.moveTo(ox - t * .3, oy - t * .3); c.lineTo(nx - t * .3, ny - t * .3); c.stroke() } }])
-      if (deep < 2) for (let k = 0; k < (deep ? 1 : 3); k++) if (r() < .82) { const w = (deep ? 13 : 21) * S; blossom(l, px + (r() + r() - 1) * w, py + (r() + r() - 1) * w, (l === 2 ? 25 : 20) * S * (.75 + r() * .6), 70 + at + i + r() * 50) }
-    }
-    if (deep) for (let i = 0, m = 2 + (r() > .35 ? 1 : 0); i < m; i++) limb(l, px, py, a + (i - (m - 1) / 2) * (.62 + r() * .3), len * (.62 + r() * .22), thick * .58, deep - 1, at + n)
-  }
-  const X = small ? W * 1.04 : W * 1.02
-  // far twigs, the tree itself, and one branch right in front
-  limb(0, X, H * .30, 3.5, 150 * S, 9 * S, 3, 0); limb(0, X, H * .62, 3.05, 170 * S, 10 * S, 3, 0)
-  limb(1, X, H * (small ? .8 : .98), -2.02, 250 * S, 40 * S, 4, 0); limb(1, X, H * .12, 2.75, 210 * S, 16 * S, 3, 10)
-  limb(2, X, H * .06, 2.62, 190 * S, 9 * S, 2, 40); limb(2, X, H * .72, 3.45, 170 * S, 8 * S, 2, 40)
-  ops.sort((a, b) => a[0] - b[0]); const last = ops[ops.length - 1][0]
-  let n = 0, on = true, id = 0; const from = performance.now(), upto = at => { while (n < ops.length && ops[n][0] <= at) ops[n++][1]() }
-  if (!grow) upto(Infinity)
-  const frame = now => {
-    const t = now / 1000; if (n < ops.length) upto((now - from) / 2600 * last)
-    flat(sky)
-    layers.forEach((l, i) => { // held at the right edge, so the tips move most
-      const a = still ? 0 : (Math.sin(t * .7 + i * 1.3) * .5 + Math.sin(t * 1.63 + i) * .22) * (.0045 + i * .004)
-      x.setTransform(1, 0, 0, 1, W * D, H * D * .55); x.rotate(a); x.drawImage(l, -W * D, -H * D * .55)
-    })
-    if (!still && on) id = requestAnimationFrame(frame)
-  }
-  const eye = new IntersectionObserver(([e]) => { cancelAnimationFrame(id); on = e.isIntersecting; if (on) id = requestAnimationFrame(frame) }); eye.observe(canvas)
-  canvas.stop = () => { eye.disconnect(); on = false; cancelAnimationFrame(id) }
+  g = c.createLinearGradient(0, H * .86, 0, H); g.addColorStop(0, 'rgba(7,2,6,0)'); g.addColorStop(1, '#070206'); c.fillStyle = g; c.fillRect(0, H * .86, W, H * .15)
 }
-const paint = grow => {
-  night($('tree'), { tree: true, grow: grow === true && !still, seed: 11 })
-  night($('ground'), { seed: 3 })
-  logo($('word'), 'BLOSSOM', innerWidth < 860 ? 7 : 11)
+const paint = () => {
+  night($('ground'), 3)
+  logo($('word'), 'BLOSSOM', innerWidth < 860 ? 7 : innerWidth < 1600 ? 10 : 11)
 }
-paint(true)
+paint()
+// the branches lean a little with the mouse, the near ones most
+if (!still) addEventListener('pointermove', e => { const t = $('tree').style; t.setProperty('--x', (e.clientX / innerWidth - .5).toFixed(3)); t.setProperty('--y', (e.clientY / innerHeight - .5).toFixed(3)) }, { passive: true })
 // only a new width needs a new picture; phones change the height whenever their address bar moves
 let later, wide = innerWidth; addEventListener('resize', () => { clearTimeout(later); later = setTimeout(() => { if (innerWidth !== wide) { wide = innerWidth; paint() } }, 200) })
 
@@ -145,7 +97,7 @@ let later, wide = innerWidth; addEventListener('resize', () => { clearTimeout(la
 
 // ---- pictures out of the game ----
 {
-  const S = [['title', 'Hauptmenü', 'Das Hauptmenü mit Kirschzweigen vor dem Mond'], ['pause', 'Pause', 'Das Pausenmenü mit deiner Figur und ihren Cosmetics'], ['menu', 'Module', 'Das Modul-Menü mit allen Modulen als Kacheln'], ['cross', 'Fadenkreuz', 'Der Editor, in dem du dein Fadenkreuz selbst malst']], img = $('shot')
+  const S = [['pause', 'Pause', 'Das Pausenmenü mit deiner Figur und ihren Cosmetics'], ['menu', 'Module', 'Das Modul-Menü mit allen Modulen als Kacheln'], ['cross', 'Fadenkreuz', 'Der Editor, in dem du dein Fadenkreuz selbst malst']], img = $('shot')
   const show = ([f, , alt], b) => { img.src = `blossom/ig-${f}.webp`; img.alt = alt; for (const o of $('shots').children) o.setAttribute('aria-pressed', o === b) }
   for (const s of S) { const b = make('button', { type: 'button', textContent: s[1], onclick: () => show(s, b) }); $('shots').append(b) }
   show(S[0], $('shots').firstChild)
