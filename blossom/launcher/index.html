@@ -24,26 +24,39 @@
     clearTimeout(hintTimer); hintTimer = setTimeout(() => { e.style.opacity = 0 }, 3200)
   }
 
-  // ---- own skin, painted here ----
-  const LOOKS = { Mia: [['#d9843b', '#e2924a', '#c97630'], '#3fb8a8'], Kai: [['#26262b', '#2e2e34', '#1f1f24'], '#3f7fe0'], Noor: [['#5a3a26', '#66432d', '#4f3220'], '#ffc93f'], Efe: [['#e8d28a', '#efdb9a', '#dcc479'], '#5fbf6a'], Lina: [['#8a3fd0', '#9a50dd', '#7a34bd'], '#ff9f43'] }
-  const skins = {}, skinOf = name => skins[name] ??= (([hair, pink]) => {
+  // ---- own skins, painted here: Blossom in the black hoodie with the flower, the friends in their own colours ----
+  const LOOKS = { Blossom: ['#ff7cc0', '#ff4fab', true], Mia: ['#d9843b', '#3fb8a8'], Kai: ['#34343c', '#3f7fe0'], Noor: ['#6b4530', '#ffc93f'], Efe: ['#ead592', '#5fbf6a'], Lina: ['#9450d6', '#ff9f43'] }
+  const skins = {}, skinOf = name => skins[name] ??= (([hair, tint, flower]) => {
     const cv = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }), c = cv.getContext('2d')
-    const r = (f, x, y, w, h) => { c.fillStyle = f; c.fillRect(x, y, w, h) }
-    let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647
-    const cloth = (x, y, w, h, tones) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) r(tones[rnd() * tones.length | 0], x + i, y + j, 1, 1) }
-    const face = ['#f1c6a8', '#eec0a1'], hood = ['#26182a', '#2b1b2f', '#30203a'], leg = ['#1a1420', '#1e1725'], pale = '#ffb3da'
-    cloth(0, 0, 32, 16, hair); cloth(8, 8, 8, 8, face); cloth(8, 8, 8, 2, hair); r(hair[0], 8, 10, 1, 3); r(hair[1], 15, 10, 1, 2); r(hair[2], 11, 10, 2, 1); cloth(16, 0, 8, 8, face)
-    r('#fff', 9, 12, 1, 1); r('#fff', 14, 12, 1, 1); r('#a02a6c', 10, 12, 1, 1); r('#a02a6c', 13, 12, 1, 1); r('#d99c80', 11, 14, 2, 1); r('#ff9fc4', 9, 13, 1, 1); r('#ff9fc4', 14, 13, 1, 1)
-    r(pink, 24, 12, 8, 1); r(pink, 0, 12, 8, 1)
-    cloth(16, 16, 24, 16, hood); r(pink, 20, 26, 8, 1); r(pale, 23, 20, 2, 3); r(pink, 22, 21, 4, 1); r(pale, 23, 21, 2, 1); r('#1a1020', 20, 31, 8, 1); r(pink, 33, 22, 6, 1); r(pink, 35, 20, 2, 5)
-    for (const [x, y] of [[40, 16], [32, 48]]) { cloth(x, y, 16, 16, hood); r(pink, x, y + 9, 16, 1); cloth(x, y + 13, 16, 3, face); cloth(x + 8, y, 4, 4, face) }
-    for (const [x, y] of [[0, 16], [16, 48]]) { cloth(x, y, 16, 16, leg); r('#fbf3f8', x, y + 13, 16, 3); r(pink, x, y + 13, 16, 1); r('#fbf3f8', x + 8, y, 4, 4) }
+    const lit = (hex, k) => { const n = parseInt(hex.slice(1), 16); return 'rgb(' + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)))) + ')' }
+    const dot = (f, x, y, w = 1, h = 1) => { c.fillStyle = f; c.fillRect(x, y, w, h) }
+    // one side of a part: lighter at the top, darker at the bottom and towards the edges
+    const side = (f, x, y, w, h, from = .07, to = -.16) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) dot(lit(f, from + (to - from) * j / h - (i === 0 || i === w - 1 ? .05 : 0) + ((i * 7 + j * 5) % 9 === 0 ? .025 : 0)), x + i, y + j) }
+    // a whole box: top, bottom, right, front, left, back
+    const box = (f, x, y, w, h, d) => { side(f, x + d, y, w, d, .12, .04); side(f, x + d + w, y, w, d, -.2, -.24); side(f, x, y + d, d, h); side(f, x + d, y + d, w, h); side(f, x + d + w, y + d, d, h); side(f, x + 2 * d + w, y + d, w, h) }
+    const draw = (rows, x, y, key) => rows.forEach((r, j) => [...r].forEach((k, i) => key[k] && dot(key[k], x + i, y + j)))
+    const face = '#f7d3bd', cloth = '#1d1b21', leg = '#26242b', dark = lit(hair, -.3), soft = lit(hair, .22)
+    // head: hair all around, the face with a fringe swept to one side
+    box(hair, 0, 0, 8, 8, 8); side(face, 8, 8, 8, 8, .04, -.05); side(face, 16, 0, 8, 8, -.1, -.14); dot(lit(face, -.06), 0 + 5, 12, 3, 3); dot(lit(face, -.06), 16, 12, 3, 3)
+    draw(['hhshhhsh', 'hsshhshh', 'hsh.hhhd', 'hd....dd', 'd.......', 'd......d', '........', '........'], 8, 8, { h: hair, s: soft, d: dark })
+    draw(['WE..EW', 'We..eW'], 9, 12, { W: '#fff', E: lit(tint, -.62), e: lit(tint, -.12) }); dot('#ffb9cf', 9, 14); dot('#ffb9cf', 14, 14); dot('#dd8a90', 11, 14, 2, 1)
+    // second layer: longer strands at the sides and the back, and the flower in the hair
+    for (const x of [32, 48]) draw(['hhshhshh', 'hshhhshh', 'hhhshhhh', 'dhhhhsh.', 'hhsh.hh.', 'hdh..hh.', 'h.h...h.', 'd.......'].map(r => x === 32 ? r : [...r].reverse().join('')), x, 8, { h: hair, s: soft, d: dark })
+    draw(['hshhhhsh', 'hhhshhhh', 'hshhhshh', 'hhhshhhh', 'dhshhhsd', 'hhhhshhh', 'hdh.hhdh', 'd.h..h.d'], 56, 8, { h: hair, s: soft, d: dark }); draw(['hh.', 'h..', 'd..', 'h..', 'd..'], 40, 8, { h: hair, d: dark }); draw(['.hh', '..h', '..d', '..h', '..d'], 45, 8, { h: hair, d: dark })
+    if (flower) draw(['.p.', 'pyp', '.p.'], 44, 8, { p: '#ffe3f1', y: '#ffc84a' })
+    // hoodie: strings, the mark on the chest, a pocket, stripes at hem and cuffs
+    box(cloth, 16, 16, 8, 12, 4); dot(face, 22, 16, 4, 4); draw(['cc.ff.cc', 'cs.ff.sc'], 20, 20, { c: lit(cloth, .1), s: tint, f: face }); dot('#fff', 21, 22); dot('#fff', 26, 22)
+    draw(['..pp..', 'p.pp.p', 'ppwwpp', '.pwwp.', '.p..p.'], 21, 23, { p: tint, w: '#fff' })
+    draw(['kkkkkk', 'k....k'], 21, 29, { k: lit(cloth, -.45) }); dot(lit(cloth, .12), 22, 30, 4, 1); for (const x of [16, 20, 28, 32]) dot(tint, x, 31, x === 20 || x === 32 ? 8 : 4, 1)
+    draw(['...pp...', '.p.pp.p.', '.ppwwpp.', '..pwwp..', '..p..p..'], 32, 22, { p: tint, w: '#fff' })
+    for (const [x, y] of [[40, 16], [32, 48]]) { box(cloth, x, y, 4, 12, 4); dot(tint, x, y + 9, 16, 1); dot('#fff', x, y + 11, 16, 1); dot(tint, x, y + 12, 16, 1); side(face, x, y + 14, 16, 2, 0, -.08); side(face, x + 8, y, 4, 4, -.08, -.1) }
+    for (const [x, y] of [[0, 16], [16, 48]]) { box(leg, x, y, 4, 12, 4); dot(lit(leg, -.3), x + 4, y + 8, 4, 1); side('#f6f2f6', x, y + 12, 16, 3, 0, -.12); dot(tint, x, y + 13, 16, 1); dot('#fff', x, y + 15, 16, 1); dot(lit(tint, -.2), x + 8, y, 4, 4) }
     return cv.toDataURL()
-  })(LOOKS[name] ?? [['#2b1526', '#341a2e', '#3d2036'], '#ff4fab'])
+  })(LOOKS[name] ?? ['#7a5236', '#ff4fab'])
 
   // ---- instances and what is in them ----
   const inst = (id, name, version, days, o = {}) => ({ id, name, version, loader: 'fabric', gameDir: 'blossom/' + id, createdAt: now - days * DAY, useCrystalClient: true, lite: false, ...o })
-  let instances = [inst('pvp', 'PvP', '1.21.11', 40), inst('smp', 'Survival mit Freunden', '1.21.11', 120), inst('bauen', 'Bauwelt', '26.2', 9), inst('alt', 'Crystal 1.21.4', '1.21.4', 200, { lite: true })]
+  let instances = [inst('pvp', 'PvP', '1.21.11', 40), inst('smp', 'Survival mit Freunden', '1.21.11', 120), inst('bauen', 'Bauwelt', '26.2', 9), inst('alt', 'Alt und schnell', '1.21.4', 200, { lite: true })]
   const find = id => instances.find(i => i.id === id)
   const MODS = { sodium: ['Sodium', 'CaffeineMC'], lithium: ['Lithium', 'CaffeineMC'], iris: ['Iris', 'Iris-Team'], ferritecore: ['FerriteCore', 'malte0811'], entityculling: ['Entity Culling', 'tr7zw'], immediatelyfast: ['ImmediatelyFast', 'RK_01'], 'fabric-api': ['Fabric API', 'FabricMC'], modernfix: ['ModernFix', 'embeddedt'] }
   const file = (n, i, on = true) => ({ fileName: n, sizeBytes: 180000 + i * 217431 % 2600000, enabled: on, installedAt: now - (i + 2) * DAY })
@@ -63,7 +76,7 @@
   }
 
   // ---- friends ----
-  const me = { uuid: '0', name: 'Spieler' }
+  const me = { uuid: '0', name: 'Blossom' }
   const social = { state: 'online', me, incoming: [{ uuid: '5', name: 'Lina' }], outgoing: [], unread: { 2: 1 }, friends: [{ uuid: '1', name: 'Mia', status: 'game' }, { uuid: '2', name: 'Kai', status: 'launcher' }, { uuid: '3', name: 'Noor', status: 'launcher' }, { uuid: '4', name: 'Efe', status: 'offline' }] }
   let msg = 0
   const line = (from, to, text, ago = 0) => ({ id: ++msg, from, to, text, at: Date.now() - ago * MIN })
@@ -98,8 +111,9 @@
     hint('Hier würde jetzt Minecraft aufgehen. Zum Spielen brauchst du den richtigen Launcher.')
   }
 
-  const settings = { theme: 'blossom', themeBlossomMoved: true, lastSeenVersion: "2.0.0-beta.1", lastInstance: 'pvp', maxRam: 4096 }
-  let loadout = { cape: 'builtin:art-2', wings: 'md-butterfly-wings', pet: 'md-pet-fox' }, servers = [['1', 'Freunde-Server', 'smp.beispiel.de'], ['2', 'PvP-Training', 'pvp.beispiel.de'], ['3', 'Bauprojekt', 'bau.beispiel.de']].map(([id, name, address]) => ({ id, name, address }))
+  const settings = { theme: 'blossom', themeBlossomMoved: true, lastSeenVersion: "2.0.0-beta.8", lastInstance: 'pvp', maxRam: 4096 }
+  let loadout = { cape: 'builtin:art-2', pet: 'md-pet-fox' }, servers = [['1', 'Freunde-Server', 'smp.beispiel.de'], ['2', 'PvP-Training', 'pvp.beispiel.de'], ['3', 'Bauprojekt', 'bau.beispiel.de']].map(([id, name, address]) => ({ id, name, address }))
+  let gallery = ['Blossom', 'Mia', 'Kai'].map(name => ({ id: 'skin' + name, name, slim: false, dataUrl: skinOf(name) }))
   const PING = { 'smp.beispiel.de': ['Willkommen zurück', 7, 20, 18], 'pvp.beispiel.de': ['Crystal, Sword und Mace', 143, 500, 24], 'bau.beispiel.de': ['Wir bauen eine Stadt', 3, 50, 31] }
   const api = {
     platform: 'win32',
@@ -115,10 +129,15 @@
     getVersionOptions: () => ['26.2', '26.1', '1.21.11', '1.21.10', '1.21.8', '1.21.5', '1.21.4', '1.20.1', '1.8.9'].map(id => ({ id, fabric: id !== '1.8.9', crystal: !['1.20.1', '1.8.9'].includes(id) })),
     getProfile: () => ({ username: me.name, uuid: me.uuid }), listAccounts: () => [{ username: me.name, uuid: me.uuid }],
     getRank: () => 'crystal_plus', getSystemMemory: () => ({ suggestedMb: 4096, totalMb: 16384 }),
-    getVersionInfo: () => ({ current: "2.0.0-beta.1", version: "2.0.0-beta.1" }), checkUpdate: () => ({ available: false }),
+    getVersionInfo: () => ({ current: "2.0.0-beta.8", version: "2.0.0-beta.8" }), checkUpdate: () => ({ available: false }),
     getInstallTarget: id => ({ instanceId: id, instanceName: find(id).name, minecraftVersion: find(id).version, loader: 'fabric', fabricLoaderVersion: '0.17.3', fabricAvailable: true, modsDir: 'mods', modsDirWritable: true, installed: [] }),
     getDataRoot: () => ({ current: 'C:\\Blossom', default: 'C:\\Blossom' }),
     getLoadout: () => loadout, setLoadout: l => { loadout = l }, capeCacheStatus: () => ({ version: '1', current: '1' }),
+    // the skin gallery: Blossom and two friends' skins to begin with
+    listSkins: () => gallery.map(g => ({ ...g })),
+    saveSkin: (name, dataUrl, slim) => { gallery.unshift({ id: 's' + ++msg, name, dataUrl, slim }); return { ok: true } },
+    updateSkin: (id, o) => { Object.assign(gallery.find(g => g.id === id) ?? {}, o); return { ok: true } },
+    removeSkin: id => { gallery = gallery.filter(g => g.id !== id); return { ok: true } },
     fetchSkin: name => ({ success: true, slim: false, dataUrl: skinOf(name) }),
     getStatsSummary: () => summary, statsSessionsSince: since => sessions.filter(s => s.start >= since),
     listServers: () => [...servers], addServer: (name, address) => { servers.push({ id: 's' + ++msg, name, address }); return servers.at(-1) }, removeServer: id => { servers = servers.filter(s => s.id !== id) },
@@ -136,7 +155,7 @@
     listRunningGames: () => running, closeGame: id => { running = running.filter(g => g.instanceId !== id); emit('games:update', running) },
     launchGame: launch,
   }
-  const REAL = /^(pick|open|upload|install|login|switchAccount|removeAccount|export|import(?!Detect)|save|copy|create|download|publish|analyzePerf|tryWith|addExternal|backup|updateMods)/
+  const REAL = /^(addSkinFiles|wearSkin|pick|open|upload|install|login|switchAccount|removeAccount|export|import(?!Detect)|save|copy|create|download|publish|analyzePerf|tryWith|addExternal|backup|updateMods)/
   window.crystal = new Proxy(api, { get: (t, k) => typeof k !== 'string' || k === 'platform' || k === 'on' ? t[k]
     : async (...a) => { if (Object.hasOwn(t, k)) return t[k](...a); if (REAL.test(k)) hint('Das geht nur im richtigen Launcher.'); return /^(list|search)/.test(k) ? [] : null } })
   addEventListener('load', () => say('ready'))
@@ -146,8 +165,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Blossom Launcher</title>
-    <script type="module" crossorigin src="./assets/index-3JD_nmdz.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BC2lh5XM.css">
+    <script type="module" crossorigin src="./assets/index-DusbTLoC.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Wf_87q5W.css">
     <meta name="robots" content="noindex">
   </head>
   <body>
