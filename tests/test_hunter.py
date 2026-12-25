@@ -751,6 +751,13 @@ class German(unittest.TestCase):
         shown = dict(hunter.facts(fish["Blue Tang"]))
         self.assertEqual(shown["Tipp"], "Im Korallenriff von Roslit Bay.")
         self.assertIn("Carbon Crate (4,55 %)", dict(hunter.details(fish["Amberjack"]))["Auch aus"])
+        mine = dict(hunter.facts(fish["Sea Mine"]))  # from 200 kg on, too heavy for the normal cage
+        self.assertIn("Reinforced Crab Cage", mine["So geht's"])
+        self.assertIn("<b>Magnet</b> als Köder", mine["So geht's"])
+        self.assertIn("aus Bait Crate, 120 C$", mine["Lieblingsköder"])
+        self.assertNotIn("Tipp", mine)
+        self.assertIn("Normalen <b>Crab Cage</b>", dict(hunter.facts(fish["Mussel"]))["So geht's"])
+        self.assertTrue(all(hunter.cage_steps(i) for i in fish.values() if i["required"] and "Crab Cage" in i["source"]))
         w = hunter.Main(store)
         w.live.stop()
         w.chest, w.current = {**w.chest, "done": True}, next(i for i in fish.values() if i["location"] == "Kraken Lair" and i["required"] and not i["gps"])

@@ -236,6 +236,29 @@ def more(fish, pages):
             or next((known[i["location"], s] for s in i["spots"] if s.startswith(i["location"] + ":") and (i["location"], s) in known), "") or (", ".join(gps.groups()) if gps else "")
 
 
+def cages(fish, pages):
+    """For fish that go into a crab cage: the lightest and heaviest one in kg, and the waters where a cage gets it."""
+    for i in fish:
+        if "Crab Cage" not in i["source"]:
+            continue
+        src = pages.get(title(i), "")
+        base, by = (float(re.search(rf"\|\s*{k}\s*=\s*([\d.]+)", src)[1]) for k in ("base_weight", "weight_range"))
+        spots = re.search(r"\|\s*crab_cages\s*=\s*([^|}]*)", src)
+        i["kg"] = [round(base - by, 2), round(base + by, 2)]
+        i["cage"] = [s.strip().replace("/", ": ") for s in spots[1].split("\n") if s.strip()] if spots else []
+
+
+def baits(src):
+    """bait -> where it comes from, as the wiki lists it, e.g. ["Bait Crate (~5.882%)"]"""
+    table = [t for t in re.findall(r"<table.*?</table>", src, flags=re.S) if 'class="obtainment"' in t][-1]
+    out = {}
+    for row in re.findall(r"<tr.*?</tr>", table, flags=re.S):
+        c = re.findall(r"<t[hd][^>]*>.*?</t[hd]>", row, flags=re.S)
+        if len(c) > 7 and text(c[0]) != "Name":
+            out[text(c[0])] = [text(x).replace(" 's", "'s").rstrip(" .") for x in re.split(r"</li>|<br[^>]*>", c[2]) if text(x)]
+    return out
+
+
 def colours(fragment):
     """The colours the wiki writes a name in: one, or several for a gradient. A nearly black one comes with its light outline."""
     style = re.search(r"--text-(?:color|gradient):[^\"]*", fragment)
@@ -292,7 +315,11 @@ def skins(src, names):
 if __name__ == "__main__":
     items = list(fish(page("All_Fish"), page("Fish"))) + list(rods(page("Fishing_Rods")))
     wanted = [i for i in items if i["kind"] == "fish" and i["required"]]
-    more(wanted, wikitext(sorted({title(i) for i in wanted if i["page"]})))
+    pages = wikitext(sorted({title(i) for i in wanted if i["page"]}))
+    more(wanted, pages)
+    cages(wanted, pages)
+    bait = baits(page("Bait"))
+    assert len(bait) > 60 and any("Bait Crate" in x for x in bait["Magnet"]), f"baits: {len(bait)}"
     n = {k: sum(i["kind"] == k and i["required"] for i in items) for k in ("fish", "rod")}
     assert n["fish"] > 900 and n["rod"] > 120, f"wiki layout changed? {n}"
     assert sum(bool(i.get("source")) for i in items if i["kind"] == "fish") > 900, "no sources found"
@@ -316,5 +343,5 @@ if __name__ == "__main__":
     looks = skins(page("Skins"), {i["name"] for i in items if i["kind"] == "rod"})
     assert len(looks) > 400, f"skins: {len(looks)}"
     with open("data.json", "w", encoding="utf-8") as f:
-        json.dump({"items": items, "mutations": muts, "colours": tints, "sources": sources, "ways": gives, "routes": routes, "skins": looks}, f, ensure_ascii=False, indent=0)
+        json.dump({"items": items, "mutations": muts, "colours": tints, "sources": sources, "ways": gives, "routes": routes, "skins": looks, "baits": bait}, f, ensure_ascii=False, indent=0)
     print(len(items), "entries, required:", n, len(muts), "mutations")

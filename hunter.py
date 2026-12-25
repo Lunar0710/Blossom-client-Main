@@ -28,7 +28,7 @@ import splash
 from check import JOINED, Check, Halt
 from pictures import Pictures
 
-VERSION = "0.2.7-beta"
+VERSION = "0.2.8-beta"
 HERE = Path(__file__).resolve().parent
 DATA = Path(os.environ["APPDATA"]) / "MasterlineHunter"
 WIKI = "https://fischipedia.org/wiki/"
@@ -365,6 +365,63 @@ def mastery_details(i):
             + (f"<div style='margin-top:12px'><b style='color:{T['warm']}'>Belohnung für alle zusammen</b><br>{m['grand']}</div>" if m["grand"] else ""))
 
 
+# What gives bait, as in the wiki: price, how to say where it is sold, GPS.
+CRATES = {"Bait Crate": (120, "Moosewood, am Hafen", "374, 138, 281"), "Quality Bait Crate": (525, "Terrapin Island, am Hafen", "-220, 134, 1890"),
+          "Tropical Bait Crate": (150, "Sunstone Island, am Hafen", "-924, 131, -1103"), "Coral Geode": (300, "Desolate Deep, beim Merchant", "-1645, -210, -2855"),
+          "Volcanic Geode": (900, "Scoria Reach, beim Merchant", "-5080, 145, -1510"), "Metal Strongbox": (2250, "Tidefall", "3151, -1094, 807"),
+          "Aquatic Tackle Box": (750, "Outer Deep", "-432, -2388, -12665")}
+
+
+def bait_from(name):
+    """Where to get a bait: the crate that gives the most of it for the money, else the wiki's first way."""
+    ways = WIKI_INFO["baits"].get(name, [])
+    crates = [(float(m[2]) / CRATES[m[1]][0], m[1]) for m in (re.match(r"(.+?) \(~?([\d.]+)%\)", w) for w in ways) if m and m[1] in CRATES]
+    if crates:
+        crate = max(crates)[1]
+        price, where, gps = CRATES[crate]
+        return f"aus {crate}, {price:,} C$, {where}, GPS {gps}".replace(f"{price:,}", f"{price:,}".replace(",", "."))
+    way = ways[0] if ways else ""
+    for english, german in (("Purchasable from ", "kaufen bei "), ("Purchasable at the ", "kaufen in "), ("Purchasable at ", "kaufen in "), ("Fishing in ", "angeln in "), ("Harvesting from Cacti in ", "von Kakteen in "), ("Bait Catching", "selbst fangen (Bait Catching)"),
+                            ("Codes", "mit Codes"), ("Catching ", "vom Fang: "), (" for ", " für "), ("C$", " C$"), (",000", ".000")):
+        way = way.replace(english, german)
+    return "" if not way else way if way.startswith(("kaufen", "angeln", "von", "selbst", "mit")) else f"aus {way}"
+
+
+def bait_row(i):
+    """A fish's favourite baits, each with where it comes from."""
+    lines = []
+    for name in filter(None, i["bait"].split(", ")):
+        source = bait_from(name)
+        lines.append(f"<b>{name}</b>" + (f"<br><span style='color:{T['muted']}'>{source}</span>" if source else ""))
+    return "<br>".join(lines) or "egal"
+
+
+def cage_only(i):
+    return "kg" in i and not re.search("Fishing Rod|Spear|Harpoon", i["source"])
+
+
+def cage_steps(i):
+    """What to do for a fish from a crab cage: which cage, which bait goes in, where to put it, how long to wait."""
+    if "kg" not in i:  # no cage, or an event fish the wiki has no numbers for
+        return ""
+    if i["cage"] and all("Roslit Volcano" in s for s in i["cage"]):
+        cage, wait = "<b>Reinforced Crab Cage</b> kaufen (1.000 C$, Boreal Pines, GPS 21912, 137, 4159). Nur der und der Relic gehen in Lava.", 10
+    elif i["kg"][0] > 100:  # a cage only holds fish up to its own limit
+        cage, wait = f"<b>Reinforced Crab Cage</b> kaufen (1.000 C$, Boreal Pines, GPS 21912, 137, 4159). Der normale hält nur 100 kg, der Fisch wiegt ab {i['kg'][0]:,.0f} kg.".replace(f"{i['kg'][0]:,.0f}", f"{i['kg'][0]:,.0f}".replace(",", ".")), 10
+    else:
+        cage, wait = "Normalen <b>Crab Cage</b> kaufen (45 C$, Moosewood, GPS 465, 150, 235).", 5
+    bait = i["bait"].split(", ")[0]
+    put = f"<b>{bait}</b> als Köder ausrüsten, dann erst den Käfig setzen. So kommt der Köder mit rein." if bait else "Kein guter Köder nötig, der Fisch hat keinen Lieblingsköder. Nimm einen billigen, er wird mit verbraucht."
+    # The fish's own region first; the rest of the list is long for what lives everywhere.
+    own = [s for s in i["cage"] if s.startswith("Moosewood")] or [s for s in i["cage"] if s.startswith(i["location"])] or i["cage"]  # Moosewood is where everyone starts
+    inside = [s[len(i["location"]) + 2:] for s in own if s.startswith(i["location"] + ": ")]
+    where = de(i["location"]) + (f" ({', '.join(map(de, inside[:3]))})" if inside and i["location"] not in own else "") if i["location"] in own or inside or not own else " oder ".join(map(de, own[:3]))
+    steps = [cage, put, f"Ins Wasser setzen: <b>{where}</b>.", f"Nach {wait} Minuten leeren, dann von vorn."]
+    if "Lava" in cage:
+        steps[2] = f"In die Lava setzen: <b>{where}</b>."
+    return "<br>".join(f"{n}. {s}" for n, s in enumerate(steps, 1))
+
+
 def shorten(value, length):
     return value if len(value) <= length else value[:length].rsplit(" ", 1)[0] + " …"
 
@@ -372,9 +429,9 @@ def shorten(value, length):
 def facts(i):
     """The (label, value) lines for one entry; empty ones are left out."""
     if i["kind"] == "fish":
-        rows = [("Fangen mit", f"<b>{de(i['source']) or 'steht nicht im Wiki'}</b>"), ("Ort", de(i["location"])), ("Genaue Stelle", spots(i, 3)), ("Lieblingsköder", i["bait"] or "egal"), ("Wetter", de(i["weather"]) or "egal"),
+        rows = [("Fangen mit", f"<b>{de(i['source']) or 'steht nicht im Wiki'}</b>"), ("Ort", de(i["location"])), ("Genaue Stelle", spots(i, 3)), ("Lieblingsköder", bait_row(i)), ("Wetter", de(i["weather"]) or "egal"),
                 ("Uhrzeit", de(i["time"]) or "egal"), ("Jahreszeit", de(i["season"]) or "egal"), ("GPS", i["gps"] or (f"{place_of(i)} (ungefähr)" if place_of(i) else "")),
-                ("Tipp", GERMAN["texts"].get(i.get("hint"), ""))]
+                ("So geht's", cage_steps(i)) if cage_only(i) else ("Tipp", GERMAN["texts"].get(i.get("hint"), ""))]
         if i["location"] in WIKI_INFO["hidden"]:
             rows.insert(1, ("Noch „???“", f"<b>{i['location']}</b> hast du noch nicht entdeckt.<br>" + shorten(directions(i, 1), 340)))
     else:
@@ -388,7 +445,7 @@ def facts(i):
 
 def details(i):
     if i["kind"] == "fish":
-        extra = [("Schwierigkeit", LEVELS[effort(i)[0]]), ("Seltenheit", i["rarity"].title()), ("Alle Stellen", spots(i) if len(i["spots"]) > 3 else ""), ("Auch aus" if "%" in i.get("also", "") else "Achtung", i.get("also", "")), ("Rod-Tipp im Wiki", i.get("rod", "")), ("Hinkommen", directions(i))]
+        extra = [("Oder mit Käfig", "" if cage_only(i) else cage_steps(i)), ("Schwierigkeit", LEVELS[effort(i)[0]]), ("Seltenheit", i["rarity"].title()), ("Alle Stellen", spots(i) if len(i["spots"]) > 3 else ""), ("Auch aus" if "%" in i.get("also", "") else "Achtung", i.get("also", "")), ("Rod-Tipp im Wiki", i.get("rod", "")), ("Hinkommen", directions(i))]
     else:
         way = [de(x) for x in i["how"] if x not in i["needs"] and not x.startswith(("Ingredients:", "Level Requirement:", "Price:"))]
         return [("Du brauchst", needs_rows(i, WIKI_INFO["have"], sources=True)), ("Level", f"ab {i['level']}" if i["level"] else ""),
@@ -400,9 +457,21 @@ def details(i):
 
 
 def html_rows(rows):
-    return "<table cellspacing=0 cellpadding=4>" + "".join(
-        f"<tr><td colspan=2><span style='color:{T['muted']}'>{a}</span><br>{b}</td></tr>" if a == "Du brauchst" else  # lists need the width
-        f"<tr><td style='color:{T['muted']};padding-right:12px'>{a}</td><td>{b}</td></tr>" for a, b in rows if b) + "</table>"
+    """Label and value side by side; lists and steps get the whole width, in a table of their own so they don't push the columns apart."""
+    out, open_ = "", False
+    for a, b in rows:
+        wide = a in ("Du brauchst", "So geht's", "Oder mit Käfig")
+        if not b:
+            continue
+        if open_ and wide:
+            out, open_ = out + "</table>", False
+        if wide:
+            out += f"<table cellspacing=0 cellpadding=4><tr><td><span style='color:{T['muted']}'>{a}</span><br>{b}</td></tr></table>"
+            continue
+        if not open_:
+            out, open_ = out + "<table cellspacing=0 cellpadding=4>", True
+        out += f"<tr><td style='color:{T['muted']};padding-right:12px'>{a}</td><td>{b}</td></tr>"
+    return out + ("</table>" if open_ else "")
 
 
 def load(path, default):
@@ -424,7 +493,7 @@ class Store(QObject):
         self.path = folder / "progress.json"
         data = json.loads((HERE / "data.json").read_text(encoding="utf-8"))
         self.items, self.mutations, self.skins = data["items"], data["mutations"], data["skins"]
-        WIKI_INFO.update(sources=data["sources"], ways=data["ways"], obtainable={i["name"] for i in self.items if i.get("obtainable")}, own=lambda rod: self.state.get(f"rod:{rod}") is True, routes=data["routes"], colours=data["colours"], have=self.have,
+        WIKI_INFO.update(sources=data["sources"], ways=data["ways"], obtainable={i["name"] for i in self.items if i.get("obtainable")}, own=lambda rod: self.state.get(f"rod:{rod}") is True, routes=data["routes"], baits=data["baits"], colours=data["colours"], have=self.have,
                          fish={i["name"]: i for i in self.items if i["kind"] == "fish"}, progress=self.progress)
         self.state = load(self.path, {})
         self.places()

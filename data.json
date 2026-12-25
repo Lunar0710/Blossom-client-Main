@@ -80,7 +80,17 @@
 "hint": "Find it in the Brine Pool.",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.0,
+4.0
+],
+"cage": [
+"Desolate Deep: Brine Pool",
+"Crimson Cavern",
+"Luminescent Cavern",
+"Toxic Grove"
+]
 },
 {
 "kind": "fish",
@@ -203,7 +213,63 @@
 "hint": "Find it in cheap bodies of water.",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.2,
+1.2
+],
+"cage": [
+"Abyssal Zenith",
+"Ancient Archives",
+"Ancient Isle: Freshwater Pond",
+"Ancient Isle: Surrounding Ocean",
+"Ancient Isle: Waterfall",
+"Atlantis: Surrounding Ocean",
+"Bellona's Frenzy of War",
+"Blue Moon: First Sea",
+"Boreal Pines: Cave",
+"Calm Zone",
+"Challengers Deep",
+"Cryogenic Canal",
+"Crystal Cove",
+"Desolate Deep",
+"Enchanted Crevice",
+"Everturn Forest",
+"Forsaken Shores",
+"Forsaken Shores: Freshwater Pond",
+"Forsaken Shores: Surrounding Ocean",
+"Forsaken Veil",
+"Frigid Cavern",
+"Glacial Grotto",
+"Keepers Altar",
+"Kraken Lair",
+"Mineshaft",
+"Moosewood: Docks",
+"Moosewood: Freshwater Pond",
+"Moosewood: Surrounding Ocean",
+"Mushgrove Swamp",
+"Nectar Den",
+"Ocean",
+"Ocean: Deep Ocean",
+"Ocean: Harvesters Spike",
+"Ocean: Scallop Abundance",
+"Ocean: The Arch",
+"Overgrowth Caves",
+"Poseidon Temple",
+"Roslit Bay",
+"Roslit Bay: Clam Abundance",
+"Roslit Bay: Freshwater Pond",
+"Roslit Bay: Freshwater Pond Seaweed",
+"Roslit Bay: Surrounding Ocean",
+"Snowcap Island: Freshwater Pond",
+"Snowcap Island: Surrounding Ocean",
+"Sunken Depths",
+"Terrapin Island: Olm Cave",
+"The Depths",
+"Treasure Island",
+"Volcanic Vents",
+"Zeus's Sanctuary"
+]
 },
 {
 "kind": "fish",
@@ -225,7 +291,14 @@
 "hint": "Snagged near icy sea surface rifts.",
 "rod": "",
 "also": "",
-"pin": "2674, 145, 2578"
+"pin": "2674, 145, 2578",
+"kg": [
+3.0,
+13.0
+],
+"cage": [
+"Astral Observatory: Snowcap Island - Astral Cavern"
+]
 },
 {
 "kind": "fish",
@@ -401,7 +474,33 @@
 "hint": "",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.0,
+8.0
+],
+"cage": [
+"Abyssal Zenith",
+"Ancient Archives",
+"Bellona's Frenzy of War",
+"Calm Zone",
+"Challengers Deep",
+"Crimson Cavern",
+"Cryogenic Canal",
+"Crystal Cove",
+"Enchanted Crevice",
+"Forsaken Veil",
+"Frigid Cavern",
+"Glacial Grotto",
+"Keepers Altar",
+"Kraken Lair",
+"Luminescent Cavern",
+"Poseidon Temple",
+"Sunken Depths",
+"The Depths",
+"Volcanic Vents",
+"Zeus's Sanctuary"
+]
 },
 {
 "kind": "fish",
@@ -531,7 +630,65 @@
 "hint": "Find it washed on beaches.",
 "rod": "Mythical Rod\\for Mythical Driftwood",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.6,
+0.6
+],
+"cage": [
+"Abyssal Zenith",
+"Ancient Archives",
+"Ancient Isle: Freshwater Pond",
+"Ancient Isle: Surrounding Ocean",
+"Ancient Isle: Waterfall",
+"Atlantis: Surrounding Ocean",
+"Bellona's Frenzy of War",
+"Blue Moon: First Sea",
+"Boreal Pines: Cave",
+"Calm Zone",
+"Challengers Deep",
+"Cryogenic Canal",
+"Crystal Cove",
+"Desolate Deep",
+"Enchanted Crevice",
+"Everturn Forest",
+"Forsaken Shores",
+"Forsaken Shores: Freshwater Pond",
+"Forsaken Shores: Surrounding Ocean",
+"Forsaken Veil",
+"Frigid Cavern",
+"Glacial Grotto",
+"Keepers Altar",
+"Kraken Lair",
+"Mineshaft",
+"Moosewood: Docks",
+"Moosewood: Freshwater Pond",
+"Moosewood: Surrounding Ocean",
+"Mushgrove Swamp",
+"Nectar Den",
+"Ocean",
+"Ocean: Deep Ocean",
+"Ocean: Harvesters Spike",
+"Ocean: Scallop Abundance",
+"Ocean: The Arch",
+"Overgrowth Caves",
+"Poseidon Temple",
+"Roslit Bay",
+"Roslit Bay: Clam Abundance",
+"Roslit Bay: Freshwater Pond",
+"Roslit Bay: Freshwater Pond Seaweed",
+"Roslit Bay: Surrounding Ocean",
+"Snowcap Island: Freshwater Pond",
+"Snowcap Island: Surrounding Ocean",
+"Sunken Depths",
+"Sunstone Island",
+"Sunstone Island: Crate Cave",
+"Terrapin Island: Olm Cave",
+"The Depths",
+"Treasure Island",
+"Volcanic Vents",
+"Zeus's Sanctuary"
+]
 },
 {
 "kind": "fish",
@@ -581,7 +738,14 @@
 "hint": "",
 "rod": "Ethereal Prism Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.2,
+1.2
+],
+"cage": [
+"Snowcap Island: Snowburrow"
+]
 },
 {
 "kind": "fish",
@@ -619,7 +783,14 @@
 "hint": "Find it in Mushgrove Swamp. Gives off spores.",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.9,
+0.9
+],
+"cage": [
+"Mushgrove Swamp"
+]
 },
 {
 "kind": "fish",
@@ -640,7 +811,14 @@
 "hint": "Fishable anywhere within Nectar Den.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+2.5,
+4.5
+],
+"cage": [
+"Nectar Den"
+]
 },
 {
 "kind": "fish",
@@ -670,7 +848,22 @@
 "hint": "Found in frozen bodies of water.",
 "rod": "Training Rod",
 "also": "",
-"pin": "2800, 280, 2565"
+"pin": "2800, 280, 2565",
+"kg": [
+4.0,
+8.0
+],
+"cage": [
+"Blue Moon: First Sea",
+"Boreal Pines",
+"Boreal Pines: Cave",
+"Boreal Pines: Ice Fishing",
+"Boreal Pines: Peak",
+"Glacial Ridge",
+"Snowcap Island: Snowburrow",
+"Snowcap Island: Surrounding Ocean",
+"Snowcap Island: Freshwater Pond"
+]
 },
 {
 "kind": "fish",
@@ -701,7 +894,16 @@
 "hint": "Find it washed on beaches and in the ocean.",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+4.5,
+10.5
+],
+"cage": [
+"Ancient Isle: Freshwater Pond",
+"Ancient Isle: Surrounding Ocean",
+"Ancient Isle: Waterfall"
+]
 },
 {
 "kind": "fish",
@@ -723,7 +925,14 @@
 "hint": "Fishable anywhere within Living Garden.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+3.0,
+5.0
+],
+"cage": [
+"Living Garden"
+]
 },
 {
 "kind": "fish",
@@ -834,7 +1043,54 @@
 "hint": "Found in rocky bodies of water.",
 "rod": "Steady Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+15.0,
+27.0
+],
+"cage": [
+"Abyssal Zenith",
+"Ancient Archives",
+"Bellona's Frenzy of War",
+"Blue Moon: First Sea",
+"Boreal Pines: Peak",
+"Calm Zone",
+"Challengers Deep",
+"Collapsed Ruins",
+"Crimson Cavern",
+"Cryogenic Canal",
+"Crystal Cove",
+"Desolate Deep",
+"Desolate Deep: Brine Pool",
+"Enchanted Crevice",
+"Forsaken Shores: Freshwater Pond",
+"Forsaken Veil",
+"Frigid Cavern",
+"Glacial Grotto",
+"Keepers Altar",
+"Kraken Lair",
+"Luminescent Cavern",
+"Mineshaft",
+"Moosewood: Freshwater Pond",
+"Mushgrove Swamp",
+"Nectar Den",
+"Ocean: Scallop Abundance",
+"Poseidon Temple",
+"Roslit Bay",
+"Roslit Bay: Freshwater Pond",
+"Roslit Bay: Freshwater Pond Seaweed",
+"Snowcap Island: Freshwater Pond",
+"Snowcap Island: Snowburrow",
+"Sunken Depths",
+"Sunken Reliquary",
+"Terrapin Island: Olm Cave",
+"Terrapin Island: Surrounding Ocean",
+"The Depths",
+"Tidefall",
+"Tidefall Castle",
+"Volcanic Vents",
+"Zeus's Sanctuary"
+]
 },
 {
 "kind": "fish",
@@ -853,7 +1109,14 @@
 "hint": "",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.2,
+0.6
+],
+"cage": [
+"Mineshaft"
+]
 },
 {
 "kind": "fish",
@@ -921,7 +1184,34 @@
 "hint": "",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.0,
+9.0
+],
+"cage": [
+"Abyssal Zenith",
+"Ancient Archives",
+"Bellona's Frenzy of War",
+"Calm Zone",
+"Challengers Deep",
+"Collapsed Ruins",
+"Crowned Ruins",
+"Cryogenic Canal",
+"Crystal Cove",
+"Enchanted Crevice",
+"Veil of the Forsaken",
+"Frigid Cavern",
+"Glacial Grotto",
+"Keepers Altar",
+"Kraken Lair",
+"Mineshaft",
+"Poseidon Temple",
+"Sunken Depths",
+"The Depths",
+"Volcanic Vents",
+"Zeus's Sanctuary"
+]
 },
 {
 "kind": "fish",
@@ -1029,7 +1319,32 @@
 "hint": "Find it in saltwater or near patches of seaweed.",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.1,
+0.5
+],
+"cage": [
+"Ancient Isle: Freshwater Pond",
+"Ancient Isle: Surrounding Ocean",
+"Ancient Isle: Waterfall",
+"Blue Moon: First Sea",
+"Boreal Pines",
+"Coral Bastion",
+"Everturn Forest",
+"Forsaken Shores: Freshwater Pond",
+"Moosewood: Freshwater Pond",
+"Mushgrove Swamp",
+"Overgrowth Caves",
+"Roslit Bay",
+"Roslit Bay: Freshwater Pond",
+"Roslit Bay: Freshwater Pond Seaweed",
+"Snowcap Island: Freshwater Pond",
+"Sunstone Island",
+"Sunstone Island: Crate Cave",
+"Terrapin Island: Olm Cave",
+"Terrapin Island: Surrounding Ocean"
+]
 },
 {
 "kind": "fish",
@@ -1139,7 +1454,39 @@
 "hint": "Find it fallen in the waters of the Desolate Deep.",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+6.0,
+20.0
+],
+"cage": [
+"Abyssal Zenith",
+"Ancient Archives",
+"Bellona's Frenzy of War",
+"Calm Zone",
+"Challengers Deep",
+"Coral Bastion",
+"Crimson Cavern",
+"Cryogenic Canal",
+"Desolate Deep",
+"Desolate Deep: Brine Pool",
+"Enchanted Crevice",
+"Forsaken Veil",
+"Frigid Cavern",
+"Glacial Grotto",
+"Keepers Altar",
+"Kraken Lair",
+"Luminescent Cavern",
+"Mineshaft",
+"Poseidon Temple",
+"Snowcap Island: Snowburrow",
+"Sunken Depths",
+"Sunken Reliquary",
+"Tidefall",
+"Tidefall Castle",
+"Volcanic Vents",
+"Zeus's Sanctuary"
+]
 },
 {
 "kind": "fish",
@@ -1277,7 +1624,58 @@
 "hint": "Find it in cheap bodies of water.",
 "rod": "No-Life Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+11.0,
+11.0
+],
+"cage": [
+"Abyssal Zenith",
+"Ancient Archives",
+"Ancient Isle: Freshwater Pond",
+"Ancient Isle: Surrounding Ocean",
+"Ancient Isle: Waterfall",
+"Atlantis: Surrounding Ocean",
+"Bellona's Frenzy of War",
+"Blue Moon: First Sea",
+"Calm Zone",
+"Challengers Deep",
+"Cryogenic Canal",
+"Crystal Cove",
+"Desolate Deep",
+"Enchanted Crevice",
+"Forsaken Shores",
+"Forsaken Shores: Freshwater Pond",
+"Forsaken Shores: Surrounding Ocean",
+"Forsaken Veil",
+"Frigid Cavern",
+"Glacial Grotto",
+"Keepers Altar",
+"Kraken Lair",
+"Moosewood: Docks",
+"Moosewood: Freshwater Pond",
+"Moosewood: Surrounding Ocean",
+"Mushgrove Swamp",
+"Ocean",
+"Ocean: Deep Ocean",
+"Ocean: Harvesters Spike",
+"Ocean: Scallop Abundance",
+"Ocean: The Arch",
+"Overgrowth Caves",
+"Poseidon Temple",
+"Roslit Bay",
+"Roslit Bay: Clam Abundance",
+"Roslit Bay: Freshwater Pond",
+"Roslit Bay: Freshwater Pond Seaweed",
+"Roslit Bay: Surrounding Ocean",
+"Snowcap Island: Freshwater Pond",
+"Snowcap Island: Surrounding Ocean",
+"Sunken Depths",
+"The Depths",
+"Treasure Island",
+"Volcanic Vents",
+"Zeus's Sanctuary"
+]
 },
 {
 "kind": "fish",
@@ -1300,7 +1698,14 @@
 "hint": "Fishable via Fishing or Crab Cage anywhere within Toxic Grove.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+4.0,
+6.0
+],
+"cage": [
+"Toxic Grove"
+]
 },
 {
 "kind": "fish",
@@ -1323,7 +1728,14 @@
 "hint": "Dr. Crookspine knows what to do with this.",
 "rod": "",
 "also": "",
-"pin": "-1465, 125, 525"
+"pin": "-1465, 125, 525",
+"kg": [
+1.2,
+1.6
+],
+"cage": [
+"Roslit Bay: Crash Site"
+]
 },
 {
 "kind": "fish",
@@ -1525,7 +1937,14 @@
 "hint": "Hovers near coral heads and seagrass beds.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+2.0,
+14.0
+],
+"cage": [
+"Coral Bastion"
+]
 },
 {
 "kind": "fish",
@@ -1544,7 +1963,14 @@
 "hint": "It lurks where the waters grow bitter.",
 "rod": "Trident Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.8,
+3.2
+],
+"cage": [
+"Cursed Isle"
+]
 },
 {
 "kind": "fish",
@@ -1563,7 +1989,14 @@
 "hint": "Fishable anywhere within Living Garden.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.5,
+2.9
+],
+"cage": [
+"Living Garden"
+]
 },
 {
 "kind": "fish",
@@ -1672,7 +2105,14 @@
 "hint": "Fishable via Fishing or Crab Cage anywhere within Toxic Grove.",
 "rod": "",
 "also": "",
-"pin": "-2727, -319, -2335"
+"pin": "-2727, -319, -2335",
+"kg": [
+1.8,
+3.2
+],
+"cage": [
+"Toxic Grove"
+]
 },
 {
 "kind": "fish",
@@ -1736,7 +2176,14 @@
 "hint": "Fishable anywhere in Everturn Forest during Summer. Very rare outside its season, chance drops further from Summer.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.8,
+2.0
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -1870,7 +2317,14 @@
 "hint": "Swims in calm highland pools during clear spring days.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.1,
+0.5
+],
+"cage": [
+"Skycrest"
+]
 },
 {
 "kind": "fish",
@@ -1934,7 +2388,14 @@
 "hint": "Lurks in waters favored by pirates.",
 "rod": "Trident Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.4,
+9.6
+],
+"cage": [
+"Castaway Cliffs"
+]
 },
 {
 "kind": "fish",
@@ -1994,7 +2455,14 @@
 "hint": "Found close to the bottoms near ruins and rocks.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.0,
+9.0
+],
+"cage": [
+"Collapsed Ruins"
+]
 },
 {
 "kind": "fish",
@@ -2035,7 +2503,14 @@
 "hint": "Hovers motionless among seagrass, striking at small prey",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+8.0,
+52.0
+],
+"cage": [
+"Sunken Reliquary"
+]
 },
 {
 "kind": "fish",
@@ -2115,7 +2590,14 @@
 "hint": "Hidden where treasure resides.",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+9.0,
+51.0
+],
+"cage": [
+"Treasure Island"
+]
 },
 {
 "kind": "fish",
@@ -2239,7 +2721,14 @@
 "hint": "Caught with Crab Cages anywhere within the Living Garden.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.6,
+1.4
+],
+"cage": [
+"Living Garden"
+]
 },
 {
 "kind": "fish",
@@ -2344,7 +2833,14 @@
 "hint": "Schools in warm shallow streams during foggy spring days.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.1,
+0.3
+],
+"cage": [
+"Skycrest"
+]
 },
 {
 "kind": "fish",
@@ -2363,7 +2859,14 @@
 "hint": "Lurks in waters favored by pirates.",
 "rod": "Trident Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.7,
+10.3
+],
+"cage": [
+"Castaway Cliffs"
+]
 },
 {
 "kind": "fish",
@@ -2403,7 +2906,14 @@
 "hint": "Fishable anywhere in Everturn Forest during Winter. Very rare outside its season, chance drops further from Winter.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.3,
+1.1
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -2468,7 +2978,14 @@
 "hint": "Fishable anywhere within Living Garden.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.4,
+1.2
+],
+"cage": [
+"Living Garden"
+]
 },
 {
 "kind": "fish",
@@ -2530,7 +3047,14 @@
 "hint": "Hidden where treasure resides.",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.8,
+3.2
+],
+"cage": [
+"Treasure Island"
+]
 },
 {
 "kind": "fish",
@@ -2549,7 +3073,14 @@
 "hint": "Hidden where treasure resides.",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+3.0,
+19.0
+],
+"cage": [
+"Treasure Island"
+]
 },
 {
 "kind": "fish",
@@ -2652,7 +3183,14 @@
 "hint": "Hides among rubble and broken pottery on the seafloor.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+2.0,
+14.0
+],
+"cage": [
+"Crowned Ruins"
+]
 },
 {
 "kind": "fish",
@@ -2675,7 +3213,15 @@
 "hint": "Found in Snowcap Pond during the day.",
 "rod": "Training Rod",
 "also": "",
-"pin": "2800, 280, 2565"
+"pin": "2800, 280, 2565",
+"kg": [
+0.5,
+3.5
+],
+"cage": [
+"Blue Moon: First Sea",
+"Snowcap Island: Freshwater Pond"
+]
 },
 {
 "kind": "fish",
@@ -2698,7 +3244,17 @@
 "hint": "Found on rocky sea floors in cold waters.",
 "rod": "",
 "also": "",
-"pin": "21698, 136, 3929"
+"pin": "21698, 136, 3929",
+"kg": [
+0.5,
+5.5
+],
+"cage": [
+"Boreal Pines",
+"Boreal Pines: Cave",
+"Boreal Pines: Ice Fishing",
+"Boreal Pines: Peak"
+]
 },
 {
 "kind": "fish",
@@ -2870,7 +3426,14 @@
 "hint": "Fishable anywhere within Nectar Den.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.0,
+2.2
+],
+"cage": [
+"Nectar Den"
+]
 },
 {
 "kind": "fish",
@@ -2892,7 +3455,15 @@
 "hint": "Caught in the Desolate Deep using a crab cage.",
 "rod": "Training Rod",
 "also": "",
-"pin": "-1685, -235, -3090"
+"pin": "-1685, -235, -3090",
+"kg": [
+4.0,
+14.0
+],
+"cage": [
+"Desolate Deep: Brine Pool",
+"Desolate Deep: Desolate Pocket"
+]
 },
 {
 "kind": "fish",
@@ -2976,7 +3547,14 @@
 "hint": "",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.0,
+7.0
+],
+"cage": [
+"Mineshaft"
+]
 },
 {
 "kind": "fish",
@@ -2999,7 +3577,15 @@
 "hint": "Rises to mid-water at night. Attracted to light.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.5,
+5.5
+],
+"cage": [
+"Tidefall",
+"Tidefall Castle"
+]
 },
 {
 "kind": "fish",
@@ -3115,7 +3701,27 @@
 "hint": "Caught in oceans using a lobster cage.",
 "rod": "",
 "also": "Carbon Crate (4,55 %)",
-"pin": ""
+"pin": "",
+"kg": [
+0.9,
+4.7
+],
+"cage": [
+"Ancient Isle: Surrounding Ocean",
+"Forsaken Shores",
+"Forsaken Shores: Surrounding Ocean",
+"Moosewood: Docks",
+"Moosewood: Surrounding Ocean",
+"Ocean",
+"Ocean: Deep Ocean",
+"Ocean: Harvesters Spike",
+"Ocean: The Arch",
+"Roslit Bay: Clam Abundance",
+"Roslit Bay: Surrounding Ocean",
+"Snowcap Island: Surrounding Ocean",
+"Sunstone Island",
+"Sunstone Island: Crate Cave"
+]
 },
 {
 "kind": "fish",
@@ -3364,7 +3970,16 @@
 "hint": "Found all over the Ocean, prefers bagels.",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.5,
+3.5
+],
+"cage": [
+"Ancient Isle: Freshwater Pond",
+"Ancient Isle: Surrounding Ocean",
+"Ancient Isle: Waterfall"
+]
 },
 {
 "kind": "fish",
@@ -3407,7 +4022,37 @@
 "hint": "Can be easily caught while cage fishing. Best caught near docks and beaches.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.1,
+0.3
+],
+"cage": [
+"Atlantis: Surrounding Ocean",
+"Crystal Cove",
+"Desolate Deep: Brine Pool",
+"Everturn Forest",
+"Forsaken Shores",
+"Forsaken Shores: Freshwater Pond",
+"Forsaken Shores: Surrounding Ocean",
+"Moosewood: Docks",
+"Moosewood: Surrounding Ocean",
+"Mushgrove Swamp",
+"Ocean",
+"Ocean: Deep Ocean",
+"Ocean: Desolate Deep",
+"Ocean: Harvesters Spike",
+"Ocean: Strange Whirlpool",
+"Ocean: The Arch",
+"Roslit Bay",
+"Roslit Bay: Clam Abundance",
+"Roslit Bay: Freshwater Pond",
+"Roslit Bay: Freshwater Pond Seaweed",
+"Roslit Bay: Surrounding Ocean",
+"Snowcap Island: Surrounding Ocean",
+"Sunstone Island",
+"The Depths"
+]
 },
 {
 "kind": "fish",
@@ -3467,7 +4112,14 @@
 "hint": "Caught with crab cages in Vertigo.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.1,
+0.3
+],
+"cage": [
+"Vertigo"
+]
 },
 {
 "kind": "fish",
@@ -3489,7 +4141,14 @@
 "hint": "Schools in night fog.",
 "rod": "",
 "also": "",
-"pin": "2674, 145, 2578"
+"pin": "2674, 145, 2578",
+"kg": [
+0.1,
+0.1
+],
+"cage": [
+"Astral Observatory: Snowcap Island - Astral Cavern"
+]
 },
 {
 "kind": "fish",
@@ -3508,7 +4167,14 @@
 "hint": "Feeds on plankton in the water column above the ruins.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+5.0,
+35.0
+],
+"cage": [
+"Crowned Ruins"
+]
 },
 {
 "kind": "fish",
@@ -3634,7 +4300,15 @@
 "hint": "Found in mid-water columns. Schooling Fish.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+300.0,
+2100.0
+],
+"cage": [
+"Tidefall",
+"Tidefall Castle"
+]
 },
 {
 "kind": "fish",
@@ -3702,7 +4376,14 @@
 "hint": "Scooped from clear canal waters during sunny days.",
 "rod": "",
 "also": "",
-"pin": "20095, 520, 5415"
+"pin": "20095, 520, 5415",
+"kg": [
+0.1,
+0.1
+],
+"cage": [
+"Astral Observatory: Cryogenic Canal - Astral Cavern"
+]
 },
 {
 "kind": "fish",
@@ -3727,7 +4408,17 @@
 "hint": "Can be found in the waters of the Ancient Isle.",
 "rod": "Training Rod",
 "also": "",
-"pin": "6010, 190, 331"
+"pin": "6010, 190, 331",
+"kg": [
+2.0,
+8.0
+],
+"cage": [
+"Ancient Isle: Freshwater Pond",
+"Ancient Isle: Surrounding Ocean",
+"Ancient Isle: Waterfall",
+"Livyatan Hunt"
+]
 },
 {
 "kind": "fish",
@@ -3767,7 +4458,14 @@
 "hint": "Fishable anywhere in Everturn Forest during Spring. Very rare outside its season, chance drops further from Spring.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.4,
+1.4
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -3920,7 +4618,14 @@
 "hint": "Found in salt-water of Snowcap.",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.0,
+4.0
+],
+"cage": [
+"Snowcap Island: Surrounding Ocean"
+]
 },
 {
 "kind": "fish",
@@ -3963,7 +4668,14 @@
 "hint": "Commonly hides in clear crab cages.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.5,
+4.5
+],
+"cage": [
+"Crimson Cavern"
+]
 },
 {
 "kind": "fish",
@@ -4024,7 +4736,14 @@
 "hint": "Fishable anywhere in Everturn Forest during Autumn. Very rare outside its season, chance drops further from Autumn.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.2,
+2.8
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -4046,7 +4765,14 @@
 "hint": "Forages on the muddy seafloor of the abyss.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+200.0,
+1400.0
+],
+"cage": [
+"Collapsed Ruins"
+]
 },
 {
 "kind": "fish",
@@ -4068,7 +4794,14 @@
 "hint": "Common on deep muddy plains surrounding the ruins.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+300.0,
+2100.0
+],
+"cage": [
+"Crowned Ruins"
+]
 },
 {
 "kind": "fish",
@@ -4151,7 +4884,32 @@
 "hint": "Can be easily caught while cage fishing. Best caught near docks and beaches.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.1,
+0.3
+],
+"cage": [
+"Atlantis: Surrounding Ocean",
+"Coral Bastion",
+"Everturn Forest",
+"Forsaken Shores",
+"Forsaken Shores: Freshwater Pond",
+"Forsaken Shores: Surrounding Ocean",
+"Moosewood: Docks",
+"Moosewood: Surrounding Ocean",
+"Ocean",
+"Ocean: Deep Ocean",
+"Ocean: Harvesters Spike",
+"Ocean: Strange Whirlpool",
+"Ocean: The Arch",
+"Roslit Bay",
+"Roslit Bay: Clam Abundance",
+"Roslit Bay: Freshwater Pond",
+"Roslit Bay: Freshwater Pond Seaweed",
+"Roslit Bay: Surrounding Ocean",
+"Sunstone Island"
+]
 },
 {
 "kind": "fish",
@@ -4395,7 +5153,23 @@
 "hint": "Caught at night in deep oceans in crab cages.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.1,
+0.3
+],
+"cage": [
+"Atlantis: Surrounding Ocean",
+"Forsaken Shores: Surrounding Ocean",
+"Moosewood: Surrounding Ocean",
+"Ocean",
+"Ocean: Deep Ocean",
+"Ocean: Harvesters Spike",
+"Ocean: The Arch",
+"Roslit Bay: Surrounding Ocean",
+"Snowcap Island: Surrounding Ocean",
+"Sunstone Island"
+]
 },
 {
 "kind": "fish",
@@ -4633,7 +5407,14 @@
 "hint": "Fishable via Fishing or Crab Cage anywhere within Toxic Grove.",
 "rod": "",
 "also": "",
-"pin": "-2727, -319, -2335"
+"pin": "-2727, -319, -2335",
+"kg": [
+1.2,
+2.4
+],
+"cage": [
+"Toxic Grove"
+]
 },
 {
 "kind": "fish",
@@ -5036,7 +5817,14 @@
 "hint": "Fishable anywhere in Everturn Forest during Autumn. Very rare outside its season, chance drops further from Autumn.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+4.0,
+7.0
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -5082,7 +5870,12 @@
 "hint": "Feeds along frozen pine runoff during overcast fog.",
 "rod": "",
 "also": "",
-"pin": "21875, 110, 4255"
+"pin": "21875, 110, 4255",
+"kg": [
+0.5,
+3.5
+],
+"cage": []
 },
 {
 "kind": "fish",
@@ -5106,7 +5899,14 @@
 "hint": "Found in open salt-water near Snowcap.",
 "rod": "Verdant Shear Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+2.0,
+10.0
+],
+"cage": [
+"Snowcap Island: Surrounding Ocean"
+]
 },
 {
 "kind": "fish",
@@ -5149,7 +5949,14 @@
 "hint": "Burrows in soft sediment for worms and crustaceans.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+400.0,
+2600.0
+],
+"cage": [
+"Collapsed Ruins"
+]
 },
 {
 "kind": "fish",
@@ -5399,7 +6206,15 @@
 "hint": "Found in Snowcap Pond during the night.",
 "rod": "Training Rod",
 "also": "",
-"pin": "2800, 280, 2565"
+"pin": "2800, 280, 2565",
+"kg": [
+0.5,
+3.5
+],
+"cage": [
+"Blue Moon: First Sea",
+"Snowcap Island: Freshwater Pond"
+]
 },
 {
 "kind": "fish",
@@ -5442,7 +6257,14 @@
 "hint": "Exclusively obtainable from Crab Cages within the Toxic Grove.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.8,
+1.6
+],
+"cage": [
+"Toxic Grove"
+]
 },
 {
 "kind": "fish",
@@ -5461,7 +6283,14 @@
 "hint": "Fishable anywhere in Everturn Forest during Autumn. Very rare outside its season, chance drops further from Spring.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.8,
+3.4
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -5547,7 +6376,14 @@
 "hint": "Found in the Brine Pool during the day.",
 "rod": "Reinforced Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.1,
+0.5
+],
+"cage": [
+"Desolate Deep: Brine Pool"
+]
 },
 {
 "kind": "fish",
@@ -5614,7 +6450,15 @@
 "hint": "Lives on the seafloor in freezing, high-pressure zones.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+50.0,
+350.0
+],
+"cage": [
+"Tidefall",
+"Tidefall Castle"
+]
 },
 {
 "kind": "fish",
@@ -5637,7 +6481,15 @@
 "hint": "Found in Snowcap Pond.",
 "rod": "Training Rod",
 "also": "",
-"pin": "2800, 280, 2565"
+"pin": "2800, 280, 2565",
+"kg": [
+1.0,
+6.0
+],
+"cage": [
+"Blue Moon: First Sea",
+"Snowcap Island: Freshwater Pond"
+]
 },
 {
 "kind": "fish",
@@ -5888,7 +6740,14 @@
 "hint": "Lurks in waters favored by pirates.",
 "rod": "Ethereal Prism Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+3.0,
+15.0
+],
+"cage": [
+"Castaway Cliffs"
+]
 },
 {
 "kind": "fish",
@@ -6131,7 +6990,14 @@
 "hint": "Fallen off of a fishing boat.",
 "rod": "Magnet Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+8.0,
+8.0
+],
+"cage": [
+"Mineshaft"
+]
 },
 {
 "kind": "fish",
@@ -6205,7 +7071,28 @@
 "hint": "Can be caught while cage fishing in open oceans.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.6,
+2.2
+],
+"cage": [
+"Atlantis: Surrounding Ocean",
+"Forsaken Shores",
+"Forsaken Shores: Surrounding Ocean",
+"Moosewood: Docks",
+"Moosewood: Surrounding Ocean",
+"Mushgrove Swamp",
+"Ocean",
+"Ocean: Deep Ocean",
+"Ocean: Harvesters Spike",
+"Ocean: Scallop Abundance",
+"Ocean: The Arch",
+"Roslit Bay: Clam Abundance",
+"Roslit Bay: Surrounding Ocean",
+"Snowcap Island: Surrounding Ocean",
+"Sunstone Island"
+]
 },
 {
 "kind": "fish",
@@ -6227,7 +7114,14 @@
 "hint": "Swims near surface reflections on clear nights.",
 "rod": "",
 "also": "",
-"pin": "2674, 145, 2578"
+"pin": "2674, 145, 2578",
+"kg": [
+0.3,
+2.1
+],
+"cage": [
+"Astral Observatory: Snowcap Island - Astral Cavern"
+]
 },
 {
 "kind": "fish",
@@ -6417,7 +7311,14 @@
 "hint": "Swims gracefully among the most colorful coral formations.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.5,
+2.5
+],
+"cage": [
+"Coral Bastion"
+]
 },
 {
 "kind": "fish",
@@ -6522,7 +7423,14 @@
 "hint": "Fishable anywhere within Living Garden.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+2.0,
+3.6
+],
+"cage": [
+"Living Garden"
+]
 },
 {
 "kind": "fish",
@@ -6702,7 +7610,14 @@
 "hint": "Crawls along canal locks on foggy winter days",
 "rod": "",
 "also": "",
-"pin": "20095, 520, 5415"
+"pin": "20095, 520, 5415",
+"kg": [
+0.2,
+1.4
+],
+"cage": [
+"Astral Observatory: Cryogenic Canal - Astral Cavern"
+]
 },
 {
 "kind": "fish",
@@ -6721,7 +7636,14 @@
 "hint": "Hidden where treasure resides.",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+7.0,
+37.0
+],
+"cage": [
+"Treasure Island"
+]
 },
 {
 "kind": "fish",
@@ -6825,7 +7747,14 @@
 "hint": "Fishable anywhere in Everturn Forest during Autumn. Very rare outside its season, chance drops further from Autumn.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+12.8,
+14.8
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -6866,7 +7795,14 @@
 "hint": "",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+12.0,
+24.0
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -6988,7 +7924,14 @@
 "hint": "A stealthy hunter, often seen standing vertically in the water.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+2.0,
+14.0
+],
+"cage": [
+"Sunken Reliquary"
+]
 },
 {
 "kind": "fish",
@@ -7030,7 +7973,14 @@
 "hint": "Exclusively obtainable from Crab Cages within the Toxic Grove",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.5,
+1.5
+],
+"cage": [
+"Toxic Grove"
+]
 },
 {
 "kind": "fish",
@@ -7111,7 +8061,14 @@
 "hint": "Lurks in waters favored by pirates.",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.5,
+8.5
+],
+"cage": [
+"Castaway Cliffs"
+]
 },
 {
 "kind": "fish",
@@ -7257,7 +8214,14 @@
 "hint": "It glides where the waters turn thick.",
 "rod": "Trident Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.7,
+6.3
+],
+"cage": [
+"Cursed Isle"
+]
 },
 {
 "kind": "fish",
@@ -7326,7 +8290,18 @@
 "hint": "Can be easily caught while cage fishing. Best caught near large rocks and all over Terrapin Island.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.2,
+0.8
+],
+"cage": [
+"Forsaken Shores",
+"Moosewood: Docks",
+"Ocean: Strange Whirlpool",
+"Roslit Bay: Clam Abundance",
+"Terrapin Island: Surrounding Ocean"
+]
 },
 {
 "kind": "fish",
@@ -7513,7 +8488,14 @@
 "hint": "Clings to riverbed rocks during clear autumn days.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.2,
+1.0
+],
+"cage": [
+"Skycrest"
+]
 },
 {
 "kind": "fish",
@@ -7598,7 +8580,14 @@
 "hint": "Slow-moving around reefs and rubble.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+100.0,
+900.0
+],
+"cage": [
+"Sunken Reliquary"
+]
 },
 {
 "kind": "fish",
@@ -7628,7 +8617,23 @@
 "hint": "Caught at night in deep oceans in crab cages.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.1,
+0.9
+],
+"cage": [
+"Atlantis: Surrounding Ocean",
+"Forsaken Shores: Surrounding Ocean",
+"Moosewood: Surrounding Ocean",
+"Ocean",
+"Ocean: Deep Ocean",
+"Ocean: Harvesters Spike",
+"Ocean: The Arch",
+"Roslit Bay: Surrounding Ocean",
+"Snowcap Island: Surrounding Ocean",
+"Sunstone Island"
+]
 },
 {
 "kind": "fish",
@@ -7692,7 +8697,14 @@
 "hint": "Scurries in clear crab cages.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+3.0,
+17.0
+],
+"cage": [
+"Crimson Cavern"
+]
 },
 {
 "kind": "fish",
@@ -7752,7 +8764,14 @@
 "hint": "Prefers sheltered ledges and overhangs on the reef.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.4,
+2.0
+],
+"cage": [
+"Coral Bastion"
+]
 },
 {
 "kind": "fish",
@@ -7771,7 +8790,14 @@
 "hint": "It prowls where decay lingers.",
 "rod": "Free Spirit Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.5,
+5.7
+],
+"cage": [
+"Cursed Isle"
+]
 },
 {
 "kind": "fish",
@@ -7794,7 +8820,14 @@
 "hint": "Hides within shallow coral crevices on clear summer days.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.1,
+0.3
+],
+"cage": [
+"Skycrest"
+]
 },
 {
 "kind": "fish",
@@ -7906,7 +8939,14 @@
 "hint": "",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+3.0,
+5.0
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -7929,7 +8969,16 @@
 "hint": "Best caught in sandy or grass filled areas of the ocean.",
 "rod": "Tempest Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.2,
+0.8
+],
+"cage": [
+"Ocean: Scallop Abundance",
+"Ocean: Strange Whirlpool",
+"Sunstone Island"
+]
 },
 {
 "kind": "fish",
@@ -7948,7 +8997,14 @@
 "hint": "Disguised as a rock or coral. Dangerous to handle.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+5.0,
+35.0
+],
+"cage": [
+"Coral Bastion"
+]
 },
 {
 "kind": "fish",
@@ -7970,7 +9026,14 @@
 "hint": "Crawls across mossy submerged roots on foggy spring days.",
 "rod": "",
 "also": "",
-"pin": "2520, 140, -2480"
+"pin": "2520, 140, -2480",
+"kg": [
+0.1,
+0.3
+],
+"cage": [
+"Astral Observatory: Everturn Forest - Astral Cavern"
+]
 },
 {
 "kind": "fish",
@@ -8122,7 +9185,14 @@
 "hint": "Forms large schools over seamounts and ruins.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+100.0,
+700.0
+],
+"cage": [
+"Crowned Ruins"
+]
 },
 {
 "kind": "fish",
@@ -8185,7 +9255,17 @@
 "hint": "Found on the sea floor in cold waters.",
 "rod": "",
 "also": "",
-"pin": "21698, 136, 3929"
+"pin": "21698, 136, 3929",
+"kg": [
+5.0,
+35.0
+],
+"cage": [
+"Boreal Pines",
+"Boreal Pines: Cave",
+"Boreal Pines: Ice Fishing",
+"Boreal Pines: Peak"
+]
 },
 {
 "kind": "fish",
@@ -8266,7 +9346,14 @@
 "hint": "Juveniles hide among coral branches and sea fans.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.0,
+3.0
+],
+"cage": [
+"Crowned Ruins"
+]
 },
 {
 "kind": "fish",
@@ -8290,7 +9377,16 @@
 "hint": "Found at the Ancient Isle.",
 "rod": "Training Rod",
 "also": "",
-"pin": "6010, 190, 331"
+"pin": "6010, 190, 331",
+"kg": [
+2.0,
+12.0
+],
+"cage": [
+"Ancient Isle: Freshwater Pond",
+"Ancient Isle: Surrounding Ocean",
+"Ancient Isle: Waterfall"
+]
 },
 {
 "kind": "fish",
@@ -8349,7 +9445,14 @@
 "hint": "",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+3.5,
+6.5
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -8581,7 +9684,14 @@
 "hint": "Lives near the seafloor on steep slopes.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+2.0,
+14.0
+],
+"cage": [
+"Crowned Ruins"
+]
 },
 {
 "kind": "fish",
@@ -8799,7 +9909,14 @@
 "hint": "Feeds on shellfish, crushing them with its powerful teeth.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+500.0,
+3500.0
+],
+"cage": [
+"Crowned Ruins"
+]
 },
 {
 "kind": "fish",
@@ -8904,7 +10021,14 @@
 "hint": "Patrols the outer edges of the reef in fast-moving groups.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.8,
+4.2
+],
+"cage": [
+"Coral Bastion"
+]
 },
 {
 "kind": "fish",
@@ -8945,7 +10069,14 @@
 "hint": "Uses its teeth to crush sea urchins and crabs.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+800.0,
+5200.0
+],
+"cage": [
+"Crowned Ruins"
+]
 },
 {
 "kind": "fish",
@@ -9234,7 +10365,14 @@
 "hint": "Fishable anywhere within Living Garden.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+90.0,
+150.0
+],
+"cage": [
+"Living Garden"
+]
 },
 {
 "kind": "fish",
@@ -9256,7 +10394,14 @@
 "hint": "Found in the Desolate Deep",
 "rod": "Magnet Rod",
 "also": "",
-"pin": "-1685, -235, -3090"
+"pin": "-1685, -235, -3090",
+"kg": [
+18.0,
+18.0
+],
+"cage": [
+"Desolate Deep: Brine Pool"
+]
 },
 {
 "kind": "fish",
@@ -9341,7 +10486,14 @@
 "hint": "Buried in sediment during the day, active at night.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+8.0,
+12.0
+],
+"cage": [
+"Sunken Reliquary"
+]
 },
 {
 "kind": "fish",
@@ -9363,7 +10515,14 @@
 "hint": "Lurks in deep, dark waters in the Depth.",
 "rod": "Training Rod",
 "also": "",
-"pin": "957, -750, 1440"
+"pin": "957, -750, 1440",
+"kg": [
+3.0,
+13.0
+],
+"cage": [
+"Crystal Cove"
+]
 },
 {
 "kind": "fish",
@@ -9382,7 +10541,14 @@
 "hint": "Clings to crab cages.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.1,
+0.3
+],
+"cage": [
+"Luminescent Cavern"
+]
 },
 {
 "kind": "fish",
@@ -9426,7 +10592,14 @@
 "hint": "Patrols heavily vegetated freshwater channels during rainy summer days.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.1,
+0.5
+],
+"cage": [
+"Skycrest"
+]
 },
 {
 "kind": "fish",
@@ -9537,7 +10710,14 @@
 "hint": "Caught while trolling or deep-dropping over trenches.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1200.0,
+6800.0
+],
+"cage": [
+"Sunken Reliquary"
+]
 },
 {
 "kind": "fish",
@@ -9664,7 +10844,14 @@
 "hint": "Scuttles along the icy cave floor.",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.5,
+5.5
+],
+"cage": [
+"Overgrowth Caves"
+]
 },
 {
 "kind": "fish",
@@ -9805,7 +10992,14 @@
 "hint": "Hidden where treasure resides.",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+3.0,
+17.0
+],
+"cage": [
+"Treasure Island"
+]
 },
 {
 "kind": "fish",
@@ -9885,7 +11079,14 @@
 "hint": "Hidden where treasure resides.",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+6.0,
+32.0
+],
+"cage": [
+"Treasure Island"
+]
 },
 {
 "kind": "fish",
@@ -9989,7 +11190,14 @@
 "hint": "",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+2.5,
+4.5
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -10215,7 +11423,14 @@
 "hint": "Glides through dark waters with eerie grace.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+500.0,
+3500.0
+],
+"cage": [
+"Collapsed Ruins"
+]
 },
 {
 "kind": "fish",
@@ -10326,7 +11541,14 @@
 "hint": "Fishable via Fishing or Crab Cages anywhere within Toxic Grove.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+6.0,
+10.0
+],
+"cage": [
+"Toxic Grove"
+]
 },
 {
 "kind": "fish",
@@ -10389,7 +11611,14 @@
 "hint": "Hunts in murky river bends during rainy summer afternoons.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.5,
+6.5
+],
+"cage": [
+"Skycrest"
+]
 },
 {
 "kind": "fish",
@@ -10516,7 +11745,14 @@
 "hint": "Lives in mid-water over deep canyons.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1000.0,
+6000.0
+],
+"cage": [
+"Sunken Reliquary"
+]
 },
 {
 "kind": "fish",
@@ -10592,7 +11828,14 @@
 "hint": "",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+2.0,
+3.6
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -10657,7 +11900,14 @@
 "hint": "Found guarding sandy burrows during clear spring nights.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.3,
+1.7
+],
+"cage": [
+"Skycrest"
+]
 },
 {
 "kind": "fish",
@@ -10789,7 +12039,15 @@
 "hint": "Caught in the Desolate Deep using a crab cage.",
 "rod": "Training Rod",
 "also": "",
-"pin": "-1685, -235, -3090"
+"pin": "-1685, -235, -3090",
+"kg": [
+0.4,
+2.0
+],
+"cage": [
+"Desolate Deep: Brine Pool",
+"Desolate Deep: Desolate Pocket"
+]
 },
 {
 "kind": "fish",
@@ -11085,7 +12343,14 @@
 "hint": "It hunts where the currents split.",
 "rod": "Free Spirit Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+2.5,
+9.5
+],
+"cage": [
+"Cursed Isle"
+]
 },
 {
 "kind": "fish",
@@ -11230,7 +12495,14 @@
 "hint": "Can be caught while cage fishing in mushgrove.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.6,
+2.2
+],
+"cage": [
+"Mushgrove Swamp"
+]
 },
 {
 "kind": "fish",
@@ -11313,7 +12585,14 @@
 "hint": "Lurks in waters favored by pirates.",
 "rod": "Ethereal Prism Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+2.0,
+14.0
+],
+"cage": [
+"Castaway Cliffs"
+]
 },
 {
 "kind": "fish",
@@ -11552,7 +12831,14 @@
 "hint": "Skims surface calm during rainy autumn evenings.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.2,
+1.4
+],
+"cage": [
+"Skycrest"
+]
 },
 {
 "kind": "fish",
@@ -11877,7 +13163,14 @@
 "hint": "Swims upside-down along steep dropoffs on clear summer nights.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.5,
+2.5
+],
+"cage": [
+"Skycrest"
+]
 },
 {
 "kind": "fish",
@@ -12256,7 +13549,14 @@
 "hint": "Hidden where treasure resides.",
 "rod": "Trident Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+10.0,
+50.0
+],
+"cage": [
+"Treasure Island"
+]
 },
 {
 "kind": "fish",
@@ -12277,7 +13577,14 @@
 "hint": "Fishable anywhere within Nectar Den.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+5.5,
+8.5
+],
+"cage": [
+"Nectar Den"
+]
 },
 {
 "kind": "fish",
@@ -12339,7 +13646,14 @@
 "hint": "It creeps where the shadows stretch long.",
 "rod": "Ethereal Prism Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+4.5,
+21.5
+],
+"cage": [
+"Cursed Isle"
+]
 },
 {
 "kind": "fish",
@@ -12443,7 +13757,14 @@
 "hint": "Inhabits the muddy floor of the deepest trenches.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+500.0,
+3500.0
+],
+"cage": [
+"Sunken Reliquary"
+]
 },
 {
 "kind": "fish",
@@ -12613,7 +13934,14 @@
 "hint": "",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+65.0,
+125.0
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -12842,7 +14170,14 @@
 "hint": "",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+8.0,
+14.0
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -12924,7 +14259,14 @@
 "hint": "",
 "rod": "No-Life Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.2,
+3.0
+],
+"cage": [
+"Mineshaft"
+]
 },
 {
 "kind": "fish",
@@ -13102,7 +14444,14 @@
 "hint": "Found clinging to canal gates during spring rain.",
 "rod": "",
 "also": "",
-"pin": "20095, 520, 5415"
+"pin": "20095, 520, 5415",
+"kg": [
+0.1,
+0.3
+],
+"cage": [
+"Astral Observatory: Cryogenic Canal - Astral Cavern"
+]
 },
 {
 "kind": "fish",
@@ -13121,7 +14470,14 @@
 "hint": "It drifts where the silence grows heavy.",
 "rod": "Ethereal Prism Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+4.0,
+14.0
+],
+"cage": [
+"Cursed Isle"
+]
 },
 {
 "kind": "fish",
@@ -13199,7 +14555,14 @@
 "hint": "Found in the cave's illuminated pools.",
 "rod": "Ethereal Prism Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+20.0,
+60.0
+],
+"cage": [
+"Overgrowth Caves"
+]
 },
 {
 "kind": "fish",
@@ -13280,7 +14643,15 @@
 "hint": "Can be easily caught while cage fishing. Only found near Terrapin Island.",
 "rod": "",
 "also": "",
-"pin": "160, 125, 1970"
+"pin": "160, 125, 1970",
+"kg": [
+0.4,
+1.6
+],
+"cage": [
+"Terrapin Island: Olm Cave",
+"Terrapin Island: Surrounding Ocean"
+]
 },
 {
 "kind": "fish",
@@ -13501,7 +14872,15 @@
 "hint": "Can be purchased.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+30.0,
+30.0
+],
+"cage": [
+"Tidefall",
+"Tidefall Castle"
+]
 },
 {
 "kind": "fish",
@@ -13541,7 +14920,14 @@
 "hint": "Can be caught while cage fishing in mushgrove.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.6,
+2.2
+],
+"cage": [
+"Mushgrove Swamp"
+]
 },
 {
 "kind": "fish",
@@ -13560,7 +14946,14 @@
 "hint": "Gleams in rainy summer nights, only caught by clever traps.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+14.0,
+106.0
+],
+"cage": [
+"Crystal Cove"
+]
 },
 {
 "kind": "fish",
@@ -13621,7 +15014,14 @@
 "hint": "Hidden where treasure resides.",
 "rod": "Ruinous Oath",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+40.0,
+260.0
+],
+"cage": [
+"Treasure Island"
+]
 },
 {
 "kind": "fish",
@@ -13681,7 +15081,14 @@
 "hint": "A solitary wanderer of open deep water near structures.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+3.0,
+17.0
+],
+"cage": [
+"Collapsed Ruins"
+]
 },
 {
 "kind": "fish",
@@ -13950,7 +15357,14 @@
 "hint": "Found in volcanic regions.",
 "rod": "Reinforced Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+30.0,
+90.0
+],
+"cage": [
+"Roslit Bay: Roslit Volcano"
+]
 },
 {
 "kind": "fish",
@@ -14028,7 +15442,14 @@
 "hint": "Hidden where treasure resides.",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+2.4,
+13.6
+],
+"cage": [
+"Treasure Island"
+]
 },
 {
 "kind": "fish",
@@ -14113,7 +15534,14 @@
 "hint": "commonly caught in Forsaken Shores.",
 "rod": "Verdant Shear Rod",
 "also": "",
-"pin": "-2645, 130, 1410"
+"pin": "-2645, 130, 1410",
+"kg": [
+8.0,
+42.0
+],
+"cage": [
+"Forsaken Shores: Freshwater Pond"
+]
 },
 {
 "kind": "fish",
@@ -14180,7 +15608,12 @@
 "hint": "Fishable via Fishing or Crab Cage anywhere within Toxic Grove.",
 "rod": "",
 "also": "",
-"pin": "-2727, -319, -2335"
+"pin": "-2727, -319, -2335",
+"kg": [
+12.0,
+20.0
+],
+"cage": []
 },
 {
 "kind": "fish",
@@ -14289,7 +15722,14 @@
 "hint": "Flutters under night moonlight.",
 "rod": "",
 "also": "",
-"pin": "2520, 140, -2480"
+"pin": "2520, 140, -2480",
+"kg": [
+0.1,
+0.3
+],
+"cage": [
+"Astral Observatory: Everturn Forest - Astral Cavern"
+]
 },
 {
 "kind": "fish",
@@ -14320,7 +15760,25 @@
 "hint": "Can be rarely caught while cage fishing, especially in the ocean.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.2,
+1.6
+],
+"cage": [
+"Atlantis: Surrounding Ocean",
+"Forsaken Shores",
+"Forsaken Shores: Surrounding Ocean",
+"Moosewood: Docks",
+"Moosewood: Surrounding Ocean",
+"Ocean",
+"Ocean: Deep Ocean",
+"Ocean: Harvesters Spike",
+"Ocean: The Arch",
+"Roslit Bay: Clam Abundance",
+"Roslit Bay: Surrounding Ocean",
+"Sunstone Island"
+]
 },
 {
 "kind": "fish",
@@ -14508,7 +15966,15 @@
 "hint": "Can be found during the day through fishing or inside crab cages.",
 "rod": "Verdant Shear Rod",
 "also": "",
-"pin": "957, -750, 1440"
+"pin": "957, -750, 1440",
+"kg": [
+8.0,
+42.0
+],
+"cage": [
+"Crystal Cove",
+"The Depths"
+]
 },
 {
 "kind": "fish",
@@ -14847,7 +16313,14 @@
 "hint": "",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+2.0,
+3.6
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -14925,7 +16398,14 @@
 "hint": "Lives in empty shells and crevices in the ruins.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+10.0,
+70.0
+],
+"cage": [
+"Crowned Ruins"
+]
 },
 {
 "kind": "fish",
@@ -15087,7 +16567,14 @@
 "hint": "",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+4.5,
+8.5
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -15172,7 +16659,14 @@
 "hint": "Chipped off a volcanic geode.",
 "rod": "Magnet Rod",
 "also": "",
-"pin": "-5080, 145, -1510"
+"pin": "-5080, 145, -1510",
+"kg": [
+20.0,
+20.0
+],
+"cage": [
+"Roslit Bay: Roslit Volcano"
+]
 },
 {
 "kind": "fish",
@@ -15191,7 +16685,14 @@
 "hint": "Lurks in waters favored by pirates.",
 "rod": "Trident Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.3,
+6.7
+],
+"cage": [
+"Castaway Cliffs"
+]
 },
 {
 "kind": "fish",
@@ -15214,7 +16715,14 @@
 "hint": "Fishable via Fishing or Crab Cage anywhere within Toxic Grove.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+3.5,
+5.5
+],
+"cage": [
+"Toxic Grove"
+]
 },
 {
 "kind": "fish",
@@ -15380,7 +16888,14 @@
 "hint": "A living boulder guarding its territory. An epic struggle.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+20000.0,
+70000.0
+],
+"cage": [
+"Coral Bastion"
+]
 },
 {
 "kind": "fish",
@@ -15488,7 +17003,14 @@
 "hint": "Hunts in packs in open water near ruins.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+10.0,
+70.0
+],
+"cage": [
+"Crowned Ruins"
+]
 },
 {
 "kind": "fish",
@@ -15510,7 +17032,14 @@
 "hint": "Ambushes prey from the shadows of ruins and pillars.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+10.0,
+70.0
+],
+"cage": [
+"Collapsed Ruins"
+]
 },
 {
 "kind": "fish",
@@ -15819,7 +17348,14 @@
 "hint": "",
 "rod": "Ruinous Oath",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+8.0,
+16.0
+],
+"cage": [
+"Mineshaft"
+]
 },
 {
 "kind": "fish",
@@ -15838,7 +17374,14 @@
 "hint": "Sparkles in rainy summer nights, elusive to all but traps.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+14.0,
+106.0
+],
+"cage": [
+"Crystal Cove"
+]
 },
 {
 "kind": "fish",
@@ -16231,7 +17774,14 @@
 "hint": "Forages on sandy bottoms, spreading colorful 'wings' when threatened.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+2.0,
+6.0
+],
+"cage": [
+"Sunken Reliquary"
+]
 },
 {
 "kind": "fish",
@@ -16250,7 +17800,14 @@
 "hint": "Hidden in the deepest, coldest parts of the cave.",
 "rod": "Trident Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+50.0,
+150.0
+],
+"cage": [
+"Overgrowth Caves"
+]
 },
 {
 "kind": "fish",
@@ -16309,7 +17866,14 @@
 "hint": "Exclusively obtainable from Crab Cages at the Living Garden.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.6,
+2.4
+],
+"cage": [
+"Living Garden"
+]
 },
 {
 "kind": "fish",
@@ -16482,7 +18046,14 @@
 "hint": "Lurks in waters favored by pirates.",
 "rod": "Ruinous Oath",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.0,
+7.0
+],
+"cage": [
+"Castaway Cliffs"
+]
 },
 {
 "kind": "fish",
@@ -16632,7 +18203,16 @@
 "hint": "Found in deep cold sea floors.",
 "rod": "",
 "also": "",
-"pin": "21698, 136, 3929"
+"pin": "21698, 136, 3929",
+"kg": [
+30.0,
+170.0
+],
+"cage": [
+"Boreal Pines: Cave",
+"Boreal Pines: Ice Fishing",
+"Boreal Pines: Peak"
+]
 },
 {
 "kind": "fish",
@@ -16786,7 +18366,14 @@
 "hint": "Patrols forest river estuaries on rainy autumn nights.",
 "rod": "",
 "also": "",
-"pin": "2520, 140, -2480"
+"pin": "2520, 140, -2480",
+"kg": [
+10.0,
+60.0
+],
+"cage": [
+"Astral Observatory: Everturn Forest - Astral Cavern"
+]
 },
 {
 "kind": "fish",
@@ -16890,7 +18477,14 @@
 "hint": "Drifts slowly during blue moon clear nights.",
 "rod": "",
 "also": "",
-"pin": "2674, 145, 2578"
+"pin": "2674, 145, 2578",
+"kg": [
+0.2,
+1.4
+],
+"cage": [
+"Astral Observatory: Snowcap Island - Astral Cavern"
+]
 },
 {
 "kind": "fish",
@@ -17292,7 +18886,14 @@
 "hint": "Hidden where treasure resides.",
 "rod": "Free Spirit Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+5.5,
+28.5
+],
+"cage": [
+"Treasure Island"
+]
 },
 {
 "kind": "fish",
@@ -17392,7 +18993,14 @@
 "hint": "It wails where the waters tremble.",
 "rod": "Verdant Shear Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+8.0,
+30.4
+],
+"cage": [
+"Cursed Isle"
+]
 },
 {
 "kind": "fish",
@@ -17731,7 +19339,14 @@
 "hint": "It emerges where the depths bleed.",
 "rod": "Verdant Shear Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+6.0,
+22.0
+],
+"cage": [
+"Cursed Isle"
+]
 },
 {
 "kind": "fish",
@@ -18114,7 +19729,19 @@
 "hint": "Snagged on the seafloor near wrecks. A test of strength.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+5000.0,
+25000.0
+],
+"cage": [
+"Collapsed Ruins",
+"Coral Bastion",
+"Crowned Ruins",
+"Sunken Reliquary",
+"Tidefall",
+"Tidefall Castle"
+]
 },
 {
 "kind": "fish",
@@ -18283,7 +19910,14 @@
 "hint": "Hunts in the water column above deep canyons.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+50.0,
+350.0
+],
+"cage": [
+"Collapsed Ruins"
+]
 },
 {
 "kind": "fish",
@@ -18449,7 +20083,14 @@
 "hint": "It clings where the chasms yawn wide.",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.2,
+4.4
+],
+"cage": [
+"Cursed Isle"
+]
 },
 {
 "kind": "fish",
@@ -18493,7 +20134,14 @@
 "hint": "???",
 "rod": "",
 "also": "",
-"pin": "-2727, -319, -2335"
+"pin": "-2727, -319, -2335",
+"kg": [
+20.0,
+30.0
+],
+"cage": [
+"Toxic Grove"
+]
 },
 {
 "kind": "fish",
@@ -18584,7 +20232,14 @@
 "hint": "Hunts in dense fog during summer nights.",
 "rod": "",
 "also": "",
-"pin": "2520, 140, -2480"
+"pin": "2520, 140, -2480",
+"kg": [
+1.0,
+7.0
+],
+"cage": [
+"Astral Observatory: Everturn Forest - Astral Cavern"
+]
 },
 {
 "kind": "fish",
@@ -18644,7 +20299,14 @@
 "hint": "Found in foggy crab cages.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+2.0,
+14.0
+],
+"cage": [
+"Luminescent Cavern"
+]
 },
 {
 "kind": "fish",
@@ -18730,7 +20392,14 @@
 "hint": "Dives into chilly waters during foggy spring nights.",
 "rod": "",
 "also": "",
-"pin": "2674, 145, 2578"
+"pin": "2674, 145, 2578",
+"kg": [
+1.0,
+3.0
+],
+"cage": [
+"Astral Observatory: Snowcap Island - Astral Cavern"
+]
 },
 {
 "kind": "fish",
@@ -18749,7 +20418,14 @@
 "hint": "",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+130.0,
+220.0
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -18787,7 +20463,14 @@
 "hint": "Only appears in the most ancient sections of the cave.",
 "rod": "Ethereal Prism Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+50.0,
+150.0
+],
+"cage": [
+"Overgrowth Caves"
+]
 },
 {
 "kind": "fish",
@@ -18927,7 +20610,14 @@
 "hint": "",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+140.0,
+240.0
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -18973,7 +20663,14 @@
 "hint": "",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+2.5,
+7.5
+],
+"cage": [
+"Overgrowth Caves"
+]
 },
 {
 "kind": "fish",
@@ -19016,7 +20713,14 @@
 "hint": "Strikes during clear spring days.",
 "rod": "",
 "also": "",
-"pin": "20095, 520, 5415"
+"pin": "20095, 520, 5415",
+"kg": [
+0.5,
+4.5
+],
+"cage": [
+"Astral Observatory: Cryogenic Canal - Astral Cavern"
+]
 },
 {
 "kind": "fish",
@@ -19221,7 +20925,14 @@
 "hint": "",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.1,
+0.3
+],
+"cage": [
+"Roslit Bay: Roslit Volcano"
+]
 },
 {
 "kind": "fish",
@@ -19392,7 +21103,16 @@
 "hint": "Found in the Oceans of Ancient Isles...",
 "rod": "Training Rod",
 "also": "",
-"pin": "6010, 190, 331"
+"pin": "6010, 190, 331",
+"kg": [
+1.0,
+3.0
+],
+"cage": [
+"Ancient Isle: Freshwater Pond",
+"Ancient Isle: Surrounding Ocean",
+"Ancient Isle: Waterfall"
+]
 },
 {
 "kind": "fish",
@@ -19416,7 +21136,16 @@
 "hint": "Found in the Oceans of Ancient Isles...",
 "rod": "Training Rod",
 "also": "",
-"pin": "6010, 190, 331"
+"pin": "6010, 190, 331",
+"kg": [
+2.5,
+7.5
+],
+"cage": [
+"Ancient Isle: Freshwater Pond",
+"Ancient Isle: Surrounding Ocean",
+"Ancient Isle: Waterfall"
+]
 },
 {
 "kind": "fish",
@@ -19456,7 +21185,12 @@
 "hint": "Lurks in waters favored by pirates.",
 "rod": "Ruinous Oath",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+150.0,
+850.0
+],
+"cage": []
 },
 {
 "kind": "fish",
@@ -19539,7 +21273,14 @@
 "hint": "Dances in rainy summer nights, only caught by the craftiest traps.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.4,
+10.6
+],
+"cage": [
+"Crystal Cove"
+]
 },
 {
 "kind": "fish",
@@ -19764,7 +21505,14 @@
 "hint": "Occasionally caught by traps.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+1.0,
+6.0
+],
+"cage": [
+"Snowcap Island: Snowburrow"
+]
 },
 {
 "kind": "fish",
@@ -19893,7 +21641,14 @@
 "hint": "Found in the open ocean of Snowcap Island during the night.",
 "rod": "Rod Of The Exalted One",
 "also": "",
-"pin": "2865, 141, 2557"
+"pin": "2865, 141, 2557",
+"kg": [
+0.1,
+0.7
+],
+"cage": [
+"Snowcap Island: Surrounding Ocean"
+]
 },
 {
 "kind": "fish",
@@ -19983,7 +21738,15 @@
 "hint": "Caught with crab cages in the Desolate Deep.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+200.0,
+450.0
+],
+"cage": [
+"Desolate Deep",
+"Desolate Deep: Brine Pool"
+]
 },
 {
 "kind": "fish",
@@ -20051,7 +21814,24 @@
 "hint": "Found in the ocean. Can be caught in rods and cages.",
 "rod": "Training Rod",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.4,
+1.6
+],
+"cage": [
+"Atlantis: Surrounding Ocean",
+"Forsaken Shores: Surrounding Ocean",
+"Moosewood: Surrounding Ocean",
+"Ocean",
+"Ocean: Deep Ocean",
+"Ocean: Harvesters Spike",
+"Ocean: Strange Whirlpool",
+"Ocean: The Arch",
+"Roslit Bay: Surrounding Ocean",
+"Snowcap Island: Surrounding Ocean",
+"Sunstone Island"
+]
 },
 {
 "kind": "fish",
@@ -20197,7 +21977,14 @@
 "hint": "",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+155.0,
+265.0
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -20392,7 +22179,14 @@
 "hint": "Exclusively obtainable from Crab Cages within the Toxic Grove.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+2.0,
+3.2
+],
+"cage": [
+"Toxic Grove"
+]
 },
 {
 "kind": "fish",
@@ -20456,7 +22250,14 @@
 "hint": "",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+145.0,
+225.0
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -20787,7 +22588,14 @@
 "hint": "",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+0.1,
+0.3
+],
+"cage": [
+"Everturn Forest"
+]
 },
 {
 "kind": "fish",
@@ -20810,7 +22618,15 @@
 "hint": "Found in Snowcap Pond.",
 "rod": "Ethereal Prism Rod",
 "also": "",
-"pin": "2800, 280, 2565"
+"pin": "2800, 280, 2565",
+"kg": [
+0.5,
+3.5
+],
+"cage": [
+"Blue Moon: First Sea",
+"Snowcap Island: Freshwater Pond"
+]
 },
 {
 "kind": "fish",
@@ -21233,7 +23049,14 @@
 "hint": "Recovered with a magnet from moonlit coastal ice beds.",
 "rod": "",
 "also": "",
-"pin": "2674, 145, 2578"
+"pin": "2674, 145, 2578",
+"kg": [
+4.0,
+14.0
+],
+"cage": [
+"Astral Observatory: Snowcap Island - Astral Cavern"
+]
 },
 {
 "kind": "fish",
@@ -21542,7 +23365,14 @@
 "hint": "Clings to foggy crab cages.",
 "rod": "",
 "also": "",
-"pin": ""
+"pin": "",
+"kg": [
+5.0,
+25.0
+],
+"cage": [
+"Crimson Cavern"
+]
 },
 {
 "kind": "fish",
@@ -21780,7 +23610,14 @@
 "hint": "Pulled from canal filter grates using a magnet.",
 "rod": "",
 "also": "",
-"pin": "20095, 520, 5415"
+"pin": "20095, 520, 5415",
+"kg": [
+2.0,
+10.0
+],
+"cage": [
+"Astral Observatory: Cryogenic Canal - Astral Cavern"
+]
 },
 {
 "kind": "fish",
@@ -21905,7 +23742,14 @@
 "hint": "Dredged near old forest sluice gates with a magnet.",
 "rod": "",
 "also": "",
-"pin": "2520, 140, -2480"
+"pin": "2520, 140, -2480",
+"kg": [
+4.0,
+12.0
+],
+"cage": [
+"Astral Observatory: Everturn Forest - Astral Cavern"
+]
 },
 {
 "kind": "fish",
@@ -30786,7 +32630,16 @@
 "hint": "Found in the oceans of Ancient Isles...",
 "rod": "Training Rod",
 "also": "",
-"pin": "6010, 190, 331"
+"pin": "6010, 190, 331",
+"kg": [
+0.1,
+0.1
+],
+"cage": [
+"Ancient Isle: Surrounding Ocean",
+"Ancient Isle: Freshwater Pond",
+"Ancient Isle: Waterfall"
+]
 },
 {
 "kind": "fish",
@@ -47378,5 +49231,549 @@ false
 "nullCaster": "NilCaster",
 "soulCaster": "NilCaster",
 "voidCaster": "NilCaster"
+},
+"baits": {
+"Ant": [
+"Bait Catching"
+],
+"Bagel": [
+"Personal Aquarium",
+"Sunken Chests",
+"Bait Crate (~5.882%)",
+"Common Crate (~3.03%)"
+],
+"Gale Grub": [
+"Tropical Bait Crate (~19.355%)"
+],
+"Earthworm": [
+"Bait Catching"
+],
+"Chitin Pellets": [
+"Aquatic Tackle Box (~50%)"
+],
+"Lushrooms": [
+"Tropical Bait Crate (~19.355%)"
+],
+"Firefly": [
+"Bait Catching"
+],
+"Garbage": [
+"Personal Aquarium",
+"Sunken Chests",
+"Bait Crate (~17.647%)",
+"Metal Strongbox (~4.762%)"
+],
+"Worm": [
+"Personal Aquarium",
+"Bait Crate (~5.882%)",
+"Common Crate (~3.03%)",
+"Metal Strongbox (~4.762%)"
+],
+"Insect": [
+"Bait Crate (~5.882%)",
+"Common Crate (~3.03%)"
+],
+"Flakes": [
+"Bait Crate (~5.882%)",
+"Common Crate (~3.03%)"
+],
+"Trench Grubs": [
+"Aquatic Tackle Box (~45%)"
+],
+"Shrimp": [
+"Bait Crate (~5.882%)",
+"Common Crate (~3.03%)"
+],
+"Krill": [
+"Purchasable at Snowcap Island",
+"Codes"
+],
+"Beetle Grub": [
+"Bait Catching"
+],
+"Maggot": [
+"Bait Crate (~5.882%)",
+"Common Crate (~3.03%)",
+"Coral Geode (~3.175%)",
+"Metal Strongbox (~4.762%)",
+"Quality Bait Crate (~23.077%)",
+"Volcanic Geode (~4.167%)"
+],
+"Cricket": [
+"Bait Catching"
+],
+"Magnet": [
+"Bait Crate (~5.882%)",
+"Common Crate (~3.03%)",
+"Metal Strongbox (~4.762%)"
+],
+"Ember Berries": [
+"Tropical Bait Crate (~16.129%)"
+],
+"Minnow": [
+"Bait Crate (~5.882%)",
+"Common Crate (~3.03%)",
+"Coral Geode (~1.587%)",
+"Volcanic Geode (~2.083%)"
+],
+"Nectar": [
+"Fishing in Nectar Den",
+"Opening Flowers",
+"Sweet-Stinger",
+"Tropical Toucan"
+],
+"Seaweed": [
+"Bait Crate (~5.882%)",
+"Common Crate (~3.03%)",
+"Metal Strongbox (~4.762%)",
+"Quality Bait Crate (~15.385%)"
+],
+"Squid": [
+"Bait Crate (~5.882%)",
+"Common Crate (~3.03%)",
+"Metal Strongbox (~4.762%)",
+"Quality Bait Crate (~7.692%)"
+],
+"Coral": [
+"Personal Aquarium",
+"Coral Geode (~7.937%)",
+"Metal Strongbox (~4.762%)"
+],
+"Crystal Bananas": [
+"Tropical Bait Crate (~12.903%)"
+],
+"Crustacean Mix": [
+"Deep Tackle Box (~60%)"
+],
+"Snail": [
+"Bait Catching"
+],
+"Lagoon Leech": [
+"Tropical Bait Crate (~12.903%)"
+],
+"Glass Beetle": [
+"Personal Aquarium"
+],
+"Phantom Leech": [
+"Personal Aquarium"
+],
+"Ice Flakes": [
+"Fishing in Frozen Furnace"
+],
+"Super Flakes": [
+"Sunken Chests",
+"Bait Crate (~5.882%)",
+"Coral Geode (~3.175%)",
+"Metal Strongbox (~4.762%)",
+"Quality Bait Crate (~7.692%)",
+"Volcanic Geode (~4.167%)"
+],
+"Coal": [
+"Volcanic Geode (~10.417%)"
+],
+"Rapid Catcher": [
+"Sunken Chests",
+"Bait Crate (~5.882%)",
+"Common Crate (~3.03%)",
+"Coral Geode (~3.175%)",
+"Metal Strongbox (~4.762%)",
+"Quality Bait Crate (~7.692%)",
+"Volcanic Geode (~4.167%)"
+],
+"Deep Coral": [
+"Personal Aquarium",
+"Coral Geode (~4.762%)"
+],
+"Centipede": [
+"Bait Catching"
+],
+"Truffle Worm": [
+"Eggs",
+"Treasure Chests",
+"Coral Geode (~4.862%)",
+"Kraken Egg (~40.04%)",
+"Megalodon Egg (~40.04%)",
+"Orca Egg (~40.04%)",
+"Volcanic Geode (~2.083%)",
+"Whale Egg (~40.04%)"
+],
+"Weird Algae": [
+"Treasure Chests",
+"Metal Strongbox (~4.762%)",
+"Quality Bait Crate (~7.692%)"
+],
+"Whale Bait": [
+"Purchasable from Lars for 25,000C$"
+],
+"Loopy Five Firefly": [
+"Bait Catching"
+],
+"Instant Catcher": [
+"Bait Crate (~5.882%)",
+"Coral Geode (~3.175%)",
+"Metal Strongbox (~4.762%)",
+"Quality Bait Crate (~7.692%)",
+"Volcanic Geode (~4.167%)"
+],
+"Mist Worms": [
+"Personal Aquarium",
+"Tropical Bait Crate (~9.677%)"
+],
+"Night Shrimp": [
+"Coral Geode (~3.175%)",
+"Metal Strongbox (~4.762%)",
+"Quality Bait Crate (~7.692%)",
+"Volcanic Geode (~4.167%)"
+],
+"Toxic Jelly Core": [
+"Personal Aquarium"
+],
+"Neuro Slug": [
+"Personal Aquarium"
+],
+"Cacti Pulp": [
+"Harvesting from Cacti in Drylands"
+],
+"Fish Head": [
+"Bait Crate (~5.882%)",
+"Metal Strongbox (~4.762%)",
+"Quality Bait Crate (~7.692%)"
+],
+"Bio-Infused Coral": [
+"Deep Tackle Box (~30%)"
+],
+"Shark Head": [
+"Personal Aquarium",
+"Sunken Chests",
+"Metal Strongbox (~4.762%)",
+"Quality Bait Crate (~7.692%)"
+],
+"Blue Ghost Firefly": [
+"Bait Catching"
+],
+"Luminous Flakes": [
+"Deep Tackle Box (~10%)"
+],
+"Stag Beetle": [
+"Bait Catching",
+"Jungle Adventurer's Quest"
+],
+"Nightmare Larva": [
+"Personal Aquarium"
+],
+"Aurora Bait": [
+"Codes",
+"Rod Mastery Quest"
+],
+"Hangman's Hook": [
+"Captain Neptune's Quest",
+"Codes",
+"Pirate Factions' quests"
+],
+"Sapphire Krill": [
+"Tropical Bait Crate (~6.452%)"
+],
+"Frozen Larva": [
+"Fishing in Frozen Furnace"
+],
+"Phosphor Jelly": [
+"Aquatic Tackle Box (~5%)"
+],
+"Kraken Tentacle": [
+"Catching The Kraken",
+"Catching an Ancient Kraken",
+"Captain Neptune's Quest",
+"Codes",
+"Message In a Bottle Quest"
+],
+"Dragonfly": [
+"Bait Catching"
+],
+"Golden Worm": [
+"Personal Aquarium"
+],
+"Luminous Larva": [
+"Challenges",
+"Treasure Chest",
+"Metal Strongbox (~4.762%)",
+"Tropical Bait Crate (~3.226%)"
+],
+"Obsidian-Bone": [
+"Purchasable at the Scoria Reach"
+],
+"Glowworm": [
+"Bait Catching",
+"Personal Aquarium"
+],
+"Starlight Worm": [
+"Angler",
+"Felina's Fourth Quest",
+"Seraphel's Fourth Quest"
+],
+"Gombak Bent-Winged Firefly": [
+"Bait Catching"
+],
+"Golden Shrimp Bait": [
+"Purchasable from Lars for 50,000C$"
+],
+"Snare": [
+"Musical fish",
+"Holladay's First Quest"
+],
+"Tropical Fruit Mix": [
+"Bonfire Blake",
+"Codes",
+"Coastal Crate (~16.667%)"
+],
+"Acidic Larva": [
+"Purchasable from Axel",
+"Axel's Second Quest"
+],
+"Part": [
+"Purchasable from BasePart",
+"BasePart's First Quest",
+"BasePart's Second Quest"
+],
+"Icy Fisch'n Dots": [
+"Bonfire Blake",
+"Codes",
+"Coastal Crate (~16.667%)"
+],
+"Coral Pearl": [
+"Codes",
+"Shoreline",
+"Sunshell Merchant"
+],
+"Shady Larva": [
+"Purchasable from Bait Dealer",
+"Shady Crate (~6.25%)"
+],
+"Blackwater Leech": [
+"Purchasable from Bait Dealer",
+"Shady Crate (~6.25%)"
+],
+"Cotton Candy Pieces": [
+"Codes",
+"Coastal Crate (~16.667%)"
+],
+"Barnacle Cluster": [
+"Purchasable from Bait Dealer",
+"Shady Crate (~6.25%)"
+],
+"Mistletoe Cluster": [
+"Holiday Bait Crate (~33.333%)",
+"Holiday Present (~11.111%)",
+"Northstar Present (~10.7526882%)",
+"Workshop Present (~11.111%)"
+],
+"Candy Cane Cluster": [
+"Holiday Bait Crate (~33.333%)",
+"Holiday Present (~11.111%)",
+"Northstar Present (~10.7526882%)",
+"Workshop Present (~11.111%)"
+],
+"Sour Jelly Candy": [
+"Beatrix",
+"Frightful Casket (~25%)"
+],
+"Taffy Pieces": [
+"Beatrix",
+"Frightful Casket (~25%)"
+],
+"Cupcakes": [
+"2nd Anniversary",
+"Codes"
+],
+"Licorice": [
+"Beatrix",
+"Frightful Casket (~25%)"
+],
+"Black Licorice": [
+"Beatrix",
+"Frightful Casket (~25%)"
+],
+"Candy Corn Cluster": [
+"Candy Corn Pack (~83.333%)"
+],
+"Corn": [
+"Candy Corn Pack (~16.667%)"
+],
+"Gingerbread Grub": [
+"Holiday Bait Crate (~33.333%)",
+"Holiday Present (~11.111%)",
+"Northstar Present (~10.7526882%)",
+"Workshop Present (~11.111%)"
+],
+"Glitched Beetle": [
+"Draven's Fourth Quest"
+],
+"Pumpkin Pie Bits": [
+"Thankful Bait Crate (~33.333%)"
+],
+"Northstar Bait": [
+"Northstar Present (~1.07526882%)"
+],
+"Mini Pinecones": [
+"Thankful Bait Crate (~33.333%)"
+],
+"Carrot Sticks": [
+"Purchasable from Dr. Monty"
+],
+"Stuffing Pieces": [
+"Thankful Bait Crate (~33.333%)"
+],
+"Marshmallow Chicks": [
+"Codes"
+],
+"Fruitcake Flakes": [
+"Jolly Bait Crate (~50%)",
+"Present (~16.667%)",
+"Santa's Present (~16.667%)",
+"Snowy Present (~16.667%)"
+],
+"Thorn Cluster": [
+"Codes",
+"Oliver's Quest"
+],
+"Beached Pearl": [
+"Purchasable from Shell Merchant"
+],
+"Astrolure": [
+"Merchandise"
+],
+"Crawlurion": [
+"Merchandise"
+],
+"Umbrella": [
+"Beach Crate (~25%)"
+],
+"Beach Ball": [
+"Beach Crate (~25%)"
+],
+"Meteor": [],
+"Peppermint Worm": [
+"Codes",
+"Festive Bait Crate (~50%)"
+],
+"Clover Cluster": [
+"Codes",
+"Lucky Chests",
+"Shamrock Seas NPCs' Quest"
+],
+"Nullbit": [
+"Merchandise"
+],
+"Hourglass Bait": [
+"Merchandise"
+],
+"Chocolate Fish": [],
+"Lucky": [],
+"Moonhaze": [
+"Merchandise"
+],
+"Holly Berry": [
+"Codes",
+"Festive Bait Crate (~50%)"
+],
+"Colossal Ink Bait": [
+"Merchandise"
+],
+"Stud Bait": [],
+"Gobstopper": [
+"Frightful Crate (~8.333%)"
+],
+"Sour Gummy Worm": [
+"Xtra Sour Gummy Pack (~100%)"
+],
+"Frostnova Bait": [
+"Codes"
+],
+"Gourd Bites": [
+"Bountiful Bait Crate (~33.333%)"
+],
+"Cranberry Cluster": [
+"Bountiful Bait Crate (~33.333%)"
+],
+"Pumpkin Pieces": [
+"Bountiful Bait Crate (~33.333%)"
+],
+"Cookie Crumble": [
+"Jolly Bait Crate (~50%)",
+"Present (~16.667%)",
+"Santa's Present (~16.667%)",
+"Snowy Present (~16.667%)"
+],
+"Gummy Fish": [
+"Frightful Crate (~8.333%)"
+],
+"Noctic Larva": [
+"Merchandise"
+],
+"Small Pebbles": [
+"Merchandise"
+],
+"Berry Vine": [
+"Merchandise"
+],
+"Hallow-Pop": [
+"Frightful Crate (~8.333%)"
+],
+"Bread Crumbs": [
+"Merchandise"
+],
+"Fischversation Hearts": [
+"Fischversation Hearts Box (~100%)"
+],
+"Candy Corn": [
+"Frightful Crate (~8.333%)"
+],
+"Corvid Algae": [
+"Merchandise"
+],
+"Golden Tentacle": [
+"Codes",
+"Cursed Egg (~40%)",
+"Faberge Egg (~40%)"
+],
+"Gurt Flakes": [
+"Black Market"
+],
+"Taco": [
+"Purchasable from Black Market",
+"Admin Bait Crate (~20%)",
+"Admin Crate (~6.67%)",
+"Shady Crate (~6.25%)"
+],
+"Singularity": [
+"Purchasable from Black Market",
+"Admin Bait Crate (~20%)",
+"Admin Crate (~6.67%)",
+"Shady Crate (~6.25%)"
+],
+"Boulder": [
+"Purchasable from Black Market"
+],
+"UFO": [
+"Purchasable from Black Market",
+"Admin Bait Crate (~20%)",
+"Admin Crate (~6.67%)",
+"Shady Crate (~6.25%)"
+],
+"Tryhard Worm": [
+"Purchasable from Black Market",
+"RoRed's Third Quest"
+],
+"Golden Coin": [
+"Purchasable from Black Market",
+"Admin Bait Crate (~20%)",
+"Admin Crate (~6.67%)",
+"Shady Crate (~6.25%)"
+],
+"Star": [
+"Purchasable from Black Market",
+"Admin Bait Crate (~20%)",
+"Admin Crate (~6.67%)",
+"Shady Crate (~6.25%)"
+]
 }
 }
