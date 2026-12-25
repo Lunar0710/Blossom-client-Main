@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blossom Client</title>
 <meta name="description" content="Blossom ist ein kostenloser Minecraft-Client mit eigenem Launcher: über 100 Module, Cosmetics und Leistungs-Mods, für Windows, macOS und Linux.">
-<meta name="theme-color" content="#120812">
+<meta name="theme-color" content="#070206">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Blossom">
 <meta property="og:title" content="Blossom Client">
 <meta property="og:description" content="Kostenloser Minecraft-Client mit eigenem Launcher und über 100 Modulen.">
-<meta property="og:url" content="https://lunar0710.github.io/Crystal/">
-<meta property="og:image" content="https://lunar0710.github.io/Crystal/icon.png">
+<meta property="og:url" content="https://lunar0710.github.io/Blossom-client-Main/">
+<meta property="og:image" content="https://lunar0710.github.io/Blossom-client-Main/icon.png">
 <link rel="icon" href="blossom/mark.svg" type="image/svg+xml">
-<link rel="preload" href="blossom/blossompixel-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="blossom/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="blossom/bar.css">
 <link rel="stylesheet" href="blossom/site.css">
 <script>try { if (localStorage.still) document.documentElement.classList.add('still') } catch {}</script>
@@ -23,15 +23,15 @@
 <header class="top">
   <div class="topbar">
     <a class="brand" href="#top"><img src="blossom/mark.svg" alt="" width="32" height="32">Blossom</a>
-    <nav aria-label="Seite"><a href="#launcher">Launcher</a><a href="#cosmetics">Cosmetics</a><a href="#fragen">Fragen</a></nav>
+    <nav aria-label="Seite"><a href="#launcher">Launcher</a><a href="#spiel">Im Spiel</a><a href="#cosmetics">Cosmetics</a><a href="#fragen">Fragen</a></nav>
     <a class="box" href="https://discord.gg/Zs4uJk3r7z" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>Discord</a>
     <a class="box go" href="#download">Download</a>
     <details class="more" id="more">
       <summary class="box" aria-label="Mehr"><i></i><i></i><i></i></summary>
       <div class="menu">
-        <a class="only-small" href="#launcher">Launcher</a><a class="only-small" href="#cosmetics">Cosmetics</a><a class="only-small" href="#fragen">Fragen</a><a href="https://blossom-helper.blossomclient.workers.dev/login">Early Access</a><a href="hunter.html">Masterline Hunter</a>
+        <a class="only-small" href="#launcher">Launcher</a><a class="only-small" href="#spiel">Im Spiel</a><a class="only-small" href="#cosmetics">Cosmetics</a><a class="only-small" href="#fragen">Fragen</a><a href="https://blossom-helper.blossomclient.workers.dev/login">Early Access</a><a href="hunter.html">Masterline Hunter</a>
         <a class="only-small" href="https://discord.gg/Zs4uJk3r7z" target="_blank" rel="noopener">Discord</a>
-        <a href="https://github.com/Lunar0710/Crystal/releases">Alle Versionen</a>
+        <a href="https://github.com/Lunar0710/Blossom-client-Main/releases">Alle Versionen</a>
         <button type="button" id="motion"></button>
       </div>
     </details>
@@ -45,7 +45,7 @@
     <div class="wrap">
       <h1><canvas id="word" role="img" aria-label="Blossom"></canvas></h1>
       <p>Der kostenlose Minecraft-Client mit eigenem Launcher. Alles, was du zum Spielen brauchst, ist nach einem Klick da.</p>
-      <div class="cta"><a class="key" data-dl href="https://github.com/Lunar0710/Crystal/releases/latest"><b>Herunterladen</b><span class="os">für Windows</span></a>
+      <div class="cta"><a class="key" data-dl href="https://github.com/Lunar0710/Blossom-client-Main/releases/latest"><b>Herunterladen</b><span class="os">für Windows</span></a>
       <a class="plain" href="#launcher">Erst mal ausprobieren</a></div>
       <p class="fine">Minecraft 1.21.4 bis 26.2. Windows, macOS und Linux.</p>
     </div>
@@ -62,6 +62,15 @@
       <button class="key" id="open" type="button" hidden><b>Launcher öffnen</b></button>
       <button class="key small" id="leave" type="button">Zurück zur Seite</button>
     </div>
+  </section>
+
+  <section class="game" id="spiel">
+    <div class="wrap">
+      <h2>Und so sieht es im Spiel aus</h2>
+      <p class="lead">Das ist Blossom 2.0, gerade in der Beta. Hauptmenü, Pause und Module sind neu gemacht, und dein Fadenkreuz malst du selbst.</p>
+      <div class="tabs" id="shots" role="group" aria-label="Bild aus dem Spiel"></div>
+    </div>
+    <figure class="screen"><img id="shot" src="blossom/ig-title.webp" alt="" width="1600" height="900" loading="lazy"></figure>
   </section>
 
   <section class="cos" id="cosmetics">
@@ -82,7 +91,7 @@
       <div><dt>FPS-Doktor</dt><dd>Findet Mods, die sich stören, zu wenig Arbeitsspeicher und teure Einstellungen. Du klickst auf Beheben.</dd></div>
       <div><dt>Setup verschicken</dt><dd>Gib deine Instanz als Datei weiter. Deine Freunde haben dann dieselben Mods und Einstellungen.</dd></div>
       <div><dt>Freunde und Chat</dt><dd>Sieh, wer online ist, und schreib ihnen, ohne das Spiel zu verlassen.</dd></div>
-      <div><dt>Dein eigener Launcher bleibt</dt><dd>Blossom gibt es auch als einzelne <a href="https://github.com/Lunar0710/Crystal/releases/latest">Mod-Datei</a> für Prism, MultiMC und den normalen Launcher. Du brauchst dazu Fabric API.</dd></div>
+      <div><dt>Dein eigener Launcher bleibt</dt><dd>Blossom gibt es auch als einzelne <a href="https://github.com/Lunar0710/Blossom-client-Main/releases/latest">Mod-Datei</a> für Prism, MultiMC und den normalen Launcher. Du brauchst dazu Fabric API.</dd></div>
     </dl>
   </section>
 
@@ -98,37 +107,25 @@
     </div>
   </section>
 
-  <section class="hunter" id="hunter">
-    <div class="wrap">
-      <div>
-        <h2>Masterline Hunter</h2>
-        <p>Unser zweites Projekt, für Roblox Fisch. Das Overlay liest dein Bestiary aus und zeigt dir, welche Fische und Rods dir zur Masterline Rod noch fehlen, wo es sie gibt und womit du sie fängst.</p>
-        <p class="go"><a class="ice" href="hunter.html">Masterline Hunter ansehen</a></p>
-        <p class="fine">Kostenlose Beta für Windows 10 und 11.</p>
-      </div>
-      <a class="shot" href="hunter.html" tabindex="-1" aria-hidden="true"><img class="app" src="hunter-app.webp" alt="" width="1180" height="780" loading="lazy"><img class="rod" src="hunter-rod.webp" alt="" width="336" height="856" loading="lazy"></a>
-    </div>
-  </section>
-
   <section class="end" id="download">
     <canvas id="ground" aria-hidden="true"></canvas>
     <div class="walk" id="walk"></div>
     <div class="wrap">
       <h2>Los geht’s</h2>
-      <a class="key" data-dl href="https://github.com/Lunar0710/Crystal/releases/latest"><b>Herunterladen</b><span class="os">für Windows</span></a>
+      <a class="key" data-dl href="https://github.com/Lunar0710/Blossom-client-Main/releases/latest"><b>Herunterladen</b><span class="os">für Windows</span></a>
       <p class="fine" id="version"></p>
       <p class="fine">Du hast auf unserem Discord die Rolle Early Access? <a href="https://blossom-helper.blossomclient.workers.dev/login">Beta 2.0 mit Discord laden</a></p>
       <ul class="oses">
-        <li><a data-os="win" href="https://github.com/Lunar0710/Crystal/releases/latest">Windows</a></li>
-        <li><a data-os="mac-arm64" href="https://github.com/Lunar0710/Crystal/releases/latest">Mac mit Apple-Chip</a></li>
-        <li><a data-os="mac-x64" href="https://github.com/Lunar0710/Crystal/releases/latest">Mac mit Intel</a></li>
-        <li><a data-os="linux" href="https://github.com/Lunar0710/Crystal/releases/latest">Linux</a></li>
+        <li><a data-os="win" href="https://github.com/Lunar0710/Blossom-client-Main/releases/latest">Windows</a></li>
+        <li><a data-os="mac-arm64" href="https://github.com/Lunar0710/Blossom-client-Main/releases/latest">Mac mit Apple-Chip</a></li>
+        <li><a data-os="mac-x64" href="https://github.com/Lunar0710/Blossom-client-Main/releases/latest">Mac mit Intel</a></li>
+        <li><a data-os="linux" href="https://github.com/Lunar0710/Blossom-client-Main/releases/latest">Linux</a></li>
       </ul>
     </div>
   </section>
 </main>
 <footer class="wrap"><p>Blossom ist kein offizielles Minecraft-Produkt und gehört nicht zu Mojang oder Microsoft.</p>
-<p><a href="https://github.com/Lunar0710/Crystal/releases">Alle Versionen</a><a href="hunter.html">Masterline Hunter für Fisch</a></p></footer>
+<p><a href="https://github.com/Lunar0710/Blossom-client-Main/releases">Alle Versionen</a></p></footer>
 <script type="module" src="blossom/site.js"></script>
 </body>
 </html>
