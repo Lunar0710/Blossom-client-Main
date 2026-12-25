@@ -19,7 +19,12 @@ h2 { font: 750 clamp(36px, 5.4vw, 68px)/1 Geist, sans-serif; letter-spacing: -.0
 .plain { font-weight: 500; text-underline-offset: 5px; text-decoration-color: var(--pink) } .plain:hover { color: var(--pale) }
 
 .hero { position: relative; height: max(640px, 100svh); display: flex; align-items: center; overflow: hidden }
-.hero > canvas, .end > canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.hero > #tree, .end > canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+#tree { overflow: hidden } #tree::after { content: ''; position: absolute; inset: 70% 0 0; background: linear-gradient(transparent, var(--night)) }
+#tree img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 74% 50%; transform-origin: 100% 45%; translate: calc(var(--x, 0) * var(--m, 0px)) calc(var(--y, 0) * var(--m, 0px)); transition: translate .5s ease-out }
+#tree img + img { animation: wind var(--w) ease-in-out infinite alternate, bloom 1.6s cubic-bezier(.2, .8, .3, 1) backwards }
+#tree img:nth-child(2) { opacity: .75; --m: -8px; --w: 5.3s; --a: .35deg } #tree img:nth-child(3) { --m: -18px; --w: 4.1s; --a: .6deg } #tree img:nth-child(4) { --m: -46px; --w: 3.4s; --a: 1deg }
+@keyframes wind { from { transform: scale(1.04) rotate(calc(var(--a) * -1)) } to { transform: scale(1.04) rotate(var(--a)) } } @keyframes bloom { from { opacity: 0; scale: 1.12 } }
 #petals { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none }
 .hero .wrap { position: relative } .hero h1 { line-height: 0; margin-left: -14px } #word { max-width: 100% ; height: auto }
 .hero p { max-width: 34ch; margin-top: 18px; font-size: 21px; line-height: 1.45; text-shadow: 0 1px 12px #070206 }
