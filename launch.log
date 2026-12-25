@@ -1,0 +1,1094 @@
+# Blossom launch 2026-12-25T02:20:22.790Z
+# java:      /usr/lib/jvm/temurin-21-jdk-amd64/bin/java
+# version:   1.21.11
+# loader:    fabric
+# mainClass: net.fabricmc.loader.impl.launch.knot.KnotClient
+# gameDir:   /home/runner/work/_temp/pano/instances/pano
+# jvmArgs:   -Xmx7168M -Xms1024M -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=40 -XX:+UnlockExperimentalVMOptions -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:G1HeapRegionSize=16M -XX:+DisableExplicitGC -XX:+PerfDisableSharedMem -Dlog4j.configurationFile=/home/runner/work/_temp/pano/assets/log_configs/client-1.21.2.xml -Dcrystal.root=/home/runner/work/_temp/pano -Dcrystal.pano=faces -Dcrystal.pano.spots=1020.5,101,-1211.5 -Dcrystal.pano.times=23500,23800 -Dcrystal.pano.settle=24 -Dcrystal.pano.wait=120 -Djava.library.path=/home/runner/work/_temp/pano/versions/1.21.11/natives -Djna.tmpdir=/home/runner/work/_temp/pano/versions/1.21.11/natives -Dorg.lwjgl.system.SharedLibraryExtractPath=/home/runner/work/_temp/pano/versions/1.21.11/natives -Dio.netty.native.workdir=/home/runner/work/_temp/pano/versions/1.21.11/natives -Dminecraft.launcher.brand=crystal-launcher -Dminecraft.launcher.version=1 -XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics -DFabricMcEmu= net.minecraft.client.main.Main 
+# classpath: 70 entries
+# timings:   java 2109ms, mods 464ms, version-meta 352ms, fabric-meta 273ms, client-jar 366ms, libraries 533ms, natives 28ms, assets 7134ms, memory-check 62ms, total 11321ms
+
+  <log4j:Event logger="FabricLoader/GameProvider" timestamp="1798165231401" level="INFO" thread="main">
+    <log4j:Message><![CDATA[Loading Minecraft 1.21.11 with Fabric Loader 0.20.1]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="FabricLoader/GameRemap" timestamp="1798165231403" level="INFO" thread="main">
+    <log4j:Message><![CDATA[Fabric is preparing JARs on first launch, this may take a few seconds...]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="FabricLoader/Resolution" timestamp="1798165231587" level="WARN" thread="main">
+    <log4j:Message><![CDATA[Warnings were found!
+ - Mod 'Blossom Client' (crystal) 2.0.0-beta.8+1.21.11 recommends any version of lithium, which is missing!
+	 - You should install any version of lithium for the optimal experience.
+ - Mod 'Blossom Client' (crystal) 2.0.0-beta.8+1.21.11 recommends any version of krypton, which is missing!
+	 - You should install any version of krypton for the optimal experience.]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="FabricLoader" timestamp="1798165231588" level="INFO" thread="main">
+    <log4j:Message><![CDATA[Loading 54 mods:
+	- crystal 2.0.0-beta.8+1.21.11
+	- fabric-api 0.141.7+1.21.11
+	   |-- fabric-api-base 1.0.5+4ebb5c083e
+	   |-- fabric-api-lookup-api-v1 1.6.114+20dc27073e
+	   |-- fabric-biome-api-v1 17.1.1+4fc5413f3e
+	   |-- fabric-block-api-v1 1.1.10+4ebb5c083e
+	   |-- fabric-block-view-api-v2 1.0.39+4ebb5c083e
+	   |-- fabric-command-api-v2 2.4.7+6b42a6003e
+	   |-- fabric-content-registries-v0 10.2.15+4fc5413f3e
+	   |-- fabric-convention-tags-v1 2.1.55+7f945d5b3e
+	   |-- fabric-convention-tags-v2 2.17.3+8ef948ba3e
+	   |-- fabric-crash-report-info-v1 0.3.23+4ebb5c083e
+	   |-- fabric-data-attachment-api-v1 1.8.49+eed0806f3e
+	   |-- fabric-data-generation-api-v1 23.5.1+88d7da613e
+	   |-- fabric-dimensions-v1 4.0.28+4fc5413f3e
+	   |-- fabric-entity-events-v1 3.1.1+1d0ab4303e
+	   |-- fabric-events-interaction-v0 4.1.1+3b89ecf63e
+	   |-- fabric-game-rule-api-v1 2.0.3+4fc5413f3e
+	   |-- fabric-item-api-v1 11.6.1+67f17bb43e
+	   |-- fabric-item-group-api-v1 4.2.37+4fc5413f3e
+	   |-- fabric-key-binding-api-v1 1.1.7+4fc5413f3e
+	   |-- fabric-lifecycle-events-v1 2.6.15+4ebb5c083e
+	   |-- fabric-loot-api-v2 3.0.74+3f89f5a53e
+	   |-- fabric-loot-api-v3 2.0.21+78c8b4663e
+	   |-- fabric-message-api-v1 6.1.12+4ebb5c083e
+	   |-- fabric-model-loading-api-v1 6.0.15+4fc5413f3e
+	   |-- fabric-networking-api-v1 5.1.6+6b6d71a53e
+	   |-- fabric-object-builder-api-v1 21.1.41+4fc5413f3e
+	   |-- fabric-particles-v1 4.2.12+4fc5413f3e
+	   |-- fabric-recipe-api-v1 8.2.4+4ebb5c083e
+	   |-- fabric-registry-sync-v0 6.2.6+1718722b3e
+	   |-- fabric-renderer-api-v1 8.0.3+f4ffd2e53e
+	   |-- fabric-renderer-indigo 5.0.3+f4ffd2e53e
+	   |-- fabric-rendering-fluids-v1 3.1.43+4ebb5c083e
+	   |-- fabric-rendering-v1 16.2.10+0290ad933e
+	   |-- fabric-resource-conditions-api-v1 5.0.35+4fc5413f3e
+	   |-- fabric-resource-loader-v0 3.3.5+4fc5413f3e
+	   |-- fabric-resource-loader-v1 1.0.11+41ac47f03e
+	   |-- fabric-screen-api-v1 3.1.7+4ebb5c083e
+	   |-- fabric-screen-handler-api-v1 1.3.162+4fc5413f3e
+	   |-- fabric-serialization-api-v1 1.0.5+4ebb5c083e
+	   |-- fabric-sound-api-v1 1.0.51+4fc5413f3e
+	   |-- fabric-tag-api-v1 1.3.1+88d7da613e
+	   |-- fabric-transfer-api-v1 6.0.25+4fc5413f3e
+	   \-- fabric-transitive-access-wideners-v1 7.1.0+014c8cec3e
+	- fabricloader 0.20.1
+	   \-- mixinextras 0.5.5
+	- iris 1.10.8+mc1.21.11
+	   |-- io_github_douira_glsl-transformer 3.0.0-pre3
+	   |-- org_anarres_jcpp 1.4.14
+	   \-- org_antlr_antlr4-runtime 4.13.1
+	- java 21
+	- minecraft 1.21.11
+	- sodium 0.8.14+mc1.21.11]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="FabricLoader/Mixin" timestamp="1798165231659" level="INFO" thread="main">
+    <log4j:Message><![CDATA[SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/work/_temp/pano/libraries/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="FabricLoader/Mixin" timestamp="1798165231774" level="WARN" thread="main">
+    <log4j:Message><![CDATA[Reference map 'iris.refmap.json' for mixins.iris.json could not be read. If this is a development environment you can ignore this message]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="FabricLoader/Mixin" timestamp="1798165231774" level="WARN" thread="main">
+    <log4j:Message><![CDATA[Reference map 'iris-fabric.refmap.json' for mixins.iris.fabric.json could not be read. If this is a development environment you can ignore this message]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="FabricLoader/Mixin" timestamp="1798165231775" level="WARN" thread="main">
+    <log4j:Message><![CDATA[Reference map 'iris.refmap.json' for mixins.iris.fantastic.json could not be read. If this is a development environment you can ignore this message]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="FabricLoader/Mixin" timestamp="1798165231775" level="WARN" thread="main">
+    <log4j:Message><![CDATA[Reference map 'iris.refmap.json' for mixins.iris.vertexformat.json could not be read. If this is a development environment you can ignore this message]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="FabricLoader/Mixin" timestamp="1798165231775" level="WARN" thread="main">
+    <log4j:Message><![CDATA[Reference map 'iris.refmap.json' for mixins.iris.bettermipmaps.json could not be read. If this is a development environment you can ignore this message]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="FabricLoader/Mixin" timestamp="1798165231775" level="WARN" thread="main">
+    <log4j:Message><![CDATA[Reference map 'iris.refmap.json' for mixins.iris.compat.sodium.json could not be read. If this is a development environment you can ignore this message]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="FabricLoader/Mixin" timestamp="1798165231776" level="WARN" thread="main">
+    <log4j:Message><![CDATA[Reference map 'iris.refmap.json' for mixins.iris.fixes.maxfpscrash.json could not be read. If this is a development environment you can ignore this message]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Sodium" timestamp="1798165231854" level="INFO" thread="main">
+    <log4j:Message><![CDATA[Loaded configuration file for Sodium: 36 options available, 1 override(s) found]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Sodium" timestamp="1798165232310" level="WARN" thread="main">
+    <log4j:Message><![CDATA[Force-disabling mixin 'features.render.world.sky.LevelRendererMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Sodium-GraphicsAdapterProbe" timestamp="1798165232407" level="INFO" thread="main">
+    <log4j:Message><![CDATA[Searching for graphics cards...]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Sodium-GraphicsAdapterProbe" timestamp="1798165232443" level="INFO" thread="main">
+    <log4j:Message><![CDATA[Found graphics adapter: LinuxPciAdapterInfo[vendor=UNKNOWN, name=Device 1111, pciVendorId=0x1d0f, pciDeviceId=0x1111]]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Sodium-Workarounds" timestamp="1798165232447" level="WARN" thread="main">
+    <log4j:Message><![CDATA[Sodium has applied one or more workarounds to prevent crashes or other issues on your system: [NO_ERROR_CONTEXT_UNSUPPORTED]]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Sodium-Workarounds" timestamp="1798165232447" level="WARN" thread="main">
+    <log4j:Message><![CDATA[This is not necessarily an issue, but it may result in certain features or optimizations being disabled. You can sometimes fix these issues by upgrading your graphics driver.]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="FabricLoader/MixinExtras|Service" timestamp="1798165232450" level="INFO" thread="main">
+    <log4j:Message><![CDATA[Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165232795" level="INFO" thread="main">
+    <log4j:Message><![CDATA[[Blossom] Data fixers are built on demand (skipped the startup optimisation of 1 data types)]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService" timestamp="1798165237438" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_310" timestamp="1798165237461" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Setting user: BlossomTester]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165237662" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[crystal] Initializing Blossom Client v2.0.0-beta.5]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165238042" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[Pano] active, mode faces]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165238043" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[crystal] Blossom Client loaded successfully!]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.fabricmc.fabric.impl.client.indigo.Indigo" timestamp="1798165238183" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[Indigo] Different rendering plugin detected; not applying Indigo.]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_310" timestamp="1798165238264" level="ERROR" thread="Download-2">
+    <log4j:Message><![CDATA[Failed to fetch user properties]]></log4j:Message>
+    <log4j:Throwable><![CDATA[com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
+	at knot//com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:59)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:150)
+	at knot//net.minecraft.class_310.method_55608(class_310.java:457)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/attributes, error=null, errorMessage=null, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:103)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:56)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:121)
+	... 5 more
+]]></log4j:Throwable>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_310" timestamp="1798165238591" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Backend library: LWJGL version 3.3.3-snapshot]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165239129" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Debug functionality is disabled.]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165239132" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL 4.5 detected, enabling DSA.]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165239290" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Profile: Custom (+19 options changed by user)]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165240356" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Using shaderpack: ComplementaryUnbound_r5.10.1.zip]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="com.mojang.blaze3d.systems.RenderSystem" timestamp="1798165240357" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL Vendor: Mesa]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="com.mojang.blaze3d.systems.RenderSystem" timestamp="1798165240357" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="com.mojang.blaze3d.systems.RenderSystem" timestamp="1798165240358" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_310" timestamp="1798165240360" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Using optional rendering extensions: GL_ARB_buffer_storage, GL_KHR_debug, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="FabricLoader/Mixin" timestamp="1798165240559" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Method overwrite conflict for crystal$hidden in crystal.mixins.json:MixinSmartCullingBlockEntity from mod crystal, previously written by dev.crystal.client.mixin.MixinBlockEntityCulling. Skipping method.]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165240723" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Hardware information:]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165240723" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[CPU: 4x Intel(R) Xeon(R) 6975P-C]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165240724" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165240724" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OS: Linux (7.0.0-1021-aws)]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="com.mojang.text2speech.Narrator" timestamp="1798165240878" level="ERROR" thread="Render thread">
+    <log4j:Message><![CDATA[Error while loading the narrator]]></log4j:Message>
+    <log4j:Throwable><![CDATA[com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at knot//com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:81)
+	at knot//com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18)
+	at knot//com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41)
+	at knot//net.minecraft.class_333.<init>(class_333.java:20)
+	at knot//net.minecraft.class_310.<init>(class_310.java:702)
+	at knot//net.minecraft.client.main.Main.main(Main.java:234)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/_temp/pano/versions/1.21.11/1.21.11.jar:/home/runner/work/_temp/pano/libraries/at/yawk/lz4/lz4-java/1.8.1/lz4-java-1.8.1.jar:/home/runner/work/_temp/pano/libraries/com/azure/azure-json/1.4.0/azure-json-1.4.0.jar:/home/runner/work/_temp/pano/libraries/com/github/oshi/oshi-core/6.9.0/oshi-core-6.9.0.jar:/home/runner/work/_temp/pano/libraries/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar:/home/runner/work/_temp/pano/libraries/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/runner/work/_temp/pano/libraries/com/google/guava/guava/33.5.0-jre/guava-33.5.0-jre.jar:/home/runner/work/_temp/pano/libraries/com/ibm/icu/icu4j/77.1/icu4j-77.1.jar:/home/runner/work/_temp/pano/libraries/com/microsoft/azure/msal4j/1.23.1/msal4j-1.23.1.jar:/home/runner/work/_temp/pano/libraries/com/mojang/authlib/7.0.61/authlib-7.0.61.jar:/home/runner/work/_temp/pano/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/runner/work/_temp/pano/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:/home/runner/work/_temp/pano/libraries/com/mojang/datafixerupper/9.0.19/datafixerupper-9.0.19.jar:/home/runner/work/_temp/pano/libraries/com/mojang/jtracy/1.0.37/jtracy-1.0.37.jar:/home/runner/work/_temp/pano/libraries/com/mojang/jtracy/1.0.37/jtracy-1.0.37-natives-linux.jar:/home/runner/work/_temp/pano/libraries/com/mojang/logging/1.6.11/logging-1.6.11.jar:/home/runner/work/_temp/pano/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/runner/work/_temp/pano/libraries/com/mojang/text2speech/1.18.11/text2speech-1.18.11.jar:/home/runner/work/_temp/pano/libraries/commons-codec/commons-codec/1.19.0/commons-codec-1.19.0.jar:/home/runner/work/_temp/pano/libraries/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-buffer/4.2.7.Final/netty-buffer-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-codec-base/4.2.7.Final/netty-codec-base-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-codec-compression/4.2.7.Final/netty-codec-compression-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-codec-http/4.2.7.Final/netty-codec-http-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-common/4.2.7.Final/netty-common-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-handler/4.2.7.Final/netty-handler-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-resolver/4.2.7.Final/netty-resolver-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-transport-classes-epoll/4.2.7.Final/netty-transport-classes-epoll-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-transport-classes-kqueue/4.2.7.Final/netty-transport-classes-kqueue-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-transport-native-epoll/4.2.7.Final/netty-transport-native-epoll-4.2.7.Final-linux-aarch_64.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-transport-native-epoll/4.2.7.Final/netty-transport-native-epoll-4.2.7.Final-linux-x86_64.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-transport-native-unix-common/4.2.7.Final/netty-transport-native-unix-common-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-transport/4.2.7.Final/netty-transport-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/it/unimi/dsi/fastutil/8.5.18/fastutil-8.5.18.jar:/home/runner/work/_temp/pano/libraries/net/java/dev/jna/jna-platform/5.17.0/jna-platform-5.17.0.jar:/home/runner/work/_temp/pano/libraries/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar:/home/runner/work/_temp/pano/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/work/_temp/pano/libraries/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar:/home/runner/work/_temp/pano/libraries/org/apache/commons/commons-lang3/3.19.0/commons-lang3-3.19.0.jar:/home/runner/work/_temp/pano/libraries/org/apache/logging/log4j/log4j-api/2.25.2/log4j-api-2.25.2.jar:/home/runner/work/_temp/pano/libraries/org/apache/logging/log4j/log4j-core/2.25.2/log4j-core-2.25.2.jar:/home/runner/work/_temp/pano/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.25.2/log4j-slf4j2-impl-2.25.2.jar:/home/runner/work/_temp/pano/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:/home/runner/work/_temp/pano/libraries/org/joml/joml/1.10.8/joml-1.10.8.jar:/home/runner/work/_temp/pano/libraries/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-linux.jar:/home/runner/work/_temp/pano/libraries/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/home/runner/work/_temp/pano/libraries/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar:/home/runner/work/_temp/pano/libraries/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar:/home/runner/work/_temp/pano/libraries/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar:/home/runner/work/_temp/pano/libraries/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar:/home/runner/work/_temp/pano/libraries/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar:/home/runner/work/_temp/pano/libraries/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar:/home/runner/work/_temp/pano/libraries/net/fabricmc/intermediary/1.21.11/intermediary-1.21.11.jar:/home/runner/work/_temp/pano/libraries/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar)
+	at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325)
+	at knot//com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481)
+	at knot//com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423)
+	at knot//com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:79)
+	... 8 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at knot//com.sun.jna.Native.open(Native Method)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213)
+		... 11 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at knot//com.sun.jna.Native.open(Native Method)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226)
+		... 11 more
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/_temp/pano/versions/1.21.11/1.21.11.jar:/home/runner/work/_temp/pano/libraries/at/yawk/lz4/lz4-java/1.8.1/lz4-java-1.8.1.jar:/home/runner/work/_temp/pano/libraries/com/azure/azure-json/1.4.0/azure-json-1.4.0.jar:/home/runner/work/_temp/pano/libraries/com/github/oshi/oshi-core/6.9.0/oshi-core-6.9.0.jar:/home/runner/work/_temp/pano/libraries/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar:/home/runner/work/_temp/pano/libraries/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/runner/work/_temp/pano/libraries/com/google/guava/guava/33.5.0-jre/guava-33.5.0-jre.jar:/home/runner/work/_temp/pano/libraries/com/ibm/icu/icu4j/77.1/icu4j-77.1.jar:/home/runner/work/_temp/pano/libraries/com/microsoft/azure/msal4j/1.23.1/msal4j-1.23.1.jar:/home/runner/work/_temp/pano/libraries/com/mojang/authlib/7.0.61/authlib-7.0.61.jar:/home/runner/work/_temp/pano/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/runner/work/_temp/pano/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:/home/runner/work/_temp/pano/libraries/com/mojang/datafixerupper/9.0.19/datafixerupper-9.0.19.jar:/home/runner/work/_temp/pano/libraries/com/mojang/jtracy/1.0.37/jtracy-1.0.37.jar:/home/runner/work/_temp/pano/libraries/com/mojang/jtracy/1.0.37/jtracy-1.0.37-natives-linux.jar:/home/runner/work/_temp/pano/libraries/com/mojang/logging/1.6.11/logging-1.6.11.jar:/home/runner/work/_temp/pano/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/runner/work/_temp/pano/libraries/com/mojang/text2speech/1.18.11/text2speech-1.18.11.jar:/home/runner/work/_temp/pano/libraries/commons-codec/commons-codec/1.19.0/commons-codec-1.19.0.jar:/home/runner/work/_temp/pano/libraries/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-buffer/4.2.7.Final/netty-buffer-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-codec-base/4.2.7.Final/netty-codec-base-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-codec-compression/4.2.7.Final/netty-codec-compression-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-codec-http/4.2.7.Final/netty-codec-http-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-common/4.2.7.Final/netty-common-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-handler/4.2.7.Final/netty-handler-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-resolver/4.2.7.Final/netty-resolver-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-transport-classes-epoll/4.2.7.Final/netty-transport-classes-epoll-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-transport-classes-kqueue/4.2.7.Final/netty-transport-classes-kqueue-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-transport-native-epoll/4.2.7.Final/netty-transport-native-epoll-4.2.7.Final-linux-aarch_64.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-transport-native-epoll/4.2.7.Final/netty-transport-native-epoll-4.2.7.Final-linux-x86_64.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-transport-native-unix-common/4.2.7.Final/netty-transport-native-unix-common-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/io/netty/netty-transport/4.2.7.Final/netty-transport-4.2.7.Final.jar:/home/runner/work/_temp/pano/libraries/it/unimi/dsi/fastutil/8.5.18/fastutil-8.5.18.jar:/home/runner/work/_temp/pano/libraries/net/java/dev/jna/jna-platform/5.17.0/jna-platform-5.17.0.jar:/home/runner/work/_temp/pano/libraries/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar:/home/runner/work/_temp/pano/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/work/_temp/pano/libraries/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar:/home/runner/work/_temp/pano/libraries/org/apache/commons/commons-lang3/3.19.0/commons-lang3-3.19.0.jar:/home/runner/work/_temp/pano/libraries/org/apache/logging/log4j/log4j-api/2.25.2/log4j-api-2.25.2.jar:/home/runner/work/_temp/pano/libraries/org/apache/logging/log4j/log4j-core/2.25.2/log4j-core-2.25.2.jar:/home/runner/work/_temp/pano/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.25.2/log4j-slf4j2-impl-2.25.2.jar:/home/runner/work/_temp/pano/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:/home/runner/work/_temp/pano/libraries/org/joml/joml/1.10.8/joml-1.10.8.jar:/home/runner/work/_temp/pano/libraries/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:/home/runner/work/_temp/pano/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-linux.jar:/home/runner/work/_temp/pano/libraries/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/home/runner/work/_temp/pano/libraries/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar:/home/runner/work/_temp/pano/libraries/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar:/home/runner/work/_temp/pano/libraries/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar:/home/runner/work/_temp/pano/libraries/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar:/home/runner/work/_temp/pano/libraries/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar:/home/runner/work/_temp/pano/libraries/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar:/home/runner/work/_temp/pano/libraries/net/fabricmc/intermediary/1.21.11/intermediary-1.21.11.jar:/home/runner/work/_temp/pano/libraries/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar)
+		at knot//com.sun.jna.Native.extractFromResourcePath(Native.java:1141)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297)
+		... 11 more
+]]></log4j:Throwable>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_3304" timestamp="1798165240904" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Reloading ResourceManager: vanilla, crystal, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, iris, sodium, crystal:ui_font]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_4341" timestamp="1798165240998" level="INFO" thread="Download-1">
+    <log4j:Message><![CDATA[Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: offline]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_4341" timestamp="1798165240998" level="ERROR" thread="Download-1">
+    <log4j:Message><![CDATA[Failed to fetch Realms feature flags]]></log4j:Message>
+    <log4j:Throwable><![CDATA[net.minecraft.class_4355: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: offline'
+	at knot//net.minecraft.class_4341.method_20998(class_4341.java:526)
+	at knot//net.minecraft.class_4341.method_68466(class_4341.java:186)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+]]></log4j:Throwable>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_8684" timestamp="1798165241356" level="ERROR" thread="Worker-Main-2">
+    <log4j:Message><![CDATA[Unable to parse metadata from minecraft:widget/scroller_background]]></log4j:Message>
+    <log4j:Throwable><![CDATA[com.google.gson.JsonParseException: Nine-sliced texture has no horizontal center slice: 3 + 3 >= 6
+	at knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)
+	at knot//net.minecraft.class_7368$2.method_43041(class_7368.java:37)
+	at knot//net.minecraft.class_7368.method_72365(class_7368.java:50)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.Iterator.forEachRemaining(Iterator.java:133)
+	at java.base/java.util.Spliterators$IteratorSpliterator.forEachRemaining(Spliterators.java:1939)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:682)
+	at knot//net.minecraft.class_7368.method_72364(class_7368.java:54)
+	at knot//net.minecraft.class_8684.method_52851(class_8684.java:36)
+	at knot//net.minecraft.class_7948$class_7949.method_47675(class_7948.java:24)
+	at knot//net.minecraft.class_7766.method_76311(class_7766.java:106)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at knot//net.minecraft.class_4014.method_67576(class_4014.java:51)
+	at java.base/java.util.concurrent.ForkJoinTask$RunnableExecuteAction.exec(ForkJoinTask.java:1423)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+]]></log4j:Throwable>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_8684" timestamp="1798165241376" level="ERROR" thread="Worker-Main-2">
+    <log4j:Message><![CDATA[Unable to parse metadata from minecraft:widget/scroller]]></log4j:Message>
+    <log4j:Throwable><![CDATA[com.google.gson.JsonParseException: Nine-sliced texture has no horizontal center slice: 3 + 3 >= 6
+	at knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)
+	at knot//net.minecraft.class_7368$2.method_43041(class_7368.java:37)
+	at knot//net.minecraft.class_7368.method_72365(class_7368.java:50)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.Iterator.forEachRemaining(Iterator.java:133)
+	at java.base/java.util.Spliterators$IteratorSpliterator.forEachRemaining(Spliterators.java:1939)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:682)
+	at knot//net.minecraft.class_7368.method_72364(class_7368.java:54)
+	at knot//net.minecraft.class_8684.method_52851(class_8684.java:36)
+	at knot//net.minecraft.class_7948$class_7949.method_47675(class_7948.java:24)
+	at knot//net.minecraft.class_7766.method_76311(class_7766.java:106)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at knot//net.minecraft.class_4014.method_67576(class_4014.java:51)
+	at java.base/java.util.concurrent.ForkJoinTask$RunnableExecuteAction.exec(ForkJoinTask.java:1423)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+]]></log4j:Throwable>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_391" timestamp="1798165241620" level="INFO" thread="Worker-Main-1">
+    <log4j:Message><![CDATA[Found unifont_pua-17.0.01.hex, loading]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_391" timestamp="1798165241625" level="INFO" thread="Worker-Main-3">
+    <log4j:Message><![CDATA[Found unifont_all_no_pua-17.0.01.hex, loading]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_391" timestamp="1798165241852" level="INFO" thread="Worker-Main-3">
+    <log4j:Message><![CDATA[Found unifont_jp_patch-17.0.01.hex, loading]]></log4j:Message>
+  </log4j:Event>
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+  <log4j:Event logger="net.minecraft.class_1140" timestamp="1798165243569" level="ERROR" thread="Render thread">
+    <log4j:Message><![CDATA[Error starting SoundSystem. Turning off sounds & music]]></log4j:Message>
+    <log4j:Throwable><![CDATA[java.lang.IllegalStateException: Failed to open OpenAL device
+	at knot//net.minecraft.class_4225.method_38501(class_4225.java:292)
+	at knot//net.minecraft.class_4225.method_19661(class_4225.java:150)
+	at knot//net.minecraft.class_1140.method_4846(class_1140.java:119)
+	at knot//net.minecraft.class_1140.method_4837(class_1140.java:109)
+	at knot//net.minecraft.class_1144.method_18182(class_1144.java:122)
+	at knot//net.minecraft.class_1144.method_18788(class_1144.java:41)
+	at knot//net.minecraft.class_4080.method_18790(class_4080.java:15)
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482)
+	at knot//net.minecraft.class_4014.method_67574(class_4014.java:59)
+	at knot//net.minecraft.class_1255.method_18859(class_1255.java:169)
+	at knot//net.minecraft.class_4093.method_18859(class_4093.java:23)
+	at knot//net.minecraft.class_1255.method_16075(class_1255.java:143)
+	at knot//net.minecraft.class_1255.method_5383(class_1255.java:124)
+	at knot//net.minecraft.class_310.method_1523(class_310.java:1339)
+	at knot//net.minecraft.class_310.method_1514(class_310.java:966)
+	at knot//net.minecraft.client.main.Main.main(Main.java:250)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+]]></log4j:Throwable>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1059" timestamp="1798165243570" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1059" timestamp="1798165243669" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1059" timestamp="1798165243670" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1059" timestamp="1798165243689" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1059" timestamp="1798165243704" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1059" timestamp="1798165243706" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1059" timestamp="1798165243860" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1059" timestamp="1798165243861" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1059" timestamp="1798165243862" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1059" timestamp="1798165243864" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Created: 512x512x0 minecraft:textures/atlas/beds.png-atlas]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1059" timestamp="1798165243865" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1059" timestamp="1798165243874" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Created: 2048x1024x0 minecraft:textures/atlas/gui.png-atlas]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1059" timestamp="1798165243883" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1059" timestamp="1798165243885" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Created: 512x256x0 minecraft:textures/atlas/signs.png-atlas]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1059" timestamp="1798165243885" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.server.MinecraftServer" timestamp="1798165244428" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Found new data pack fabric-convention-tags-v2, loading it automatically]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1863" timestamp="1798165245539" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Loaded 1470 recipes]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_163" timestamp="1798165245553" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Loaded 1584 advancements]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.fabricmc.fabric.impl.biome.modification.BiomeModificationImpl" timestamp="1798165245667" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Applied 0 biome modifications to 0 of 65 new biomes in 1.253 ms]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1132" timestamp="1798165245676" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Starting integrated minecraft server version 1.21.11]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.server.MinecraftServer" timestamp="1798165245677" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Generating keypair]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165246199" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Loading 0 persistent chunks...]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165246199" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 16%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165248975" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[Blossom] Startup: menu after 26177 ms (JVM uptime), Blossom init 381 ms, data fixers lazy]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165251356" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Loading 48 chunks for player spawn...]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165251356" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 16%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165251407" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 18%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165251415" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 18%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165251467" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 18%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165251515" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 18%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165251565" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 18%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165251615" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 18%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165251667" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 18%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165251715" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 18%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165251765" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 18%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165251815" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 18%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165252222" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 18%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165252720" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 18%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165253215" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 29%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165253715" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 30%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165254215" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 30%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165254728" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 58%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165255215" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 58%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165255715" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 58%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165256215" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Preparing spawn area: 58%]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11548" timestamp="1798165256415" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Time elapsed: 10219 ms]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_3324" timestamp="1798165256853" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[BlossomTester[local:E:e69641f7] logged in with entity id 18 at (-122.5, 72.0, -113.5)]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.server.MinecraftServer" timestamp="1798165256890" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[BlossomTester joined the game]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1132" timestamp="1798165257046" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Changing view distance to 20, from 10]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1132" timestamp="1798165257057" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Changing simulation distance to 5, from 0]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165257750" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Reloading pipeline on dimension change: null => minecraft:overworld]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165257750" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Creating pipeline for dimension minecraft:overworld]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165257852" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Failed to resolve uniform inSulfurCaves, reason: Unknown variable: BIOME_SULFUR_CAVES ( = FunctionCall{smooth {[Number{56}, FunctionCall{if {[FunctionCall{in {[Id{biome}, Id{BIOME_SULFUR_CAVES}]} }, Number{1}, Number{0}]} }, Number{15}, Number{15}]} })]]></log4j:Message>
+    <log4j:Throwable><![CDATA[java.lang.RuntimeException: Unknown variable: BIOME_SULFUR_CAVES
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:225)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpressionInternal(ExpressionResolver.java:81)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:140)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:196)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpressionInternal(ExpressionResolver.java:81)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:140)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:127)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:196)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpressionInternal(ExpressionResolver.java:81)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:140)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:196)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveExpression(ExpressionResolver.java:50)
+	at knot//net.irisshaders.iris.uniforms.custom.CustomUniforms.<init>(CustomUniforms.java:60)
+	at knot//net.irisshaders.iris.uniforms.custom.CustomUniforms$Builder.build(CustomUniforms.java:332)
+	at knot//net.irisshaders.iris.uniforms.custom.CustomUniforms$Builder.build(CustomUniforms.java:343)
+	at knot//net.irisshaders.iris.pipeline.IrisRenderingPipeline.<init>(IrisRenderingPipeline.java:297)
+	at knot//net.irisshaders.iris.Iris.createPipeline(Iris.java:654)
+	at knot//net.irisshaders.iris.pipeline.PipelineManager.preparePipeline(PipelineManager.java:33)
+	at knot//net.minecraft.class_310.handler$bgf000$iris$resetPipeline(class_310.java:9660)
+	at knot//net.minecraft.class_310.method_76796(class_310.java)
+	at knot//net.minecraft.class_310.method_1481(class_310.java:2214)
+	at knot//net.minecraft.class_634.method_11120(class_634.java:542)
+	at knot//net.minecraft.class_2678.method_11567(class_2678.java:69)
+	at knot//net.minecraft.class_2678.method_65081(class_2678.java:17)
+	at knot//net.minecraft.class_11980$class_11981.method_74450(class_11980.java:55)
+	at knot//net.minecraft.class_11980.method_74449(class_11980.java:38)
+	at knot//net.minecraft.class_310.method_1523(class_310.java:1337)
+	at knot//net.minecraft.class_310.method_1514(class_310.java:966)
+	at knot//net.minecraft.client.main.Main.main(Main.java:250)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+]]></log4j:Throwable>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165257854" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Failed to resolve uniform inIceCaves, reason: Unknown variable: BIOME_ICE_CAVES ( = FunctionCall{smooth {[Number{57}, FunctionCall{if {[FunctionCall{in {[Id{biome}, Id{BIOME_ICE_CAVES}]} }, Number{1}, Number{0}]} }, Number{15}, Number{15}]} })]]></log4j:Message>
+    <log4j:Throwable><![CDATA[java.lang.RuntimeException: Unknown variable: BIOME_ICE_CAVES
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:225)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpressionInternal(ExpressionResolver.java:81)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:140)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:196)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpressionInternal(ExpressionResolver.java:81)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:140)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:127)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:196)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpressionInternal(ExpressionResolver.java:81)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:140)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:196)
+	at knot//kroppeb.stareval.resolver.ExpressionResolver.resolveExpression(ExpressionResolver.java:50)
+	at knot//net.irisshaders.iris.uniforms.custom.CustomUniforms.<init>(CustomUniforms.java:60)
+	at knot//net.irisshaders.iris.uniforms.custom.CustomUniforms$Builder.build(CustomUniforms.java:332)
+	at knot//net.irisshaders.iris.uniforms.custom.CustomUniforms$Builder.build(CustomUniforms.java:343)
+	at knot//net.irisshaders.iris.pipeline.IrisRenderingPipeline.<init>(IrisRenderingPipeline.java:297)
+	at knot//net.irisshaders.iris.Iris.createPipeline(Iris.java:654)
+	at knot//net.irisshaders.iris.pipeline.PipelineManager.preparePipeline(PipelineManager.java:33)
+	at knot//net.minecraft.class_310.handler$bgf000$iris$resetPipeline(class_310.java:9660)
+	at knot//net.minecraft.class_310.method_76796(class_310.java)
+	at knot//net.minecraft.class_310.method_1481(class_310.java:2214)
+	at knot//net.minecraft.class_634.method_11120(class_634.java:542)
+	at knot//net.minecraft.class_2678.method_11567(class_2678.java:69)
+	at knot//net.minecraft.class_2678.method_65081(class_2678.java:17)
+	at knot//net.minecraft.class_11980$class_11981.method_74450(class_11980.java:55)
+	at knot//net.minecraft.class_11980.method_74449(class_11980.java:38)
+	at knot//net.minecraft.class_310.method_1523(class_310.java:1337)
+	at knot//net.minecraft.class_310.method_1514(class_310.java:966)
+	at knot//net.minecraft.client.main.Main.main(Main.java:250)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+]]></log4j:Throwable>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165258503" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=1, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:603(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165258503" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=2, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:645(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165258503" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=3, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:733(11): warning: `sqrtAtmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165258503" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=4, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:848(18): warning: `sqrtAtmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165258504" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=5, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:894(15): warning: `sqrtAtmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.irisshaders.iris.gl.shader.GlShader" timestamp="1798165258508" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for deferred1.fsh: 0:603(14): warning: `atmColorMult' used uninitialized
+0:645(14): warning: `atmColorMult' used uninitialized
+0:733(11): warning: `sqrtAtmColorMult' used uninitialized
+0:848(18): warning: `sqrtAtmColorMult' used uninitialized
+0:894(15): warning: `sqrtAtmColorMult' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165258831" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=6, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:545(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165258834" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=7, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:587(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165258835" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=8, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:648(18): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.irisshaders.iris.gl.shader.GlShader" timestamp="1798165258841" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for composite.fsh: 0:545(14): warning: `atmColorMult' used uninitialized
+0:587(14): warning: `atmColorMult' used uninitialized
+0:648(18): warning: `atmColorMult' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165259840" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=9, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:796(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165259841" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=10, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:838(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165259845" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for textured: 0:796(14): warning: `atmColorMult' used uninitialized
+0:838(14): warning: `atmColorMult' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165259962" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=11, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:796(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165259962" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=12, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:838(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165260402" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=13, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:466(22): warning: `glColorRaw' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165260407" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for terrain_solid: 0:466(22): warning: `glColorRaw' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165260763" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=14, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:466(22): warning: `glColorRaw' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165261123" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=15, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:459(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165261125" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for terrain_translucent: 0:459(15): warning: `lmCoord' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165261132" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=16, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:858(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165261132" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=17, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:900(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165261132" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=18, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:999(11): warning: `sqrtAtmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165261132" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=19, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:1140(18): warning: `sqrtAtmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165261133" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=20, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:1186(15): warning: `sqrtAtmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165261133" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=21, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:1236(18): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165261139" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for terrain_translucent: 0:858(14): warning: `atmColorMult' used uninitialized
+0:900(14): warning: `atmColorMult' used uninitialized
+0:999(11): warning: `sqrtAtmColorMult' used uninitialized
+0:1140(18): warning: `sqrtAtmColorMult' used uninitialized
+0:1186(15): warning: `sqrtAtmColorMult' used uninitialized
+0:1236(18): warning: `atmColorMult' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165263222" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=22, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:862(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165263222" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=23, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:904(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165263239" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for entities_translucent: 0:862(14): warning: `atmColorMult' used uninitialized
+0:904(14): warning: `atmColorMult' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165264974" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=24, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:861(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165264978" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=25, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:903(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165265010" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for text_bg: 0:861(14): warning: `atmColorMult' used uninitialized
+0:903(14): warning: `atmColorMult' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165265350" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=26, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:798(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165265351" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=27, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:840(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165265354" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for particles: 0:798(14): warning: `atmColorMult' used uninitialized
+0:840(14): warning: `atmColorMult' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165265506" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=28, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:861(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165265506" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=29, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:903(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165265900" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=30, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:861(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165265900" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=31, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:903(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165266233" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=32, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:845(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165266234" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=33, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:887(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165266238" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for text_be: 0:845(14): warning: `atmColorMult' used uninitialized
+0:887(14): warning: `atmColorMult' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165266308" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=34, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:845(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165266308" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=35, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:887(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165266543" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=36, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:846(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165266543" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=37, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:888(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165266547" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for be_translucent: 0:846(14): warning: `atmColorMult' used uninitialized
+0:888(14): warning: `atmColorMult' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165266674" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=38, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:570(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165266675" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=39, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:612(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165266680" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for beacon: 0:570(14): warning: `atmColorMult' used uninitialized
+0:612(14): warning: `atmColorMult' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165266878" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=40, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:449(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165266879" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for shadow_terrain_cutout: 0:449(15): warning: `lmCoord' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165266911" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=41, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:451(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165266912" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for shadow_entities_cutout: 0:451(15): warning: `lmCoord' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165266933" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=42, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:451(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165266962" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=43, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:448(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165266963" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for shadow_beacon_beam: 0:448(15): warning: `lmCoord' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165266996" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=44, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:445(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165266999" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for shadow_basic: 0:445(15): warning: `lmCoord' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165267051" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=45, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:446(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165267052" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for shadow_basic_color: 0:446(15): warning: `lmCoord' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165267091" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=46, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:446(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165267092" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for shadow_tex: 0:446(15): warning: `lmCoord' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165267122" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=47, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:447(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165267123" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for shadow_tex_color: 0:447(15): warning: `lmCoord' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165267149" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=48, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:448(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165267177" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=49, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:448(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165267178" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for shadow_lines: 0:448(15): warning: `lmCoord' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165267209" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=50, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:447(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165267210" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for shadow_leash: 0:447(15): warning: `lmCoord' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165267238" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=51, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:446(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165267262" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=52, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:448(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165267263" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for shadow_particles: 0:448(15): warning: `lmCoord' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165267290" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=53, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:448(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165267292" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for shadow_text: 0:448(15): warning: `lmCoord' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165267358" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=54, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:446(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165267363" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for shadow_text_bg: 0:446(15): warning: `lmCoord' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165267404" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=55, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:448(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165267516" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=56, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:497(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.caffeinemc.mods.sodium.client.gl.shader.GlShader" timestamp="1798165267518" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for iris:sodium-shader-shadow: 0:497(15): warning: `lmCoord' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.caffeinemc.mods.sodium.client.gl.shader.GlShader" timestamp="1798165267518" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Include table: []]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165267569" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=57, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:497(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165267649" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=58, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:532(22): warning: `glColorRaw' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.caffeinemc.mods.sodium.client.gl.shader.GlShader" timestamp="1798165267651" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for iris:sodium-shader-terrain: 0:532(22): warning: `glColorRaw' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.caffeinemc.mods.sodium.client.gl.shader.GlShader" timestamp="1798165267651" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Include table: []]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165268024" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=59, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:532(22): warning: `glColorRaw' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165268334" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=60, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:525(15): warning: `lmCoord' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.caffeinemc.mods.sodium.client.gl.shader.GlShader" timestamp="1798165268336" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for iris:sodium-shader-translucent: 0:525(15): warning: `lmCoord' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.caffeinemc.mods.sodium.client.gl.shader.GlShader" timestamp="1798165268337" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Include table: []]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165268342" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=61, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:839(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165268344" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=62, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:881(14): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165268344" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=63, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:980(11): warning: `sqrtAtmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165268344" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=64, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:1121(18): warning: `sqrtAtmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165268344" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=65, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:1167(15): warning: `sqrtAtmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_1008" timestamp="1798165268345" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[OpenGL debug message: id=66, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:1217(18): warning: `atmColorMult' used uninitialized']]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.caffeinemc.mods.sodium.client.gl.shader.GlShader" timestamp="1798165268355" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Shader compilation log for iris:sodium-shader-translucent: 0:839(14): warning: `atmColorMult' used uninitialized
+0:881(14): warning: `atmColorMult' used uninitialized
+0:980(11): warning: `sqrtAtmColorMult' used uninitialized
+0:1121(18): warning: `sqrtAtmColorMult' used uninitialized
+0:1167(15): warning: `sqrtAtmColorMult' used uninitialized
+0:1217(18): warning: `atmColorMult' used uninitialized
+]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.caffeinemc.mods.sodium.client.gl.shader.GlShader" timestamp="1798165268356" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Include table: []]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="ChunkBuilder" timestamp="1798165268596" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Started 1 worker threads]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_163" timestamp="1798165268659" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Loaded 2 advancements]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165268963" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Error while parsing the block ID map entry for "block.10104":]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="Iris" timestamp="1798165268964" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[- The block minecraft:stone_slab has no property with the name variant, ignoring!]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="ChunkBuilder" timestamp="1798165268998" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Stopping worker threads]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="ChunkBuilder" timestamp="1798165269002" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Started 1 worker threads]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11280" timestamp="1798165269781" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_11280" timestamp="1798165277087" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.server.MinecraftServer" timestamp="1798165290053" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Set the weather to clear]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165293534" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[Pano] spot 0: 1020.5,101.0,-1211.5 score 0.00]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165322358" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[Pano] chunks 398/1129 after 28 s, frames 101]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165571317" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[Pano] shot s0-t23500-0.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165572215" level="INFO" thread="IO-Worker-11">
+    <log4j:Message><![CDATA[[Pano] saved Saved screenshot as s0-t23500-0.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165610810" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[Pano] shot s0-t23500-1.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165612126" level="INFO" thread="IO-Worker-12">
+    <log4j:Message><![CDATA[[Pano] saved Saved screenshot as s0-t23500-1.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165647892" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[Pano] shot s0-t23500-2.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165649111" level="INFO" thread="IO-Worker-12">
+    <log4j:Message><![CDATA[[Pano] saved Saved screenshot as s0-t23500-2.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165685543" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[Pano] shot s0-t23500-3.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165686494" level="INFO" thread="IO-Worker-12">
+    <log4j:Message><![CDATA[[Pano] saved Saved screenshot as s0-t23500-3.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165708182" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[Pano] shot s0-t23500-4.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165709204" level="INFO" thread="IO-Worker-12">
+    <log4j:Message><![CDATA[[Pano] saved Saved screenshot as s0-t23500-4.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165738746" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[Pano] shot s0-t23500-5.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165740096" level="INFO" thread="IO-Worker-9">
+    <log4j:Message><![CDATA[[Pano] saved Saved screenshot as s0-t23500-5.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165826013" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[Pano] shot s0-t23800-0.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165826932" level="INFO" thread="IO-Worker-11">
+    <log4j:Message><![CDATA[[Pano] saved Saved screenshot as s0-t23800-0.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165877635" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[Pano] shot s0-t23800-1.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165879007" level="INFO" thread="IO-Worker-15">
+    <log4j:Message><![CDATA[[Pano] saved Saved screenshot as s0-t23800-1.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165919857" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[Pano] shot s0-t23800-2.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165921128" level="INFO" thread="IO-Worker-15">
+    <log4j:Message><![CDATA[[Pano] saved Saved screenshot as s0-t23800-2.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165958798" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[Pano] shot s0-t23800-3.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165959826" level="INFO" thread="IO-Worker-13">
+    <log4j:Message><![CDATA[[Pano] saved Saved screenshot as s0-t23800-3.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165981794" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[Pano] shot s0-t23800-4.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798165982846" level="INFO" thread="IO-Worker-13">
+    <log4j:Message><![CDATA[[Pano] saved Saved screenshot as s0-t23800-4.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798166013036" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[Pano] shot s0-t23800-5.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798166013037" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[[Pano] done]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798166013037" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[CRYSTAL_SMOKE_WORLD_DONE]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="crystal" timestamp="1798166014214" level="INFO" thread="IO-Worker-13">
+    <log4j:Message><![CDATA[[Pano] saved Saved screenshot as s0-t23800-5.png]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_310" timestamp="1798166023626" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Stopping!]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_3244" timestamp="1798166023671" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[BlossomTester lost connection: Disconnected]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.server.MinecraftServer" timestamp="1798166023672" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[BlossomTester left the game]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.class_8609" timestamp="1798166023684" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Stopping singleplayer server as player logged out]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.server.MinecraftServer" timestamp="1798166023738" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Stopping server]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.server.MinecraftServer" timestamp="1798166023741" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Saving players]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.server.MinecraftServer" timestamp="1798166023741" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Saving worlds]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.server.MinecraftServer" timestamp="1798166024331" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Saving chunks for level 'ServerLevel[world]'/minecraft:overworld]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.server.MinecraftServer" timestamp="1798166025468" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Saving chunks for level 'ServerLevel[world]'/minecraft:the_end]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.server.MinecraftServer" timestamp="1798166025475" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.server.MinecraftServer" timestamp="1798166025490" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[ThreadedAnvilChunkStorage (pano): All chunks are saved]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.server.MinecraftServer" timestamp="1798166025490" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[ThreadedAnvilChunkStorage (DIM1): All chunks are saved]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.server.MinecraftServer" timestamp="1798166025491" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[ThreadedAnvilChunkStorage (DIM-1): All chunks are saved]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.server.MinecraftServer" timestamp="1798166025491" level="INFO" thread="Server thread">
+    <log4j:Message><![CDATA[ThreadedAnvilChunkStorage: All dimensions are saved]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="ChunkBuilder" timestamp="1798166026095" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Stopping worker threads]]></log4j:Message>
+  </log4j:Event>
