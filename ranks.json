@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1798120530811,
+  "updatedAt": 1798211290170,
   "grants": {
     "benstpro": {
       "username": "benstpro",
@@ -21,10 +21,11 @@
       "expiresAt": 1790051971357
     },
     "lmik_": {
-      "username": "LMIK_",
+      "username": "LMik_",
       "rank": "staff",
-      "grantedAt": 1789583685297,
-      "expiresAt": 1792175685297
+      "grantedAt": 1798211290170,
+      "tester": true,
+      "early": true
     },
     "09chris09": {
       "username": "09Chris09",
