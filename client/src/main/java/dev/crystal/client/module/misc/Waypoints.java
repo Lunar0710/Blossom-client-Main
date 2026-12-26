@@ -33,7 +33,7 @@ public class Waypoints extends Module implements HudRenderable {
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public Waypoints() {
-        super("Waypoints", "Set and navigate to manually-placed waypoints", ModuleCategory.MISC);
+        super("Waypoints", "Wegpunkte setzen und wiederfinden", ModuleCategory.MISC);
         setEnabled(true);
     }
 

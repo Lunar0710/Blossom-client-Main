@@ -1,5 +1,10 @@
 package dev.crystal.client.module.hud;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import dev.crystal.client.module.Setting;
+import dev.crystal.client.module.HiddenTextSetting;
+import dev.crystal.client.module.ButtonSetting;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -8,18 +13,28 @@ import dev.crystal.client.compat.InventoryCompat;
 
 public class ItemTracker extends HudModule {
 
-        // Whatever's in the main hand the moment this is enabled is what gets tracked —
-    // re-toggle it while holding something else to track a different item.
+    /** Switched on with an item in the hand, that one is counted. Kept in the settings, so it is still known after a restart. */
     private Item tracked = Items.AIR;
 
     public ItemTracker() {
-        super("ItemTracker", "Pins a chosen item to the HUD to track its inventory count", 4, 100);
+        super("ItemTracker", "Zeigt immer, wie viele du von einem gewählten Item hast", 4, 100);
     }
 
     @Override
     public void onEnable() {
         var player = Minecraft.getInstance().player;
-        tracked = player != null ? player.getMainHandItem().getItem() : Items.AIR;
+        if (player != null && !player.getMainHandItem().isEmpty()) tracked = player.getMainHandItem().getItem();
+    }
+
+    private static String idOf(Item item) {
+        return BuiltInRegistries.ITEM.getKey(item).toString();
+    }
+
+    @Override
+    protected List<Setting<?>> getExtraSettings() {
+        return List.of(
+                new ButtonSetting("Gezähltes Item", () -> tracked == Items.AIR ? "Item in der Hand nehmen" : tracked.getName(tracked.getDefaultInstance()).getString(), this::onEnable),
+                new HiddenTextSetting("Item", () -> idOf(tracked), id -> tracked = BuiltInRegistries.ITEM.stream().filter(i -> idOf(i).equals(id)).findFirst().orElse(Items.AIR)));
     }
 
     @Override

@@ -10,10 +10,10 @@ export function News() {
 
   return (
     <Page>
-      <PageHeader title="Neuigkeiten" description="Was sich in jeder Nexora-Version geändert hat." />
+      <PageHeader title="Neuigkeiten" description="Was sich in jeder Blossom-Version geändert hat." />
 
       {loading && (
-        <div className="space-y-6 ml-1.5 pl-6 border-l border-crystal-border">
+        <div className="space-y-6">
           {[0, 1, 2].map(i => (
             <div key={i} className="animate-pulse">
               <div className="h-3 w-20 rounded bg-crystal-border mb-2.5" />
@@ -35,32 +35,23 @@ export function News() {
       )}
 
       {!loading && items.length > 0 && (
-        <ol className="relative border-l border-crystal-border ml-1.5">
+        <ol className="space-y-3">
           {items.map((release, index) => (
-            <li key={release.id} className="pl-6 pb-8 last:pb-0 relative">
-              <span
-                className={`absolute -left-[5px] top-[7px] w-[9px] h-[9px] rounded-full ring-4 ring-crystal-bg ${
-                  index === 0 ? 'bg-crystal-accent' : 'bg-crystal-border'
-                }`}
-              />
-              <div className="flex items-baseline gap-2.5 mb-1">
-                <span className="font-mono text-xs text-crystal-text">{release.tag}</span>
-                <span className="text-xs text-crystal-muted">{relativeDate(release.publishedAt)}</span>
-                {index === 0 && (
-                  <span className="text-[11px] px-1.5 py-px rounded bg-crystal-accent/15 text-crystal-accent">aktuell</span>
-                )}
+            <li key={release.id} className={index === 0 ? 'relative overflow-hidden rounded-[20px] nexora-backdrop p-8 mb-8' : 'crystal-card px-6 py-5'}>
+              <div className="flex items-baseline justify-between gap-6">
+                <h2 className={`nexora-display text-crystal-text ${index === 0 ? 'text-[34px] leading-tight' : 'text-[18px]'}`}>{release.title}</h2>
+                <span className="shrink-0 text-[14px] text-crystal-muted">{relativeDate(release.publishedAt)}</span>
               </div>
-              <h2 className="text-[15px] font-semibold text-crystal-text">{release.title}</h2>
               {release.body.trim() && (
-                <div className="mt-1.5 space-y-0.5 text-[13px] text-crystal-muted leading-relaxed max-w-[68ch]">
+                <div className={`mt-2 space-y-1 leading-relaxed max-w-[68ch] ${index === 0 ? 'text-[15px] text-crystal-text/85' : 'text-[14px] text-crystal-muted'}`}>
                   {plainNotes(release.body).map((line, i) => <p key={i}>{line}</p>)}
                 </div>
               )}
               <button
                 onClick={() => api?.openExternal(release.url)}
-                className="mt-2.5 inline-flex items-center gap-1 text-xs text-crystal-muted hover:text-crystal-text transition-colors"
+                className="mt-3 inline-flex items-center gap-1 text-[13px] text-crystal-muted hover:text-crystal-text transition-colors"
               >
-                Auf GitHub ansehen <ArrowUpRight size={12} />
+                {release.tag} auf GitHub <ArrowUpRight size={13} />
               </button>
             </li>
           ))}

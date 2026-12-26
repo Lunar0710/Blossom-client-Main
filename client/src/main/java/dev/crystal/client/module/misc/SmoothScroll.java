@@ -18,7 +18,7 @@ public class SmoothScroll extends Module {
     private float distance = 1f;
 
     public SmoothScroll() {
-        super("SmoothScroll", "Smooth, gliding scrolling in all menus and lists", ModuleCategory.MISC);
+        super("SmoothScroll", "Weiches Scrollen in allen Menüs und Listen", ModuleCategory.MISC);
         setEnabled(true);
     }
 

@@ -1,9 +1,13 @@
 package dev.crystal.client.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.crystal.client.CrystalClient;
+import dev.crystal.client.gui.FoodBar;
 import dev.crystal.client.gui.GuiRender;
 import dev.crystal.client.module.hud.Scoreboard;
 import dev.crystal.client.module.misc.ActionBarDisplay;
+import dev.crystal.client.module.player.SaturationDisplay;
+import dev.crystal.client.module.render.AttackIndicator;
 import dev.crystal.client.module.render.Crosshair;
 import dev.crystal.client.module.render.Titles;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -26,6 +31,7 @@ import net.minecraft.client.gui.Gui;
 //?}
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerScoreEntry;
 
@@ -53,14 +59,17 @@ public class MixinInGameHud {
     @Unique private boolean crystal$sidebarShowScores;
     @Unique private long crystal$sidebarBuiltAt;
 
+    /** Blossom Lite draws the HUD of the frame before again. */
+    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
+    private void crystal$reuse(CallbackInfo ci) {
+        if (dev.crystal.client.gui.HudReuse.reusing()) ci.cancel();
+    }
+
     @Inject(method = "renderOverlayMessage", at = @At("HEAD"), cancellable = true)
     private void onRenderOverlayMessage(GuiGraphics context, DeltaTracker tickCounter, CallbackInfo ci) {
         if (CrystalClient.getInstance() == null || overlayMessageString == null || overlayMessageTime <= 0) return;
 
-        ActionBarDisplay module = CrystalClient.getInstance().getModuleManager().getModuleByName("ActionBar")
-                .filter(m -> m.isEnabled())
-                .map(m -> (ActionBarDisplay) m)
-                .orElse(null);
+        ActionBarDisplay module = CrystalClient.getInstance().getModuleManager().getEnabled(ActionBarDisplay.class);
         if (module == null) return;
 
         ci.cancel();
@@ -73,26 +82,26 @@ public class MixinInGameHud {
         int width = context.guiWidth();
         int height = context.guiHeight();
         int textWidth = textRenderer.width(overlayMessageString);
-        int x = (width - textWidth) / 2;
-        int y = height - 68;
+        int x = -textWidth / 2, y = 0;
+        context.pose().pushMatrix();
+        context.pose().translate(width / 2f, height - 68 - module.getLift());
+        context.pose().scale(module.getScale(), module.getScale());
 
         if (module.isShowBackground()) {
-            int bgAlpha = (alpha / 2) << 24;
-            context.fill(x - 4, y - 3, x + textWidth + 4, y + 10, bgAlpha | 0x000000);
+            int bgAlpha = Math.round(alpha * module.getBackgroundOpacity()) << 24;
+            GuiRender.roundedRect(context, x - 4, y - 3, x + textWidth + 4, y + 11, module.getCorners(), bgAlpha);
         }
 
         int color = (module.getTextColor() & 0x00FFFFFF) | (alpha << 24);
-        context.drawString(textRenderer, overlayMessageString, x, y, color, true);
+        context.drawString(textRenderer, overlayMessageString, x, y, color, module.hasShadow());
+        context.pose().popMatrix();
     }
 
     @Inject(method = "renderTitle", at = @At("HEAD"), cancellable = true)
     private void onRenderTitleAndSubtitle(GuiGraphics context, DeltaTracker tickCounter, CallbackInfo ci) {
         if (CrystalClient.getInstance() == null || title == null || titleTime <= 0) return;
 
-        Titles module = CrystalClient.getInstance().getModuleManager().getModuleByName("Titles")
-                .filter(m -> m.isEnabled())
-                .map(m -> (Titles) m)
-                .orElse(null);
+        Titles module = CrystalClient.getInstance().getModuleManager().getEnabled(Titles.class);
         if (module == null) return;
 
         ci.cancel();
@@ -110,18 +119,19 @@ public class MixinInGameHud {
             alpha = 255;
         }
 
+        alpha = Math.round(alpha * module.getOpacity());
         float scale = module.getScale();
         int width = context.guiWidth();
         int height = context.guiHeight();
 
         context.pose().pushMatrix();
-        context.pose().translate(width / 2f, height / 2f);
+        context.pose().translate(width / 2f, height * module.getPosition());
         context.pose().scale(scale, scale);
 
         int titleColor = (module.getTitleColor() & 0x00FFFFFF) | (alpha << 24);
         context.drawCenteredString(textRenderer, title, 0, -20, titleColor);
 
-        if (subtitle != null) {
+        if (subtitle != null && module.isShowSubtitle()) {
             int subtitleColor = (module.getSubtitleColor() & 0x00FFFFFF) | (alpha << 24);
             context.drawCenteredString(textRenderer, subtitle, 0, 5, subtitleColor);
         }
@@ -129,19 +139,41 @@ public class MixinInGameHud {
         context.pose().popMatrix();
     }
 
+    /** Saturation: the gold rim and the food preview, on top of the finished hunger bar. */
+    @Inject(method = "renderFood", at = @At("TAIL"))
+    private void crystal$foodBar(GuiGraphics context, Player player, int y, int right, CallbackInfo ci) {
+        if (CrystalClient.getInstance() == null) return;
+        SaturationDisplay module = CrystalClient.getInstance().getModuleManager().getEnabled(SaturationDisplay.class);
+        if (module != null) FoodBar.overlay(context, player, right, y, module);
+    }
+
     @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
     private void onRenderCrosshair(GuiGraphics context, DeltaTracker tickCounter, CallbackInfo ci) {
         if (CrystalClient.getInstance() == null) return;
 
-        Crosshair module = CrystalClient.getInstance().getModuleManager().getModuleByName("Crosshair")
-                .filter(m -> m.isEnabled())
-                .map(m -> (Crosshair) m)
-                .orElse(null);
-        if (module == null) return;
+        // Every frame: a map probe, no Optional or lambdas.
+        Crosshair module = CrystalClient.getInstance().getModuleManager().getEnabled(Crosshair.class);
+        AttackIndicator attack = CrystalClient.getInstance().getModuleManager().getEnabled(AttackIndicator.class);
+        if (module == null && attack == null) return;
 
-        ci.cancel();
+        if (module != null) ci.cancel();
+        // Like Minecraft's own: not in third person, and nothing to aim at as a spectator.
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.player.isSpectator() || !mc.options.getCameraType().isFirstPerson()) return;
 
-        module.draw(context, context.guiWidth() / 2, context.guiHeight() / 2);
+        int cx = context.guiWidth() / 2, cy = context.guiHeight() / 2;
+        float charged = mc.player.getAttackStrengthScale(0f);
+        if (attack != null) attack.draw(context, charged, cx, cy);
+        else if (mc.options.attackIndicator().get() == AttackIndicatorStatus.CROSSHAIR) AttackIndicator.plain(context, charged, cx, cy);
+        if (module != null) module.drawInGame(context, cx, cy);
+    }
+
+    /** AttackIndicator takes the place of Minecraft's, at the crosshair and beside the hotbar. */
+    @ModifyExpressionValue(method = {"renderCrosshair", "renderItemHotbar"},
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
+    private Object crystal$ownAttackIndicator(Object value) {
+        if (!(value instanceof AttackIndicatorStatus) || CrystalClient.getInstance() == null) return value;
+        return CrystalClient.getInstance().getModuleManager().getEnabled(AttackIndicator.class) == null ? value : AttackIndicatorStatus.OFF;
     }
 
     @Inject(
@@ -151,10 +183,7 @@ public class MixinInGameHud {
     private void onRenderScoreboardSidebar(GuiGraphics context, Objective objective, CallbackInfo ci) {
         if (CrystalClient.getInstance() == null) return;
 
-        Scoreboard module = CrystalClient.getInstance().getModuleManager().getModuleByName("Scoreboard")
-                .filter(m -> m.isEnabled())
-                .map(m -> (Scoreboard) m)
-                .orElse(null);
+        Scoreboard module = CrystalClient.getInstance().getModuleManager().getEnabled(Scoreboard.class);
         if (module == null) return;
 
         ci.cancel();
@@ -193,22 +222,28 @@ public class MixinInGameHud {
         int width = crystal$sidebarWidth;
         int lineHeight = 9;
 
-        int screenHeight = context.guiHeight();
+        float scale = module.getScale();
         int panelHeight = lineHeight * (entries.size() + 1) + 4;
-        int x = context.guiWidth() - width - 4;
-        int y = Math.max(4, (screenHeight - panelHeight) / 3);
+        int left = module.isLeft() ? 4 : context.guiWidth() - Math.round(width * scale) - 4;
+        int top = Math.max(4, Math.round((context.guiHeight() - panelHeight * scale) * module.getPosition()));
+        int x = 0, y = 0;
+        boolean shadow = module.hasShadow();
+        context.pose().pushMatrix();
+        context.pose().translate(left, top);
+        context.pose().scale(scale, scale);
 
-        GuiRender.roundedRect(context, x, y, x + width, y + panelHeight, module.getBackgroundColor());
+        GuiRender.roundedRect(context, x, y, x + width, y + panelHeight, module.getCorners(), module.getBackgroundColor());
         context.drawCenteredString(textRenderer, title, x + width / 2, y + 2, module.getTitleColor());
 
         int rowY = y + lineHeight + 4;
         for (PlayerScoreEntry entry : entries) {
-            context.drawString(textRenderer, entry.ownerName(), x + 4, rowY, module.getTextColor());
+            context.drawString(textRenderer, entry.ownerName(), x + 4, rowY, module.getTextColor(), shadow);
             if (module.isShowScores()) {
                 String value = String.valueOf(entry.value());
-                context.drawString(textRenderer, value, x + width - textRenderer.width(value) - 4, rowY, module.getTitleColor());
+                context.drawString(textRenderer, value, x + width - textRenderer.width(value) - 4, rowY, module.getTitleColor(), shadow);
             }
             rowY += lineHeight;
         }
+        context.pose().popMatrix();
     }
 }

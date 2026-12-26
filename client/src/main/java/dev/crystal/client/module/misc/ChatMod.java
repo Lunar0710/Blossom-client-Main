@@ -48,7 +48,7 @@ public class ChatMod extends Module {
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public ChatMod() {
-        super("Chat", "Chat size and opacity, stacked repeats, timestamps and name highlight", ModuleCategory.MISC);
+        super("Chat", "Größe und Deckkraft, gestapelte Nachrichten, Uhrzeit und dein Name farbig", ModuleCategory.MISC);
         setEnabled(true);
     }
 

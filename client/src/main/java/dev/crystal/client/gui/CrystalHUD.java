@@ -2,6 +2,7 @@ package dev.crystal.client.gui;
 
 import dev.crystal.client.module.ModuleManager;
 import dev.crystal.client.module.hud.ArmorDisplay;
+import dev.crystal.client.module.hud.FpsBench;
 import dev.crystal.client.module.hud.FrameGraph;
 import dev.crystal.client.module.hud.HudModule;
 import dev.crystal.client.module.player.DurabilityWarning;
@@ -26,9 +27,15 @@ public class CrystalHUD {
     }
 
     public void render(GuiGraphics context, float tickDelta) {
+        // Once per frame; a constant false outside the steady frame rate bench. From 1.21.6 on HudReuse counts.
+        //? if <1.21.6 {
+        /*if (dev.crystal.client.util.BenchClock.ON) dev.crystal.client.util.BenchClock.frame();
+        *///?}
+        // The module menu is see-through; the HUD would sit right behind its text.
+        if (Minecraft.getInstance().screen instanceof PanelScreen) return;
         if (HudProfiler.ON) { renderProfiled(context); return; }
         for (dev.crystal.client.module.Module module : moduleManager.getModules()) {
-            if (module.isEnabled()) drawModule(context, module);
+            if (module.isEnabled()) drawOnScreen(context, module);
         }
         dev.crystal.client.module.render.HitMarker marker = moduleManager.getEnabled(dev.crystal.client.module.render.HitMarker.class);
         if (marker != null) marker.draw(context, context.guiWidth(), context.guiHeight());
@@ -39,7 +46,7 @@ public class CrystalHUD {
         for (dev.crystal.client.module.Module module : moduleManager.getModules()) {
             if (!module.isEnabled()) continue;
             long t = System.nanoTime();
-            drawModule(context, module);
+            drawOnScreen(context, module);
             HudProfiler.add(module.getName(), System.nanoTime() - t);
         }
         dev.crystal.client.module.render.HitMarker marker = moduleManager.getEnabled(dev.crystal.client.module.render.HitMarker.class);
@@ -48,11 +55,51 @@ public class CrystalHUD {
     }
 
     /**
+     * Positions are fixed numbers from the corner. With a smaller window or a bigger GUI scale they can lie
+     * outside the picture; the element then sits at the edge instead of being on and nowhere to be seen.
+     */
+    private void drawOnScreen(GuiGraphics context, dev.crystal.client.module.Module module) {
+        if (module instanceof HudModule element && !element.showsNow()) return;
+        int[] by = module instanceof HudModule hud ? outside(hud, context.guiWidth(), context.guiHeight()) : null;
+        if (by == null) {
+            drawModule(context, module);
+            return;
+        }
+        context.pose().pushMatrix();
+        context.pose().translate(by[0], by[1]);
+        drawModule(context, module);
+        context.pose().popMatrix();
+    }
+
+    /** How far {x, y} an element has to move to be fully on the screen, or null if it is. */
+    private int[] outside(HudModule module, int width, int height) {
+        int[] b = bounds(module);
+        int dx = Math.max(-b[0], Math.min(0, width - b[2])), dy = Math.max(-b[1], Math.min(0, height - b[3]));
+        return dx == 0 && dy == 0 ? null : new int[]{dx, dy};
+    }
+
+    /** The editor works with the real positions, so there the move is for good. */
+    public void bringBack(HudModule module, int width, int height) {
+        int[] by = outside(module, width, height);
+        if (by != null) module.setPosition(module.getX() + by[0], module.getY() + by[1]);
+    }
+
+    /**
      * Draws one module at its own position. Keystrokes, the icon Armor HUD and
      * the warnings have their own drawing; everything else styled through
      * HudModule gets the same treatment, so a new HUD module needs nothing here.
      */
     public void drawModule(GuiGraphics context, dev.crystal.client.module.Module module) {
+        // Text inside an enlarged element needs the bigger letters (GuiRender.styled).
+        float before = GuiRender.scalePixels(module instanceof HudModule hud ? hud.getScale() : 1f);
+        try {
+            draw(context, module);
+        } finally {
+            GuiRender.setPixels(before);
+        }
+    }
+
+    private void draw(GuiGraphics context, dev.crystal.client.module.Module module) {
             if (module instanceof Keystrokes keys) {
                 drawKeystrokes(context, keys);
             } else if (module instanceof ArmorDisplay armor && armor.isIconStyle()) {
@@ -63,19 +110,19 @@ public class CrystalHUD {
                 drawDurabilityWarning(context, warning);
             } else if (module instanceof FrameGraph graph) {
                 drawFrameGraph(context, graph);
+            } else if (module instanceof FpsBench bench) {
+                drawFpsBench(context, bench);
             } else if (module instanceof dev.crystal.client.module.hud.InventoryHUD inventory) {
                 drawInventory(context, inventory);
-            } else if (module instanceof dev.crystal.client.module.hud.KillCam cam) {
-                drawKillCam(context, cam);
             } else if (module instanceof dev.crystal.client.module.hud.TargetHUD target) {
                 drawTarget(context, target);
             } else if (module instanceof dev.crystal.client.module.player.PotionEffectsDisplay effects) {
                 drawEffects(context, effects);
             } else if (module instanceof dev.crystal.client.module.player.Cooldowns cooldowns) {
                 drawCooldowns(context, cooldowns);
-            } else if (module instanceof dev.crystal.client.module.hud.SpotifyHUD spotify) {
-                drawSpotify(context, spotify);
-            } else if (module instanceof dev.crystal.client.module.hud.SpotifyLyrics lyrics) {
+            } else if (module instanceof dev.crystal.client.module.hud.MediaPlayer spotify) {
+                drawMedia(context, spotify);
+            } else if (module instanceof dev.crystal.client.module.hud.MediaLyrics lyrics) {
                 drawLyrics(context, lyrics);
             } else if (module instanceof HudModule hud) {
                 drawStyledText(context, hud);
@@ -94,7 +141,7 @@ public class CrystalHUD {
         Minecraft mc = Minecraft.getInstance();
         int x = module.getX(), y = module.getY();
         if (module instanceof Keystrokes keys) {
-            int size = keys.getKeySize(), gap = 2;
+            int size = keys.getKeySize(), gap = keys.getGap();
             int w = 3 * size + 2 * gap;
             int h = 2 * size + gap;
             if (keys.isShowClicks()) {
@@ -102,6 +149,9 @@ public class CrystalHUD {
                 h += size + gap;
             }
             return new int[]{x, y, x + w, y + h};
+        }
+        if (module instanceof dev.crystal.client.module.hud.VanillaHud.Part part) {
+            return new int[]{x, y, x + part.width(), y + part.height()};
         }
         float s = module.getScale();
         if (module instanceof dev.crystal.client.module.hud.InventoryHUD) {
@@ -117,14 +167,14 @@ public class CrystalHUD {
             int n = Math.max(1, lastCooldownCount);
             return new int[]{x - Math.round(2 * s), y - Math.round(2 * s), x + Math.round((n * CD_SLOT + 2) * s), y + Math.round((CD_H + 2) * s)};
         }
-        if (module instanceof dev.crystal.client.module.hud.SpotifyHUD) {
+        if (module instanceof dev.crystal.client.module.hud.MediaPlayer) {
             return new int[]{x, y, x + Math.round(SPOT_W * s), y + Math.round(SPOT_H * s)};
         }
-        if (module instanceof dev.crystal.client.module.hud.SpotifyLyrics) {
+        if (module instanceof dev.crystal.client.module.hud.MediaLyrics) {
             return new int[]{x, y, x + Math.round(LYR_W * s), y + Math.round(LYR_H * s)};
         }
-        if (module instanceof dev.crystal.client.module.hud.KillCam) {
-            return new int[]{x - Math.round(3 * s), y - Math.round(2 * s), x + Math.round((CAM_W + 3) * s), y + Math.round((CAM_H + 2) * s)};
+        if (module instanceof FpsBench) {
+            return new int[]{x - Math.round(6 * s), y - Math.round(5 * s), x + Math.round((BENCH_W + 6) * s), y + Math.round((BENCH_H + 5) * s)};
         }
         if (module instanceof FrameGraph graph) {
             int[] size = frameGraphSize(graph);
@@ -135,11 +185,12 @@ public class CrystalHUD {
             return new int[]{x - Math.round(3 * s), y - Math.round(3 * s), x + Math.round((size[0] + 3) * s), y + Math.round((size[1] + 3) * s)};
         }
         String text = module.getDisplayText();
-        int w = text == null || text.isEmpty() ? 40 : module.getDisplayWidth(mc.font) + (module.getIcon() != null ? ICON_W : 0);
+        int w = text == null || text.isEmpty() ? 40 : line(module, text).width;
+        int pad = module.padding();
         if (module.isCrystalLook() && !module.hasBackground()) {
-            return new int[]{x - Math.round(3 * s), y - Math.round(2 * s), x + Math.round((w + 3) * s), y + Math.round(9 * s)};
+            return new int[]{x - Math.round((3 + pad) * s), y - Math.round((2 + pad) * s), x + Math.round((w + 3 + pad) * s), y + Math.round((9 + pad) * s)};
         }
-        return new int[]{x - Math.round(4 * s), y - Math.round(3 * s), x + Math.round((w + 4) * s), y + Math.round(11 * s)};
+        return new int[]{x - Math.round((4 + pad) * s), y - Math.round((3 + pad) * s), x + Math.round((w + 4 + pad) * s), y + Math.round((11 + pad) * s)};
     }
 
     /** Unscaled {width, height} of the icon Armor HUD; a stand-in size when nothing is worn. */
@@ -183,7 +234,8 @@ public class CrystalHUD {
         if (health <= 0 || health > module.getThreshold()) return;
 
         float severity = 1f - (health - 1f) / Math.max(1f, module.getThreshold());
-        float pulse = 0.7f + 0.3f * (float) Math.sin(System.currentTimeMillis() / (severity > 0.7f ? 140.0 : 260.0));
+        float pulse = module.pulse(severity);
+        int edge = module.colorAt(severity);
         int maxAlpha = Math.round(170 * module.getIntensity() * Math.max(0.35f, severity) * pulse);
 
         int w = context.guiWidth();
@@ -192,7 +244,7 @@ public class CrystalHUD {
         int bands = 10;
         for (int i = 0; i < bands; i++) {
             float t = 1f - i / (float) bands;
-            int color = GuiRender.withAlpha(module.getColor(), Math.round(maxAlpha * t * t / 2.2f));
+            int color = GuiRender.withAlpha(edge, Math.round(maxAlpha * t * t / 2.2f));
             int inset = depth * i / bands;
             int next = depth * (i + 1) / bands;
             context.fill(0, inset, w, next, color);                 // top
@@ -233,12 +285,12 @@ public class CrystalHUD {
         context.pose().pushMatrix();
         context.pose().translate(module.getX(), module.getY());
         context.pose().scale(scale, scale);
-        if (module.hasPanel()) GuiRender.roundedRect(context, -2, -2, INV_W + 2, INV_H + 2, 3, 0x9E0C0C0D);
+        if (module.hasPanel()) GuiRender.roundedRect(context, -2, -2, INV_W + 2, INV_H + 2, 5, 0xA8080809);
         var inventory = mc.player.getInventory();
         for (int i = 0; i < 27; i++) {
             ItemStack stack = inventory.getItem(9 + i);
             int sx = (i % 9) * 18 + 1, sy = (i / 9) * 18 + 1;
-            context.fill(sx, sy, sx + 16, sy + 16, 0x22FFFFFF);
+            GuiRender.roundedRect(context, sx, sy, sx + 16, sy + 16, 2, 0x12FFFFFF);
             if (stack.isEmpty()) continue;
             context.renderItem(stack, sx, sy);
             if (stack.getCount() > 1) {
@@ -283,7 +335,10 @@ public class CrystalHUD {
         GuiRender.roundedOutline(context, 0, 0, TGT_W, TGT_H, 8, 0x14FFFFFF);
         // Initial in a round well, then name and distance.
         GuiRender.circle(context, 16, 16, 10, 0x14FFFFFF);
-        String initial = name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(java.util.Locale.ROOT);
+        var info = target instanceof net.minecraft.world.entity.player.Player player && mc.player.connection != null
+                ? mc.player.connection.getPlayerInfo(player.getUUID()) : null;
+        if (info != null) net.minecraft.client.gui.components.PlayerFaceRenderer.draw(context, info.getSkin(), 8, 8, 16);
+        String initial = info != null ? "" : name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(java.util.Locale.ROOT);
         GuiRender.boldText(context, initial, 16 - GuiRender.boldWidth(initial) / 2, 12, text);
         context.drawString(mc.font, GuiRender.uiBold(GuiRender.trimToWidth(name, 86)), 32, 7, text, false);
         String d = String.format(java.util.Locale.ROOT, "%.1f m", dist);
@@ -364,7 +419,7 @@ public class CrystalHUD {
         for (int i = 0; i < entries.size(); i++) {
             var e = entries.get(i);
             int x = i * CD_SLOT;
-            GuiRender.roundedRect(context, x, 0, x + 20, 20, 5, 0x80000000);
+            GuiRender.roundedRect(context, x, 0, x + 20, 20, 5, 0xA8080809);
             context.renderItem(e.stack(), x + 2, 2);
             // The shade covers the part of the wait still to come, from the top down.
             int shade = Math.round(20 * Math.max(0f, Math.min(1f, e.left())));
@@ -386,7 +441,7 @@ public class CrystalHUD {
 
     private static final int SPOT_W = 176, SPOT_H = 46, LYR_W = 260, LYR_H = 64;
     private static final int LYR_MAX_UPCOMING = 4;
-    private static final int SPOTIFY_GREEN = 0xFF1DB954;
+    private static final int MEDIA_ACCENT = 0xFFFF4FAB;
 
     private static boolean inEditor() {
         return Minecraft.getInstance().screen instanceof HudEditorScreen;
@@ -398,16 +453,17 @@ public class CrystalHUD {
     }
 
     /**
-     * The Spotify card: a cover square with a small equaliser that moves while
-     * the song plays, title and artist beside it, and a progress line under
+     * The media player card: the cover, or a square with a small equaliser that
+     * moves while there is none, title and artist beside it, and a progress line under
      * them with the elapsed and total time.
      */
-    private void drawSpotify(GuiGraphics context, dev.crystal.client.module.hud.SpotifyHUD module) {
+    private void drawMedia(GuiGraphics context, dev.crystal.client.module.hud.MediaPlayer module) {
         dev.crystal.client.util.NowPlaying.Track track = module.track();
         boolean sample = track == null && inEditor();
         if (track == null && !sample) return;
         String title = sample ? "Nichts läuft gerade" : track.title();
-        String artist = sample ? "Spotify" : track.artist();
+        String artist = sample ? "Spotify, SoundCloud, YouTube \u2026"
+                : track.artist().isEmpty() ? track.source() : track.source().isEmpty() ? track.artist() : track.artist() + " (" + track.source() + ")";
         boolean playing = !sample && track.playing();
         float s = module.getScale();
         context.pose().pushMatrix();
@@ -422,11 +478,13 @@ public class CrystalHUD {
         GuiRender.roundedOutline(context, 0, 0, SPOT_W, SPOT_H, 12, 0x1CFFFFFF);
         context.fill(12, 0, SPOT_W - 12, 1, 0x26FFFFFF);
 
-        // Cover: a green square with an equaliser in it.
+        // Without a cover: a pink square with an equaliser in it.
         int cx = 6, cy = 6, cs = SPOT_H - 12;
-        GuiRender.roundedGradient(context, cx, cy, cx + cs, cy + cs, 8, 0xFF1ED760, 0xFF0E5F2C);
+        net.minecraft.resources.Identifier cover = sample ? null : dev.crystal.client.util.NowPlaying.cover();
+        if (cover != null) context.blit(RenderPipelines.GUI_TEXTURED, cover, cx, cy, 0f, 0f, cs, cs, cs, cs);
+        else GuiRender.roundedGradient(context, cx, cy, cx + cs, cy + cs, 8, 0xFFFF4FAB, 0xFF7A1F50);
         long now = System.currentTimeMillis();
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; cover == null && i < 4; i++) {
             float wave = playing ? (float) (0.35 + 0.65 * Math.abs(Math.sin(now / (170.0 + i * 37) + i * 1.3))) : 0.25f;
             int h = Math.max(2, Math.round((cs - 14) * wave));
             int bx = cx + 8 + i * 5;
@@ -449,7 +507,7 @@ public class CrystalHUD {
             int bw = tw;
             GuiRender.pill(context, tx, by, tx + bw, by + 3, 0x26FFFFFF);
             int filled = Math.round(bw * Math.min(1f, pos / (float) track.durationMs()));
-            if (filled > 2) GuiRender.pill(context, tx, by, tx + filled, by + 3, SPOTIFY_GREEN);
+            if (filled > 2) GuiRender.pill(context, tx, by, tx + filled, by + 3, MEDIA_ACCENT);
             String times = clock(pos) + " / " + clock(track.durationMs());
             GuiRender.scaledText(context, times, tx + bw - GuiRender.scaledWidth(times, 0.7f), by - 7, 0.7f, 0xFF71717A);
         }
@@ -458,11 +516,11 @@ public class CrystalHUD {
 
     /**
      * The lyrics: the line being sung at the top, bright and marked in
-     * Spotify green, and under it every line that starts within the next few
+     * pink, and under it every line that starts within the next few
      * seconds, fainter the further off it is. When the song moves on, the
      * list slides up one line.
      */
-    private void drawLyrics(GuiGraphics context, dev.crystal.client.module.hud.SpotifyLyrics module) {
+    private void drawLyrics(GuiGraphics context, dev.crystal.client.module.hud.MediaLyrics module) {
         dev.crystal.client.util.NowPlaying.Track track = dev.crystal.client.util.NowPlaying.current();
         List<dev.crystal.client.util.NowPlaying.Line> lines = track == null ? List.of() : dev.crystal.client.util.NowPlaying.lyrics();
         String current;
@@ -470,7 +528,7 @@ public class CrystalHUD {
         long since = 10_000;
         if (track != null && !lines.isEmpty()) {
             long pos = track.position();
-            int i = dev.crystal.client.module.hud.SpotifyLyrics.lineAt(lines, pos);
+            int i = dev.crystal.client.module.hud.MediaLyrics.lineAt(lines, pos);
             current = i < 0 || lines.get(i).text().isEmpty() ? "\u266A" : lines.get(i).text();
             since = i < 0 ? 10_000 : pos - lines.get(i).timeMs();
             if (module.showNext()) {
@@ -512,9 +570,9 @@ public class CrystalHUD {
         int w = Math.round(GuiRender.boldWidth(shown) * 1.15f);
         int x1 = (LYR_W - w) / 2 - 10, x2 = (LYR_W + w) / 2 + 8;
         int y0 = Math.round(slide);
-        // The current line: dark band, a green mark on its left, bright bold text.
+        // The current line: dark band, a pink mark on its left, bright bold text.
         GuiRender.roundedRect(context, x1, y0, x2, y0 + 16, 8, GuiRender.withAlpha(band, Math.round(0x80 * ease + 0x30)));
-        GuiRender.pill(context, x1 + 4, y0 + 4, x1 + 6, y0 + 12, GuiRender.withAlpha(SPOTIFY_GREEN, Math.round(255 * ease)));
+        GuiRender.pill(context, x1 + 4, y0 + 4, x1 + 6, y0 + 12, GuiRender.withAlpha(MEDIA_ACCENT, Math.round(255 * ease)));
         GuiRender.heading(context, shown, (LYR_W - w) / 2f + 2, y0 + 4f, 1.15f, GuiRender.withAlpha(text, Math.round(255 * (0.4f + 0.6f * ease))));
 
         // What comes next, each line a little fainter.
@@ -531,85 +589,61 @@ public class CrystalHUD {
         return Minecraft.getInstance().font;
     }
 
-    private static final int CAM_W = 128, CAM_H = 118, CAM_MAP = 96;
+    private static final int BENCH_W = 150, BENCH_H = 86;
 
-    /**
-     * The kill cam: a top-down map (north up) of the last seconds, replayed in
-     * real time with a one-second hold on the death, then two health bars.
-     * You are blue, the opponent red; a ring flashes on whoever took a hit.
-     */
-    private void drawKillCam(GuiGraphics context, dev.crystal.client.module.hud.KillCam cam) {
-        List<float[]> frames = cam.replay();
-        if (frames == null || frames.isEmpty()) return;
-        Minecraft mc = Minecraft.getInstance();
-        float scale = cam.getScale();
+    /** The frame rate test: the big number and the curve while it runs, afterwards the result next to the one before. */
+    private void drawFpsBench(GuiGraphics context, FpsBench bench) {
+        bench.frame();
+        float scale = bench.getScale();
+        int text = bench.getEffectiveTextColor(), dim = GuiRender.withAlpha(text, 0x99);
+        int accent = dev.crystal.client.CrystalClient.getInstance().getThemeManager().getAccent();
         context.pose().pushMatrix();
-        context.pose().translate(cam.getX(), cam.getY());
+        context.pose().translate(bench.getX(), bench.getY());
         context.pose().scale(scale, scale);
-        GuiRender.roundedRect(context, -3, -2, CAM_W + 3, CAM_H + 2, 3, 0xC00C0C0D);
-
-        int n = frames.size();
-        int index = (int) ((System.currentTimeMillis() - dev.crystal.client.util.CombatTracker.deathAt()) / 50 % (n + 20));
-        index = Math.min(index, n - 1);
-        float[] now = frames.get(index);
-        String time = String.format("-%.1fs", (n - 1 - index) / 20f);
-        context.drawString(mc.font, cam.getText(), 0, 0, cam.getEffectiveTextColor(), false);
-        context.drawString(mc.font, time, CAM_W - mc.font.width(time), 0, 0xFFA1A1AA, false);
-
-        // Fit both paths into the square map, at least 8 blocks across so a still fight isn't a blur.
-        float minX = Float.MAX_VALUE, maxX = -Float.MAX_VALUE, minZ = Float.MAX_VALUE, maxZ = -Float.MAX_VALUE;
-        for (float[] f : frames) {
-            minX = Math.min(minX, Math.min(f[0], f[5])); maxX = Math.max(maxX, Math.max(f[0], f[5]));
-            minZ = Math.min(minZ, Math.min(f[2], f[7])); maxZ = Math.max(maxZ, Math.max(f[2], f[7]));
+        GuiRender.roundedRect(context, -6, -5, BENCH_W + 6, BENCH_H + 5, 6, 0xB8080809);
+        FpsBench.Phase phase = bench.phase();
+        var result = bench.result();
+        boolean done = phase == FpsBench.Phase.DONE;
+        String right = switch (phase) {
+            case RUNNING -> (int) bench.elapsed() + " / " + bench.length() + " s";
+            case DONE -> result.seconds() + " s";
+            default -> "";
+        };
+        context.drawString(font(), "FPS-Bench", 0, 0, accent, false);
+        context.drawString(font(), right, BENCH_W - font().width(right), 0, dim, false);
+        if (phase == FpsBench.Phase.IDLE) {
+            GuiRender.scaledText(context, "Aus- und einschalten zum Starten", 0, 16, 0.85f, dim);
+        } else if (phase == FpsBench.Phase.COUNTDOWN) {
+            GuiRender.scaledText(context, "Start in " + bench.countdown(), 0, 14, 2f, text);
+            GuiRender.scaledText(context, "Danach normal weiterspielen", 0, 38, 0.85f, dim);
+        } else {
+            String fps = String.valueOf(Math.round(done ? result.avg() : bench.liveAverage()));
+            GuiRender.scaledText(context, fps, 0, 13, 2f, text);
+            GuiRender.scaledText(context, "FPS im Schnitt", GuiRender.scaledWidth(fps, 2f) + 5, 21, 0.85f, dim);
+            // One bar per second.
+            int[] seconds = bench.perSecond();
+            int top = 1, bottom = 54, shown = done ? seconds.length : (int) bench.elapsed();
+            for (int fpsThen : seconds) top = Math.max(top, fpsThen);
+            for (int i = 0; i < Math.min(shown, seconds.length); i++) {
+                int x0 = i * BENCH_W / seconds.length, x1 = Math.max(x0 + 1, (i + 1) * BENCH_W / seconds.length - (seconds.length <= 60 ? 1 : 0));
+                context.fill(x0, bottom - Math.max(1, seconds[i] * 20 / top), x1, bottom, GuiRender.withAlpha(accent, 0xCC));
+            }
+            context.fill(0, bottom, BENCH_W, bottom + 1, 0x33FFFFFF);
+            if (done) {
+                GuiRender.scaledText(context, "1%-Tief " + Math.round(result.low1()) + "    0,1%-Tief " + Math.round(result.low01()), 0, 59, 0.85f, text);
+                var before = bench.before();
+                if (before != null) {
+                    String old = "Davor " + Math.round(before.avg()) + " (" + before.label() + ")";
+                    String change = FpsBench.change(before.avg(), result.avg());
+                    GuiRender.scaledText(context, old, 0, 70, 0.85f, dim);
+                    GuiRender.scaledText(context, change, BENCH_W - GuiRender.scaledWidth(change, 0.85f), 21, 0.85f, result.avg() >= before.avg() ? 0xFF5FD38D : 0xFFE5484D);
+                }
+                if (bench.capped()) GuiRender.scaledText(context, "VSync oder FPS-Grenze war an", 0, 80, 0.75f, 0xFFF08C3A);
+            } else {
+                GuiRender.scaledText(context, bench.capped() ? "VSync oder FPS-Grenze ist an" : "Menüs zählen nicht mit", 0, 59, 0.85f, bench.capped() ? 0xFFF08C3A : dim);
+            }
         }
-        float span = Math.max(8f, Math.max(maxX - minX, maxZ - minZ)) * 1.15f;
-        float cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
-        int mapX = (CAM_W - CAM_MAP) / 2, mapY = 11;
-        context.fill(mapX, mapY, mapX + CAM_MAP, mapY + CAM_MAP, 0x33FFFFFF);
-        float px = CAM_MAP / span;
-        int blue = 0xFF4EA1FF, red = 0xFFE5484D;
-
-        // Trails up to now, fainter the older they are.
-        for (int i = 0; i <= index; i++) {
-            float[] f = frames.get(i);
-            int alpha = 0x30 + 0x60 * i / Math.max(1, index);
-            int mx = mapX + Math.round((f[0] - cx) * px + CAM_MAP / 2f), mz = mapY + Math.round((f[2] - cz) * px + CAM_MAP / 2f);
-            int ox = mapX + Math.round((f[5] - cx) * px + CAM_MAP / 2f), oz = mapY + Math.round((f[7] - cz) * px + CAM_MAP / 2f);
-            context.fill(mx, mz, mx + 1, mz + 1, (alpha << 24) | (blue & 0xFFFFFF));
-            context.fill(ox, oz, ox + 1, oz + 1, (alpha << 24) | (red & 0xFFFFFF));
-        }
-        // Hits flash for a few ticks after they land.
-        boolean hitLanded = false, hitTaken = false;
-        for (int i = Math.max(0, index - 3); i <= index; i++) {
-            int flags = Math.round(frames.get(i)[10]);
-            hitLanded |= (flags & 1) != 0;
-            hitTaken |= (flags & 2) != 0;
-        }
-        drawCamPlayer(context, now[0], now[2], now[3], cx, cz, px, mapX, mapY, blue, hitTaken);
-        drawCamPlayer(context, now[5], now[7], now[8], cx, cz, px, mapX, mapY, red, hitLanded);
-
-        int barY = mapY + CAM_MAP + 4;
-        drawCamHealth(context, 0, barY, now[4], blue);
-        drawCamHealth(context, CAM_W / 2 + 2, barY, now[9], red);
         context.pose().popMatrix();
-    }
-
-    /** One player on the kill cam map: a dot, a short line the way they face, a ring when hit. */
-    private void drawCamPlayer(GuiGraphics context, float wx, float wz, float yaw, float cx, float cz, float px, int mapX, int mapY, int color, boolean hit) {
-        int x = mapX + Math.round((wx - cx) * px + CAM_MAP / 2f), y = mapY + Math.round((wz - cz) * px + CAM_MAP / 2f);
-        if (hit) context.fill(x - 3, y - 3, x + 4, y + 4, 0xAAFFFFFF);
-        context.fill(x - 2, y - 2, x + 3, y + 3, color);
-        double rad = Math.toRadians(yaw);
-        for (int step = 3; step <= 7; step++) {
-            int lx = x + (int) Math.round(-Math.sin(rad) * step), ly = y + (int) Math.round(Math.cos(rad) * step);
-            context.fill(lx, ly, lx + 1, ly + 1, color);
-        }
-    }
-
-    private void drawCamHealth(GuiGraphics context, int x, int y, float health, int color) {
-        int w = CAM_W / 2 - 2;
-        context.fill(x, y, x + w, y + 3, 0x44FFFFFF);
-        context.fill(x, y, x + Math.round(w * Math.max(0f, Math.min(1f, health / 20f))), y + 3, color);
     }
 
     /** Unscaled {width, height} of the frame graph: the text line, then the bars. */
@@ -631,7 +665,7 @@ public class CrystalHUD {
         context.pose().translate(graph.getX(), graph.getY());
         context.pose().scale(scale, scale);
 
-        GuiRender.roundedRect(context, -3, -2, size[0] + 3, size[1] + 2, 3, 0x9E0C0C0D);
+        GuiRender.roundedRect(context, -3, -2, size[0] + 3, size[1] + 2, 4, 0xA8080809);
         context.drawString(Minecraft.getInstance().font, graph.getText(), 0, 0, graph.getEffectiveTextColor(), false);
 
         float[] frames = graph.recent(graph.getBars());
@@ -647,13 +681,92 @@ public class CrystalHUD {
             float ms = frames[i];
             int h = Math.max(1, Math.round(Math.min(1f, ms / graph.getCeilingMs()) * GRAPH_H));
             int color = ms > 50f ? 0xFFE5484D : ms > typical * 2f && ms > 8f ? 0xFFF08C3A : GuiRender.withAlpha(accent, 0xCC);
-            context.fill(x0 + i, bottom - h, x0 + i + 1, bottom, color);
+            // A bright top with the colour fading out below reads as a curve, not as a wall.
+            context.fillGradient(x0 + i, bottom - h, x0 + i + 1, bottom, GuiRender.withAlpha(color, 0x70), GuiRender.withAlpha(color, 0x10));
+            context.fill(x0 + i, bottom - h, x0 + i + 1, bottom - h + 1, color | 0xFF000000);
         }
         context.pose().popMatrix();
     }
 
     /** Space an icon (like the server logo) takes in front of a HUD line: 9px image plus a gap. */
     private static final int ICON_W = 11;
+
+    /** A HUD line taken apart: icon, grey labels, bright values. */
+    private static final class Line {
+        String text, icon, own;
+        boolean crystalLook, image, bar, labels;
+        final java.util.List<Part> parts = new java.util.ArrayList<>();
+        int width;
+    }
+
+    private record Part(String text, int x, boolean label, boolean main) {}
+
+    private static final int BAR_W = 30;
+    /** "120 FPS" reads better than "FPS 120". */
+    private static final java.util.Set<String> UNITS = java.util.Set.of("FPS", "CPS", "TPS");
+    private final java.util.Map<HudModule, Line> lines = new java.util.IdentityHashMap<>();
+
+    /** Measured only when the text or the look changed. */
+    private Line line(HudModule module, String text) {
+        if (module.inCapitals()) text = text.toUpperCase(java.util.Locale.GERMAN);
+        String own = module.ownLabel();
+        Line line = lines.get(module);
+        boolean symbol = module.hasSymbol() && !(module instanceof Watermark), look = module.isCrystalLook(), image = module.getIcon() != null;
+        if (line != null && line.text.equals(text) && line.crystalLook == look && line.image == image
+                && line.labels == module.showsLabels() && line.own.equals(own)
+                && (line.icon != null) == (symbol && !image)) return line;
+
+        net.minecraft.client.gui.Font font = Minecraft.getInstance().font;
+        line = new Line();
+        line.text = text;
+        line.crystalLook = look;
+        line.own = own;
+        line.labels = module.showsLabels();
+        line.image = image;
+        line.icon = symbol && !image ? CrystalClientScreen.iconFor(module) : null;
+        int x = image || line.icon != null ? ICON_W : 0;
+        if (!look) {
+            int split = text.indexOf(": ");
+            if (split > 0 && text.indexOf(": ", split + 1) < 0) {
+                if (!line.labels) text = text.substring(split + 2);
+                else if (!own.isEmpty()) text = own + text.substring(split);
+            }
+            line.parts.add(new Part(text, x, false, false));
+            x += font.width(text);
+        } else {
+            // "Hits: 1  Combo: 0": every pair on its own, a wider gap in between.
+            String[] pairs = text.split(" {2,}");
+            for (int i = 0; i < pairs.length; i++) {
+                if (i > 0) x += 8;
+                int split = pairs[i].indexOf(": ");
+                String label = split > 0 ? pairs[i].substring(0, split) : null;
+                String value = split > 0 ? pairs[i].substring(split + 2) : pairs[i];
+                boolean named = label != null, unit = named && UNITS.contains(label);
+                if (!line.labels) label = null;
+                else if (named && i == 0 && !own.isEmpty()) label = own;
+                if (label != null && !unit) {
+                    line.parts.add(new Part(label, x, true, false));
+                    x += font.width(label) + 4;
+                }
+                line.parts.add(new Part(value, x, false, i == 0 && named));
+                x += font.width(value);
+                if (unit && label != null) {
+                    line.parts.add(new Part(label, x + 3, true, false));
+                    x += 3 + font.width(label);
+                }
+            }
+            line.bar = module.share() >= 0f;
+        }
+        line.width = x + (line.bar ? 5 + BAR_W : 0);
+        lines.put(module, line);
+        return line;
+    }
+
+    private static void hudText(GuiGraphics context, String text, int x, int color, boolean shadow) {
+        net.minecraft.client.gui.Font font = Minecraft.getInstance().font;
+        if (shadow) context.drawString(font, text, x + 1, 1, 0x90000000, false);
+        context.drawString(font, text, x, 0, color, false);
+    }
 
     /** Draws a HUD module using its own position, colour, scale, shadow and background settings. */
     private void drawStyledText(GuiGraphics context, HudModule module) {
@@ -664,50 +777,44 @@ public class CrystalHUD {
         float scale = module.getScale();
         int x = module.getX();
         int y = module.getY();
-        Identifier icon = module.getIcon();
-        int iconW = icon != null ? ICON_W : 0;
-        int textWidth = module.getDisplayWidth(mc.font) + iconW;
+        Line line = line(module, text);
+        int textWidth = line.width;
 
         context.pose().pushMatrix();
         context.pose().translate(x, y);
         context.pose().scale(scale, scale);
 
         boolean crystalLook = module.isCrystalLook();
+        int pad = module.padding();
         if (module.hasBackground()) {
             int fill = module.getBackgroundColor();
-            drawStyled(context, module, -4, -3, textWidth + 4, 11, fill);
+            drawStyled(context, module, -4 - pad, -3 - pad, textWidth + 4 + pad, 11 + pad, fill);
         } else if (crystalLook) {
             // 11px tall, so HUD lines on the default 12px rows keep a 1px gap.
-            GuiRender.roundedRect(context, -3, -2, textWidth + 3, 9, 3, 0xC0060607);
+            GuiRender.roundedRect(context, -3 - pad, -2 - pad, textWidth + 3 + pad, 9 + pad, module.corners(), 0xA8080809);
         }
-
-        if (icon != null) {
-            context.blit(RenderPipelines.GUI_TEXTURED, icon, 0, -1, 0f, 0f, 9, 9, 9, 9);
-            context.pose().translate(iconW, 0);
+        if (module.borderColor() != 0) {
+            GuiRender.roundedOutline(context, -3 - pad, -2 - pad, textWidth + 3 + pad, (module.hasBackground() ? 10 : 9) + pad, module.corners(), module.borderColor());
         }
 
         int color = module.getEffectiveTextColor();
-        int split = crystalLook ? text.indexOf(": ") : -1;
-        if (split > 0) {
-            // "FPS: 120" draws the label in the theme accent and the value in the text colour.
-            String label = text.substring(0, split + 1);
-            String value = text.substring(split + 1);
-            int accent = color == module.getTextColor()
-                    ? dev.crystal.client.CrystalClient.getInstance().getThemeManager().getAccent() | 0xFF000000
-                    : color;
-            int labelW = mc.font.width(label);
-            if (module.hasShadow()) {
-                context.drawString(mc.font, label, 1, 1, 0x90000000, false);
-                context.drawString(mc.font, value, labelW + 1, 1, 0x90000000, false);
-            }
-            context.drawString(mc.font, label, 0, 0, accent, false);
-            Integer good = module.trafficLight() ? module.valueColor() : null;
-            context.drawString(mc.font, value, labelW, 0, good != null ? good : color, false);
-        } else {
-            if (module.hasShadow()) {
-                context.drawString(mc.font, text, 1, 1, 0x90000000, false);
-            }
-            context.drawString(mc.font, text, 0, 0, color, false);
+        Integer good = module.trafficLight() ? module.valueColor() : null;
+        int valueColor = good != null ? good : color;
+        Identifier image = module.getIcon();
+        if (image != null) {
+            context.blit(RenderPipelines.GUI_TEXTURED, image, 0, -1, 0f, 0f, 9, 9, 9, 9);
+        } else if (line.icon != null) {
+            // Pink stays with the small picture; the words are grey and the value is what you read.
+            int accent = module.symbolColor() != 0 ? module.symbolColor() : dev.crystal.client.CrystalClient.getInstance().getThemeManager().getAccent() | 0xFF000000;
+            GuiRender.icon(context, line.icon, 0, 0, 8, color == module.getTextColor() ? accent : color);
+        }
+        for (Part part : line.parts) {
+            hudText(context, part.text(), part.x(), part.label() ? module.labelColor() : part.main() ? valueColor : color, module.hasShadow());
+        }
+        if (line.bar) {
+            int x1 = line.width - BAR_W, filled = Math.round(BAR_W * Math.min(1f, Math.max(0f, module.share())));
+            GuiRender.roundedRect(context, x1, 2, line.width, 6, 2, 0x40FFFFFF);
+            if (filled > 0) GuiRender.roundedRect(context, x1, 2, x1 + Math.max(3, filled), 6, Math.min(2, filled / 2), valueColor);
         }
 
         context.pose().popMatrix();
@@ -725,11 +832,11 @@ public class CrystalHUD {
             case HudModule.STYLE_GRADIENT -> drawGradient(context, x1, y1, x2, y2, fill);
             case HudModule.STYLE_SPLIT -> drawSplit(context, x1, y1, x2, y2, fill);
             case HudModule.STYLE_RAINBOW -> drawRainbow(context, module, x1, y1, x2, y2, fill);
-            default -> context.fill(x1 + 1, y1 + 1, x2 - 1, y2 - 1, fill);
+            default -> GuiRender.roundedRect(context, x1 + 1, y1 + 1, x2 - 1, y2 - 1, module.corners(), fill);
         }
     }
 
-    /** Nexora+ "gradient": the accent colour fading down into the panel colour. */
+    /** Blossom+ "gradient": the accent colour fading down into the panel colour. */
     private void drawGradient(GuiGraphics context, int x1, int y1, int x2, int y2, int fill) {
         int accent = dev.crystal.client.CrystalClient.getInstance().getThemeManager().getAccent();
         int alpha = fill >>> 24;
@@ -738,7 +845,7 @@ public class CrystalHUD {
         context.fillGradient(x1 + 1, y1 + 1, x2 - 1, y2 - 1, top, fill);
     }
 
-    /** Nexora+ "split": a solid accent bar on the left, the panel beside it. */
+    /** Blossom+ "split": a solid accent bar on the left, the panel beside it. */
     private void drawSplit(GuiGraphics context, int x1, int y1, int x2, int y2, int fill) {
         int accent = dev.crystal.client.CrystalClient.getInstance().getThemeManager().getAccent();
         context.fill(x1 + 2, y1, x2, y2, fill);
@@ -746,7 +853,7 @@ public class CrystalHUD {
     }
 
     /**
-     * Nexora+ "rainbow": the panel with an outline whose hue keeps turning,
+     * Blossom+ "rainbow": the panel with an outline whose hue keeps turning,
      * offset by the module's position like chroma text so several lines flow.
      */
     private void drawRainbow(GuiGraphics context, HudModule module, int x1, int y1, int x2, int y2, int fill) {
@@ -757,7 +864,7 @@ public class CrystalHUD {
         GuiRender.roundedOutline(context, x1, y1, x2, y2, color);
     }
 
-    /** Nexora+ "neon": dark panel, accent outline and a soft accent bloom one pixel outside it. */
+    /** Blossom+ "neon": dark panel, accent outline and a soft accent bloom one pixel outside it. */
     private void drawNeon(GuiGraphics context, int x1, int y1, int x2, int y2, int fill) {
         int accent = dev.crystal.client.CrystalClient.getInstance().getThemeManager().getAccent();
         GuiRender.roundedOutline(context, x1 - 1, y1 - 1, x2 + 1, y2 + 1, GuiRender.withAlpha(accent, 0x30));
@@ -768,7 +875,7 @@ public class CrystalHUD {
     }
 
     /**
-     * Nexora+ "pill": fully rounded ends. roundedRect only cuts single corner
+     * Blossom+ "pill": fully rounded ends. roundedRect only cuts single corner
      * pixels, so the ends are stepped by hand for a height of 14.
      */
     private void drawPill(GuiGraphics context, int x1, int y1, int x2, int y2, int fill) {
@@ -782,7 +889,7 @@ public class CrystalHUD {
     }
 
     /**
-     * Nexora+ "glass" panel: rounded, a lighter band along the top edge, and
+     * Blossom+ "glass" panel: rounded, a lighter band along the top edge, and
      * a thin outline in the launcher theme's accent colour.
      */
     private void drawGlass(GuiGraphics context, int x1, int y1, int x2, int y2, int fill) {
@@ -859,7 +966,7 @@ public class CrystalHUD {
         int x = keys.getX();
         int y = keys.getY();
         int size = keys.getKeySize();
-        int gap = 2;
+        int gap = keys.getGap();
 
         drawKey(context, keys, "W", x + size + gap, y, size, keys.forward());
         drawKey(context, keys, "A", x, y + size + gap, size, keys.left());
@@ -880,7 +987,7 @@ public class CrystalHUD {
         int bg = active ? keys.getPressedColor() : keys.getIdleColor();
         int fg = active ? keys.getPressedTextColor() : keys.getIdleTextColor();
 
-        GuiRender.roundedRect(context, x, y, x + size, y + size, bg);
+        GuiRender.roundedRect(context, x, y, x + size, y + size, keys.getCorners(), bg);
         int textX = x + (size - mc.font.width(label)) / 2;
         int textY = y + (size - 8) / 2;
         context.drawString(mc.font, label, textX, textY, fg, false);

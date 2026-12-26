@@ -8,6 +8,7 @@ import dev.crystal.client.module.render.BlockOutline;
 import dev.crystal.client.module.render.ChunkBorders;
 import dev.crystal.client.module.render.Hitbox;
 import dev.crystal.client.module.render.WorldEditCUI;
+import dev.crystal.client.util.ColorUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -52,7 +53,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Central hook for everything Nexora draws in world space (block outline,
+ * Central hook for everything Blossom draws in world space (block outline,
  * hitboxes, chunk borders, WorldEdit selection, TNT timers).
  *
  * Outlines use the vanilla line layer, the same one vanilla's own block
@@ -136,8 +137,9 @@ public final class WorldRenderHandler {
 
         if (!shape.isEmpty()) {
             Vec3 camera = ctx.cameraPos();
-            outline(ctx, shape, pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z,
-                    module.getOutlineColor(), module.getLineWidth());
+            double[] at = module.isGlide() ? glide(pos) : new double[]{pos.getX(), pos.getY(), pos.getZ()};
+            shape(ctx, shape, at[0] - camera.x, at[1] - camera.y, at[2] - camera.z,
+                    module.getOutlineColor(), module.getLowerColor(), module.getLineWidth(), 1f, module.getFill());
         }
         return false;
     }
@@ -168,6 +170,124 @@ public final class WorldRenderHandler {
     private static <T extends Module> T module(String name, Class<T> type) {
         if (CrystalClient.getInstance() == null) return null;
         return CrystalClient.getInstance().getModuleManager().getEnabled(type);
+    }
+
+    private static final double[] GLIDE = new double[3];
+    private static long glideAt;
+
+    /** Where the block outline is on its way to {@code pos}; after a pause or a long jump it is simply there. */
+    private static double[] glide(BlockPos pos) {
+        long now = System.nanoTime();
+        double passed = (now - glideAt) / 1e9;
+        glideAt = now;
+        double dx = pos.getX() - GLIDE[0], dy = pos.getY() - GLIDE[1], dz = pos.getZ() - GLIDE[2], far = dx * dx + dy * dy + dz * dz;
+        double step = passed > 0.25 || far > 36 || far < 1e-5 ? 1 : 1 - Math.exp(-passed * 28);
+        GLIDE[0] += dx * step;
+        GLIDE[1] += dy * step;
+        GLIDE[2] += dz * step;
+        return GLIDE;
+    }
+
+    /**
+     * {@code shape} with its edges and, where {@code fill} (percent) is above 0, its faces, running from
+     * one colour at its top into another at its foot. {@code part} below 1 leaves only the ends of every
+     * edge, so just the corners show.
+     */
+    private static void shape(Ctx ctx, VoxelShape shape, double x, double y, double z, int upper, int lower, float width, float part, float fill) {
+        //? if >=26 {
+        /*var nodes = ctx.level().submitNodeCollector();
+        if (fill > 0f) nodes.submitCustomGeometry(ctx.poseStack(), RenderTypes.debugQuads(),
+                (pose, quads) -> faces(pose, quads, shape, x, y, z, ColorUtil.withAlphaPercent(upper, fill), ColorUtil.withAlphaPercent(lower, fill)));
+        nodes.submitCustomGeometry(ctx.poseStack(), RenderTypes.lines(), (pose, lines) -> edges(pose, lines, shape, x, y, z, upper, lower, width, part));
+        *///?} else {
+        PoseStack.Pose pose = ctx.poseStack().last();
+        if (fill > 0f) faces(pose, ctx.level().consumers().getBuffer(RenderTypes.debugQuads()), shape, x, y, z,
+                ColorUtil.withAlphaPercent(upper, fill), ColorUtil.withAlphaPercent(lower, fill));
+        edges(pose, ctx.level().consumers().getBuffer(RenderTypes.lines()), shape, x, y, z, upper, lower, width, part);
+        //?}
+    }
+
+    private static void edges(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer lines, VoxelShape shape,
+                              double x, double y, double z, int upper, int lower, float width, float part) {
+        AABB box = shape.bounds();
+        double height = Math.max(0.001, box.getYsize());
+        shape.forAllEdges((x1, y1, z1, x2, y2, z2) -> {
+            int from = ColorUtil.mix(lower, upper, (float) ((y1 - box.minY) / height));
+            int to = ColorUtil.mix(lower, upper, (float) ((y2 - box.minY) / height));
+            if (part >= 0.5f) {
+                line(pose, lines, x1 + x, y1 + y, z1 + z, x2 + x, y2 + y, z2 + z, from, to, width);
+                return;
+            }
+            double dx = (x2 - x1) * part, dy = (y2 - y1) * part, dz = (z2 - z1) * part;
+            line(pose, lines, x1 + x, y1 + y, z1 + z, x1 + x + dx, y1 + y + dy, z1 + z + dz, from, ColorUtil.mix(from, to, part), width);
+            line(pose, lines, x2 + x, y2 + y, z2 + z, x2 + x - dx, y2 + y - dy, z2 + z - dz, to, ColorUtil.mix(to, from, part), width);
+        });
+    }
+
+    private static void line(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer lines, double x1, double y1, double z1,
+                             double x2, double y2, double z2, int from, int to, float width) {
+        org.joml.Vector3f normal = new org.joml.Vector3f((float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1)).normalize();
+        // Line width is a vertex attribute from 1.21.11 on.
+        //? if >=1.21.11 {
+        lines.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(from).setNormal(pose, normal).setLineWidth(width);
+        lines.addVertex(pose, (float) x2, (float) y2, (float) z2).setColor(to).setNormal(pose, normal).setLineWidth(width);
+        //?} else {
+        /*lines.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(from).setNormal(pose, normal);
+        lines.addVertex(pose, (float) x2, (float) y2, (float) z2).setColor(to).setNormal(pose, normal);
+        *///?}
+    }
+
+    /** The outsides of every box of the shape, a hair off the block so the two don't flicker. */
+    private static void faces(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer quads, VoxelShape shape,
+                              double x, double y, double z, int upper, int lower) {
+        AABB all = shape.bounds();
+        double height = Math.max(0.001, all.getYsize());
+        shape.forAllBoxes((x1, y1, z1, x2, y2, z2) -> {
+            float l = (float) (x1 + x) - 0.003f, r = (float) (x2 + x) + 0.003f, d = (float) (y1 + y) - 0.003f, u = (float) (y2 + y) + 0.003f;
+            float n = (float) (z1 + z) - 0.003f, s = (float) (z2 + z) + 0.003f;
+            int top = ColorUtil.mix(lower, upper, (float) ((y2 - all.minY) / height)), foot = ColorUtil.mix(lower, upper, (float) ((y1 - all.minY) / height));
+            float[][] sides = {{l, n, r, n}, {r, s, l, s}, {l, s, l, n}, {r, n, r, s}};
+            for (float[] f : sides) {
+                quads.addVertex(pose, f[0], d, f[1]).setColor(foot);
+                quads.addVertex(pose, f[0], u, f[1]).setColor(top);
+                quads.addVertex(pose, f[2], u, f[3]).setColor(top);
+                quads.addVertex(pose, f[2], d, f[3]).setColor(foot);
+            }
+            for (int i = 0; i < 2; i++) {
+                float h = i == 0 ? u : d;
+                int c = i == 0 ? top : foot;
+                quads.addVertex(pose, l, h, n).setColor(c);
+                quads.addVertex(pose, l, h, s).setColor(c);
+                quads.addVertex(pose, r, h, s).setColor(c);
+                quads.addVertex(pose, r, h, n).setColor(c);
+            }
+        });
+    }
+
+    /** The chunk's four walls as a grid around the player's height, fading out above and below. */
+    private static void chunkGrid(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer lines, ChunkBorders module,
+                                  double x, double z, double cameraY, double feet) {
+        float reach = module.getReach(), width = module.getLineWidth();
+        int plain = module.getBorderColor(), section = module.getSectionColor();
+        double middle = feet - cameraY;
+        for (int side = 0; side < 4; side++) {
+            for (int i = 0; i < 16; i += 4) {
+                double px = x + (side == 0 ? i : side == 1 ? 16 : side == 2 ? 16 - i : 0), pz = z + (side == 0 ? 0 : side == 1 ? i : side == 2 ? 16 : 16 - i);
+                int c = i == 0 ? section : ColorUtil.scaleAlpha(plain, 0.6f), gone = ColorUtil.scaleAlpha(c, 0f);
+                line(pose, lines, px, middle, pz, px, middle + reach, pz, c, gone, width);
+                line(pose, lines, px, middle, pz, px, middle - reach, pz, c, gone, width);
+            }
+        }
+        for (int h = Math.floorDiv((int) Math.floor(feet - reach), 4) * 4 + 4; h <= feet + reach; h += 4) {
+            float near = 1f - (float) Math.abs(h - feet) / reach;
+            boolean border = Math.floorMod(h, 16) == 0;
+            int c = ColorUtil.scaleAlpha(border ? section : plain, near * (border ? 1f : 0.6f));
+            double y = h - cameraY;
+            line(pose, lines, x, y, z, x + 16, y, z, c, c, width);
+            line(pose, lines, x + 16, y, z, x + 16, y, z + 16, c, c, width);
+            line(pose, lines, x + 16, y, z + 16, x, y, z + 16, c, c, width);
+            line(pose, lines, x, y, z + 16, x, y, z, c, c, width);
+        }
     }
 
     /** The edges of {@code shape}, offset by (x, y, z) from the camera. */
@@ -201,9 +321,9 @@ public final class WorldRenderHandler {
             if (entity.distanceToSqr(mc.player) > maxDistanceSq) continue;
 
             AABB box = entity.getBoundingBox();
-            outline(ctx, hitboxShape(box.getXsize(), box.getYsize(), box.getZsize()),
+            shape(ctx, hitboxShape(box.getXsize(), box.getYsize(), box.getZsize()),
                     box.minX - camera.x, box.minY - camera.y, box.minZ - camera.z,
-                    module.colorFor(entity), module.getLineWidth());
+                    module.colorFor(entity), module.lowerColorFor(entity), module.getLineWidth(), module.edgePart(), module.getFill());
         }
     }
 
@@ -237,6 +357,16 @@ public final class WorldRenderHandler {
         int chunkZ = mc.player.blockPosition().getZ() >> 4;
         double minX = chunkX << 4;
         double minZ = chunkZ << 4;
+        if (module.isGrid()) {
+            double feet = mc.player.getY();
+            //? if >=26 {
+            /*ctx.level().submitNodeCollector().submitCustomGeometry(ctx.poseStack(), RenderTypes.lines(),
+                    (pose, lines) -> chunkGrid(pose, lines, module, minX - camera.x, minZ - camera.z, camera.y, feet));
+            *///?} else {
+            chunkGrid(ctx.poseStack().last(), ctx.level().consumers().getBuffer(RenderTypes.lines()), module, minX - camera.x, minZ - camera.z, camera.y, feet);
+            //?}
+            return;
+        }
         double minY = mc.level != null ? mc.level.getMinY() : -64;
         double maxY = minY + (mc.level != null ? mc.level.getHeight() : 384);
 
@@ -260,7 +390,7 @@ public final class WorldRenderHandler {
         Font textRenderer = mc.font;
 
         for (Entity entity : mc.level.entitiesForRendering()) {
-            if (!(entity instanceof PrimedTnt tnt)) continue;
+            if (!(entity instanceof PrimedTnt tnt) || entity.position().distanceToSqr(camera) > module.getRange() * module.getRange()) continue;
 
             // Tenths of a second; String.format per TNT per frame was needlessly heavy.
             int tenths = tnt.getFuse() / 2;
@@ -279,10 +409,10 @@ public final class WorldRenderHandler {
             //? if >=26 {
             /*ctx.level().submitNodeCollector().submitText(matrices, -textWidth / 2f, 0,
                     Component.literal(label).getVisualOrderText(), false, Font.DisplayMode.SEE_THROUGH,
-                    0xF000F0, module.getColor(), 0, 0);
+                    0xF000F0, module.colorAt(tenths), module.getBackground(), 0);
             *///?} else {
-            textRenderer.drawInBatch(label, -textWidth / 2f, 0, module.getColor(), false,
-                    matrices.last().pose(), ctx.level().consumers(), Font.DisplayMode.SEE_THROUGH, 0, 0xF000F0);
+            textRenderer.drawInBatch(label, -textWidth / 2f, 0, module.colorAt(tenths), false,
+                    matrices.last().pose(), ctx.level().consumers(), Font.DisplayMode.SEE_THROUGH, module.getBackground(), 0xF000F0);
             //?}
 
             matrices.popPose();

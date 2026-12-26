@@ -2,7 +2,7 @@
   "name": "nexora-server-worker",
   "version": "1.0.0",
   "private": true,
-  "description": "Nexora server on Cloudflare Workers: emotes, cosmetics, friends and chat",
+  "description": "Blossom server on Cloudflare Workers: emotes, cosmetics, friends and chat",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
