@@ -1,0 +1,480 @@
+=== alt
+[lite-bench] platform=linux dataRoot=/home/runner/work/_temp/alt version=1.21.11 rounds=1 seconds=30
+[lite-bench] downloading server jar
+[lite-bench] generating world
+[2026-12-26 11:39:39.426] [INFO] Performance-Paket für 1.21.11: 31 installiert, 0 vorhanden, 1 ohne passende Version, 0 fehlgeschlagen
+[lite-bench] full performance pack {"installed":["Sodium","Sodium Extra","Iris","Lithium","FerriteCore","EntityCulling","ImmediatelyFast","BadOptimizations","Better Block Entities","Cull Fewer Leaves","Better Mipmaps","OptiPainting","Quick Pack","Remove Reloading Screen","Language Reload","C2ME","ScalableLux","ModernFix mVUS","Ixeris","Dynamic FPS","Force Close Loading Screen","FastQuit","Fast Server Pings","Debugify","Noxesium","Sciophobia","Log Cleaner","Windows Priority Boost","Faster Shadow Mapper","ZFastNoise","Structure Layout Optimizer"],"skipped":[],"unavailable":["ModernFix"],"failed":[]}
+[2026-12-26 11:39:39.647] [INFO] Fabric API installiert: fabric-api-0.141.7+1.21.11.jar
+[2026-12-26 11:39:42.695] [INFO] Starte Minecraft 1.21.11 (fabric)
+    {
+      "gameDir": "/home/runner/work/_temp/alt/instances/bench-full",
+      "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+      "java": "/usr/lib/jvm/temurin-21-jdk-amd64/bin/java",
+      "maxRam": 3072,
+      "freeCommitMb": null,
+      "classpathEntries": 70,
+      "timings": "java 95ms, mods 125ms, version-meta 56ms, fabric-meta 217ms, client-jar 171ms, libraries 283ms, natives 26ms, assets 2289ms, memory-check 5ms, total 3267ms"
+    }
+[2026-12-26 11:39:57.414] [INFO] Minecraft läuft (PID 3994), Lebenszeichen nach 14719ms
+[2026-12-26 11:41:01.471] [INFO] Minecraft beendet (Exit-Code 0)
+[lite-bench] full     <log4j:Message><![CDATA[Backend library: LWJGL version 3.3.3-snapshot]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[Initializing ImmediatelyFast 1.14.4+1.21.11 on llvmpipe (LLVM 22.1.2, 256 bits) (Mesa) with OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL 4.5 detected, enabling DSA.]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Vendor: Mesa]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)]]></log4j:Message>
+[lite-bench] full BENCH_HUD as always 4.660 ms (5891 frames), straight to the screen 0.000 ms (0 frames), unseen dropped 0.000 ms (0 frames), both 0.000 ms (0 frames)]]></log4j:Message>
+[lite-bench] {"mode":"full","round":0,"lite":false,"avgFps":196.5,"low1Fps":63.1,"medianFps":119.1,"frames":5891,"seconds":30,"clientReadyMs":15253,"loadedMs":23776,"worldMs":27116,"heapMb":467,"menuMs":23799,"wallToDoneMs":86135,"modulesOn":21,"mods":["BadOptimizations-3.0.1-1.21.10-11.jar","FastServerPings-1.1.4+1.21.11.jar","ForgeConfigAPIPort-v21.11.1-mc1.21.11-Fabric.jar","ImmediatelyFast-Fabric-1.14.4+1.21.11.jar","Ixeris-4.7.1+1.21.11-fabric.jar","OptiPainting-1.1.0+1.21.10.jar","ResourcefulConfig-fabric-1.21.11-3.11.3.jar","ScalableLux-0.1.6+fabric.c25518a-all.jar","WindowsPriorityBoost-1.0.0.jar","bbe-fabric-1.3.4+mc1.21.11.jar","better-mipmaps-0.2-1.21.11.jar","blossom-2.0.0-beta.15+1.21.11.jar","c2me-fabric-mc1.21.11-0.3.6.0.0.jar","cloth-config-21.11.169-fabric.jar","cull-fewer-leaves-1.1.2+1.21.11-fabric.jar","debugify-1.21.11+1.2.jar","dynamic-fps-3.11.6+minecraft-1.21.11-fabric.jar","entityculling-fabric-1.12.3-mc1.21.11.jar","fabric-api-0.141.7+1.21.11.jar","fastershadowmapper+1.21.11-1.0.2.jar","fastquit-3.1.3+mc1.21.11.jar","ferritecore-8.2.0-fabric.jar","forcecloseloadingscreen-2.3.4.jar","iris-fabric-1.10.8+mc1.21.11.jar","language-reload-1.7.7+1.21.11.jar","lithium-fabric-0.21.4+mc1.21.11.jar","logcleaner-1.0.0.jar","modernfix-5.26.3-build.2.jar","modmenu-17.0.1.jar","noxesium-fabric-3.0.0.jar","placeholder-api-2.8.2+1.21.10.jar","quick-pack-fabric-1.5.2+1.21.11.jar","rrlsFabric-5.1.15+mc.1.21.11.jar","sciophobia-1.2.5+1.21.11-fabric.jar","sodium-extra-fabric-0.9.6+mc1.21.11.jar","sodium-fabric-0.8.15+mc1.21.11.jar","structure_layout_optimizer-1.1.7+1.21.11-fabric.jar","yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar","zconfig-1.0.0+1.21.x.jar","zfastnoise-1.1.2+1.21.11.jar"]}
+[2026-12-26 11:41:05.574] [INFO] options.txt angepasst: enableVsync, maxFps, graphicsMode, graphicsPreset, improvedTransparency, cutoutLeaves, vignette, weatherRadius, chunkSectionFadeInTime, ao, biomeBlendRadius, entityShadows, entityDistanceScaling, particles, renderClouds, simulationDistance, menuBackgroundBlurriness, textureFiltering, maxAnisotropyBit
+[2026-12-26 11:41:11.862] [INFO] Performance-Paket für 1.21.11: 31 installiert, 0 vorhanden, 1 ohne passende Version, 0 fehlgeschlagen
+[lite-bench] lite performance pack {"installed":["Sodium","Sodium Extra","Iris","Lithium","FerriteCore","EntityCulling","ImmediatelyFast","BadOptimizations","Better Block Entities","Cull Fewer Leaves","Better Mipmaps","OptiPainting","Quick Pack","Remove Reloading Screen","Language Reload","C2ME","ScalableLux","ModernFix mVUS","Ixeris","Dynamic FPS","Force Close Loading Screen","FastQuit","Fast Server Pings","Debugify","Noxesium","Sciophobia","Log Cleaner","Windows Priority Boost","Faster Shadow Mapper","ZFastNoise","Structure Layout Optimizer"],"skipped":[],"unavailable":["ModernFix"],"failed":[]}
+[2026-12-26 11:41:11.962] [INFO] Starte Minecraft 1.21.11 (fabric)
+    {
+      "gameDir": "/home/runner/work/_temp/alt/instances/bench-lite",
+      "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+      "java": "/usr/lib/jvm/temurin-21-jdk-amd64/bin/java",
+      "maxRam": 3072,
+      "freeCommitMb": null,
+      "classpathEntries": 70,
+      "timings": "java 6ms, mods 70ms, version-meta 2ms, fabric-meta 1ms, client-jar 0ms, libraries 1ms, natives 0ms, assets 20ms, memory-check 0ms, total 100ms"
+    }
+[2026-12-26 11:41:25.714] [INFO] Minecraft läuft (PID 4170), Lebenszeichen nach 13752ms
+[2026-12-26 11:42:26.869] [INFO] Minecraft beendet (Exit-Code 0)
+[lite-bench] lite     <log4j:Message><![CDATA[Backend library: LWJGL version 3.3.3-snapshot]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[Initializing ImmediatelyFast 1.14.4+1.21.11 on llvmpipe (LLVM 22.1.2, 256 bits) (Mesa) with OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL 4.5 detected, enabling DSA.]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Vendor: Mesa]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)]]></log4j:Message>
+[lite-bench] lite BENCH_HUD as always 5.385 ms (1270 frames), straight to the screen 4.943 ms (1575 frames), unseen dropped 5.029 ms (1546 frames), both 4.938 ms (1335 frames)]]></log4j:Message>
+[lite-bench] lite BENCH_STRAIGHT picture written, GL error 0]]></log4j:Message>
+[lite-bench] {"mode":"lite","round":0,"lite":true,"avgFps":190.9,"low1Fps":81.3,"medianFps":201.1,"frames":5726,"seconds":30,"clientReadyMs":14267,"loadedMs":21177,"worldMs":23809,"heapMb":870,"menuMs":21196,"wallToDoneMs":77999,"modulesOn":22,"mods":["BadOptimizations-3.0.1-1.21.10-11.jar","FastServerPings-1.1.4+1.21.11.jar","ForgeConfigAPIPort-v21.11.1-mc1.21.11-Fabric.jar","ImmediatelyFast-Fabric-1.14.4+1.21.11.jar","Ixeris-4.7.1+1.21.11-fabric.jar","OptiPainting-1.1.0+1.21.10.jar","ResourcefulConfig-fabric-1.21.11-3.11.3.jar","ScalableLux-0.1.6+fabric.c25518a-all.jar","WindowsPriorityBoost-1.0.0.jar","bbe-fabric-1.3.4+mc1.21.11.jar","better-mipmaps-0.2-1.21.11.jar","blossom-2.0.0-beta.15+1.21.11.jar","c2me-fabric-mc1.21.11-0.3.6.0.0.jar","cloth-config-21.11.169-fabric.jar","cull-fewer-leaves-1.1.2+1.21.11-fabric.jar","debugify-1.21.11+1.2.jar","dynamic-fps-3.11.6+minecraft-1.21.11-fabric.jar","entityculling-fabric-1.12.3-mc1.21.11.jar","fabric-api-1.21.11.jar","fastershadowmapper+1.21.11-1.0.2.jar","fastquit-3.1.3+mc1.21.11.jar","ferritecore-8.2.0-fabric.jar","forcecloseloadingscreen-2.3.4.jar","iris-fabric-1.10.8+mc1.21.11.jar","language-reload-1.7.7+1.21.11.jar","lithium-fabric-0.21.4+mc1.21.11.jar","logcleaner-1.0.0.jar","modernfix-5.26.3-build.2.jar","modmenu-17.0.1.jar","noxesium-fabric-3.0.0.jar","placeholder-api-2.8.2+1.21.10.jar","quick-pack-fabric-1.5.2+1.21.11.jar","rrlsFabric-5.1.15+mc.1.21.11.jar","sciophobia-1.2.5+1.21.11-fabric.jar","sodium-extra-fabric-0.9.6+mc1.21.11.jar","sodium-fabric-0.8.15+mc1.21.11.jar","structure_layout_optimizer-1.1.7+1.21.11-fabric.jar","yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar","zconfig-1.0.0+1.21.x.jar","zfastnoise-1.1.2+1.21.11.jar"]}
+Blossom Lite vs. full Blossom, Minecraft 1.21.11, 1 round(s) of 30 s each, linux
+                 full      lite      change
+avg FPS         196.5     190.9   -2.8 %
+1% low FPS       63.1      81.3   +28.8 %
+median FPS      119.1     201.1   +68.8 %
+client ready    15253     14267   ms after JVM start (end of Blossom init)
+loaded          23776     21177   ms after JVM start (loading screen gone)
+in world        27116     23809   ms after JVM start
+heap used         467       870   MB at the end
+PASS: lite bench finished
+=== neu
+[lite-bench] platform=linux dataRoot=/home/runner/work/_temp/neu version=1.21.11 rounds=1 seconds=30
+[lite-bench] downloading server jar
+[lite-bench] generating world
+[2026-12-26 11:42:45.127] [INFO] Performance-Paket für 1.21.11: 32 installiert, 0 vorhanden, 1 ohne passende Version, 0 fehlgeschlagen
+[lite-bench] full performance pack {"installed":["Sodium","Sodium Extra","Iris","Lithium","FerriteCore","EntityCulling","ImmediatelyFast","BadOptimizations","Better Block Entities","Cull Fewer Leaves","Better Mipmaps","OptiPainting","Quick Pack","Remove Reloading Screen","Language Reload","C2ME","ScalableLux","ModernFix mVUS","Ixeris","Dynamic FPS","Force Close Loading Screen","FastQuit","Fast Server Pings","Debugify","Noxesium","Sciophobia","Log Cleaner","Windows Priority Boost","Faster Shadow Mapper","ZFastNoise","Structure Layout Optimizer","Simple Voice Chat"],"skipped":[],"unavailable":["ModernFix"],"failed":[]}
+[2026-12-26 11:42:45.377] [INFO] Fabric API installiert: fabric-api-0.141.7+1.21.11.jar
+[2026-12-26 11:42:48.522] [INFO] Starte Minecraft 1.21.11 (fabric)
+    {
+      "gameDir": "/home/runner/work/_temp/neu/instances/bench-full",
+      "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+      "java": "/usr/lib/jvm/temurin-21-jdk-amd64/bin/java",
+      "maxRam": 3072,
+      "freeCommitMb": null,
+      "classpathEntries": 70,
+      "timings": "java 102ms, mods 147ms, version-meta 57ms, fabric-meta 213ms, client-jar 161ms, libraries 378ms, natives 24ms, assets 2309ms, memory-check 2ms, total 3393ms"
+    }
+[2026-12-26 11:43:02.253] [INFO] Minecraft läuft (PID 4491), Lebenszeichen nach 13731ms
+[2026-12-26 11:44:04.523] [INFO] Minecraft beendet (Exit-Code 0)
+[lite-bench] full     <log4j:Message><![CDATA[Backend library: LWJGL version 3.3.3-snapshot]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[Initializing ImmediatelyFast 1.14.4+1.21.11 on llvmpipe (LLVM 22.1.2, 256 bits) (Mesa) with OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL 4.5 detected, enabling DSA.]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Vendor: Mesa]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)]]></log4j:Message>
+[lite-bench] full BENCH_HUD as always 4.724 ms (5813 frames), straight to the screen 0.000 ms (0 frames), unseen dropped 0.000 ms (0 frames), both 0.000 ms (0 frames)]]></log4j:Message>
+[lite-bench] {"mode":"full","round":0,"lite":false,"avgFps":193.8,"low1Fps":61.5,"medianFps":119.5,"frames":5813,"seconds":30,"clientReadyMs":14306,"loadedMs":21544,"worldMs":24294,"heapMb":818,"menuMs":21567,"wallToDoneMs":83270,"modulesOn":21,"mods":["BadOptimizations-3.0.1-1.21.10-11.jar","FastServerPings-1.1.4+1.21.11.jar","ForgeConfigAPIPort-v21.11.1-mc1.21.11-Fabric.jar","ImmediatelyFast-Fabric-1.14.4+1.21.11.jar","Ixeris-4.7.1+1.21.11-fabric.jar","OptiPainting-1.1.0+1.21.10.jar","ResourcefulConfig-fabric-1.21.11-3.11.3.jar","ScalableLux-0.1.6+fabric.c25518a-all.jar","WindowsPriorityBoost-1.0.0.jar","bbe-fabric-1.3.4+mc1.21.11.jar","better-mipmaps-0.2-1.21.11.jar","blossom-2.0.0-beta.16+1.21.11.jar","c2me-fabric-mc1.21.11-0.3.6.0.0.jar","cloth-config-21.11.169-fabric.jar","cull-fewer-leaves-1.1.2+1.21.11-fabric.jar","debugify-1.21.11+1.2.jar","dynamic-fps-3.11.6+minecraft-1.21.11-fabric.jar","entityculling-fabric-1.12.3-mc1.21.11.jar","fabric-api-0.141.7+1.21.11.jar","fastershadowmapper+1.21.11-1.0.2.jar","fastquit-3.1.3+mc1.21.11.jar","ferritecore-8.2.0-fabric.jar","forcecloseloadingscreen-2.3.4.jar","iris-fabric-1.10.8+mc1.21.11.jar","language-reload-1.7.7+1.21.11.jar","lithium-fabric-0.21.4+mc1.21.11.jar","logcleaner-1.0.0.jar","modernfix-5.26.3-build.2.jar","modmenu-17.0.1.jar","noxesium-fabric-3.0.0.jar","placeholder-api-2.8.2+1.21.10.jar","quick-pack-fabric-1.5.2+1.21.11.jar","rrlsFabric-5.1.15+mc.1.21.11.jar","sciophobia-1.2.5+1.21.11-fabric.jar","sodium-extra-fabric-0.9.6+mc1.21.11.jar","sodium-fabric-0.8.15+mc1.21.11.jar","structure_layout_optimizer-1.1.7+1.21.11-fabric.jar","voicechat-fabric-1.21.11-2.6.22.jar","yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar","zconfig-1.0.0+1.21.x.jar","zfastnoise-1.1.2+1.21.11.jar"]}
+[2026-12-26 11:44:08.410] [INFO] options.txt angepasst: enableVsync, maxFps, graphicsMode, graphicsPreset, improvedTransparency, cutoutLeaves, vignette, weatherRadius, chunkSectionFadeInTime, ao, biomeBlendRadius, entityShadows, entityDistanceScaling, particles, renderClouds, simulationDistance, menuBackgroundBlurriness, textureFiltering, maxAnisotropyBit
+[2026-12-26 11:44:14.782] [INFO] Performance-Paket für 1.21.11: 32 installiert, 0 vorhanden, 1 ohne passende Version, 0 fehlgeschlagen
+[lite-bench] lite performance pack {"installed":["Sodium","Sodium Extra","Iris","Lithium","FerriteCore","EntityCulling","ImmediatelyFast","BadOptimizations","Better Block Entities","Cull Fewer Leaves","Better Mipmaps","OptiPainting","Quick Pack","Remove Reloading Screen","Language Reload","C2ME","ScalableLux","ModernFix mVUS","Ixeris","Dynamic FPS","Force Close Loading Screen","FastQuit","Fast Server Pings","Debugify","Noxesium","Sciophobia","Log Cleaner","Windows Priority Boost","Faster Shadow Mapper","ZFastNoise","Structure Layout Optimizer","Simple Voice Chat"],"skipped":[],"unavailable":["ModernFix"],"failed":[]}
+[2026-12-26 11:44:14.881] [INFO] Starte Minecraft 1.21.11 (fabric)
+    {
+      "gameDir": "/home/runner/work/_temp/neu/instances/bench-lite",
+      "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+      "java": "/usr/lib/jvm/temurin-21-jdk-amd64/bin/java",
+      "maxRam": 3072,
+      "freeCommitMb": null,
+      "classpathEntries": 70,
+      "timings": "java 8ms, mods 65ms, version-meta 4ms, fabric-meta 1ms, client-jar 0ms, libraries 2ms, natives 0ms, assets 19ms, memory-check 0ms, total 99ms"
+    }
+[2026-12-26 11:44:28.641] [INFO] Minecraft läuft (PID 4660), Lebenszeichen nach 13760ms
+[2026-12-26 11:45:30.151] [INFO] Minecraft beendet (Exit-Code 0)
+[lite-bench] lite     <log4j:Message><![CDATA[Backend library: LWJGL version 3.3.3-snapshot]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[Initializing ImmediatelyFast 1.14.4+1.21.11 on llvmpipe (LLVM 22.1.2, 256 bits) (Mesa) with OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL 4.5 detected, enabling DSA.]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Vendor: Mesa]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)]]></log4j:Message>
+[lite-bench] lite BENCH_HUD as always 5.353 ms (1137 frames), straight to the screen 5.203 ms (1478 frames), unseen dropped 5.041 ms (1546 frames), both 4.987 ms (1485 frames)]]></log4j:Message>
+[lite-bench] lite BENCH_STRAIGHT picture written, GL error 0]]></log4j:Message>
+[lite-bench] {"mode":"lite","round":0,"lite":true,"avgFps":188.2,"low1Fps":76.6,"medianFps":199.8,"frames":5646,"seconds":30,"clientReadyMs":14315,"loadedMs":21429,"worldMs":24201,"heapMb":456,"menuMs":21450,"wallToDoneMs":80001,"modulesOn":22,"mods":["BadOptimizations-3.0.1-1.21.10-11.jar","FastServerPings-1.1.4+1.21.11.jar","ForgeConfigAPIPort-v21.11.1-mc1.21.11-Fabric.jar","ImmediatelyFast-Fabric-1.14.4+1.21.11.jar","Ixeris-4.7.1+1.21.11-fabric.jar","OptiPainting-1.1.0+1.21.10.jar","ResourcefulConfig-fabric-1.21.11-3.11.3.jar","ScalableLux-0.1.6+fabric.c25518a-all.jar","WindowsPriorityBoost-1.0.0.jar","bbe-fabric-1.3.4+mc1.21.11.jar","better-mipmaps-0.2-1.21.11.jar","blossom-2.0.0-beta.16+1.21.11.jar","c2me-fabric-mc1.21.11-0.3.6.0.0.jar","cloth-config-21.11.169-fabric.jar","cull-fewer-leaves-1.1.2+1.21.11-fabric.jar","debugify-1.21.11+1.2.jar","dynamic-fps-3.11.6+minecraft-1.21.11-fabric.jar","entityculling-fabric-1.12.3-mc1.21.11.jar","fabric-api-1.21.11.jar","fastershadowmapper+1.21.11-1.0.2.jar","fastquit-3.1.3+mc1.21.11.jar","ferritecore-8.2.0-fabric.jar","forcecloseloadingscreen-2.3.4.jar","iris-fabric-1.10.8+mc1.21.11.jar","language-reload-1.7.7+1.21.11.jar","lithium-fabric-0.21.4+mc1.21.11.jar","logcleaner-1.0.0.jar","modernfix-5.26.3-build.2.jar","modmenu-17.0.1.jar","noxesium-fabric-3.0.0.jar","placeholder-api-2.8.2+1.21.10.jar","quick-pack-fabric-1.5.2+1.21.11.jar","rrlsFabric-5.1.15+mc.1.21.11.jar","sciophobia-1.2.5+1.21.11-fabric.jar","sodium-extra-fabric-0.9.6+mc1.21.11.jar","sodium-fabric-0.8.15+mc1.21.11.jar","structure_layout_optimizer-1.1.7+1.21.11-fabric.jar","voicechat-fabric-1.21.11-2.6.22.jar","yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar","zconfig-1.0.0+1.21.x.jar","zfastnoise-1.1.2+1.21.11.jar"]}
+Blossom Lite vs. full Blossom, Minecraft 1.21.11, 1 round(s) of 30 s each, linux
+                 full      lite      change
+avg FPS         193.8     188.2   -2.9 %
+1% low FPS       61.5      76.6   +24.6 %
+median FPS      119.5     199.8   +67.2 %
+client ready    14306     14315   ms after JVM start (end of Blossom init)
+loaded          21544     21429   ms after JVM start (loading screen gone)
+in world        24294     24201   ms after JVM start
+heap used         818       456   MB at the end
+PASS: lite bench finished
+=== neu
+[lite-bench] platform=linux dataRoot=/home/runner/work/_temp/neu version=1.21.11 rounds=1 seconds=30
+[2026-12-26 11:45:39.254] [INFO] Performance-Paket für 1.21.11: 0 installiert, 32 vorhanden, 1 ohne passende Version, 0 fehlgeschlagen
+[lite-bench] full performance pack {"installed":[],"skipped":["Sodium","Sodium Extra","Iris","Lithium","FerriteCore","EntityCulling","ImmediatelyFast","BadOptimizations","Better Block Entities","Cull Fewer Leaves","Better Mipmaps","OptiPainting","Quick Pack","Remove Reloading Screen","Language Reload","C2ME","ScalableLux","ModernFix mVUS","Ixeris","Dynamic FPS","Force Close Loading Screen","FastQuit","Fast Server Pings","Debugify","Noxesium","Sciophobia","Log Cleaner","Windows Priority Boost","Faster Shadow Mapper","ZFastNoise","Structure Layout Optimizer","Simple Voice Chat"],"unavailable":["ModernFix"],"failed":[]}
+[2026-12-26 11:45:39.337] [INFO] Starte Minecraft 1.21.11 (fabric)
+    {
+      "gameDir": "/home/runner/work/_temp/neu/instances/bench-full",
+      "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+      "java": "/usr/lib/jvm/temurin-21-jdk-amd64/bin/java",
+      "maxRam": 3072,
+      "freeCommitMb": null,
+      "classpathEntries": 70,
+      "timings": "java 4ms, mods 45ms, version-meta 4ms, fabric-meta 0ms, client-jar 0ms, libraries 3ms, natives 0ms, assets 25ms, memory-check 0ms, total 81ms"
+    }
+[2026-12-26 11:45:47.644] [INFO] Minecraft läuft (PID 4899), Lebenszeichen nach 8308ms
+[2026-12-26 11:46:49.718] [INFO] Minecraft beendet (Exit-Code 0)
+[lite-bench] full     <log4j:Message><![CDATA[Backend library: LWJGL version 3.3.3-snapshot]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[Initializing ImmediatelyFast 1.14.4+1.21.11 on llvmpipe (LLVM 22.1.2, 256 bits) (Mesa) with OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL 4.5 detected, enabling DSA.]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Vendor: Mesa]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)]]></log4j:Message>
+[lite-bench] full BENCH_HUD as always 4.623 ms (5969 frames), straight to the screen 0.000 ms (0 frames), unseen dropped 0.000 ms (0 frames), both 0.000 ms (0 frames)]]></log4j:Message>
+[lite-bench] {"mode":"full","round":0,"lite":false,"avgFps":199.1,"low1Fps":67.6,"medianFps":690,"frames":5969,"seconds":30,"clientReadyMs":8875,"loadedMs":15571,"worldMs":18749,"heapMb":659,"menuMs":15598,"wallToDoneMs":72530,"modulesOn":21,"mods":["BadOptimizations-3.0.1-1.21.10-11.jar","FastServerPings-1.1.4+1.21.11.jar","ForgeConfigAPIPort-v21.11.1-mc1.21.11-Fabric.jar","ImmediatelyFast-Fabric-1.14.4+1.21.11.jar","Ixeris-4.7.1+1.21.11-fabric.jar","OptiPainting-1.1.0+1.21.10.jar","ResourcefulConfig-fabric-1.21.11-3.11.3.jar","ScalableLux-0.1.6+fabric.c25518a-all.jar","WindowsPriorityBoost-1.0.0.jar","bbe-fabric-1.3.4+mc1.21.11.jar","better-mipmaps-0.2-1.21.11.jar","blossom-2.0.0-beta.16+1.21.11.jar","c2me-fabric-mc1.21.11-0.3.6.0.0.jar","cloth-config-21.11.169-fabric.jar","cull-fewer-leaves-1.1.2+1.21.11-fabric.jar","debugify-1.21.11+1.2.jar","dynamic-fps-3.11.6+minecraft-1.21.11-fabric.jar","entityculling-fabric-1.12.3-mc1.21.11.jar","fabric-api-0.141.7+1.21.11.jar","fastershadowmapper+1.21.11-1.0.2.jar","fastquit-3.1.3+mc1.21.11.jar","ferritecore-8.2.0-fabric.jar","forcecloseloadingscreen-2.3.4.jar","iris-fabric-1.10.8+mc1.21.11.jar","language-reload-1.7.7+1.21.11.jar","lithium-fabric-0.21.4+mc1.21.11.jar","logcleaner-1.0.0.jar","modernfix-5.26.3-build.2.jar","modmenu-17.0.1.jar","noxesium-fabric-3.0.0.jar","placeholder-api-2.8.2+1.21.10.jar","quick-pack-fabric-1.5.2+1.21.11.jar","rrlsFabric-5.1.15+mc.1.21.11.jar","sciophobia-1.2.5+1.21.11-fabric.jar","sodium-extra-fabric-0.9.6+mc1.21.11.jar","sodium-fabric-0.8.15+mc1.21.11.jar","structure_layout_optimizer-1.1.7+1.21.11-fabric.jar","voicechat-fabric-1.21.11-2.6.22.jar","yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar","zconfig-1.0.0+1.21.x.jar","zfastnoise-1.1.2+1.21.11.jar"]}
+[2026-12-26 11:46:56.406] [INFO] Performance-Paket für 1.21.11: 0 installiert, 32 vorhanden, 1 ohne passende Version, 0 fehlgeschlagen
+[lite-bench] lite performance pack {"installed":[],"skipped":["Sodium","Sodium Extra","Iris","Lithium","FerriteCore","EntityCulling","ImmediatelyFast","BadOptimizations","Better Block Entities","Cull Fewer Leaves","Better Mipmaps","OptiPainting","Quick Pack","Remove Reloading Screen","Language Reload","C2ME","ScalableLux","ModernFix mVUS","Ixeris","Dynamic FPS","Force Close Loading Screen","FastQuit","Fast Server Pings","Debugify","Noxesium","Sciophobia","Log Cleaner","Windows Priority Boost","Faster Shadow Mapper","ZFastNoise","Structure Layout Optimizer","Simple Voice Chat"],"unavailable":["ModernFix"],"failed":[]}
+[2026-12-26 11:46:56.503] [INFO] Starte Minecraft 1.21.11 (fabric)
+    {
+      "gameDir": "/home/runner/work/_temp/neu/instances/bench-lite",
+      "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+      "java": "/usr/lib/jvm/temurin-21-jdk-amd64/bin/java",
+      "maxRam": 3072,
+      "freeCommitMb": null,
+      "classpathEntries": 70,
+      "timings": "java 5ms, mods 66ms, version-meta 2ms, fabric-meta 1ms, client-jar 0ms, libraries 2ms, natives 0ms, assets 20ms, memory-check 0ms, total 96ms"
+    }
+[2026-12-26 11:47:04.532] [INFO] Minecraft läuft (PID 5069), Lebenszeichen nach 8028ms
+[2026-12-26 11:48:05.415] [INFO] Minecraft beendet (Exit-Code 0)
+[lite-bench] lite     <log4j:Message><![CDATA[Backend library: LWJGL version 3.3.3-snapshot]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[Initializing ImmediatelyFast 1.14.4+1.21.11 on llvmpipe (LLVM 22.1.2, 256 bits) (Mesa) with OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL 4.5 detected, enabling DSA.]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Vendor: Mesa]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)]]></log4j:Message>
+[lite-bench] lite BENCH_HUD as always 5.309 ms (1468 frames), straight to the screen 5.077 ms (1516 frames), unseen dropped 5.082 ms (1213 frames), both 4.916 ms (1506 frames)]]></log4j:Message>
+[lite-bench] lite BENCH_STRAIGHT picture written, GL error 0]]></log4j:Message>
+[lite-bench] {"mode":"lite","round":0,"lite":true,"avgFps":190.2,"low1Fps":87.4,"medianFps":201.1,"frames":5703,"seconds":30,"clientReadyMs":8607,"loadedMs":15312,"worldMs":18259,"heapMb":467,"menuMs":15335,"wallToDoneMs":72275,"modulesOn":22,"mods":["BadOptimizations-3.0.1-1.21.10-11.jar","FastServerPings-1.1.4+1.21.11.jar","ForgeConfigAPIPort-v21.11.1-mc1.21.11-Fabric.jar","ImmediatelyFast-Fabric-1.14.4+1.21.11.jar","Ixeris-4.7.1+1.21.11-fabric.jar","OptiPainting-1.1.0+1.21.10.jar","ResourcefulConfig-fabric-1.21.11-3.11.3.jar","ScalableLux-0.1.6+fabric.c25518a-all.jar","WindowsPriorityBoost-1.0.0.jar","bbe-fabric-1.3.4+mc1.21.11.jar","better-mipmaps-0.2-1.21.11.jar","blossom-2.0.0-beta.16+1.21.11.jar","c2me-fabric-mc1.21.11-0.3.6.0.0.jar","cloth-config-21.11.169-fabric.jar","cull-fewer-leaves-1.1.2+1.21.11-fabric.jar","debugify-1.21.11+1.2.jar","dynamic-fps-3.11.6+minecraft-1.21.11-fabric.jar","entityculling-fabric-1.12.3-mc1.21.11.jar","fabric-api-1.21.11.jar","fastershadowmapper+1.21.11-1.0.2.jar","fastquit-3.1.3+mc1.21.11.jar","ferritecore-8.2.0-fabric.jar","forcecloseloadingscreen-2.3.4.jar","iris-fabric-1.10.8+mc1.21.11.jar","language-reload-1.7.7+1.21.11.jar","lithium-fabric-0.21.4+mc1.21.11.jar","logcleaner-1.0.0.jar","modernfix-5.26.3-build.2.jar","modmenu-17.0.1.jar","noxesium-fabric-3.0.0.jar","placeholder-api-2.8.2+1.21.10.jar","quick-pack-fabric-1.5.2+1.21.11.jar","rrlsFabric-5.1.15+mc.1.21.11.jar","sciophobia-1.2.5+1.21.11-fabric.jar","sodium-extra-fabric-0.9.6+mc1.21.11.jar","sodium-fabric-0.8.15+mc1.21.11.jar","structure_layout_optimizer-1.1.7+1.21.11-fabric.jar","voicechat-fabric-1.21.11-2.6.22.jar","yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar","zconfig-1.0.0+1.21.x.jar","zfastnoise-1.1.2+1.21.11.jar"]}
+Blossom Lite vs. full Blossom, Minecraft 1.21.11, 1 round(s) of 30 s each, linux
+                 full      lite      change
+avg FPS         199.1     190.2   -4.5 %
+1% low FPS       67.6      87.4   +29.3 %
+median FPS      690.0     201.1   -70.9 %
+client ready     8875      8607   ms after JVM start (end of Blossom init)
+loaded          15571     15312   ms after JVM start (loading screen gone)
+in world        18749     18259   ms after JVM start
+heap used         659       467   MB at the end
+PASS: lite bench finished
+=== alt
+[lite-bench] platform=linux dataRoot=/home/runner/work/_temp/alt version=1.21.11 rounds=1 seconds=30
+[2026-12-26 11:48:13.227] [INFO] Performance-Paket für 1.21.11: 0 installiert, 31 vorhanden, 1 ohne passende Version, 0 fehlgeschlagen
+[lite-bench] full performance pack {"installed":[],"skipped":["Sodium","Sodium Extra","Iris","Lithium","FerriteCore","EntityCulling","ImmediatelyFast","BadOptimizations","Better Block Entities","Cull Fewer Leaves","Better Mipmaps","OptiPainting","Quick Pack","Remove Reloading Screen","Language Reload","C2ME","ScalableLux","ModernFix mVUS","Ixeris","Dynamic FPS","Force Close Loading Screen","FastQuit","Fast Server Pings","Debugify","Noxesium","Sciophobia","Log Cleaner","Windows Priority Boost","Faster Shadow Mapper","ZFastNoise","Structure Layout Optimizer"],"unavailable":["ModernFix"],"failed":[]}
+[2026-12-26 11:48:13.320] [INFO] Starte Minecraft 1.21.11 (fabric)
+    {
+      "gameDir": "/home/runner/work/_temp/alt/instances/bench-full",
+      "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+      "java": "/usr/lib/jvm/temurin-21-jdk-amd64/bin/java",
+      "maxRam": 3072,
+      "freeCommitMb": null,
+      "classpathEntries": 70,
+      "timings": "java 4ms, mods 56ms, version-meta 3ms, fabric-meta 1ms, client-jar 0ms, libraries 2ms, natives 1ms, assets 24ms, memory-check 0ms, total 91ms"
+    }
+[2026-12-26 11:48:22.008] [INFO] Minecraft läuft (PID 5288), Lebenszeichen nach 8689ms
+[2026-12-26 11:49:23.469] [INFO] Minecraft beendet (Exit-Code 0)
+[lite-bench] full     <log4j:Message><![CDATA[Backend library: LWJGL version 3.3.3-snapshot]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[Initializing ImmediatelyFast 1.14.4+1.21.11 on llvmpipe (LLVM 22.1.2, 256 bits) (Mesa) with OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL 4.5 detected, enabling DSA.]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Vendor: Mesa]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)]]></log4j:Message>
+[lite-bench] full BENCH_HUD as always 4.769 ms (5773 frames), straight to the screen 0.000 ms (0 frames), unseen dropped 0.000 ms (0 frames), both 0.000 ms (0 frames)]]></log4j:Message>
+[lite-bench] {"mode":"full","round":0,"lite":false,"avgFps":192.5,"low1Fps":62.9,"medianFps":117.2,"frames":5773,"seconds":30,"clientReadyMs":9272,"loadedMs":15950,"worldMs":18307,"heapMb":513,"menuMs":15972,"wallToDoneMs":72922,"modulesOn":21,"mods":["BadOptimizations-3.0.1-1.21.10-11.jar","FastServerPings-1.1.4+1.21.11.jar","ForgeConfigAPIPort-v21.11.1-mc1.21.11-Fabric.jar","ImmediatelyFast-Fabric-1.14.4+1.21.11.jar","Ixeris-4.7.1+1.21.11-fabric.jar","OptiPainting-1.1.0+1.21.10.jar","ResourcefulConfig-fabric-1.21.11-3.11.3.jar","ScalableLux-0.1.6+fabric.c25518a-all.jar","WindowsPriorityBoost-1.0.0.jar","bbe-fabric-1.3.4+mc1.21.11.jar","better-mipmaps-0.2-1.21.11.jar","blossom-2.0.0-beta.15+1.21.11.jar","c2me-fabric-mc1.21.11-0.3.6.0.0.jar","cloth-config-21.11.169-fabric.jar","cull-fewer-leaves-1.1.2+1.21.11-fabric.jar","debugify-1.21.11+1.2.jar","dynamic-fps-3.11.6+minecraft-1.21.11-fabric.jar","entityculling-fabric-1.12.3-mc1.21.11.jar","fabric-api-0.141.7+1.21.11.jar","fastershadowmapper+1.21.11-1.0.2.jar","fastquit-3.1.3+mc1.21.11.jar","ferritecore-8.2.0-fabric.jar","forcecloseloadingscreen-2.3.4.jar","iris-fabric-1.10.8+mc1.21.11.jar","language-reload-1.7.7+1.21.11.jar","lithium-fabric-0.21.4+mc1.21.11.jar","logcleaner-1.0.0.jar","modernfix-5.26.3-build.2.jar","modmenu-17.0.1.jar","noxesium-fabric-3.0.0.jar","placeholder-api-2.8.2+1.21.10.jar","quick-pack-fabric-1.5.2+1.21.11.jar","rrlsFabric-5.1.15+mc.1.21.11.jar","sciophobia-1.2.5+1.21.11-fabric.jar","sodium-extra-fabric-0.9.6+mc1.21.11.jar","sodium-fabric-0.8.15+mc1.21.11.jar","structure_layout_optimizer-1.1.7+1.21.11-fabric.jar","yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar","zconfig-1.0.0+1.21.x.jar","zfastnoise-1.1.2+1.21.11.jar"]}
+[2026-12-26 11:49:30.530] [INFO] Performance-Paket für 1.21.11: 0 installiert, 31 vorhanden, 1 ohne passende Version, 0 fehlgeschlagen
+[lite-bench] lite performance pack {"installed":[],"skipped":["Sodium","Sodium Extra","Iris","Lithium","FerriteCore","EntityCulling","ImmediatelyFast","BadOptimizations","Better Block Entities","Cull Fewer Leaves","Better Mipmaps","OptiPainting","Quick Pack","Remove Reloading Screen","Language Reload","C2ME","ScalableLux","ModernFix mVUS","Ixeris","Dynamic FPS","Force Close Loading Screen","FastQuit","Fast Server Pings","Debugify","Noxesium","Sciophobia","Log Cleaner","Windows Priority Boost","Faster Shadow Mapper","ZFastNoise","Structure Layout Optimizer"],"unavailable":["ModernFix"],"failed":[]}
+[2026-12-26 11:49:30.611] [INFO] Starte Minecraft 1.21.11 (fabric)
+    {
+      "gameDir": "/home/runner/work/_temp/alt/instances/bench-lite",
+      "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+      "java": "/usr/lib/jvm/temurin-21-jdk-amd64/bin/java",
+      "maxRam": 3072,
+      "freeCommitMb": null,
+      "classpathEntries": 70,
+      "timings": "java 4ms, mods 51ms, version-meta 2ms, fabric-meta 1ms, client-jar 0ms, libraries 1ms, natives 1ms, assets 20ms, memory-check 0ms, total 80ms"
+    }
+[2026-12-26 11:49:39.070] [INFO] Minecraft läuft (PID 5436), Lebenszeichen nach 8459ms
+[2026-12-26 11:50:39.680] [INFO] Minecraft beendet (Exit-Code 0)
+[lite-bench] lite     <log4j:Message><![CDATA[Backend library: LWJGL version 3.3.3-snapshot]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[Initializing ImmediatelyFast 1.14.4+1.21.11 on llvmpipe (LLVM 22.1.2, 256 bits) (Mesa) with OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL 4.5 detected, enabling DSA.]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Vendor: Mesa]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)]]></log4j:Message>
+[lite-bench] lite BENCH_HUD as always 5.538 ms (1391 frames), straight to the screen 5.105 ms (1144 frames), unseen dropped 5.037 ms (1543 frames), both 5.043 ms (1544 frames)]]></log4j:Message>
+[lite-bench] lite BENCH_STRAIGHT picture written, GL error 0]]></log4j:Message>
+[lite-bench] {"mode":"lite","round":0,"lite":true,"avgFps":187.4,"low1Fps":86.7,"medianFps":197.8,"frames":5622,"seconds":30,"clientReadyMs":8984,"loadedMs":15577,"worldMs":18439,"heapMb":632,"menuMs":15600,"wallToDoneMs":72682,"modulesOn":22,"mods":["BadOptimizations-3.0.1-1.21.10-11.jar","FastServerPings-1.1.4+1.21.11.jar","ForgeConfigAPIPort-v21.11.1-mc1.21.11-Fabric.jar","ImmediatelyFast-Fabric-1.14.4+1.21.11.jar","Ixeris-4.7.1+1.21.11-fabric.jar","OptiPainting-1.1.0+1.21.10.jar","ResourcefulConfig-fabric-1.21.11-3.11.3.jar","ScalableLux-0.1.6+fabric.c25518a-all.jar","WindowsPriorityBoost-1.0.0.jar","bbe-fabric-1.3.4+mc1.21.11.jar","better-mipmaps-0.2-1.21.11.jar","blossom-2.0.0-beta.15+1.21.11.jar","c2me-fabric-mc1.21.11-0.3.6.0.0.jar","cloth-config-21.11.169-fabric.jar","cull-fewer-leaves-1.1.2+1.21.11-fabric.jar","debugify-1.21.11+1.2.jar","dynamic-fps-3.11.6+minecraft-1.21.11-fabric.jar","entityculling-fabric-1.12.3-mc1.21.11.jar","fabric-api-1.21.11.jar","fastershadowmapper+1.21.11-1.0.2.jar","fastquit-3.1.3+mc1.21.11.jar","ferritecore-8.2.0-fabric.jar","forcecloseloadingscreen-2.3.4.jar","iris-fabric-1.10.8+mc1.21.11.jar","language-reload-1.7.7+1.21.11.jar","lithium-fabric-0.21.4+mc1.21.11.jar","logcleaner-1.0.0.jar","modernfix-5.26.3-build.2.jar","modmenu-17.0.1.jar","noxesium-fabric-3.0.0.jar","placeholder-api-2.8.2+1.21.10.jar","quick-pack-fabric-1.5.2+1.21.11.jar","rrlsFabric-5.1.15+mc.1.21.11.jar","sciophobia-1.2.5+1.21.11-fabric.jar","sodium-extra-fabric-0.9.6+mc1.21.11.jar","sodium-fabric-0.8.15+mc1.21.11.jar","structure_layout_optimizer-1.1.7+1.21.11-fabric.jar","yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar","zconfig-1.0.0+1.21.x.jar","zfastnoise-1.1.2+1.21.11.jar"]}
+Blossom Lite vs. full Blossom, Minecraft 1.21.11, 1 round(s) of 30 s each, linux
+                 full      lite      change
+avg FPS         192.5     187.4   -2.6 %
+1% low FPS       62.9      86.7   +37.8 %
+median FPS      117.2     197.8   +68.8 %
+client ready     9272      8984   ms after JVM start (end of Blossom init)
+loaded          15950     15577   ms after JVM start (loading screen gone)
+in world        18307     18439   ms after JVM start
+heap used         513       632   MB at the end
+PASS: lite bench finished
+=== alt
+[lite-bench] platform=linux dataRoot=/home/runner/work/_temp/alt version=1.21.11 rounds=1 seconds=30
+[2026-12-26 11:50:47.760] [INFO] Performance-Paket für 1.21.11: 0 installiert, 31 vorhanden, 1 ohne passende Version, 0 fehlgeschlagen
+[lite-bench] full performance pack {"installed":[],"skipped":["Sodium","Sodium Extra","Iris","Lithium","FerriteCore","EntityCulling","ImmediatelyFast","BadOptimizations","Better Block Entities","Cull Fewer Leaves","Better Mipmaps","OptiPainting","Quick Pack","Remove Reloading Screen","Language Reload","C2ME","ScalableLux","ModernFix mVUS","Ixeris","Dynamic FPS","Force Close Loading Screen","FastQuit","Fast Server Pings","Debugify","Noxesium","Sciophobia","Log Cleaner","Windows Priority Boost","Faster Shadow Mapper","ZFastNoise","Structure Layout Optimizer"],"unavailable":["ModernFix"],"failed":[]}
+[2026-12-26 11:50:47.837] [INFO] Starte Minecraft 1.21.11 (fabric)
+    {
+      "gameDir": "/home/runner/work/_temp/alt/instances/bench-full",
+      "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+      "java": "/usr/lib/jvm/temurin-21-jdk-amd64/bin/java",
+      "maxRam": 3072,
+      "freeCommitMb": null,
+      "classpathEntries": 70,
+      "timings": "java 4ms, mods 41ms, version-meta 3ms, fabric-meta 0ms, client-jar 1ms, libraries 2ms, natives 0ms, assets 24ms, memory-check 0ms, total 75ms"
+    }
+[2026-12-26 11:50:56.119] [INFO] Minecraft läuft (PID 5645), Lebenszeichen nach 8283ms
+[2026-12-26 11:51:57.401] [INFO] Minecraft beendet (Exit-Code 0)
+[lite-bench] full     <log4j:Message><![CDATA[Backend library: LWJGL version 3.3.3-snapshot]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[Initializing ImmediatelyFast 1.14.4+1.21.11 on llvmpipe (LLVM 22.1.2, 256 bits) (Mesa) with OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL 4.5 detected, enabling DSA.]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Vendor: Mesa]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)]]></log4j:Message>
+[lite-bench] full BENCH_HUD as always 4.678 ms (5855 frames), straight to the screen 0.000 ms (0 frames), unseen dropped 0.000 ms (0 frames), both 0.000 ms (0 frames)]]></log4j:Message>
+[lite-bench] {"mode":"full","round":0,"lite":false,"avgFps":195.2,"low1Fps":60.8,"medianFps":625.6,"frames":5855,"seconds":30,"clientReadyMs":8829,"loadedMs":15536,"worldMs":17919,"heapMb":605,"menuMs":15558,"wallToDoneMs":72503,"modulesOn":21,"mods":["BadOptimizations-3.0.1-1.21.10-11.jar","FastServerPings-1.1.4+1.21.11.jar","ForgeConfigAPIPort-v21.11.1-mc1.21.11-Fabric.jar","ImmediatelyFast-Fabric-1.14.4+1.21.11.jar","Ixeris-4.7.1+1.21.11-fabric.jar","OptiPainting-1.1.0+1.21.10.jar","ResourcefulConfig-fabric-1.21.11-3.11.3.jar","ScalableLux-0.1.6+fabric.c25518a-all.jar","WindowsPriorityBoost-1.0.0.jar","bbe-fabric-1.3.4+mc1.21.11.jar","better-mipmaps-0.2-1.21.11.jar","blossom-2.0.0-beta.15+1.21.11.jar","c2me-fabric-mc1.21.11-0.3.6.0.0.jar","cloth-config-21.11.169-fabric.jar","cull-fewer-leaves-1.1.2+1.21.11-fabric.jar","debugify-1.21.11+1.2.jar","dynamic-fps-3.11.6+minecraft-1.21.11-fabric.jar","entityculling-fabric-1.12.3-mc1.21.11.jar","fabric-api-0.141.7+1.21.11.jar","fastershadowmapper+1.21.11-1.0.2.jar","fastquit-3.1.3+mc1.21.11.jar","ferritecore-8.2.0-fabric.jar","forcecloseloadingscreen-2.3.4.jar","iris-fabric-1.10.8+mc1.21.11.jar","language-reload-1.7.7+1.21.11.jar","lithium-fabric-0.21.4+mc1.21.11.jar","logcleaner-1.0.0.jar","modernfix-5.26.3-build.2.jar","modmenu-17.0.1.jar","noxesium-fabric-3.0.0.jar","placeholder-api-2.8.2+1.21.10.jar","quick-pack-fabric-1.5.2+1.21.11.jar","rrlsFabric-5.1.15+mc.1.21.11.jar","sciophobia-1.2.5+1.21.11-fabric.jar","sodium-extra-fabric-0.9.6+mc1.21.11.jar","sodium-fabric-0.8.15+mc1.21.11.jar","structure_layout_optimizer-1.1.7+1.21.11-fabric.jar","yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar","zconfig-1.0.0+1.21.x.jar","zfastnoise-1.1.2+1.21.11.jar"]}
+[2026-12-26 11:52:04.803] [INFO] Performance-Paket für 1.21.11: 0 installiert, 31 vorhanden, 1 ohne passende Version, 0 fehlgeschlagen
+[lite-bench] lite performance pack {"installed":[],"skipped":["Sodium","Sodium Extra","Iris","Lithium","FerriteCore","EntityCulling","ImmediatelyFast","BadOptimizations","Better Block Entities","Cull Fewer Leaves","Better Mipmaps","OptiPainting","Quick Pack","Remove Reloading Screen","Language Reload","C2ME","ScalableLux","ModernFix mVUS","Ixeris","Dynamic FPS","Force Close Loading Screen","FastQuit","Fast Server Pings","Debugify","Noxesium","Sciophobia","Log Cleaner","Windows Priority Boost","Faster Shadow Mapper","ZFastNoise","Structure Layout Optimizer"],"unavailable":["ModernFix"],"failed":[]}
+[2026-12-26 11:52:04.881] [INFO] Starte Minecraft 1.21.11 (fabric)
+    {
+      "gameDir": "/home/runner/work/_temp/alt/instances/bench-lite",
+      "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+      "java": "/usr/lib/jvm/temurin-21-jdk-amd64/bin/java",
+      "maxRam": 3072,
+      "freeCommitMb": null,
+      "classpathEntries": 70,
+      "timings": "java 4ms, mods 48ms, version-meta 2ms, fabric-meta 1ms, client-jar 0ms, libraries 2ms, natives 0ms, assets 20ms, memory-check 0ms, total 77ms"
+    }
+[2026-12-26 11:52:13.447] [INFO] Minecraft läuft (PID 5790), Lebenszeichen nach 8567ms
+[2026-12-26 11:53:14.437] [INFO] Minecraft beendet (Exit-Code 0)
+[lite-bench] lite     <log4j:Message><![CDATA[Backend library: LWJGL version 3.3.3-snapshot]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[Initializing ImmediatelyFast 1.14.4+1.21.11 on llvmpipe (LLVM 22.1.2, 256 bits) (Mesa) with OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL 4.5 detected, enabling DSA.]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Vendor: Mesa]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)]]></log4j:Message>
+[lite-bench] lite BENCH_HUD as always 5.345 ms (1206 frames), straight to the screen 5.160 ms (1506 frames), unseen dropped 5.132 ms (1517 frames), both 5.024 ms (1413 frames)]]></log4j:Message>
+[lite-bench] lite BENCH_STRAIGHT picture written, GL error 0]]></log4j:Message>
+[lite-bench] {"mode":"lite","round":0,"lite":true,"avgFps":188.1,"low1Fps":88.5,"medianFps":197.4,"frames":5642,"seconds":30,"clientReadyMs":9123,"loadedMs":15802,"worldMs":18586,"heapMb":893,"menuMs":15826,"wallToDoneMs":72792,"modulesOn":22,"mods":["BadOptimizations-3.0.1-1.21.10-11.jar","FastServerPings-1.1.4+1.21.11.jar","ForgeConfigAPIPort-v21.11.1-mc1.21.11-Fabric.jar","ImmediatelyFast-Fabric-1.14.4+1.21.11.jar","Ixeris-4.7.1+1.21.11-fabric.jar","OptiPainting-1.1.0+1.21.10.jar","ResourcefulConfig-fabric-1.21.11-3.11.3.jar","ScalableLux-0.1.6+fabric.c25518a-all.jar","WindowsPriorityBoost-1.0.0.jar","bbe-fabric-1.3.4+mc1.21.11.jar","better-mipmaps-0.2-1.21.11.jar","blossom-2.0.0-beta.15+1.21.11.jar","c2me-fabric-mc1.21.11-0.3.6.0.0.jar","cloth-config-21.11.169-fabric.jar","cull-fewer-leaves-1.1.2+1.21.11-fabric.jar","debugify-1.21.11+1.2.jar","dynamic-fps-3.11.6+minecraft-1.21.11-fabric.jar","entityculling-fabric-1.12.3-mc1.21.11.jar","fabric-api-1.21.11.jar","fastershadowmapper+1.21.11-1.0.2.jar","fastquit-3.1.3+mc1.21.11.jar","ferritecore-8.2.0-fabric.jar","forcecloseloadingscreen-2.3.4.jar","iris-fabric-1.10.8+mc1.21.11.jar","language-reload-1.7.7+1.21.11.jar","lithium-fabric-0.21.4+mc1.21.11.jar","logcleaner-1.0.0.jar","modernfix-5.26.3-build.2.jar","modmenu-17.0.1.jar","noxesium-fabric-3.0.0.jar","placeholder-api-2.8.2+1.21.10.jar","quick-pack-fabric-1.5.2+1.21.11.jar","rrlsFabric-5.1.15+mc.1.21.11.jar","sciophobia-1.2.5+1.21.11-fabric.jar","sodium-extra-fabric-0.9.6+mc1.21.11.jar","sodium-fabric-0.8.15+mc1.21.11.jar","structure_layout_optimizer-1.1.7+1.21.11-fabric.jar","yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar","zconfig-1.0.0+1.21.x.jar","zfastnoise-1.1.2+1.21.11.jar"]}
+Blossom Lite vs. full Blossom, Minecraft 1.21.11, 1 round(s) of 30 s each, linux
+                 full      lite      change
+avg FPS         195.2     188.1   -3.6 %
+1% low FPS       60.8      88.5   +45.6 %
+median FPS      625.6     197.4   -68.4 %
+client ready     8829      9123   ms after JVM start (end of Blossom init)
+loaded          15536     15802   ms after JVM start (loading screen gone)
+in world        17919     18586   ms after JVM start
+heap used         605       893   MB at the end
+PASS: lite bench finished
+=== neu
+[lite-bench] platform=linux dataRoot=/home/runner/work/_temp/neu version=1.21.11 rounds=1 seconds=30
+[2026-12-26 11:53:22.253] [INFO] Performance-Paket für 1.21.11: 0 installiert, 32 vorhanden, 1 ohne passende Version, 0 fehlgeschlagen
+[lite-bench] full performance pack {"installed":[],"skipped":["Sodium","Sodium Extra","Iris","Lithium","FerriteCore","EntityCulling","ImmediatelyFast","BadOptimizations","Better Block Entities","Cull Fewer Leaves","Better Mipmaps","OptiPainting","Quick Pack","Remove Reloading Screen","Language Reload","C2ME","ScalableLux","ModernFix mVUS","Ixeris","Dynamic FPS","Force Close Loading Screen","FastQuit","Fast Server Pings","Debugify","Noxesium","Sciophobia","Log Cleaner","Windows Priority Boost","Faster Shadow Mapper","ZFastNoise","Structure Layout Optimizer","Simple Voice Chat"],"unavailable":["ModernFix"],"failed":[]}
+[2026-12-26 11:53:22.354] [INFO] Starte Minecraft 1.21.11 (fabric)
+    {
+      "gameDir": "/home/runner/work/_temp/neu/instances/bench-full",
+      "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+      "java": "/usr/lib/jvm/temurin-21-jdk-amd64/bin/java",
+      "maxRam": 3072,
+      "freeCommitMb": null,
+      "classpathEntries": 70,
+      "timings": "java 5ms, mods 63ms, version-meta 3ms, fabric-meta 1ms, client-jar 0ms, libraries 3ms, natives 0ms, assets 24ms, memory-check 0ms, total 99ms"
+    }
+[2026-12-26 11:53:30.648] [INFO] Minecraft läuft (PID 5995), Lebenszeichen nach 8294ms
+[2026-12-26 11:54:32.405] [INFO] Minecraft beendet (Exit-Code 0)
+[lite-bench] full     <log4j:Message><![CDATA[Backend library: LWJGL version 3.3.3-snapshot]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[Initializing ImmediatelyFast 1.14.4+1.21.11 on llvmpipe (LLVM 22.1.2, 256 bits) (Mesa) with OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL 4.5 detected, enabling DSA.]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Vendor: Mesa]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)]]></log4j:Message>
+[lite-bench] full BENCH_HUD as always 4.659 ms (5879 frames), straight to the screen 0.000 ms (0 frames), unseen dropped 0.000 ms (0 frames), both 0.000 ms (0 frames)]]></log4j:Message>
+[lite-bench] {"mode":"full","round":0,"lite":false,"avgFps":196,"low1Fps":58.9,"medianFps":118.4,"frames":5879,"seconds":30,"clientReadyMs":8950,"loadedMs":15589,"worldMs":18300,"heapMb":615,"menuMs":15612,"wallToDoneMs":72537,"modulesOn":21,"mods":["BadOptimizations-3.0.1-1.21.10-11.jar","FastServerPings-1.1.4+1.21.11.jar","ForgeConfigAPIPort-v21.11.1-mc1.21.11-Fabric.jar","ImmediatelyFast-Fabric-1.14.4+1.21.11.jar","Ixeris-4.7.1+1.21.11-fabric.jar","OptiPainting-1.1.0+1.21.10.jar","ResourcefulConfig-fabric-1.21.11-3.11.3.jar","ScalableLux-0.1.6+fabric.c25518a-all.jar","WindowsPriorityBoost-1.0.0.jar","bbe-fabric-1.3.4+mc1.21.11.jar","better-mipmaps-0.2-1.21.11.jar","blossom-2.0.0-beta.16+1.21.11.jar","c2me-fabric-mc1.21.11-0.3.6.0.0.jar","cloth-config-21.11.169-fabric.jar","cull-fewer-leaves-1.1.2+1.21.11-fabric.jar","debugify-1.21.11+1.2.jar","dynamic-fps-3.11.6+minecraft-1.21.11-fabric.jar","entityculling-fabric-1.12.3-mc1.21.11.jar","fabric-api-0.141.7+1.21.11.jar","fastershadowmapper+1.21.11-1.0.2.jar","fastquit-3.1.3+mc1.21.11.jar","ferritecore-8.2.0-fabric.jar","forcecloseloadingscreen-2.3.4.jar","iris-fabric-1.10.8+mc1.21.11.jar","language-reload-1.7.7+1.21.11.jar","lithium-fabric-0.21.4+mc1.21.11.jar","logcleaner-1.0.0.jar","modernfix-5.26.3-build.2.jar","modmenu-17.0.1.jar","noxesium-fabric-3.0.0.jar","placeholder-api-2.8.2+1.21.10.jar","quick-pack-fabric-1.5.2+1.21.11.jar","rrlsFabric-5.1.15+mc.1.21.11.jar","sciophobia-1.2.5+1.21.11-fabric.jar","sodium-extra-fabric-0.9.6+mc1.21.11.jar","sodium-fabric-0.8.15+mc1.21.11.jar","structure_layout_optimizer-1.1.7+1.21.11-fabric.jar","voicechat-fabric-1.21.11-2.6.22.jar","yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar","zconfig-1.0.0+1.21.x.jar","zfastnoise-1.1.2+1.21.11.jar"]}
+[2026-12-26 11:54:39.405] [INFO] Performance-Paket für 1.21.11: 0 installiert, 32 vorhanden, 1 ohne passende Version, 0 fehlgeschlagen
+[lite-bench] lite performance pack {"installed":[],"skipped":["Sodium","Sodium Extra","Iris","Lithium","FerriteCore","EntityCulling","ImmediatelyFast","BadOptimizations","Better Block Entities","Cull Fewer Leaves","Better Mipmaps","OptiPainting","Quick Pack","Remove Reloading Screen","Language Reload","C2ME","ScalableLux","ModernFix mVUS","Ixeris","Dynamic FPS","Force Close Loading Screen","FastQuit","Fast Server Pings","Debugify","Noxesium","Sciophobia","Log Cleaner","Windows Priority Boost","Faster Shadow Mapper","ZFastNoise","Structure Layout Optimizer","Simple Voice Chat"],"unavailable":["ModernFix"],"failed":[]}
+[2026-12-26 11:54:39.492] [INFO] Starte Minecraft 1.21.11 (fabric)
+    {
+      "gameDir": "/home/runner/work/_temp/neu/instances/bench-lite",
+      "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+      "java": "/usr/lib/jvm/temurin-21-jdk-amd64/bin/java",
+      "maxRam": 3072,
+      "freeCommitMb": null,
+      "classpathEntries": 70,
+      "timings": "java 5ms, mods 56ms, version-meta 2ms, fabric-meta 1ms, client-jar 0ms, libraries 1ms, natives 1ms, assets 20ms, memory-check 0ms, total 86ms"
+    }
+[2026-12-26 11:54:48.134] [INFO] Minecraft läuft (PID 6163), Lebenszeichen nach 8641ms
+[2026-12-26 11:55:48.866] [INFO] Minecraft beendet (Exit-Code 0)
+[lite-bench] lite     <log4j:Message><![CDATA[Backend library: LWJGL version 3.3.3-snapshot]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[Initializing ImmediatelyFast 1.14.4+1.21.11 on llvmpipe (LLVM 22.1.2, 256 bits) (Mesa) with OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL 4.5 detected, enabling DSA.]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Vendor: Mesa]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)]]></log4j:Message>
+[lite-bench] lite BENCH_HUD as always 5.528 ms (1407 frames), straight to the screen 5.173 ms (1497 frames), unseen dropped 5.332 ms (1253 frames), both 5.113 ms (1330 frames)]]></log4j:Message>
+[lite-bench] lite BENCH_STRAIGHT picture written, GL error 0]]></log4j:Message>
+[lite-bench] {"mode":"lite","round":0,"lite":true,"avgFps":183,"low1Fps":83.7,"medianFps":194.7,"frames":5487,"seconds":30,"clientReadyMs":9260,"loadedMs":15950,"worldMs":18715,"heapMb":473,"menuMs":15971,"wallToDoneMs":72874,"modulesOn":22,"mods":["BadOptimizations-3.0.1-1.21.10-11.jar","FastServerPings-1.1.4+1.21.11.jar","ForgeConfigAPIPort-v21.11.1-mc1.21.11-Fabric.jar","ImmediatelyFast-Fabric-1.14.4+1.21.11.jar","Ixeris-4.7.1+1.21.11-fabric.jar","OptiPainting-1.1.0+1.21.10.jar","ResourcefulConfig-fabric-1.21.11-3.11.3.jar","ScalableLux-0.1.6+fabric.c25518a-all.jar","WindowsPriorityBoost-1.0.0.jar","bbe-fabric-1.3.4+mc1.21.11.jar","better-mipmaps-0.2-1.21.11.jar","blossom-2.0.0-beta.16+1.21.11.jar","c2me-fabric-mc1.21.11-0.3.6.0.0.jar","cloth-config-21.11.169-fabric.jar","cull-fewer-leaves-1.1.2+1.21.11-fabric.jar","debugify-1.21.11+1.2.jar","dynamic-fps-3.11.6+minecraft-1.21.11-fabric.jar","entityculling-fabric-1.12.3-mc1.21.11.jar","fabric-api-1.21.11.jar","fastershadowmapper+1.21.11-1.0.2.jar","fastquit-3.1.3+mc1.21.11.jar","ferritecore-8.2.0-fabric.jar","forcecloseloadingscreen-2.3.4.jar","iris-fabric-1.10.8+mc1.21.11.jar","language-reload-1.7.7+1.21.11.jar","lithium-fabric-0.21.4+mc1.21.11.jar","logcleaner-1.0.0.jar","modernfix-5.26.3-build.2.jar","modmenu-17.0.1.jar","noxesium-fabric-3.0.0.jar","placeholder-api-2.8.2+1.21.10.jar","quick-pack-fabric-1.5.2+1.21.11.jar","rrlsFabric-5.1.15+mc.1.21.11.jar","sciophobia-1.2.5+1.21.11-fabric.jar","sodium-extra-fabric-0.9.6+mc1.21.11.jar","sodium-fabric-0.8.15+mc1.21.11.jar","structure_layout_optimizer-1.1.7+1.21.11-fabric.jar","voicechat-fabric-1.21.11-2.6.22.jar","yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar","zconfig-1.0.0+1.21.x.jar","zfastnoise-1.1.2+1.21.11.jar"]}
+Blossom Lite vs. full Blossom, Minecraft 1.21.11, 1 round(s) of 30 s each, linux
+                 full      lite      change
+avg FPS         196.0     183.0   -6.6 %
+1% low FPS       58.9      83.7   +42.1 %
+median FPS      118.4     194.7   +64.4 %
+client ready     8950      9260   ms after JVM start (end of Blossom init)
+loaded          15589     15950   ms after JVM start (loading screen gone)
+in world        18300     18715   ms after JVM start
+heap used         615       473   MB at the end
+PASS: lite bench finished
+=== neu
+[lite-bench] platform=linux dataRoot=/home/runner/work/_temp/neu version=1.21.11 rounds=1 seconds=30
+[2026-12-26 11:55:56.804] [INFO] Performance-Paket für 1.21.11: 0 installiert, 32 vorhanden, 1 ohne passende Version, 0 fehlgeschlagen
+[lite-bench] full performance pack {"installed":[],"skipped":["Sodium","Sodium Extra","Iris","Lithium","FerriteCore","EntityCulling","ImmediatelyFast","BadOptimizations","Better Block Entities","Cull Fewer Leaves","Better Mipmaps","OptiPainting","Quick Pack","Remove Reloading Screen","Language Reload","C2ME","ScalableLux","ModernFix mVUS","Ixeris","Dynamic FPS","Force Close Loading Screen","FastQuit","Fast Server Pings","Debugify","Noxesium","Sciophobia","Log Cleaner","Windows Priority Boost","Faster Shadow Mapper","ZFastNoise","Structure Layout Optimizer","Simple Voice Chat"],"unavailable":["ModernFix"],"failed":[]}
+[2026-12-26 11:55:56.899] [INFO] Starte Minecraft 1.21.11 (fabric)
+    {
+      "gameDir": "/home/runner/work/_temp/neu/instances/bench-full",
+      "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+      "java": "/usr/lib/jvm/temurin-21-jdk-amd64/bin/java",
+      "maxRam": 3072,
+      "freeCommitMb": null,
+      "classpathEntries": 70,
+      "timings": "java 5ms, mods 57ms, version-meta 3ms, fabric-meta 1ms, client-jar 0ms, libraries 2ms, natives 0ms, assets 25ms, memory-check 0ms, total 93ms"
+    }
+[2026-12-26 11:56:05.654] [INFO] Minecraft läuft (PID 6380), Lebenszeichen nach 8755ms
+[2026-12-26 11:57:07.581] [INFO] Minecraft beendet (Exit-Code 0)
+[lite-bench] full     <log4j:Message><![CDATA[Backend library: LWJGL version 3.3.3-snapshot]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[Initializing ImmediatelyFast 1.14.4+1.21.11 on llvmpipe (LLVM 22.1.2, 256 bits) (Mesa) with OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL 4.5 detected, enabling DSA.]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Vendor: Mesa]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)]]></log4j:Message>
+[lite-bench] full BENCH_HUD as always 4.754 ms (5851 frames), straight to the screen 0.000 ms (0 frames), unseen dropped 0.000 ms (0 frames), both 0.000 ms (0 frames)]]></log4j:Message>
+[lite-bench] {"mode":"full","round":0,"lite":false,"avgFps":195.1,"low1Fps":67.8,"medianFps":127.1,"frames":5851,"seconds":30,"clientReadyMs":9409,"loadedMs":16018,"worldMs":18889,"heapMb":592,"menuMs":16042,"wallToDoneMs":72991,"modulesOn":21,"mods":["BadOptimizations-3.0.1-1.21.10-11.jar","FastServerPings-1.1.4+1.21.11.jar","ForgeConfigAPIPort-v21.11.1-mc1.21.11-Fabric.jar","ImmediatelyFast-Fabric-1.14.4+1.21.11.jar","Ixeris-4.7.1+1.21.11-fabric.jar","OptiPainting-1.1.0+1.21.10.jar","ResourcefulConfig-fabric-1.21.11-3.11.3.jar","ScalableLux-0.1.6+fabric.c25518a-all.jar","WindowsPriorityBoost-1.0.0.jar","bbe-fabric-1.3.4+mc1.21.11.jar","better-mipmaps-0.2-1.21.11.jar","blossom-2.0.0-beta.16+1.21.11.jar","c2me-fabric-mc1.21.11-0.3.6.0.0.jar","cloth-config-21.11.169-fabric.jar","cull-fewer-leaves-1.1.2+1.21.11-fabric.jar","debugify-1.21.11+1.2.jar","dynamic-fps-3.11.6+minecraft-1.21.11-fabric.jar","entityculling-fabric-1.12.3-mc1.21.11.jar","fabric-api-0.141.7+1.21.11.jar","fastershadowmapper+1.21.11-1.0.2.jar","fastquit-3.1.3+mc1.21.11.jar","ferritecore-8.2.0-fabric.jar","forcecloseloadingscreen-2.3.4.jar","iris-fabric-1.10.8+mc1.21.11.jar","language-reload-1.7.7+1.21.11.jar","lithium-fabric-0.21.4+mc1.21.11.jar","logcleaner-1.0.0.jar","modernfix-5.26.3-build.2.jar","modmenu-17.0.1.jar","noxesium-fabric-3.0.0.jar","placeholder-api-2.8.2+1.21.10.jar","quick-pack-fabric-1.5.2+1.21.11.jar","rrlsFabric-5.1.15+mc.1.21.11.jar","sciophobia-1.2.5+1.21.11-fabric.jar","sodium-extra-fabric-0.9.6+mc1.21.11.jar","sodium-fabric-0.8.15+mc1.21.11.jar","structure_layout_optimizer-1.1.7+1.21.11-fabric.jar","voicechat-fabric-1.21.11-2.6.22.jar","yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar","zconfig-1.0.0+1.21.x.jar","zfastnoise-1.1.2+1.21.11.jar"]}
+[2026-12-26 11:57:14.545] [INFO] Performance-Paket für 1.21.11: 0 installiert, 32 vorhanden, 1 ohne passende Version, 0 fehlgeschlagen
+[lite-bench] lite performance pack {"installed":[],"skipped":["Sodium","Sodium Extra","Iris","Lithium","FerriteCore","EntityCulling","ImmediatelyFast","BadOptimizations","Better Block Entities","Cull Fewer Leaves","Better Mipmaps","OptiPainting","Quick Pack","Remove Reloading Screen","Language Reload","C2ME","ScalableLux","ModernFix mVUS","Ixeris","Dynamic FPS","Force Close Loading Screen","FastQuit","Fast Server Pings","Debugify","Noxesium","Sciophobia","Log Cleaner","Windows Priority Boost","Faster Shadow Mapper","ZFastNoise","Structure Layout Optimizer","Simple Voice Chat"],"unavailable":["ModernFix"],"failed":[]}
+[2026-12-26 11:57:14.631] [INFO] Starte Minecraft 1.21.11 (fabric)
+    {
+      "gameDir": "/home/runner/work/_temp/neu/instances/bench-lite",
+      "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+      "java": "/usr/lib/jvm/temurin-21-jdk-amd64/bin/java",
+      "maxRam": 3072,
+      "freeCommitMb": null,
+      "classpathEntries": 70,
+      "timings": "java 5ms, mods 52ms, version-meta 2ms, fabric-meta 1ms, client-jar 0ms, libraries 1ms, natives 0ms, assets 23ms, memory-check 1ms, total 85ms"
+    }
+[2026-12-26 11:57:23.007] [INFO] Minecraft läuft (PID 6546), Lebenszeichen nach 8376ms
+[2026-12-26 11:58:23.806] [INFO] Minecraft beendet (Exit-Code 0)
+[lite-bench] lite     <log4j:Message><![CDATA[Backend library: LWJGL version 3.3.3-snapshot]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[Initializing ImmediatelyFast 1.14.4+1.21.11 on llvmpipe (LLVM 22.1.2, 256 bits) (Mesa) with OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL 4.5 detected, enabling DSA.]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Vendor: Mesa]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)]]></log4j:Message>
+[lite-bench] lite BENCH_HUD as always 5.637 ms (1380 frames), straight to the screen 5.195 ms (1121 frames), unseen dropped 5.240 ms (1468 frames), both 5.087 ms (1529 frames)]]></log4j:Message>
+[lite-bench] lite BENCH_STRAIGHT picture written, GL error 0]]></log4j:Message>
+[lite-bench] {"mode":"lite","round":0,"lite":true,"avgFps":183.3,"low1Fps":85.1,"medianFps":194.2,"frames":5498,"seconds":30,"clientReadyMs":8970,"loadedMs":15556,"worldMs":18077,"heapMb":892,"menuMs":15577,"wallToDoneMs":72609,"modulesOn":22,"mods":["BadOptimizations-3.0.1-1.21.10-11.jar","FastServerPings-1.1.4+1.21.11.jar","ForgeConfigAPIPort-v21.11.1-mc1.21.11-Fabric.jar","ImmediatelyFast-Fabric-1.14.4+1.21.11.jar","Ixeris-4.7.1+1.21.11-fabric.jar","OptiPainting-1.1.0+1.21.10.jar","ResourcefulConfig-fabric-1.21.11-3.11.3.jar","ScalableLux-0.1.6+fabric.c25518a-all.jar","WindowsPriorityBoost-1.0.0.jar","bbe-fabric-1.3.4+mc1.21.11.jar","better-mipmaps-0.2-1.21.11.jar","blossom-2.0.0-beta.16+1.21.11.jar","c2me-fabric-mc1.21.11-0.3.6.0.0.jar","cloth-config-21.11.169-fabric.jar","cull-fewer-leaves-1.1.2+1.21.11-fabric.jar","debugify-1.21.11+1.2.jar","dynamic-fps-3.11.6+minecraft-1.21.11-fabric.jar","entityculling-fabric-1.12.3-mc1.21.11.jar","fabric-api-1.21.11.jar","fastershadowmapper+1.21.11-1.0.2.jar","fastquit-3.1.3+mc1.21.11.jar","ferritecore-8.2.0-fabric.jar","forcecloseloadingscreen-2.3.4.jar","iris-fabric-1.10.8+mc1.21.11.jar","language-reload-1.7.7+1.21.11.jar","lithium-fabric-0.21.4+mc1.21.11.jar","logcleaner-1.0.0.jar","modernfix-5.26.3-build.2.jar","modmenu-17.0.1.jar","noxesium-fabric-3.0.0.jar","placeholder-api-2.8.2+1.21.10.jar","quick-pack-fabric-1.5.2+1.21.11.jar","rrlsFabric-5.1.15+mc.1.21.11.jar","sciophobia-1.2.5+1.21.11-fabric.jar","sodium-extra-fabric-0.9.6+mc1.21.11.jar","sodium-fabric-0.8.15+mc1.21.11.jar","structure_layout_optimizer-1.1.7+1.21.11-fabric.jar","voicechat-fabric-1.21.11-2.6.22.jar","yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar","zconfig-1.0.0+1.21.x.jar","zfastnoise-1.1.2+1.21.11.jar"]}
+Blossom Lite vs. full Blossom, Minecraft 1.21.11, 1 round(s) of 30 s each, linux
+                 full      lite      change
+avg FPS         195.1     183.3   -6.0 %
+1% low FPS       67.8      85.1   +25.5 %
+median FPS      127.1     194.2   +52.8 %
+client ready     9409      8970   ms after JVM start (end of Blossom init)
+loaded          16018     15556   ms after JVM start (loading screen gone)
+in world        18889     18077   ms after JVM start
+heap used         592       892   MB at the end
+PASS: lite bench finished
+=== alt
+[lite-bench] platform=linux dataRoot=/home/runner/work/_temp/alt version=1.21.11 rounds=1 seconds=30
+[2026-12-26 11:58:31.643] [INFO] Performance-Paket für 1.21.11: 0 installiert, 31 vorhanden, 1 ohne passende Version, 0 fehlgeschlagen
+[lite-bench] full performance pack {"installed":[],"skipped":["Sodium","Sodium Extra","Iris","Lithium","FerriteCore","EntityCulling","ImmediatelyFast","BadOptimizations","Better Block Entities","Cull Fewer Leaves","Better Mipmaps","OptiPainting","Quick Pack","Remove Reloading Screen","Language Reload","C2ME","ScalableLux","ModernFix mVUS","Ixeris","Dynamic FPS","Force Close Loading Screen","FastQuit","Fast Server Pings","Debugify","Noxesium","Sciophobia","Log Cleaner","Windows Priority Boost","Faster Shadow Mapper","ZFastNoise","Structure Layout Optimizer"],"unavailable":["ModernFix"],"failed":[]}
+[2026-12-26 11:58:31.724] [INFO] Starte Minecraft 1.21.11 (fabric)
+    {
+      "gameDir": "/home/runner/work/_temp/alt/instances/bench-full",
+      "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+      "java": "/usr/lib/jvm/temurin-21-jdk-amd64/bin/java",
+      "maxRam": 3072,
+      "freeCommitMb": null,
+      "classpathEntries": 70,
+      "timings": "java 4ms, mods 43ms, version-meta 3ms, fabric-meta 1ms, client-jar 0ms, libraries 3ms, natives 0ms, assets 25ms, memory-check 0ms, total 79ms"
+    }
+[2026-12-26 11:58:40.546] [INFO] Minecraft läuft (PID 6760), Lebenszeichen nach 8822ms
+[2026-12-26 11:59:42.001] [INFO] Minecraft beendet (Exit-Code 0)
+[lite-bench] full     <log4j:Message><![CDATA[Backend library: LWJGL version 3.3.3-snapshot]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[Initializing ImmediatelyFast 1.14.4+1.21.11 on llvmpipe (LLVM 22.1.2, 256 bits) (Mesa) with OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL 4.5 detected, enabling DSA.]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Vendor: Mesa]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] full     <log4j:Message><![CDATA[GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)]]></log4j:Message>
+[lite-bench] full BENCH_HUD as always 4.793 ms (5811 frames), straight to the screen 0.000 ms (0 frames), unseen dropped 0.000 ms (0 frames), both 0.000 ms (0 frames)]]></log4j:Message>
+[lite-bench] {"mode":"full","round":0,"lite":false,"avgFps":193.8,"low1Fps":68.5,"medianFps":183.1,"frames":5811,"seconds":30,"clientReadyMs":9330,"loadedMs":16014,"worldMs":18415,"heapMb":566,"menuMs":16037,"wallToDoneMs":73041,"modulesOn":21,"mods":["BadOptimizations-3.0.1-1.21.10-11.jar","FastServerPings-1.1.4+1.21.11.jar","ForgeConfigAPIPort-v21.11.1-mc1.21.11-Fabric.jar","ImmediatelyFast-Fabric-1.14.4+1.21.11.jar","Ixeris-4.7.1+1.21.11-fabric.jar","OptiPainting-1.1.0+1.21.10.jar","ResourcefulConfig-fabric-1.21.11-3.11.3.jar","ScalableLux-0.1.6+fabric.c25518a-all.jar","WindowsPriorityBoost-1.0.0.jar","bbe-fabric-1.3.4+mc1.21.11.jar","better-mipmaps-0.2-1.21.11.jar","blossom-2.0.0-beta.15+1.21.11.jar","c2me-fabric-mc1.21.11-0.3.6.0.0.jar","cloth-config-21.11.169-fabric.jar","cull-fewer-leaves-1.1.2+1.21.11-fabric.jar","debugify-1.21.11+1.2.jar","dynamic-fps-3.11.6+minecraft-1.21.11-fabric.jar","entityculling-fabric-1.12.3-mc1.21.11.jar","fabric-api-0.141.7+1.21.11.jar","fastershadowmapper+1.21.11-1.0.2.jar","fastquit-3.1.3+mc1.21.11.jar","ferritecore-8.2.0-fabric.jar","forcecloseloadingscreen-2.3.4.jar","iris-fabric-1.10.8+mc1.21.11.jar","language-reload-1.7.7+1.21.11.jar","lithium-fabric-0.21.4+mc1.21.11.jar","logcleaner-1.0.0.jar","modernfix-5.26.3-build.2.jar","modmenu-17.0.1.jar","noxesium-fabric-3.0.0.jar","placeholder-api-2.8.2+1.21.10.jar","quick-pack-fabric-1.5.2+1.21.11.jar","rrlsFabric-5.1.15+mc.1.21.11.jar","sciophobia-1.2.5+1.21.11-fabric.jar","sodium-extra-fabric-0.9.6+mc1.21.11.jar","sodium-fabric-0.8.15+mc1.21.11.jar","structure_layout_optimizer-1.1.7+1.21.11-fabric.jar","yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar","zconfig-1.0.0+1.21.x.jar","zfastnoise-1.1.2+1.21.11.jar"]}
+[2026-12-26 11:59:49.201] [INFO] Performance-Paket für 1.21.11: 0 installiert, 31 vorhanden, 1 ohne passende Version, 0 fehlgeschlagen
+[lite-bench] lite performance pack {"installed":[],"skipped":["Sodium","Sodium Extra","Iris","Lithium","FerriteCore","EntityCulling","ImmediatelyFast","BadOptimizations","Better Block Entities","Cull Fewer Leaves","Better Mipmaps","OptiPainting","Quick Pack","Remove Reloading Screen","Language Reload","C2ME","ScalableLux","ModernFix mVUS","Ixeris","Dynamic FPS","Force Close Loading Screen","FastQuit","Fast Server Pings","Debugify","Noxesium","Sciophobia","Log Cleaner","Windows Priority Boost","Faster Shadow Mapper","ZFastNoise","Structure Layout Optimizer"],"unavailable":["ModernFix"],"failed":[]}
+[2026-12-26 11:59:49.271] [INFO] Starte Minecraft 1.21.11 (fabric)
+    {
+      "gameDir": "/home/runner/work/_temp/alt/instances/bench-lite",
+      "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+      "java": "/usr/lib/jvm/temurin-21-jdk-amd64/bin/java",
+      "maxRam": 3072,
+      "freeCommitMb": null,
+      "classpathEntries": 70,
+      "timings": "java 4ms, mods 40ms, version-meta 2ms, fabric-meta 1ms, client-jar 0ms, libraries 3ms, natives 0ms, assets 19ms, memory-check 0ms, total 69ms"
+    }
+[2026-12-26 11:59:57.828] [INFO] Minecraft läuft (PID 6911), Lebenszeichen nach 8556ms
+[2026-12-26 12:00:58.367] [INFO] Minecraft beendet (Exit-Code 0)
+[lite-bench] lite     <log4j:Message><![CDATA[Backend library: LWJGL version 3.3.3-snapshot]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[Initializing ImmediatelyFast 1.14.4+1.21.11 on llvmpipe (LLVM 22.1.2, 256 bits) (Mesa) with OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL 4.5 detected, enabling DSA.]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Vendor: Mesa]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1]]></log4j:Message>
+[lite-bench] lite     <log4j:Message><![CDATA[GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)]]></log4j:Message>
+[lite-bench] lite BENCH_HUD as always 5.256 ms (1225 frames), straight to the screen 4.936 ms (1582 frames), unseen dropped 5.059 ms (1535 frames), both 4.994 ms (1416 frames)]]></log4j:Message>
+[lite-bench] lite BENCH_STRAIGHT picture written, GL error 0]]></log4j:Message>
+[lite-bench] {"mode":"lite","round":0,"lite":true,"avgFps":192,"low1Fps":89.3,"medianFps":201.5,"frames":5758,"seconds":30,"clientReadyMs":9100,"loadedMs":15857,"worldMs":18226,"heapMb":905,"menuMs":15877,"wallToDoneMs":72772,"modulesOn":22,"mods":["BadOptimizations-3.0.1-1.21.10-11.jar","FastServerPings-1.1.4+1.21.11.jar","ForgeConfigAPIPort-v21.11.1-mc1.21.11-Fabric.jar","ImmediatelyFast-Fabric-1.14.4+1.21.11.jar","Ixeris-4.7.1+1.21.11-fabric.jar","OptiPainting-1.1.0+1.21.10.jar","ResourcefulConfig-fabric-1.21.11-3.11.3.jar","ScalableLux-0.1.6+fabric.c25518a-all.jar","WindowsPriorityBoost-1.0.0.jar","bbe-fabric-1.3.4+mc1.21.11.jar","better-mipmaps-0.2-1.21.11.jar","blossom-2.0.0-beta.15+1.21.11.jar","c2me-fabric-mc1.21.11-0.3.6.0.0.jar","cloth-config-21.11.169-fabric.jar","cull-fewer-leaves-1.1.2+1.21.11-fabric.jar","debugify-1.21.11+1.2.jar","dynamic-fps-3.11.6+minecraft-1.21.11-fabric.jar","entityculling-fabric-1.12.3-mc1.21.11.jar","fabric-api-1.21.11.jar","fastershadowmapper+1.21.11-1.0.2.jar","fastquit-3.1.3+mc1.21.11.jar","ferritecore-8.2.0-fabric.jar","forcecloseloadingscreen-2.3.4.jar","iris-fabric-1.10.8+mc1.21.11.jar","language-reload-1.7.7+1.21.11.jar","lithium-fabric-0.21.4+mc1.21.11.jar","logcleaner-1.0.0.jar","modernfix-5.26.3-build.2.jar","modmenu-17.0.1.jar","noxesium-fabric-3.0.0.jar","placeholder-api-2.8.2+1.21.10.jar","quick-pack-fabric-1.5.2+1.21.11.jar","rrlsFabric-5.1.15+mc.1.21.11.jar","sciophobia-1.2.5+1.21.11-fabric.jar","sodium-extra-fabric-0.9.6+mc1.21.11.jar","sodium-fabric-0.8.15+mc1.21.11.jar","structure_layout_optimizer-1.1.7+1.21.11-fabric.jar","yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar","zconfig-1.0.0+1.21.x.jar","zfastnoise-1.1.2+1.21.11.jar"]}
+Blossom Lite vs. full Blossom, Minecraft 1.21.11, 1 round(s) of 30 s each, linux
+                 full      lite      change
+avg FPS         193.8     192.0   -0.9 %
+1% low FPS       68.5      89.3   +30.4 %
+median FPS      183.1     201.5   +10.0 %
+client ready     9330      9100   ms after JVM start (end of Blossom init)
+loaded          16014     15857   ms after JVM start (loading screen gone)
+in world        18415     18226   ms after JVM start
+heap used         566       905   MB at the end
+PASS: lite bench finished
