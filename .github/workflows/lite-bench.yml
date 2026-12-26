@@ -26,10 +26,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ["1.21.11", "26.2", "1.21.4"]
+        version: ["1.21.11", "26.2"]
         # small: a tiny window, so the processor is the limit and not the picture
-        size: ["", "-small"]
-        exclude: [{ version: "1.21.4", size: "-small" }]
+        size: ["-small"]
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -66,17 +65,16 @@ jobs:
         env:
           CRYSTAL_SMOKE_VERSION: ${{ matrix.version }}
           CRYSTAL_SMOKE_ROOT: ${{ runner.temp }}/bench
-          CRYSTAL_BENCH_ROUNDS: ${{ inputs.rounds || '1' }}
-          CRYSTAL_BENCH_SECONDS: ${{ inputs.seconds || '40' }}
+          CRYSTAL_BENCH_ROUNDS: ${{ inputs.rounds || '4' }}
+          CRYSTAL_BENCH_SECONDS: ${{ inputs.seconds || '30' }}
           CRYSTAL_BENCH_RESULTS: ${{ runner.temp }}/lite-bench-${{ matrix.version }}.json
           CRYSTAL_BENCH_CROWD: 120
-          CRYSTAL_BENCH_MODES: lite,vulkan
+          CRYSTAL_BENCH_MODES: full,lite
           CRYSTAL_BENCH_SMALL: ${{ matrix.size }}
           CRYSTAL_BENCH_FOREST: 1
-          CRYSTAL_BENCH_PROFILE: ${{ runner.temp }}/profile
         run: |
           set -o pipefail
-          mkdir -p "$CRYSTAL_SMOKE_ROOT" "$CRYSTAL_BENCH_PROFILE"
+          mkdir -p "$CRYSTAL_SMOKE_ROOT"
           xvfb-run -a -s "-screen 0 1280x720x24" node scripts/smoke-lite-bench.cjs 2>&1 | tee ../bench.txt
 
       # On a branch, so it can be read without signing in.
@@ -85,10 +83,10 @@ jobs:
         run: |
           mkdir out && tail -c 200000 bench.txt > out/bench.txt; cp "$RUNNER_TEMP"/profile/*.txt out/ || true
           for m in "$RUNNER_TEMP"/bench/instances/bench-*; do n=$(basename "$m"); cp "$m"/screenshots/*.png "out/$n.png" || true; cp "$m"/straight/straight.png "out/$n-straight.png" || true; head -c 400000 "$m/crystal-launch.log" > "out/$n.log" || true; head -c 200000 "$m"/hs_err*.log > "out/$n-crash.txt" 2>/dev/null || true; done
-          cd out && echo "$GITHUB_SHA" > commit && git init -q -b "blossom-bench-${{ matrix.version }}${{ matrix.size }}"
+          cd out && echo "$GITHUB_SHA" > commit && git init -q -b "vergleich-b16-${{ matrix.version }}${{ matrix.size }}"
           git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "Bench of ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "blossom-bench-${{ matrix.version }}${{ matrix.size }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "vergleich-b16-${{ matrix.version }}${{ matrix.size }}"
 
       - name: Summary
         if: always()
