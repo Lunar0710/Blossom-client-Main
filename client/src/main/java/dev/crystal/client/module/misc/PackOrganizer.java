@@ -35,7 +35,7 @@ public class PackOrganizer extends Module {
     private final Consumer<TickEvent> tickListener = e -> checkKeys();
 
     public PackOrganizer() {
-        super("PackOrganizer", "Save up to three resource pack sets and switch between them with one click or key", ModuleCategory.MISC);
+        super("PackOrganizer", "Drei Texture-Pack-Sets speichern und mit einer Taste wechseln", ModuleCategory.MISC);
         setEnabled(true);
     }
 
@@ -95,7 +95,7 @@ public class PackOrganizer extends Module {
 
     private void notify(String message) {
         Minecraft client = Minecraft.getInstance();
-        if (client.player != null) client.player.displayClientMessage(Component.literal("[Nexora] " + message), true);
+        if (client.player != null) client.player.displayClientMessage(Component.literal("[Blossom] " + message), true);
     }
 
     @Override

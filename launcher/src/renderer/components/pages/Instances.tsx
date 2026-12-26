@@ -1,15 +1,27 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
-  Plus, Trash2, Copy, ChevronLeft, Search, Download, FolderInput, Boxes,
-  Upload, FolderOpen, Check, X, ChevronDown, Share2,
+  Plus, Trash2, Copy, Search, Download, Boxes,
+  Upload, FolderOpen, Check, X, ChevronDown, Share2, Package, Image as ImageIcon, Sun, Pencil, MonitorUp, MoreHorizontal, Clock, Gauge, Zap, type LucideIcon,
 } from 'lucide-react'
 import { notify } from '../../store/notificationStore'
+import { meetsRank, type RankId } from '../../data/ranks'
 import { ClientInstallPanel } from '../ui/ClientInstallPanel'
+import { ContentBrowser, ProjectIcon, SearchField, Segments, SOURCES, VersionPicker, fmtDownloads, type ProjectHit, type ProjectVersion, type Source } from '../ui/ContentBrowser'
 import { ModProfileBar } from '../ui/ModProfileBar'
 import { WorldBackupsPanel } from '../ui/WorldBackupsPanel'
+import { RustPanel } from '../ui/RustPanel'
+import { VulkanPanel } from '../ui/VulkanPanel'
+import { AfkPanel } from '../ui/AfkPanel'
 import { JvmArgsPanel } from '../ui/JvmArgsPanel'
 import { ModUpdatesPanel } from '../ui/ModUpdatesPanel'
-import { Page, PageHeader, EmptyState, Switch } from '../ui/Page'
+import { EmptyState, Switch } from '../ui/Page'
+import { BedrockDetail } from '../ui/BedrockDetail'
+import { InstanceTile, instanceKind, INSTANCE_ROW, INSTANCE_ON, INSTANCE_OFF } from '../ui/InstanceTile'
+import { ShareDialog, CodeField, type Shared } from '../ui/ShareDialog'
+import { LiteSwitch } from '../ui/LiteSwitch'
+import { InstanceLookDialog } from '../ui/InstanceLookDialog'
+import { useRunningGames } from '../ui/RunningGamesPanel'
 
 type ContentType = 'mod' | 'resourcepack' | 'shader'
 
@@ -20,7 +32,10 @@ interface Instance {
   loader: string
   gameDir: string
   useCrystalClient: boolean
+  lite?: boolean
+  vulkan?: boolean
   imported?: boolean
+  icon?: string
   createdAt: number
   jvmArgs?: string[]
 }
@@ -32,42 +47,22 @@ interface ContentFile {
   installedAt: number
 }
 
-interface ModrinthHit {
-  project_id: string
-  title: string
-  description: string
-  icon_url: string | null
-  downloads: number
-}
-
-interface ModrinthVersion {
-  id: string
-  version_number: string
-  game_versions: string[]
-}
-
 const api = (window as any).crystal
-/** Default for new instances: the newest version Nexora runs on. */
+/** Default for new instances: the newest version Blossom runs on. */
 const DEFAULT_VERSION = '1.21.11'
 
 interface VersionOption { id: string; fabric: boolean; crystal: boolean }
 
-const CONTENT_TABS: { id: ContentType; label: string; upload: string }[] = [
-  { id: 'mod',          label: 'Mods',           upload: '.jar hinzufügen' },
-  { id: 'resourcepack', label: 'Resource Packs', upload: '.zip hinzufügen' },
-  { id: 'shader',       label: 'Shader',         upload: '.zip hinzufügen' },
+const CONTENT_TABS: { id: ContentType; label: string; upload: string; icon: LucideIcon }[] = [
+  { id: 'mod',          label: 'Mods',           upload: '.jar hinzufügen', icon: Package },
+  { id: 'resourcepack', label: 'Resource Packs', upload: '.zip hinzufügen', icon: ImageIcon },
+  { id: 'shader',       label: 'Shader',         upload: '.zip hinzufügen', icon: Sun },
 ]
 
 function fmtSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('de-DE', { maximumFractionDigits: 0 })} KB`
   return `${(bytes / 1024 / 1024).toLocaleString('de-DE', { maximumFractionDigits: 1 })} MB`
-}
-
-function fmtDownloads(n: number) {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} Mio.`
-  if (n >= 1_000) return `${(n / 1_000).toLocaleString('de-DE', { maximumFractionDigits: 0 })} Tsd.`
-  return `${n}`
 }
 
 /** Clean display name for a mod jar: drops ".disabled" and the ".jar"/".zip" suffix. */
@@ -79,26 +74,35 @@ function displayName(fileName: string) {
 
 export function Instances() {
   const [instances, setInstances] = useState<Instance[] | null>(null)
-  const [openInstance, setOpenInstance] = useState<Instance | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
+  const [sharing, setSharing] = useState<Instance | null>(null)
+  const [switching, setSwitching] = useState<{ inst: Instance; mode: StartMode } | null>(null)
+  // Blossom Lite is a Blossom+ perk (the team has it too).
+  const [liteAllowed, setLiteAllowed] = useState(false)
+  useEffect(() => { api?.getRank().then((r: RankId) => setLiteAllowed(meetsRank(r, 'crystal_plus'))) }, [])
 
   function refresh() {
     api?.getInstances().then((list: Instance[]) => setInstances(list || []))
   }
 
-  useEffect(refresh, [])
+  useEffect(() => { refresh(); api?.getSetting('lastInstance').then((id: string | undefined) => setOpenId(o => o ?? id ?? null)) }, [])
 
   async function importInstance() {
     const imported = await api?.importInstance(DEFAULT_VERSION)
     if (imported) {
       refresh()
+      setOpenId(imported.id)
+      setCreating(false)
       notify({ type: 'success', message: `${imported.name} importiert` })
     }
   }
 
-  async function setMode(inst: Instance, useCrystalClient: boolean) {
-    await api?.updateInstance(inst.id, { useCrystalClient })
+  async function setMode(inst: Instance, mode: StartMode) {
+    // Only Lite changes files (mods, picture settings), so only going there or back takes a moment.
+    if (mode === 'lite' || inst.lite) return setSwitching({ inst, mode })
+    await api?.updateInstance(inst.id, { useCrystalClient: mode !== 'vanilla', lite: false })
     refresh()
   }
 
@@ -134,184 +138,240 @@ export function Instances() {
     })
   }
 
-  if (openInstance) {
-    return <InstanceDetail instance={openInstance} onBack={() => { setOpenInstance(null); refresh() }} />
-  }
+  const open = instances?.find(i => i.id === openId) ?? instances?.[0] ?? null
+
+  /** Asked right under the head of the instance. */
+  const removeQuestion = (inst: Instance) => confirmDelete === inst.id && (
+    <div className="mt-3 px-[18px] py-3.5 rounded-[18px] bg-crystal-danger/[0.09]">
+      <p className="text-[14px] text-crystal-text">{inst.name} entfernen?</p>
+      <p className="text-[13px] text-crystal-muted mt-0.5 max-w-[70ch]">
+        {inst.loader === 'bedrock'
+          ? 'Blossom vergisst nur den Eintrag. Dein Bedrock und deine Welten bleiben, wie sie sind.'
+          : inst.imported
+          ? 'Blossom vergisst nur den Eintrag. Der Ordner bleibt, wo er ist.'
+          : 'Der Ordner kommt in den Papierkorb. Deine Welten werden nicht gelöscht und lassen sich von dort zurückholen.'}
+      </p>
+      <div className="flex gap-2 mt-2.5">
+        <button onClick={() => removeInstance(inst)} className="crystal-btn text-[13px] py-2 bg-crystal-danger text-black hover:brightness-110">Entfernen</button>
+        <button onClick={() => setConfirmDelete(null)} className="crystal-btn-ghost text-[13px] py-2">Abbrechen</button>
+      </div>
+    </div>
+  )
 
   return (
-    <Page>
-      <PageHeader
-        title="Instanzen"
-        description="Jede Instanz hat eigene Mods, Welten und Einstellungen."
-        actions={
-          <>
-            <button onClick={importInstance} className="crystal-btn-ghost border border-crystal-border text-crystal-text text-[13px]">
-              <FolderInput size={14} strokeWidth={1.75} /> Ordner importieren
+    <div className="h-full flex min-h-0">
+      {sharing && <ShareDialog key={sharing.id} instance={sharing} onFile={() => exportInstance(sharing)} onClose={() => setSharing(null)} />}
+      {switching && <LiteSwitch instance={switching.inst} mode={switching.mode} onDone={() => { setSwitching(null); refresh() }} />}
+      <aside className="w-[262px] shrink-0 flex flex-col gap-[5px] pl-5 pr-3.5 pt-2 pb-5 min-h-0">
+        <h1 className="flex justify-between px-1 pb-2 text-[15px] font-semibold text-crystal-text">
+          Instanzen<span className="font-normal text-crystal-muted tabular">{instances?.length ?? ''}</span>
+        </h1>
+        <div className="flex-1 min-h-0 overflow-y-auto space-y-[5px]">
+          {instances === null && [0, 1].map(i => <div key={i} className="h-[60px] rounded-[11px] bg-crystal-panel animate-pulse" />)}
+          {instances?.map(inst => (
+            <button key={inst.id} onClick={() => { setOpenId(inst.id); setCreating(false); setConfirmDelete(null) }}
+              aria-pressed={!creating && inst.id === open?.id}
+              className={`${INSTANCE_ROW} ${!creating && inst.id === open?.id ? INSTANCE_ON : INSTANCE_OFF}`}>
+              <InstanceTile instance={inst} />
+              <span className="min-w-0">
+                <span className="block truncate text-[14px] font-semibold text-crystal-text">{inst.name}</span>
+                <span className="block text-[13px] text-crystal-muted">{inst.version} {instanceKind(inst)}</span>
+              </span>
             </button>
-            <button onClick={() => setCreating(true)} disabled={creating} className="crystal-btn-primary text-[13px] disabled:opacity-60">
-              <Plus size={14} /> Neue Instanz
-            </button>
-          </>
-        }
-      />
-
-      {creating && (
-        <CreateInstance
-          onDone={created => { setCreating(false); refresh(); if (created) setOpenInstance(created) }}
-          onCancel={() => setCreating(false)}
-        />
-      )}
-
-      {instances === null && (
-        <div className="crystal-card divide-y divide-crystal-border">
-          {[0, 1].map(i => (
-            <div key={i} className="px-4 py-4 animate-pulse flex gap-3">
-              <div className="w-9 h-9 rounded-md bg-crystal-border" />
-              <div className="flex-1">
-                <div className="h-3.5 w-36 rounded bg-crystal-border mb-2" />
-                <div className="h-3 w-24 rounded bg-crystal-border/60" />
-              </div>
-            </div>
           ))}
         </div>
-      )}
+        <button onClick={() => setCreating(true)} aria-pressed={creating} className={`${LINE} border-crystal-accent/40 text-crystal-accent`}><Plus size={18} /> Neue Instanz</button>
+        <button onClick={importInstance} className={`${LINE} border-crystal-border text-crystal-text`}><Download size={18} /> Importieren</button>
+      </aside>
 
-      {instances?.length === 0 && !creating && (
-        <EmptyState
-          icon={<Boxes size={22} strokeWidth={1.75} />}
-          title="Noch keine Instanz"
-          action={<button onClick={() => setCreating(true)} className="crystal-btn-primary text-[13px]"><Plus size={14} /> Neue Instanz</button>}
-        >
-          Leg eine leere Instanz an, installiere ein Modpack von Modrinth oder importiere einen vorhandenen Minecraft-Ordner.
-        </EmptyState>
-      )}
-
-      {instances && instances.length > 0 && (
-        <div className="crystal-card divide-y divide-crystal-border overflow-hidden">
-          {instances.map(inst => (
-            confirmDelete === inst.id ? (
-              <div key={inst.id} className="px-4 py-3.5 bg-crystal-danger/[0.06]">
-                <p className="text-[13px] text-crystal-text">{inst.name} entfernen?</p>
-                <p className="text-xs text-crystal-muted mt-0.5 max-w-[62ch]">
-                  {inst.imported
-                    ? 'Nexora vergisst nur den Eintrag. Der Ordner bleibt, wo er ist.'
-                    : 'Der Ordner kommt in den Papierkorb. Deine Welten werden nicht gelöscht und lassen sich von dort zurückholen.'}
-                </p>
-                <div className="flex gap-2 mt-2.5">
-                  <button onClick={() => removeInstance(inst)} className="crystal-btn text-xs bg-crystal-danger text-white hover:brightness-110">
-                    Entfernen
-                  </button>
-                  <button onClick={() => setConfirmDelete(null)} className="crystal-btn-ghost text-xs">Abbrechen</button>
-                </div>
-              </div>
-            ) : (
-              <div key={inst.id} className="group flex items-center gap-3.5 px-4 py-3 hover:bg-crystal-panel/50 transition-colors">
-                <button onClick={() => setOpenInstance(inst)} className="flex items-center gap-3.5 flex-1 min-w-0 text-left">
-                  <span className="w-9 h-9 rounded-md bg-crystal-panel border border-crystal-border flex items-center justify-center text-[13px] font-semibold text-crystal-text shrink-0">
-                    {inst.name.charAt(0).toUpperCase()}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="flex items-center gap-2">
-                      <span className="text-[13px] font-medium text-crystal-text truncate">{inst.name}</span>
-                      {inst.imported && <span className="text-[11px] px-1.5 rounded bg-crystal-border text-crystal-muted">importiert</span>}
-                    </span>
-                    <span className="block text-xs text-crystal-muted tabular">Minecraft {inst.version} mit {inst.loader === 'fabric' ? 'Fabric' : inst.loader}</span>
-                  </span>
-                </button>
-
-                <ModeToggle value={inst.useCrystalClient} onChange={v => setMode(inst, v)} />
-
-                <button
-                  onClick={() => duplicateInstance(inst)}
-                  aria-label={`${inst.name} kopieren`}
-                  title="Kopie anlegen, zum Beispiel zum Ausprobieren neuer Mods"
-                  className="p-1.5 rounded-md text-crystal-muted opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-crystal-text hover:bg-crystal-border/50 transition"
-                >
-                  <Copy size={14} strokeWidth={1.75} />
-                </button>
-
-                <button
-                  onClick={() => exportInstance(inst)}
-                  aria-label={`${inst.name} als .mrpack teilen`}
-                  title="Als .mrpack speichern, damit ein Freund genau dieses Setup importieren kann"
-                  className="p-1.5 rounded-md text-crystal-muted opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-crystal-text hover:bg-crystal-border/50 transition"
-                >
-                  <Share2 size={14} strokeWidth={1.75} />
-                </button>
-
-                <button
-                  onClick={() => setConfirmDelete(inst.id)}
-                  aria-label={`${inst.name} entfernen`}
-                  className="p-1.5 rounded-md text-crystal-muted opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-crystal-danger hover:bg-crystal-border/50 transition"
-                >
-                  <Trash2 size={14} strokeWidth={1.75} />
-                </button>
-              </div>
-            )
-          ))}
-        </div>
-      )}
-    </Page>
+      <section className="flex-1 min-w-0 min-h-0 flex flex-col pl-1.5 pr-2">
+        {creating ? (
+          <div className="overflow-y-auto pr-2 pb-6">
+            <CreateInstance
+              onDone={created => { setCreating(false); refresh(); if (created) setOpenId(created.id) }}
+              onCancel={() => setCreating(false)}
+            />
+          </div>
+        ) : open?.loader === 'bedrock' ? (
+          <BedrockDetail key={open.id} instance={open} onRemove={() => setConfirmDelete(open.id)}>{removeQuestion(open)}</BedrockDetail>
+        ) : open ? (
+          <InstanceDetail
+            key={open.id}
+            instance={open}
+            liteAllowed={liteAllowed}
+            onMode={v => setMode(open, v)}
+            onLook={async patch => { await api?.updateInstance(open.id, patch); refresh() }}
+            onDuplicate={() => duplicateInstance(open)}
+            onShare={() => setSharing(open)}
+            onRemove={() => setConfirmDelete(open.id)}
+          >
+            {removeQuestion(open)}
+          </InstanceDetail>
+        ) : instances && (
+          <EmptyState
+            icon={<Boxes size={22} strokeWidth={1.75} />}
+            title="Noch keine Instanz"
+            action={<button onClick={() => setCreating(true)} className="crystal-btn-primary text-[13px]"><Plus size={14} /> Neue Instanz</button>}
+          >
+            Leg eine leere Instanz an, installiere ein Modpack von Modrinth oder importiere einen vorhandenen Minecraft-Ordner.
+          </EmptyState>
+        )}
+      </section>
+    </div>
   )
 }
 
-/** Two-option segmented control: which way this instance launches. */
-function ModeToggle({ value, onChange }: { value: boolean; onChange: (useCrystal: boolean) => void }) {
+const LINE = 'h-[42px] shrink-0 flex items-center justify-center gap-2 rounded-[11px] border text-[14px] font-medium hover:bg-crystal-panel'
+/** Hours and minutes, the way one says them. */
+function playtime(ms: number) {
+  const min = Math.round(ms / 60000)
+  return min < 60 ? `${min} min` : `${Math.round(min / 60).toLocaleString('de-DE')} h`
+}
+
+/** Settings of one kind in one card, a line each; gone when none of them has anything to say. */
+function PanelGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="flex p-0.5 rounded-md bg-crystal-bg/60 border border-crystal-border text-[11px] shrink-0" role="radiogroup" aria-label="Startmodus">
-      {[{ v: true, label: 'Nexora' }, { v: false, label: 'Vanilla' }].map(opt => (
-        <button
-          key={opt.label}
-          role="radio"
-          aria-checked={value === opt.v}
-          onClick={() => value !== opt.v && onChange(opt.v)}
-          className={`px-2 py-1 rounded transition-colors ${
-            value === opt.v ? 'bg-crystal-card text-crystal-text shadow-sm' : 'text-crystal-muted hover:text-crystal-text'
-          }`}
-        >
-          {opt.label}
-        </button>
-      ))}
+    <section className="panel-group mb-6">
+      <h3 className="px-1.5 pb-2 text-[15px] font-semibold text-crystal-text">{title}</h3>
+      <div className="crystal-card overflow-hidden">{children}</div>
+    </section>
+  )
+}
+
+/** What one does with an instance now and then; removing it stands apart. */
+function InstanceMenu({ removeHint, onDuplicate, onShortcut, onRemove }: { removeHint: string; onDuplicate: () => void; onShortcut: () => void; onRemove: () => void }) {
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    if (!open) return
+    const away = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === 'Escape' : !box.current?.contains(e.target as Node)) setOpen(false) }
+    window.addEventListener('mousedown', away)
+    window.addEventListener('keydown', away)
+    return () => { window.removeEventListener('mousedown', away); window.removeEventListener('keydown', away) }
+  }, [open])
+  const entry = (Icon: LucideIcon, label: string, hint: string, go: () => void, danger = false) => (
+    <button onClick={() => { setOpen(false); go() }} className={`w-full flex items-center gap-3 px-3 py-2 rounded-[10px] text-left ${danger ? 'text-crystal-danger hover:bg-crystal-danger/10' : 'text-crystal-text hover:bg-white/[0.06]'}`}>
+      <Icon size={18} className={danger ? '' : 'text-crystal-accent'} />
+      <span className="min-w-0">
+        <span className="block text-[14px] font-medium">{label}</span>
+        <span className="block text-[12px] text-crystal-muted">{hint}</span>
+      </span>
+    </button>
+  )
+  return (
+    <div ref={box} className="relative shrink-0">
+      <button onClick={() => setOpen(o => !o)} aria-expanded={open} className={ROUND} aria-label="Mehr" title="Kopieren, Verknüpfung, Entfernen"><MoreHorizontal size={18} /></button>
+      {open && (
+        <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-[270px] p-1.5 rounded-[14px] bg-crystal-card border border-crystal-border">
+          {entry(Copy, 'Kopieren', 'Zum Ausprobieren neuer Mods', onDuplicate)}
+          {entry(MonitorUp, 'Desktop-Verknüpfung', 'Startet direkt vom Desktop', onShortcut)}
+          <div className="my-1.5 h-px bg-crystal-border" />
+          {entry(Trash2, 'Entfernen', removeHint, onRemove, true)}
+        </div>
+      )}
+    </div>
+  )
+}
+
+const ROUND = 'w-10 h-10 shrink-0 grid place-items-center rounded-[11px] text-crystal-muted hover:text-crystal-text hover:bg-crystal-card'
+
+/** Two-option segmented control: which way this instance launches. */
+export type StartMode = 'nexora' | 'lite' | 'vanilla'
+
+function startMode(inst: { useCrystalClient: boolean; lite?: boolean }): StartMode {
+  if (!inst.useCrystalClient) return 'vanilla'
+  return inst.lite ? 'lite' : 'nexora'
+}
+
+const START_MODES: { v: StartMode; label: string; title: string }[] = [
+  { v: 'nexora', label: 'Blossom', title: 'Blossom komplett: alle Module, Cosmetics, Freunde, eigenes Menü' },
+  { v: 'lite', label: 'Lite', title: 'Blossom Lite: dieselben Module und Cosmetics, aber Mods und Grafik stehen auf FPS' },
+  { v: 'vanilla', label: 'Vanilla', title: 'Nur deine Mods, ohne Blossom' },
+]
+
+/** What Blossom Lite changes, for the instance page. */
+function LiteInfo() {
+  return (
+    <div className="crystal-card flex items-center gap-3 px-4 py-3">
+      <Zap size={18} strokeWidth={1.75} className="text-crystal-accent shrink-0" />
+      <span className="flex-1 min-w-0">
+        <span className="block text-[13px] text-crystal-text">Lite ist an</span>
+        <span className="block text-xs text-crystal-muted">Performance-Mods sind drin, die Grafik steht ganz auf FPS: 6 Chunks Sicht, kaum Partikel, keine Schatten und Wolken. Module und Cosmetics bleiben. Zurück auf Blossom kommt deine alte Grafik wieder.</span>
+      </span>
+    </div>
+  )
+}
+
+function ModeToggle({ value, liteAllowed, onChange }: { value: StartMode; liteAllowed: boolean; onChange: (mode: StartMode) => void }) {
+  return (
+    <div className="flex gap-0.5 p-[3px] rounded-[10px] bg-crystal-card text-[13px] shrink-0" role="radiogroup" aria-label="Startmodus">
+      {START_MODES.map(opt => {
+        const locked = opt.v === 'lite' && !liteAllowed
+        return (
+          <button
+            key={opt.label}
+            title={locked ? 'Blossom Lite gibt es mit Blossom+' : opt.title}
+            role="radio"
+            aria-checked={value === opt.v}
+            aria-disabled={locked}
+            onClick={() => !locked && value !== opt.v && onChange(opt.v)}
+            className={`px-2.5 h-[26px] rounded-[8px] font-medium ${
+              value === opt.v ? 'bg-crystal-accent text-on-accent'
+                : locked ? 'text-crystal-muted/50 cursor-not-allowed'
+                : 'text-crystal-muted hover:text-crystal-text'
+            }`}
+          >
+            {opt.label}{locked && <sup className="ml-0.5 text-crystal-accent">+</sup>}
+          </button>
+        )
+      })}
     </div>
   )
 }
 
 /* ------------------------------------------------------------------------- */
 
+/** A large choice in the dialog, and the chosen one. */
+const CHOICE = 'bg-crystal-card hover:bg-white/[0.07]', CHOSEN = 'bg-crystal-accent/[0.16] ring-2 ring-inset ring-crystal-accent'
+
 function CreateInstance({ onDone, onCancel }: { onDone: (created: Instance | null) => void; onCancel: () => void }) {
-  const [mode, setMode] = useState<'empty' | 'modpack'>('empty')
+  const [mode, setMode] = useState<'empty' | 'modpack' | 'code'>('empty')
+  const [shared, setShared] = useState<{ code: string; share: Shared } | null>(null)
+  const [got, setGot] = useState<{ done: number; total: number } | null>(null)
   const [name, setName] = useState('')
   const [useCrystal, setUseCrystal] = useState(true)
   const [versionOptions, setVersionOptions] = useState<VersionOption[]>([])
   const [gameVersion, setGameVersion] = useState(DEFAULT_VERSION)
   const currentOption = versionOptions.find(v => v.id === gameVersion)
-  // Nexora needs its own build for the version; Fabric-less versions start plain vanilla.
+  // Blossom needs its own build for the version; Fabric-less versions start plain vanilla.
   const crystalAvailable = currentOption ? currentOption.crystal : gameVersion === DEFAULT_VERSION
-  const loader = currentOption && !currentOption.fabric ? 'vanilla' : 'fabric'
+  /** Rust and Bedrock bring their own version: nothing to choose, no mods. */
+  const [own, setOwn] = useState<'rust' | 'bedrock' | null>(null)
+  const loader = own ? own : currentOption && !currentOption.fabric ? 'vanilla' : 'fabric'
 
   useEffect(() => {
     api?.getVersionOptions?.().then((list: VersionOption[]) => { if (list?.length) setVersionOptions(list) })
   }, [])
   useEffect(() => { if (!crystalAvailable) setUseCrystal(false) }, [crystalAvailable])
   const [query, setQuery] = useState('')
-  const [packs, setPacks] = useState<ModrinthHit[]>([])
+  const [packs, setPacks] = useState<ProjectHit[]>([])
   const [loading, setLoading] = useState(false)
-  const [selected, setSelected] = useState<ModrinthHit | null>(null)
+  const [selected, setSelected] = useState<ProjectHit | null>(null)
   const [working, setWorking] = useState(false)
   const [withPerfPack, setWithPerfPack] = useState(true)
-  const [packVersions, setPackVersions] = useState<ModrinthVersion[] | undefined>()
+  const [packVersions, setPackVersions] = useState<ProjectVersion[] | undefined>()
   const [packVersionId, setPackVersionId] = useState<string | undefined>()
   const selectedIdRef = useRef<string | null>(null)
 
   useEffect(() => { if (mode === 'modpack' && packs.length === 0) searchPacks('') }, [mode])
 
-  async function selectPack(hit: ModrinthHit) {
+  async function selectPack(hit: ProjectHit) {
     setSelected(hit)
     selectedIdRef.current = hit.project_id
     if (!name.trim()) setName(hit.title)
     setPackVersions(undefined)
     setPackVersionId(undefined)
-    const list: ModrinthVersion[] = (await api?.getModpackVersions(hit.project_id, gameVersion)) || []
+    const list: ProjectVersion[] = (await api?.getModpackVersions(hit.project_id, gameVersion)) || []
     // Ignore a late answer for a pack the user has already clicked away from.
     if (selectedIdRef.current !== hit.project_id) return
     setPackVersions(list)
@@ -326,18 +386,34 @@ function CreateInstance({ onDone, onCancel }: { onDone: (created: Instance | nul
   }
 
   async function createBase(): Promise<Instance | null> {
-    const created = await api?.createInstance({ name: name.trim(), version: gameVersion, loader, gameDir: '', useCrystalClient: useCrystal && crystalAvailable })
+    const version = own === 'bedrock' ? (await api?.bedrockInfo())?.version ?? '' : own ? DEFAULT_VERSION : gameVersion
+    const created = await api?.createInstance({ name: name.trim(), version, loader, gameDir: '', useCrystalClient: !own && useCrystal && crystalAvailable })
     if (!created) notify({ type: 'error', message: 'Instanz konnte nicht angelegt werden.' })
     return created ?? null
+  }
+
+  async function createFromCode(from: { code: string }) {
+    const off = api?.on('share:progress', setGot)
+    const r = await Promise.resolve(api?.installShare(from.code, name)).catch(() => null)
+    off?.()
+    setGot(null)
+    if (!r?.ok) return notify({ type: 'error', title: 'Instanz vom Code', message: r?.message ?? 'Die Instanz ließ sich nicht anlegen.' })
+    if (r.missing.length) notify({ type: 'warning', title: r.instance.name, message: `Diese Dateien kamen nicht an: ${r.missing.slice(0, 5).join(', ')}${r.missing.length > 5 ? ` und ${r.missing.length - 5} mehr` : ''}` })
+    else notify({ type: 'success', message: `${r.instance.name} ist fertig` })
+    onDone(r.instance)
   }
 
   async function create() {
     if (!name.trim()) return
     setWorking(true)
+    if (mode === 'code') {
+      if (shared) await createFromCode(shared)
+      return setWorking(false)
+    }
     const created = await createBase()
     if (created && mode === 'modpack' && selected) {
       const result = await api?.installModpack(created.id, selected.project_id, packVersionId)
-      if (result?.success) notify({ type: 'success', title: result.name, message: `${result.filesInstalled} Dateien installiert` })
+      if (result?.success) packDone(result)
       else notify({ type: 'error', title: selected.title, message: result?.error || 'Modpack-Installation fehlgeschlagen' })
     } else if (created) {
       notify({ type: 'success', message: `${created.name} angelegt` })
@@ -354,70 +430,80 @@ function CreateInstance({ onDone, onCancel }: { onDone: (created: Instance | nul
     else if (result.installed.length) notify({ type: 'success', title: 'Performance-Paket', message: `${result.installed.length} Mods installiert` })
   }
 
-  async function createFromFile() {
-    if (!name.trim()) return
-    setWorking(true)
-    const created = await createBase()
-    if (created) {
-      const result = await api?.pickAndInstallModpackFile(created.id)
-      if (!result) notify({ type: 'info', message: `${created.name} angelegt, kein Modpack ausgewählt` })
-      else if (result.success) notify({ type: 'success', title: result.name, message: `${result.filesInstalled} Dateien installiert` })
-      else notify({ type: 'error', message: result.error || 'Import fehlgeschlagen' })
-    }
-    setWorking(false)
-    onDone(created)
+  function packDone(result: { name: string; filesInstalled: number; missing?: string[] }) {
+    const { missing = [] } = result
+    if (missing.length) notify({ type: 'warning', title: result.name, message: `${result.filesInstalled} Dateien installiert. Nicht geladen: ${missing.slice(0, 5).join(', ')}${missing.length > 5 ? ` und ${missing.length - 5} mehr` : ''}` })
+    else notify({ type: 'success', title: result.name, message: `${result.filesInstalled} Dateien installiert` })
   }
 
-  const canCreate = !!name.trim() && !working && (mode === 'empty' || !!selected)
+  /** The pack brings its own name and Minecraft version, so nothing has to be filled in first. */
+  async function createFromFile() {
+    setWorking(true)
+    const result = await Promise.resolve(api?.pickAndInstallModpackFile({
+      name: name.trim(), version: gameVersion, loader, gameDir: '', useCrystalClient: useCrystal,
+    })).catch(() => ({ success: false }))
+    setWorking(false)
+    if (!result) return
+    if (result.success) packDone(result)
+    else notify({ type: 'error', title: '.mrpack-Datei', message: result.error || 'Import fehlgeschlagen' })
+    if (result.instance) onDone(result.instance)
+  }
+
+  const canCreate = !!name.trim() && !working && (mode === 'empty' || (mode === 'code' ? !!shared : !!selected))
 
   return (
     <div className="crystal-card mb-6">
-      <div className="flex items-center justify-between px-4 pt-3.5">
-        <h2 className="text-[13px] font-semibold text-crystal-text">Neue Instanz</h2>
-        <button onClick={onCancel} disabled={working} aria-label="Abbrechen" className="p-1 rounded text-crystal-muted hover:text-crystal-text disabled:opacity-50">
-          <X size={14} />
+      <div className="flex items-center justify-between px-5 pt-4">
+        <h2 className="text-[20px] font-bold text-crystal-text">Neue Instanz</h2>
+        <button onClick={onCancel} disabled={working} aria-label="Abbrechen" className="w-9 h-9 grid place-items-center rounded-[10px] text-crystal-muted hover:text-crystal-text hover:bg-crystal-card disabled:opacity-50">
+          <X size={18} />
         </button>
       </div>
 
-      <div className="px-4 pt-3 pb-4 space-y-4">
-        <div className="flex gap-1 p-0.5 rounded-md bg-crystal-bg/60 border border-crystal-border w-fit text-xs" role="tablist">
-          {([['empty', 'Leer'], ['modpack', 'Modpack']] as const).map(([id, label]) => (
-            <button
-              key={id}
-              role="tab"
-              aria-selected={mode === id}
-              onClick={() => setMode(id)}
-              className={`px-3 py-1.5 rounded transition-colors ${mode === id ? 'bg-crystal-card text-crystal-text shadow-sm' : 'text-crystal-muted hover:text-crystal-text'}`}
-            >
-              {label}
+      <div className="px-5 pt-3 pb-5 space-y-5">
+        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Edition">
+          {([
+            [null, 'Minecraft Java', '1.8.9 bis 26.4.1, mit Modulen, Mods und Cosmetics.'],
+            ['rust', 'Blossom Rust', 'Minecraft ohne Java, neu geschrieben. Für Server von 1.20.2 bis 26.4.1. Test, noch ohne Mods. Lädt beim ersten Start etwa 1 GB.'],
+            ['bedrock', 'Minecraft Bedrock', 'Dein Bedrock aus dem Microsoft Store, mit freien FPS und Server-Beitritt.'],
+          ] as const).map(([id, title, hint]) => (
+            <button key={title} role="radio" aria-checked={own === id} onClick={() => { setOwn(id); if (id) { setMode('empty'); setUseCrystal(false) } else setUseCrystal(crystalAvailable) }}
+              className={`${id === 'rust' ? 'gold' : ''} flex flex-col text-left px-4 py-3.5 rounded-[14px] ${own === id ? CHOSEN : CHOICE}`}>
+              <span className={`block text-[15px] font-semibold ${id === 'rust' ? 'text-crystal-accent' : 'text-crystal-text'}`}>{title}</span>
+              <span className="block text-[13px] leading-snug text-crystal-muted mt-1">{hint}</span>
             </button>
           ))}
         </div>
 
-        <div className="space-y-1.5">
+        {!own && <Segments label="Art der Instanz" value={mode} onChange={id => { setMode(id); setOwn(null); setShared(null) }}
+          items={[{ id: 'empty', label: 'Leer' }, { id: 'modpack', label: 'Modpack' }, { id: 'code', label: 'Code' }]} />}
+
+        {mode === 'code' && <CodeField onFound={found => { setShared(found); if (found) setName(found.share.name) }} />}
+
+        {(mode !== 'code' || shared) && <div className="space-y-1.5">
           <label htmlFor="instance-name" className="crystal-label">Name</label>
           <input
             id="instance-name"
-            autoFocus
+            autoFocus={mode !== 'code'}
             value={name}
             onChange={e => setName(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && canCreate && create()}
-            className="crystal-input w-full text-[13px]"
+            className="crystal-input w-full h-11 text-[14px]"
           />
-        </div>
+        </div>}
 
-        <div className="space-y-1.5">
+        {!own && mode !== 'code' && <div className="space-y-1.5">
           <label htmlFor="instance-version" className="crystal-label">Minecraft-Version</label>
           <div className="relative">
             <select
               id="instance-version"
               value={gameVersion}
               onChange={e => { setGameVersion(e.target.value); setPacks([]); setSelected(null) }}
-              className="crystal-input w-full appearance-none pr-9 cursor-pointer text-[13px]"
+              className="crystal-input w-full h-11 appearance-none pr-9 cursor-pointer text-[14px]"
             >
               {(versionOptions.length ? versionOptions : [{ id: DEFAULT_VERSION, fabric: true, crystal: true }]).map(v => (
                 <option key={v.id} value={v.id}>
-                  {v.id}{v.crystal ? '  ·  Nexora' : v.fabric ? '  ·  Fabric' : '  ·  nur Vanilla'}
+                  {v.id}{v.crystal ? '  ·  Blossom' : v.fabric ? '  ·  Fabric' : '  ·  nur Vanilla'}
                 </option>
               ))}
             </select>
@@ -425,17 +511,17 @@ function CreateInstance({ onDone, onCancel }: { onDone: (created: Instance | nul
           </div>
           {!crystalAvailable && (
             <p className="text-xs text-crystal-muted">
-              Nexora gibt es für {gameVersion} noch nicht, die Module kommen Version für Version dazu.
+              Blossom gibt es für {gameVersion} noch nicht, die Module kommen Version für Version dazu.
               {loader === 'vanilla' ? ' Für diese Version gibt es auch kein Fabric, sie startet als reines Vanilla.' : ' Mods über Fabric gehen schon.'}
             </p>
           )}
-        </div>
+        </div>}
 
-        <div className="space-y-1.5">
+        {!own && mode !== 'code' && <div className="space-y-1.5">
           <span className="crystal-label">Starten als</span>
           <div className="grid grid-cols-2 gap-2">
             {[
-              { v: true, title: 'Nexora Client', hint: 'Mit HUD, Modulen und Cosmetics.' },
+              { v: true, title: 'Blossom Client', hint: 'Mit HUD, Modulen und Cosmetics.' },
               { v: false, title: 'Vanilla mit Mods', hint: 'Nur die Mods, die du selbst installierst.' },
             ].map(opt => (
               <button
@@ -443,23 +529,23 @@ function CreateInstance({ onDone, onCancel }: { onDone: (created: Instance | nul
                 onClick={() => setUseCrystal(opt.v)}
                 disabled={opt.v && !crystalAvailable}
                 aria-pressed={useCrystal === opt.v}
-                className={`text-left px-3 py-2.5 rounded-lg border transition-colors ${
-                  useCrystal === opt.v ? 'border-crystal-accent bg-crystal-accent/[0.06]' : 'border-crystal-border hover:border-crystal-muted/50'
+                className={`text-left px-4 py-3 rounded-[14px] disabled:opacity-50 ${
+                  useCrystal === opt.v ? CHOSEN : CHOICE
                 }`}
               >
-                <span className="block text-[13px] text-crystal-text">{opt.title}</span>
-                <span className="block text-xs text-crystal-muted mt-0.5">{opt.hint}</span>
+                <span className="block text-[15px] font-semibold text-crystal-text">{opt.title}</span>
+                <span className="block text-[13px] text-crystal-muted mt-0.5">{opt.hint}</span>
               </button>
             ))}
           </div>
-        </div>
+        </div>}
 
         {mode === 'empty' && loader === 'fabric' && (
           <label className="flex items-start gap-2.5 cursor-pointer">
             <input type="checkbox" checked={withPerfPack} onChange={e => setWithPerfPack(e.target.checked)} className="mt-0.5 accent-crystal-accent" />
             <span>
-              <span className="block text-[13px] text-crystal-text">Performance-Paket mitinstallieren</span>
-              <span className="block text-xs text-crystal-muted">Sodium, Lithium, FerriteCore, EntityCulling und ImmediatelyFast. Deutlich mehr FPS, gerade auf schwächeren PCs.</span>
+              <span className="block text-[14px] text-crystal-text">Performance-Paket mitinstallieren</span>
+              <span className="block text-[13px] text-crystal-muted">Sodium, Lithium, FerriteCore, EntityCulling und ImmediatelyFast. Deutlich mehr FPS, gerade auf schwächeren PCs.</span>
             </span>
           </label>
         )}
@@ -467,28 +553,18 @@ function CreateInstance({ onDone, onCancel }: { onDone: (created: Instance | nul
         {mode === 'modpack' && (
           <div className="space-y-2">
             <div className="flex gap-2">
-              <div className="relative flex-1">
-                <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-crystal-muted" />
-                <input
-                  value={query}
-                  onChange={e => setQuery(e.target.value)}
-                  onKeyDown={e => e.key === 'Enter' && searchPacks(query)}
-                  className="crystal-input w-full pl-8 text-[13px]"
-                  placeholder="Modpacks auf Modrinth suchen"
-                  aria-label="Modpacks suchen"
-                />
-              </div>
+              <SearchField value={query} onChange={setQuery} onEnter={() => searchPacks(query)} placeholder="Modpacks auf Modrinth suchen" />
               <button
                 onClick={createFromFile}
-                disabled={working || !name.trim()}
-                title={name.trim() ? '.mrpack-Datei von der Festplatte importieren' : 'Gib zuerst einen Namen ein'}
-                className="crystal-btn-ghost border border-crystal-border text-crystal-text text-xs disabled:opacity-50"
+                disabled={working}
+                title=".mrpack-Datei von der Festplatte importieren. Name und Version kommen aus der Datei."
+                className="crystal-btn bg-crystal-card text-crystal-text hover:bg-white/[0.07] text-[13px] disabled:opacity-50"
               >
-                <Upload size={13} strokeWidth={1.75} /> .mrpack-Datei
+                <Upload size={15} /> .mrpack-Datei
               </button>
             </div>
 
-            <div className="max-h-64 overflow-y-auto rounded-lg border border-crystal-border divide-y divide-crystal-border">
+            <div className="max-h-72 overflow-y-auto grid gap-1.5 pr-1">
               {loading && <p className="px-3 py-6 text-xs text-crystal-muted text-center">Suche…</p>}
               {!loading && packs.length === 0 && <p className="px-3 py-6 text-xs text-crystal-muted text-center">Keine Modpacks für {gameVersion} gefunden.</p>}
               {!loading && packs.map(hit => (
@@ -496,11 +572,11 @@ function CreateInstance({ onDone, onCancel }: { onDone: (created: Instance | nul
                   key={hit.project_id}
                   onClick={() => selectPack(hit)}
                   aria-pressed={selected?.project_id === hit.project_id}
-                  className={`w-full flex items-center gap-3 px-3 py-2 text-left transition-colors ${
-                    selected?.project_id === hit.project_id ? 'bg-crystal-accent/[0.08]' : 'hover:bg-crystal-panel/60'
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[12px] text-left ${
+                    selected?.project_id === hit.project_id ? 'bg-crystal-accent/[0.16]' : 'bg-crystal-card hover:bg-white/[0.07]'
                   }`}
                 >
-                  <ProjectIcon url={hit.icon_url} title={hit.title} />
+                  <ProjectIcon url={hit.icon_url} title={hit.title} size={40} />
                   <span className="flex-1 min-w-0">
                     <span className="block text-[13px] text-crystal-text truncate">{hit.title}</span>
                     <span className="block text-xs text-crystal-muted tabular">{fmtDownloads(hit.downloads)} Downloads</span>
@@ -511,8 +587,8 @@ function CreateInstance({ onDone, onCancel }: { onDone: (created: Instance | nul
             </div>
 
             {selected && (
-              <div className="rounded-lg border border-crystal-border pt-2.5">
-                <p className="px-4 pb-2 text-xs text-crystal-muted">
+              <div className="rounded-[12px] bg-crystal-card pt-3">
+                <p className="px-3.5 pb-2 text-[13px] text-crystal-muted">
                   Version von <span className="text-crystal-text">{selected.title}</span>
                 </p>
                 <VersionPicker versions={packVersions} value={packVersionId} onChange={setPackVersionId} />
@@ -522,47 +598,56 @@ function CreateInstance({ onDone, onCancel }: { onDone: (created: Instance | nul
         )}
       </div>
 
-      <div className="flex justify-end gap-2 px-4 py-3 border-t border-crystal-border">
-        <button onClick={onCancel} disabled={working} className="crystal-btn-ghost text-[13px] disabled:opacity-50">Abbrechen</button>
-        <button onClick={create} disabled={!canCreate} className="crystal-btn-primary text-[13px] disabled:opacity-50">
-          {working ? (withPerfPack && mode === 'empty' ? 'Lädt Mods…' : 'Wird angelegt…') : mode === 'modpack' ? 'Anlegen und installieren' : 'Anlegen'}
+      <div className="flex justify-end gap-2 px-5 pb-5">
+        <button onClick={onCancel} disabled={working} className="crystal-btn-ghost text-[14px] disabled:opacity-50">Abbrechen</button>
+        <button onClick={create} disabled={!canCreate} className="crystal-btn-primary text-[14px] disabled:opacity-50">
+          {working ? got ? `${got.done} von ${got.total} Dateien` : (withPerfPack && mode === 'empty' ? 'Lädt Mods…' : 'Wird angelegt…') : mode === 'modpack' ? 'Anlegen und installieren' : 'Anlegen'}
         </button>
       </div>
     </div>
   )
 }
 
-function ProjectIcon({ url, title }: { url: string | null; title: string }) {
-  return url
-    ? <img src={url} alt="" className="w-8 h-8 rounded-md object-cover shrink-0 bg-crystal-panel" />
-    : (
-      <span className="w-8 h-8 rounded-md bg-crystal-panel border border-crystal-border flex items-center justify-center text-xs font-semibold text-crystal-muted shrink-0">
-        {title.charAt(0).toUpperCase()}
-      </span>
-    )
-}
-
 /* ------------------------------------------------------------------------- */
 
-function InstanceDetail({ instance, onBack }: { instance: Instance; onBack: () => void }) {
-  const [tab, setTab] = useState<ContentType>('mod')
-  const [view, setView] = useState<'installed' | 'browse'>('installed')
+function InstanceDetail({ instance, liteAllowed, onMode, onLook, onDuplicate, onShare, onRemove, children }: {
+  instance: Instance
+  onLook: (patch: { name: string; icon: string }) => void
+  liteAllowed: boolean
+  onMode: (mode: StartMode) => void
+  onDuplicate: () => void
+  onShare: () => void
+  onRemove: () => void
+  /** The question before removing, right under the head. */
+  children?: React.ReactNode
+}) {
+  const navigate = useNavigate()
+  const running = useRunningGames().some(g => g.instanceId === instance.id)
+  const [page, setPage] = useState<'overview' | ContentType>('overview')
+  const tab: ContentType = page === 'overview' ? 'mod' : page
+  const [counts, setCounts] = useState<Partial<Record<ContentType, { all: number; on: number }>>>({})
+  const [view, setView] = useState<'installed' | Source>('installed')
   const [files, setFiles] = useState<ContentFile[] | null>(null)
   const [identified, setIdentified] = useState<Record<string, { projectId: string; versionId: string }>>({})
   /** Name, authors and icon from each mod's own jar (main/minecraft/ModMeta.ts). */
   const [meta, setMeta] = useState<Record<string, { name: string; authors: string[]; icon: string | null }>>({})
   const [filter, setFilter] = useState('')
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null)
-
-  const [query, setQuery] = useState('')
-  const [results, setResults] = useState<ModrinthHit[]>([])
-  const [totalHits, setTotalHits] = useState(0)
-  const [searching, setSearching] = useState(false)
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [installingId, setInstallingId] = useState<string | null>(null)
+  const [lookOpen, setLookOpen] = useState(false)
+  const [played, setPlayed] = useState<{ ms: number; last: number } | null>(null)
+  useEffect(() => {
+    const load = () => api?.statsSessionsSince?.(0).then((all: { instanceId: string; start: number; end: number }[]) => {
+      const own = (all ?? []).filter(s => s.instanceId === instance.id)
+      setPlayed({ ms: own.reduce((sum, s) => sum + s.end - s.start, 0), last: Math.max(0, ...own.map(s => s.end)) })
+    })
+    load()
+    // The game that is running counts along.
+    const timer = setInterval(load, 30000)
+    return () => clearInterval(timer)
+  }, [instance.id])
 
   const [versionsFor, setVersionsFor] = useState<string | null>(null)
-  const [versions, setVersions] = useState<Record<string, ModrinthVersion[]>>({})
+  const [versions, setVersions] = useState<Record<string, ProjectVersion[]>>({})
   const [pickedVersion, setPickedVersion] = useState<Record<string, string>>({})
   const [switching, setSwitching] = useState<string | null>(null)
 
@@ -571,6 +656,10 @@ function InstanceDetail({ instance, onBack }: { instance: Instance; onBack: () =
   const LOADER = instance.loader === 'vanilla' ? 'fabric' : instance.loader
 
   function refreshFiles() {
+    for (const { id } of CONTENT_TABS) {
+      api?.listContent(instance.id, id).then((list: ContentFile[]) =>
+        setCounts(c => ({ ...c, [id]: { all: list?.length ?? 0, on: (list ?? []).filter(f => f.enabled).length } })))
+    }
     api?.listContent(instance.id, tab).then((list: ContentFile[]) => setFiles(list || []))
     // One bulk request for the whole folder, used for both the version switcher
     // and the "already installed" state in search results.
@@ -585,8 +674,6 @@ function InstanceDetail({ instance, onBack }: { instance: Instance; onBack: () =
     refreshFiles()
   }, [tab])
 
-  useEffect(() => { if (view === 'browse' && results.length === 0) search(query) }, [view, tab])
-
   const installedProjects = useMemo(() => new Set(Object.values(identified).map(i => i.projectId)), [identified])
 
   const visibleFiles = useMemo(() => {
@@ -594,22 +681,6 @@ function InstanceDetail({ instance, onBack }: { instance: Instance; onBack: () =
     const list = files ?? []
     return q ? list.filter(f => f.fileName.toLowerCase().includes(q) || (meta[f.fileName]?.name ?? '').toLowerCase().includes(q)) : list
   }, [files, filter, meta])
-
-  async function search(q: string) {
-    setSearching(true)
-    const res = await api?.searchModrinth(q, GAME_VERSION, LOADER, tab, 0)
-    setResults(res?.hits || [])
-    setTotalHits(res?.totalHits || 0)
-    setSearching(false)
-  }
-
-  async function loadMore() {
-    setLoadingMore(true)
-    const res = await api?.searchModrinth(query, GAME_VERSION, LOADER, tab, results.length)
-    setResults(prev => [...prev, ...(res?.hits || [])])
-    setTotalHits(res?.totalHits || totalHits)
-    setLoadingMore(false)
-  }
 
   async function loadVersions(key: string, projectId: string, current?: string) {
     if (versionsFor === key) return setVersionsFor(null)
@@ -619,19 +690,6 @@ function InstanceDetail({ instance, onBack }: { instance: Instance; onBack: () =
       setVersions(prev => ({ ...prev, [projectId]: list || [] }))
     }
     if (current) setPickedVersion(prev => ({ ...prev, [key]: prev[key] ?? current }))
-  }
-
-  async function install(hit: ModrinthHit) {
-    setInstallingId(hit.project_id)
-    const result = await api?.installFromModrinth(instance.id, hit.project_id, GAME_VERSION, LOADER, tab, pickedVersion[hit.project_id])
-    setInstallingId(null)
-    if (result?.success) {
-      notify({ type: 'success', title: hit.title, message: 'Installiert' })
-      setVersionsFor(null)
-      refreshFiles()
-    } else {
-      notify({ type: 'error', title: hit.title, message: result?.error || 'Installation fehlgeschlagen' })
-    }
   }
 
   async function switchVersion(fileName: string) {
@@ -662,6 +720,11 @@ function InstanceDetail({ instance, onBack }: { instance: Instance; onBack: () =
     refreshFiles()
   }
 
+  async function makeShortcut() {
+    const r: { ok: boolean; message: string } | undefined = await api?.createInstanceShortcut(instance.id)
+    if (r?.message) notify({ type: r.ok ? 'success' : 'error', title: 'Verknüpfung', message: r.message })
+  }
+
   async function removeFile(fileName: string) {
     await api?.removeContent(instance.id, tab, fileName)
     setConfirmRemove(null)
@@ -669,64 +732,88 @@ function InstanceDetail({ instance, onBack }: { instance: Instance; onBack: () =
   }
 
   return (
-    <Page wide>
-      <button onClick={onBack} className="inline-flex items-center gap-1 -ml-1 mb-3 text-xs text-crystal-muted hover:text-crystal-text">
-        <ChevronLeft size={14} /> Instanzen
-      </button>
-
-      <PageHeader
-        title={instance.name}
-        description={`Minecraft ${instance.version} mit ${instance.loader === 'fabric' ? 'Fabric' : instance.loader}, ${instance.useCrystalClient ? 'startet mit Nexora Client' : 'startet als Vanilla mit Mods'}.`}
-        actions={
-          <>
-            <button onClick={() => api?.openContentFolder(instance.id, tab)} className="crystal-btn-ghost border border-crystal-border text-crystal-text text-[13px]">
-              <FolderOpen size={14} strokeWidth={1.75} /> Ordner öffnen
-            </button>
-            <button onClick={uploadFile} className="crystal-btn-primary text-[13px]">
-              <Upload size={14} /> {tabDef.upload}
-            </button>
-          </>
-        }
-      />
-
-      <ClientInstallPanel instanceId={instance.id} />
-
-      <PerformancePanel instanceId={instance.id} onInstalled={refreshFiles} />
-
-      <ModUpdatesPanel instanceId={instance.id} onUpdated={refreshFiles} />
-
-      <WorldBackupsPanel instanceId={instance.id} />
-
-      <JvmArgsPanel instanceId={instance.id} jvmArgs={instance.jvmArgs} />
-
-      <div className="flex items-end justify-between gap-4 border-b border-crystal-border mb-4 mt-2">
-        <div className="flex gap-5" role="tablist">
-          {CONTENT_TABS.map(t => (
-            <button
-              key={t.id}
-              role="tab"
-              aria-selected={tab === t.id}
-              onClick={() => { setTab(t.id); setResults([]) }}
-              className={`pb-2.5 -mb-px text-[13px] border-b-2 transition-colors ${
-                tab === t.id ? 'border-crystal-accent text-crystal-text font-medium' : 'border-transparent text-crystal-muted hover:text-crystal-text'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+    <>
+      <header className={`relative z-20 shrink-0 flex items-center gap-2 px-[18px] py-4 rounded-[18px] bg-crystal-panel ${instance.loader === 'rust' ? 'gold gold-rim' : ''}`}>
+        <button onClick={() => setLookOpen(true)} aria-label="Name und Bild ändern" title="Name und Bild ändern" className="group relative rounded-[18px]">
+          <InstanceTile instance={instance} big />
+          <span className="absolute inset-0 grid place-items-center rounded-[18px] bg-black/50 text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"><Pencil size={22} /></span>
+        </button>
+        <div className="flex-1 min-w-0 ml-3">
+          <div className="flex items-center gap-1.5">
+            <h2 className="min-w-0 text-[26px] leading-tight font-bold text-crystal-text truncate">{instance.name}</h2>
+            <button onClick={() => setLookOpen(true)} aria-label="Umbenennen" title="Name und Bild ändern" className="shrink-0 p-1.5 rounded-lg text-crystal-muted hover:text-crystal-text hover:bg-crystal-card"><Pencil size={15} /></button>
+          </div>
+          <div className="flex items-center gap-2 mt-2">
+            <span className="max-[1180px]:hidden px-2.5 py-1 rounded-lg bg-crystal-card text-[13px] text-crystal-muted whitespace-nowrap">{instance.loader === 'rust' ? 'Server' : 'Version'} <b className="font-semibold text-crystal-text">{instance.loader === 'rust' ? '1.20.2 bis 26.4.1' : instance.version}</b></span>
+            {instance.imported && <span className="max-[1180px]:hidden px-2.5 py-1 rounded-lg bg-crystal-card text-[13px] text-crystal-muted">importiert</span>}
+            {instance.loader !== 'rust' && <ModeToggle value={startMode(instance)} liteAllowed={liteAllowed} onChange={onMode} />}
+          </div>
         </div>
-        <div className="flex gap-1 p-0.5 mb-2 rounded-md bg-crystal-bg/60 border border-crystal-border text-xs">
-          {([['installed', `Installiert${files ? ` (${files.length})` : ''}`], ['browse', 'Modrinth']] as const).map(([id, label]) => (
-            <button
-              key={id}
-              onClick={() => setView(id)}
-              aria-pressed={view === id}
-              className={`px-2.5 py-1 rounded tabular transition-colors ${view === id ? 'bg-crystal-card text-crystal-text shadow-sm' : 'text-crystal-muted hover:text-crystal-text'}`}
-            >
-              {label}
-            </button>
-          ))}
+        <button onClick={() => api?.openContentFolder(instance.id, tab)} className={ROUND} aria-label="Ordner öffnen" title="Ordner öffnen"><FolderOpen size={18} /></button>
+        <button onClick={onShare} className={ROUND} aria-label="Teilen" title="Mit einem Code an einen Freund geben"><Share2 size={18} /></button>
+        <InstanceMenu removeHint={instance.imported ? 'Der Ordner bleibt, wo er ist' : 'Kommt in den Papierkorb'} onDuplicate={onDuplicate} onShortcut={makeShortcut} onRemove={onRemove} />
+        <button onClick={() => navigate(`/launch?instance=${encodeURIComponent(instance.id)}&autostart=1`)} disabled={running}
+          className="play-btn play-btn-small w-[134px] h-11 shrink-0 ml-1 text-[21px] font-bold">{running ? 'Läuft' : 'Spielen'}</button>
+      </header>
+      {lookOpen && <InstanceLookDialog instance={instance} onClose={() => setLookOpen(false)} onSave={patch => { onLook(patch); setLookOpen(false) }} />}
+      {children}
+
+      <div className="shrink-0 flex gap-1 py-3.5" role="tablist">
+        {[{ id: 'overview' as const, label: 'Übersicht' }, ...CONTENT_TABS].map(t => (
+          <button key={t.id} role="tab" aria-selected={page === t.id} onClick={() => { setPage(t.id); setView('installed') }}
+            className={`px-4 py-2 rounded-[10px] text-[14px] font-medium ${page === t.id ? 'bg-crystal-card text-crystal-text' : 'text-crystal-muted hover:text-crystal-text'}`}>
+            {t.label}{t.id !== 'overview' && <span className="ml-[7px] text-crystal-accent tabular">{counts[t.id]?.all ?? ''}</span>}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex-1 min-h-0 overflow-y-auto pr-2 pb-8">
+      {page === 'overview' ? <>
+      {/* What is inside: each one opens its list, the plus goes looking for more. */}
+      <div className="grid grid-cols-4 gap-2 mb-6">
+        {CONTENT_TABS.map(({ id, label, icon: Icon }) => {
+          const n = counts[id]
+          return (
+            <div key={id} className="group relative rounded-[14px] bg-crystal-card">
+              <button onClick={() => { setPage(id); setView('installed') }} className="w-full min-w-0 px-4 py-3.5 rounded-[14px] text-left hover:bg-white/[0.03]">
+                <span className="flex items-center gap-2.5 text-[26px] leading-none font-bold text-crystal-text tabular"><Icon size={18} className="text-crystal-accent" />{n?.all ?? '–'}</span>
+                <span className="block mt-2.5 text-[14px] text-crystal-text truncate">{label}</span>
+                <span className="block text-[12px] text-crystal-muted truncate">{!n?.all ? 'noch keine' : id === 'mod' ? `${n.on} davon an` : 'installiert'}</span>
+              </button>
+              <button onClick={() => { setPage(id); setView('modrinth') }} aria-label={`${label} hinzufügen`} title={`${label} suchen`}
+                className="absolute right-2.5 top-2.5 w-8 h-8 grid place-items-center rounded-[9px] bg-crystal-accent/15 text-crystal-accent hover:bg-crystal-accent hover:text-on-accent"><Plus size={17} /></button>
+            </div>
+          )
+        })}
+        <div className="min-w-0 px-4 py-3.5 rounded-[14px] bg-crystal-card">
+          <span className="flex items-center gap-2.5 text-[26px] leading-none font-bold text-crystal-text tabular whitespace-nowrap"><Clock size={18} className="shrink-0 text-crystal-accent" />{played ? playtime(played.ms) : '–'}</span>
+          <span className="block mt-2.5 text-[14px] text-crystal-text">Spielzeit</span>
+          <span className="block text-[12px] text-crystal-muted truncate">{played?.last ? `zuletzt ${new Date(played.last).toLocaleDateString('de-DE')}` : 'noch nicht gespielt'}</span>
         </div>
+      </div>
+
+      <PanelGroup title="FPS und Grafik">
+        {instance.loader === 'rust' && <RustPanel instanceId={instance.id} />}
+        {instance.useCrystalClient && instance.lite && <LiteInfo />}
+        <PerformancePanel instanceId={instance.id} onInstalled={refreshFiles} />
+        {instance.loader === 'fabric' && instance.useCrystalClient && <AfkPanel key={instance.id} instanceId={instance.id} />}
+        {instance.loader === 'fabric' && <VulkanPanel instanceId={instance.id} version={instance.version} />}
+      </PanelGroup>
+
+      <PanelGroup title="Updates und Welten">
+        <ModUpdatesPanel instanceId={instance.id} onUpdated={refreshFiles} />
+        <WorldBackupsPanel instanceId={instance.id} />
+      </PanelGroup>
+
+      <PanelGroup title="Für Profis">
+        <ClientInstallPanel instanceId={instance.id} />
+        <JvmArgsPanel instanceId={instance.id} jvmArgs={instance.jvmArgs} />
+      </PanelGroup>
+
+      </> : <>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <Segments label="Woher" value={view} onChange={setView} items={[{ id: 'installed', label: 'Installiert', count: files?.length }, ...SOURCES]} />
+        <button onClick={uploadFile} className="crystal-btn bg-crystal-card text-crystal-text hover:bg-white/[0.07] text-[14px]"><Upload size={16} /> {tabDef.upload}</button>
       </div>
 
       {view === 'installed' ? (
@@ -735,16 +822,7 @@ function InstanceDetail({ instance, onBack }: { instance: Instance; onBack: () =
             <ModProfileBar instanceId={instance.id} onChanged={refreshFiles} />
           )}
           {files && files.length > 0 && (
-            <div className="relative">
-              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-crystal-muted" />
-              <input
-                value={filter}
-                onChange={e => setFilter(e.target.value)}
-                className="crystal-input w-full pl-8 text-[13px]"
-                placeholder={`${tabDef.label} filtern`}
-                aria-label={`${tabDef.label} filtern`}
-              />
-            </div>
+            <SearchField value={filter} onChange={setFilter} placeholder={`${tabDef.label} filtern`} />
           )}
 
           {files === null && <div className="h-40 rounded-[10px] bg-crystal-card animate-pulse" />}
@@ -754,7 +832,7 @@ function InstanceDetail({ instance, onBack }: { instance: Instance; onBack: () =
               title={`Keine ${tabDef.label} installiert`}
               action={
                 <div className="flex gap-2">
-                  <button onClick={() => setView('browse')} className="crystal-btn-primary text-[13px]"><Search size={13} /> Auf Modrinth suchen</button>
+                  <button onClick={() => setView('modrinth')} className="crystal-btn-primary text-[13px]"><Search size={15} /> {tabDef.label} suchen</button>
                   <button onClick={uploadFile} className="crystal-btn-ghost border border-crystal-border text-crystal-text text-[13px]">{tabDef.upload}</button>
                 </div>
               }
@@ -776,24 +854,24 @@ function InstanceDetail({ instance, onBack }: { instance: Instance; onBack: () =
                 const open = versionsFor === file.fileName
                 if (confirmRemove === file.fileName) {
                   return (
-                    <div key={file.fileName} className="flex items-center gap-3 px-4 min-h-[84px] rounded-lg bg-crystal-accent/[0.08] ring-1 ring-inset ring-crystal-accent/30">
+                    <div key={file.fileName} className="flex items-center gap-3 px-4 min-h-[80px] rounded-[14px] bg-crystal-accent/[0.12]">
                       <span className="flex-1 text-[13px] text-crystal-text truncate">{title} löschen?</span>
-                      <button onClick={() => removeFile(file.fileName)} className="crystal-btn text-xs py-1.5 bg-crystal-accent text-on-accent hover:brightness-110">Löschen</button>
+                      <button onClick={() => removeFile(file.fileName)} className="crystal-btn-primary !py-2 text-[13px]">Löschen</button>
                       <button onClick={() => setConfirmRemove(null)} className="crystal-btn-ghost text-xs py-1.5">Abbrechen</button>
                     </div>
                   )
                 }
                 return (
-                  <div key={file.fileName} className={`rounded-lg bg-crystal-card ${open ? 'xl:col-span-2' : ''}`}>
-                    <div className="flex gap-3 p-2.5">
-                      <div className={`w-16 h-16 shrink-0 rounded-md overflow-hidden bg-black/40 flex items-center justify-center ${file.enabled ? '' : 'opacity-40 grayscale'}`}>
+                  <div key={file.fileName} className={`min-w-0 rounded-[14px] bg-crystal-card ${open ? 'xl:col-span-2' : ''}`}>
+                    <div className="flex gap-3.5 p-3">
+                      <div className={`w-14 h-14 shrink-0 rounded-[12px] overflow-hidden bg-black/30 flex items-center justify-center ${file.enabled ? '' : 'opacity-40 grayscale'}`}>
                         {info?.icon
                           ? <img src={info.icon} alt="" className="w-full h-full object-contain" style={{ imageRendering: 'pixelated' }} draggable={false} />
                           : <span className="text-[20px] font-bold text-crystal-muted">{title.charAt(0).toUpperCase()}</span>}
                       </div>
                       <div className="flex-1 min-w-0 pt-0.5">
-                        <p className={`text-[14px] font-semibold truncate ${file.enabled ? 'text-crystal-text' : 'text-crystal-muted'}`}>{title}</p>
-                        <p className="text-[11px] text-crystal-muted truncate">
+                        <p className={`text-[15px] font-semibold truncate ${file.enabled ? 'text-crystal-text' : 'text-crystal-muted'}`}>{title}</p>
+                        <p className="mt-0.5 text-[13px] text-crystal-muted truncate">
                           {info?.authors.length ? info.authors.slice(0, 3).join(', ') : fmtSize(file.sizeBytes)}
                         </p>
                       </div>
@@ -802,9 +880,9 @@ function InstanceDetail({ instance, onBack }: { instance: Instance; onBack: () =
                           onClick={() => setConfirmRemove(file.fileName)}
                           aria-label={`${title} löschen`}
                           title="Löschen"
-                          className="w-7 h-7 flex items-center justify-center rounded-md bg-[#3a1614] text-crystal-accent hover:bg-crystal-accent hover:text-on-accent transition-colors"
+                          className="w-7 h-7 grid place-items-center rounded-[9px] text-crystal-muted hover:bg-crystal-danger/20 hover:text-crystal-danger"
                         >
-                          <Trash2 size={13} />
+                          <Trash2 size={15} />
                         </button>
                         {/* The version switch right beside the on/off switch. */}
                         <div className="flex items-center gap-2">
@@ -812,7 +890,7 @@ function InstanceDetail({ instance, onBack }: { instance: Instance; onBack: () =
                             <button
                               onClick={() => loadVersions(file.fileName, known.projectId, known.versionId)}
                               aria-expanded={open}
-                              className="inline-flex items-center gap-1 h-6 px-2 rounded-md bg-black/30 text-[11px] text-crystal-muted hover:text-crystal-text"
+                              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-[9px] bg-white/[0.06] text-[12px] text-crystal-muted hover:text-crystal-text"
                             >
                               Version <ChevronDown size={11} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
                             </button>
@@ -844,119 +922,12 @@ function InstanceDetail({ instance, onBack }: { instance: Instance; onBack: () =
           )}
         </div>
       ) : (
-        <div className="space-y-3">
-          <div className="relative">
-            <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-crystal-muted" />
-            <input
-              value={query}
-              onChange={e => setQuery(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && search(query)}
-              className="crystal-input w-full pl-8 text-[13px]"
-              placeholder={`${tabDef.label} auf Modrinth suchen`}
-              aria-label={`${tabDef.label} auf Modrinth suchen`}
-            />
-          </div>
-
-          {searching && <div className="h-40 rounded-[10px] bg-crystal-card animate-pulse" />}
-          {!searching && results.length === 0 && (
-            <p className="text-center text-xs text-crystal-muted py-8">Keine Treffer für {GAME_VERSION}.</p>
-          )}
-
-          {!searching && results.length > 0 && (
-            <div className="crystal-card divide-y divide-crystal-border overflow-hidden">
-              {results.map(hit => {
-                const installed = installedProjects.has(hit.project_id)
-                const open = versionsFor === hit.project_id
-                return (
-                  <div key={hit.project_id}>
-                    <div className="flex items-center gap-3 px-4 py-3">
-                      <ProjectIcon url={hit.icon_url} title={hit.title} />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[13px] text-crystal-text truncate">{hit.title}</p>
-                        <p className="text-xs text-crystal-muted truncate">{hit.description}</p>
-                      </div>
-                      <span className="text-xs text-crystal-muted tabular shrink-0 hidden md:block">{fmtDownloads(hit.downloads)}</span>
-                      {installed ? (
-                        <span className="inline-flex items-center gap-1 text-xs text-crystal-muted px-2 py-1.5 shrink-0">
-                          <Check size={13} className="text-crystal-success" /> Installiert
-                        </span>
-                      ) : (
-                        <>
-                          <button
-                            onClick={() => loadVersions(hit.project_id, hit.project_id)}
-                            aria-expanded={open}
-                            className="inline-flex items-center gap-1 text-xs text-crystal-muted hover:text-crystal-text px-2 py-1 rounded-md hover:bg-crystal-border/50 shrink-0"
-                          >
-                            Version <ChevronDown size={12} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
-                          </button>
-                          <button
-                            onClick={() => install(hit)}
-                            disabled={installingId === hit.project_id}
-                            className="crystal-btn-primary text-xs py-1.5 shrink-0 disabled:opacity-50"
-                          >
-                            <Download size={12} /> {installingId === hit.project_id ? 'Lädt…' : 'Installieren'}
-                          </button>
-                        </>
-                      )}
-                    </div>
-                    {open && !installed && (
-                      <VersionPicker
-                        versions={versions[hit.project_id]}
-                        value={pickedVersion[hit.project_id] ?? versions[hit.project_id]?.[0]?.id}
-                        onChange={v => setPickedVersion(prev => ({ ...prev, [hit.project_id]: v }))}
-                        hint="Wird beim Installieren benutzt. Standard ist die neueste Version."
-                      />
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          )}
-
-          {!searching && results.length > 0 && results.length < totalHits && (
-            <button onClick={loadMore} disabled={loadingMore} className="crystal-btn-ghost w-full border border-crystal-border text-crystal-text text-[13px] disabled:opacity-50">
-              {loadingMore ? 'Lädt…' : `Weitere laden (${results.length.toLocaleString('de-DE')} von ${totalHits.toLocaleString('de-DE')})`}
-            </button>
-          )}
-        </div>
+        <ContentBrowser key={view + tab} instanceId={instance.id} version={GAME_VERSION} loader={LOADER} type={tab} label={tabDef.label}
+          source={view} installed={installedProjects} onInstalled={refreshFiles} />
       )}
-    </Page>
-  )
-}
-
-function VersionPicker({ versions, value, onChange, action, hint }: {
-  versions: ModrinthVersion[] | undefined
-  value: string | undefined
-  onChange: (id: string) => void
-  action?: React.ReactNode
-  hint?: string
-}) {
-  return (
-    <div className="flex items-center gap-2 px-4 pb-3 -mt-0.5">
-      {!versions ? (
-        <span className="text-xs text-crystal-muted">Lade Versionen…</span>
-      ) : versions.length === 0 ? (
-        <span className="text-xs text-crystal-muted">Keine passende Version für diese Minecraft-Version gefunden.</span>
-      ) : (
-        <>
-          <div className="relative">
-            <select
-              value={value ?? ''}
-              onChange={e => onChange(e.target.value)}
-              className="crystal-input appearance-none pr-8 py-1.5 text-xs font-mono"
-              aria-label="Version"
-            >
-              {versions.map((v, i) => (
-                <option key={v.id} value={v.id}>{v.version_number}{i === 0 ? '  (neueste)' : ''}</option>
-              ))}
-            </select>
-            <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-crystal-muted pointer-events-none" />
-          </div>
-          {action}
-          {hint && <span className="text-xs text-crystal-muted">{hint}</span>}
-        </>
-      )}
-    </div>
+      </>}
+      </div>
+    </>
   )
 }
 
@@ -965,6 +936,8 @@ interface PackEntry {
   title: string
   purpose: string
   installed: boolean
+  /** False when the mod has no build for this instance's Minecraft version. */
+  available?: boolean
 }
 
 /** Shows which performance mods this instance already has and installs the missing ones. */
@@ -974,7 +947,8 @@ function PerformancePanel({ instanceId, onInstalled }: { instanceId: string; onI
   const [open, setOpen] = useState(false)
 
   function load() {
-    api?.performancePackStatus(instanceId).then((list: PackEntry[]) => setEntries(list || []))
+    // Mods without a build for this Minecraft version are not part of the pack here.
+    api?.performancePackStatus(instanceId).then((list: PackEntry[]) => setEntries((list || []).filter(e => e.available !== false || e.installed)))
   }
 
   useEffect(load, [instanceId])
@@ -998,6 +972,7 @@ function PerformancePanel({ instanceId, onInstalled }: { instanceId: string; onI
   return (
     <div className="crystal-card mb-5">
       <div className="flex items-center gap-3 px-4 py-3">
+        <Gauge size={18} strokeWidth={1.75} className="text-crystal-accent shrink-0" />
         <div className="flex-1 min-w-0">
           <p className="text-[13px] text-crystal-text">Performance-Paket</p>
           <p className="text-xs text-crystal-muted">

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Gauge, CheckCircle2 } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
 import { notify } from '../../store/notificationStore'
 
 interface PerfFinding {
@@ -20,7 +20,7 @@ const DOT: Record<PerfFinding['level'], string> = {
 
 /**
  * FPS-Doktor: checks one instance for what costs frames (mods doing the same
- * job twice, heavy mods, costly Nexora modules, RAM set too high or low) and
+ * job twice, heavy mods, costly Blossom modules, RAM set too high or low) and
  * fixes each with a click.
  */
 export function PerfDoctorPanel({ instanceId, running, onRamChanged }: {
@@ -53,17 +53,17 @@ export function PerfDoctorPanel({ instanceId, running, onRamChanged }: {
 
   return (
     <section>
-      <div className="flex items-baseline justify-between mb-2 px-0.5">
-        <h2 className="flex items-center gap-2 text-[13px] font-semibold text-crystal-text">
-          <Gauge size={14} strokeWidth={1.75} className="text-crystal-muted" /> FPS-Doktor
+      <div className="flex items-baseline justify-between mb-1.5">
+        <h2 className="nexora-display text-[19px] text-crystal-text">
+          FPS-Doktor
         </h2>
-        <button onClick={check} disabled={checking} className="text-xs text-crystal-muted hover:text-crystal-text disabled:opacity-60">
+        <button onClick={check} disabled={checking} className="text-[14px] text-crystal-muted hover:text-crystal-text disabled:opacity-60">
           {checking ? 'Prüfe…' : findings ? 'Neu prüfen' : 'Instanz prüfen'}
         </button>
       </div>
       {findings === null ? (
-        <p className="px-0.5 text-xs text-crystal-muted">
-          Sucht in dieser Instanz nach Mods, die doppelt arbeiten, schweren Mods, teuren Nexora-Modulen und falschem Arbeitsspeicher.
+        <p className="text-[13px] text-crystal-muted">
+          Sucht in dieser Instanz nach Mods, die doppelt arbeiten, schweren Mods, teuren Blossom-Modulen und falschem Arbeitsspeicher.
         </p>
       ) : findings.length === 0 ? (
         <div className="crystal-card flex items-center gap-2.5 px-4 py-3 text-[13px] text-crystal-text">

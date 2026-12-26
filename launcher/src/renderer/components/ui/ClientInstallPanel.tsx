@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Upload, Trash2, AlertTriangle, ChevronDown } from 'lucide-react'
+import { FileBox, Upload, Trash2, AlertTriangle, ChevronDown } from 'lucide-react'
 import { notify } from '../../store/notificationStore'
 
 interface InstalledClient {
@@ -104,6 +104,7 @@ export function ClientInstallPanel({ instanceId }: { instanceId: string }) {
   return (
     <div className="crystal-card mb-5">
       <div className="flex items-center gap-3 px-4 py-3">
+        <FileBox size={18} strokeWidth={1.75} className="text-crystal-accent shrink-0" />
         <div className="flex-1 min-w-0">
           <p className="text-[13px] text-crystal-text">Eigenen Client installieren</p>
           <p className="text-xs text-crystal-muted truncate">

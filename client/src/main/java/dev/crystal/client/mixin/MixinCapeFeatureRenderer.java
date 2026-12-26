@@ -6,6 +6,7 @@ import dev.crystal.client.CrystalClient;
 import dev.crystal.client.compat.SkinCompat;
 import net.minecraft.resources.Identifier;
 import dev.crystal.client.module.render.CapeFlutter;
+import dev.crystal.client.render.CosmeticsFeatureRenderer;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.CapeLayer;
@@ -43,7 +44,9 @@ public class MixinCapeFeatureRenderer {
     private static final float CAPE_W = 10f;
     private static final float CAPE_H = 16f;
     private static final float TEX_W = 64f, TEX_H = 32f;
-    private static final int COLS = 5, ROWS = 9;
+    private static final int COLS = 1, ROWS = 12;
+    /** How far (degrees) a cape under wings or a backpack leans off the back. */
+    private static final float COVERED_LEAN = 3f;
 
     //? if >=1.21.9 {
     @Inject(method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;FF)V",
@@ -61,12 +64,15 @@ public class MixinCapeFeatureRenderer {
 
         CrystalClient client = CrystalClient.getInstance();
         CapeFlutter flutter = client == null ? null : client.getModuleManager().getEnabled(CapeFlutter.class);
-        if (flutter == null || !flutter.isWavyCloth()) return; // vanilla renders it, as normal
+        boolean wavy = flutter != null && flutter.isWavyCloth();
+        // Under wings or a backpack the cape must bend, which vanilla's board can't.
+        boolean covered = CosmeticsFeatureRenderer.coversCape(state);
+        if (!wavy && !covered) return; // vanilla renders it, as normal
 
         // Same base lean/sway MixinPlayerCapeModel would have added, so the
         // whole cape still tips back when falling, sways when turning, etc. —
         // this player's vanilla setAngles() is never called this frame.
-        flutter.apply(state);
+        if (flutter != null) flutter.apply(state);
 
         ci.cancel();
 
@@ -77,47 +83,72 @@ public class MixinCapeFeatureRenderer {
         // CosmeticsFeatureRenderer's wings/backpack anchor to).
         PlayerModel bodyModel = ((CapeLayer) (Object) this).getParentModel();
         bodyModel.body.translateAndRotate(matrices);
+        // Over a chestplate, the same step out vanilla takes.
+        if (!state.chestEquipment.isEmpty() && !state.chestEquipment.is(net.minecraft.world.item.Items.ELYTRA)) {
+            matrices.translate(0f, -0.053125f, 0.06875f);
+        }
         // Then the cape's own attachment, same as vanilla: 2 pixels behind the
         // body -> rotateY(180°) -> the lean/sway. applyTransform works in
         // blocks, so the 2px offset is 2/16 here; only the mesh below is in pixels.
         matrices.translate(0f, 0f, 2f / 16f);
         matrices.mulPose(new Quaternionf().rotateY((float) Math.PI));
+        float lean = 6f + state.capeLean / 2f + state.capeFlap;
+        // Covered, it hangs down the back and only swings out below the hips:
+        // the hem ends up as far out as before, so the legs stay clear of it.
+        float bend = 0f;
+        if (covered) {
+            bend = CAPE_H * Mth.sin(Mth.clamp(lean - COVERED_LEAN, 0f, 32f) * (float) (Math.PI / 180.0));
+            lean = COVERED_LEAN;
+        }
         matrices.mulPose(new Quaternionf()
                 .rotateY(-(float) Math.PI)
-                .rotateX((6f + state.capeLean / 2f + state.capeFlap) * (float) (Math.PI / 180.0))
+                .rotateX(lean * (float) (Math.PI / 180.0))
                 .rotateZ(state.capeLean2 / 2f * (float) (Math.PI / 180.0))
                 .rotateY((180f - state.capeLean2 / 2f) * (float) (Math.PI / 180.0)));
         matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
 
         RenderType layer = RenderTypes.entitySolid(cape);
-        float amplitude = flutter.getWaveAmplitude();
-        float t = state.ageInTicks * flutter.getWaveSpeed() * 0.12f;
-        float thickness = flutter.getThickness();
+        // Cloth reacts to movement: standing, it only stirs; walking and
+        // sprinting (or falling, which vanilla's lean also reports) make the
+        // waves bigger and the hem trail behind. Only the size changes with
+        // speed, never the wave's frequency, so the cloth doesn't jump when
+        // you start or stop.
+        float motion = Mth.clamp(state.walkAnimationSpeed + Math.max(0f, state.capeLean) / 40f, 0f, 1.5f);
+        float ripple = wavy ? flutter.getStrength() * (0.25f + 0.6f * motion) : 0f;
+        float drag = wavy ? motion * 1.6f : 0f;
+        float amplitude = covered ? Math.min(ripple, 0.6f) : ripple;
+        float hem = bend;
+        float t = wavy ? state.ageInTicks * flutter.getSpeed() * 0.12f : 0f;
+        float thickness = wavy ? flutter.getThickness() : 1f;
 
         queue.submitCustomGeometry(matrices, layer, (entry, vc) ->
-                buildMesh(entry, vc, light, amplitude, t, thickness));
+                buildMesh(entry, vc, light, amplitude, drag, t, thickness, covered, hem));
         matrices.popPose();
     }
 
     /** A wavy slab: outer and inner cloth surfaces plus the four edges joining them. */
-    private static void buildMesh(PoseStack.Pose entry, VertexConsumer vc, int light, float amplitude, float t, float thickness) {
-        float[][] px = new float[COLS + 1][ROWS + 1];
-        float[][] py = new float[COLS + 1][ROWS + 1];
-        float[][] pz = new float[COLS + 1][ROWS + 1];
+    // Grid scratch space, reused: meshes are built one at a time on the render
+    // thread and emitted before the next starts, so no cape allocates per frame.
+    private static final float[][] GRID_X = new float[COLS + 1][ROWS + 1];
+    private static final float[][] GRID_Y = new float[COLS + 1][ROWS + 1];
+    private static final float[][] GRID_Z = new float[COLS + 1][ROWS + 1];
+
+    private static void buildMesh(PoseStack.Pose entry, VertexConsumer vc, int light, float amplitude, float drag, float t, float thickness, boolean covered, float hem) {
+        float[][] px = GRID_X, py = GRID_Y, pz = GRID_Z;
         for (int c = 0; c <= COLS; c++) {
             for (int r = 0; r <= ROWS; r++) {
                 float u = c / (float) COLS, v = r / (float) ROWS;
                 // Anchored at the shoulders (v=0), full ripple by the hem (v=1).
                 // Grows a little faster than v² so the middle already moves.
-                float pin = v * (0.35f + 0.65f * v);
-                // Waves run down the cape (v) and also across it (u), so the
-                // cloth ripples diagonally instead of flapping as one strip —
-                // that's what makes it read as wavy from behind, too.
-                float phase = t - v * 3.4f;
-                float across = Mth.sin(u * (float) Math.PI * 1.6f + t * 1.3f - v * 2.2f);
-                px[c][r] = -CAPE_W / 2f + u * CAPE_W + pin * amplitude * 0.9f * Mth.sin(phase * 0.8f + 1.1f);
-                py[c][r] = v * CAPE_H - pin * amplitude * 0.25f * (1f - Mth.cos(phase));
-                pz[c][r] = pin * amplitude * (0.7f * Mth.sin(phase) + 0.5f * across);
+                // Covered by wings, everything above the hips stays still.
+                float low = v * v * v * v;
+                float pin = covered ? low : v * (0.35f + 0.65f * v);
+                // One wave runs down the cape; the whole width moves as one, only back and forth.
+                px[c][r] = -CAPE_W / 2f + u * CAPE_W;
+                py[c][r] = v * CAPE_H;
+                // Away from the body is negative here: the hem trails back when moving (drag),
+                // and the wave only ever lifts the cloth off, never pushes it into the back.
+                pz[c][r] = pin * amplitude * (Mth.sin(t - v * 2.6f) - 1f) - (covered ? low : v * v) * drag - low * hem;
             }
         }
         // Outer surface at z = -thickness, inner one at z = 0 (against the back).

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Sparkles, RefreshCw, FolderOpen, Copy, Trash2, ChevronDown } from 'lucide-react'
+import { RefreshCw, FolderOpen, Copy, Trash2, ChevronDown, FileText, Search } from 'lucide-react'
 import { Page, PageHeader, EmptyState } from '../ui/Page'
 import { notify } from '../../store/notificationStore'
 import { RunningGamesPanel, useRunningGames } from '../ui/RunningGamesPanel'
@@ -17,15 +17,8 @@ interface Instance {
   name: string
 }
 
-interface CrashAnalysis {
-  success: boolean
-  summary?: string
-  likelyCause?: string
-  suggestedFix?: string
-  error?: string
-}
-
 const api = (window as any).crystal
+const EMPTY = '(noch keine Einträge)'
 
 // Launcher-side categories read one file each; the game-side ones list files
 // from the selected instance.
@@ -50,9 +43,6 @@ export function Logs() {
   const [files, setFiles] = useState<LogFile[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [content, setContent] = useState('')
-  const [analysis, setAnalysis] = useState<CrashAnalysis | null>(null)
-  const [analyzing, setAnalyzing] = useState(false)
-  const [hasKey, setHasKey] = useState(false)
 
   const current = SOURCES.find(s => s.id === source)!
 
@@ -62,7 +52,6 @@ export function Logs() {
       setInstances(all)
       setInstanceId(id => (all.some(i => i.id === id) ? id : all[0]?.id ?? ''))
     })
-    api?.hasClaudeApiKey().then(setHasKey)
   }, [])
 
   useEffect(() => { load() }, [source, instanceId])
@@ -79,12 +68,11 @@ export function Logs() {
 
   async function load() {
     setSelected(null)
-    setAnalysis(null)
 
     if (!current.perInstance) {
       setFiles([])
       const text = await api?.readLauncherLog(source)
-      setContent(text || '(noch keine Einträge)')
+      setContent(text || EMPTY)
       return
     }
 
@@ -104,7 +92,6 @@ export function Logs() {
 
   async function openFile(name: string) {
     setSelected(name)
-    setAnalysis(null)
     const text = source === 'crashes'
       ? await api?.readCrash(instanceId, name)
       : await api?.readLog(instanceId, name)
@@ -134,19 +121,6 @@ export function Logs() {
     await api?.clearLauncherLog(source)
     load()
     notify({ type: 'info', message: `${current.label}-Log geleert` })
-  }
-
-  async function analyze() {
-    if (!selected) return
-    if (!hasKey) {
-      notify({ type: 'error', message: 'Hinterlege zuerst einen Anthropic-API-Key in den Einstellungen.' })
-      return
-    }
-    setAnalyzing(true)
-    const result: CrashAnalysis = await api?.analyzeCrash(instanceId, selected)
-    setAnalyzing(false)
-    setAnalysis(result)
-    if (!result?.success) notify({ type: 'error', message: result?.error || 'Analyse fehlgeschlagen' })
   }
 
   return (
@@ -234,35 +208,12 @@ export function Logs() {
             </div>
 
             <div className="space-y-3 min-w-0">
-              {source === 'crashes' && selected && (
-                <div className="crystal-card">
-                  <div className="flex items-center gap-3 px-4 py-3">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] text-crystal-text">Absturz erklären lassen</p>
-                      <p className="text-xs text-crystal-muted">
-                        {hasKey ? 'Claude liest den Crash-Report und schlägt eine Lösung vor.' : 'Dafür brauchst du einen Anthropic-API-Key in den Einstellungen.'}
-                      </p>
-                    </div>
-                    <button onClick={analyze} disabled={analyzing || !hasKey} className="crystal-btn-primary text-xs py-1.5 disabled:opacity-50">
-                      <Sparkles size={12} /> {analyzing ? 'Analysiere…' : 'Analysieren'}
-                    </button>
-                  </div>
-                  {analysis?.success && (
-                    <dl className="border-t border-crystal-border px-4 py-3 space-y-2.5 text-[13px]">
-                      <div><dt className="crystal-label">Was passiert ist</dt><dd className="text-crystal-text mt-0.5 select-text">{analysis.summary}</dd></div>
-                      <div><dt className="crystal-label">Wahrscheinliche Ursache</dt><dd className="text-crystal-text mt-0.5 select-text">{analysis.likelyCause}</dd></div>
-                      <div><dt className="crystal-label">So behebst du es</dt><dd className="text-crystal-text mt-0.5 whitespace-pre-wrap select-text">{analysis.suggestedFix}</dd></div>
-                    </dl>
-                  )}
-                </div>
-              )}
-
               <LogView content={content} placeholder="Wähle links eine Datei aus." />
             </div>
           </div>
         )
       ) : (
-        <LogView content={content} placeholder="Noch keine Einträge." />
+        <LogView content={content} placeholder="Sobald der Launcher etwas aufschreibt, steht es hier." />
       )}
     </Page>
   )
@@ -290,28 +241,64 @@ function IconButton({ label, onClick, disabled, danger, children }: {
   )
 }
 
+type Level = 'error' | 'warn' | 'info'
+/** Lines of a stack trace belong to the error above them. */
+function levels(lines: string[]): Level[] {
+  let last: Level = 'info'
+  return lines.map(line => {
+    if (/^\s+at |^\s*\.\.\. \d+ more/.test(line)) return last
+    last = /\b(ERROR|FATAL|Exception|Caused by)\b/.test(line) || /^\S*(Exception|Error):/.test(line) ? 'error' : /\bWARN\b/.test(line) ? 'warn' : 'info'
+    return last
+  })
+}
+const TONE: Record<Level, string> = { error: 'text-crystal-danger bg-crystal-danger/[0.07]', warn: 'text-crystal-warning', info: 'text-crystal-muted' }
+/** So a log of a hundred thousand lines doesn't freeze the page; the end is what matters. */
+const MOST = 5000
+
 /**
- * Log text is selectable (the app otherwise disables selection) and WARN/ERROR
- * lines are tinted, so the one relevant line is findable in a long log.
+ * Log text is selectable (the app otherwise disables selection). Errors and
+ * warnings are counted and can be shown alone, so the one line that matters is
+ * found in a long log.
  */
 function LogView({ content, placeholder }: { content: string; placeholder: string }) {
-  const lines = content ? content.split(/\r?\n/) : []
+  const [only, setOnly] = useState<'all' | 'error' | 'warn'>('all')
+  const [query, setQuery] = useState('')
+  const lines = React.useMemo(() => content && content !== EMPTY ? content.replace(/\s+$/, '').split(/\r?\n/) : [], [content])
+  const level = React.useMemo(() => levels(lines), [lines])
+  if (!lines.length) return <EmptyState icon={<FileText />} title="Hier ist noch nichts">{placeholder}</EmptyState>
+
+  // An error counts once, with its first line, not with every line of its trace.
+  const count = (l: Level) => level.filter((x, i) => x === l && (level[i - 1] !== l || /^\s*[[<]/.test(lines[i]))).length
+  const errors = count('error'), warnings = count('warn'), words = query.trim().toLowerCase()
+  const all = lines.map((text, i) => ({ text, i })).filter(l => (only === 'all' || level[l.i] === only) && (!words || l.text.toLowerCase().includes(words)))
+  const shown = all.slice(-MOST)
   return (
-    <div className="crystal-card overflow-hidden">
-      {content ? (
-        <pre className="font-mono text-[11.5px] leading-[1.6] max-h-[520px] overflow-auto py-3 select-text">
-          {lines.map((line, i) => {
-            const tone = /\b(ERROR|FATAL|Exception|Caused by)\b/.test(line)
-              ? 'text-crystal-danger bg-crystal-danger/[0.06]'
-              : /\bWARN\b/.test(line)
-                ? 'text-crystal-warning'
-                : 'text-crystal-muted'
-            return <div key={i} className={`px-4 whitespace-pre-wrap break-all ${tone}`}>{line || ' '}</div>
-          })}
-        </pre>
-      ) : (
-        <p className="text-center text-xs text-crystal-muted py-10">{placeholder}</p>
-      )}
+    <div>
+      <div className="flex flex-wrap items-center gap-2 mb-3">
+        {([['all', 'Alles', lines.length, ''], ['error', 'Fehler', errors, 'bg-crystal-danger'], ['warn', 'Warnungen', warnings, 'bg-crystal-warning']] as const).map(([id, label, n, dot]) => (
+          <button key={id} onClick={() => setOnly(id)} aria-pressed={only === id} disabled={id !== 'all' && !n}
+            className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] transition-colors disabled:opacity-45 ${only === id ? 'bg-crystal-text text-crystal-bg font-semibold' : 'bg-crystal-panel text-crystal-text hover:bg-crystal-card'}`}>
+            {dot && <span aria-hidden className={`w-2 h-2 rounded-full ${dot}`} />}{label} <span className="tabular opacity-70">{n.toLocaleString('de-DE')}</span>
+          </button>
+        ))}
+        <div className="relative flex-1 min-w-[180px]">
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-crystal-muted" />
+          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Im Log suchen" aria-label="Im Log suchen" className="crystal-input w-full !pl-9 text-[13px]" />
+        </div>
+      </div>
+      <div className="crystal-card overflow-hidden">
+        {shown.length ? (
+          <pre className="font-mono text-[12px] leading-[1.65] max-h-[calc(100vh-372px)] min-h-[220px] overflow-auto py-3 select-text">
+            {all.length > shown.length && <div className="px-4 pb-2 text-crystal-muted">Nur die letzten {MOST.toLocaleString('de-DE')} Zeilen. Im Ordner liegt das ganze Log.</div>}
+            {shown.map(({ text, i }) => (
+              <div key={i} className={`flex ${TONE[level[i]]}`}>
+                <span aria-hidden className="w-14 shrink-0 pr-3 text-right text-crystal-muted/50 select-none tabular">{i + 1}</span>
+                <span className="flex-1 min-w-0 pr-4 whitespace-pre-wrap break-all">{text || ' '}</span>
+              </div>
+            ))}
+          </pre>
+        ) : <p className="text-center text-[13px] text-crystal-muted py-12">Keine Zeile passt dazu.</p>}
+      </div>
     </div>
   )
 }

@@ -2,9 +2,11 @@ package dev.crystal.client.module.player;
 
 import dev.crystal.client.CrystalClient;
 import dev.crystal.client.module.BooleanSetting;
+import dev.crystal.client.module.EnumSetting;
 import dev.crystal.client.module.Module;
 import dev.crystal.client.module.ModuleCategory;
 import dev.crystal.client.module.Setting;
+import dev.crystal.client.module.SliderSetting;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -23,6 +25,10 @@ import java.util.UUID;
  * chat line when it happens. The game tells every client about a used totem
  * (entity event 35) and a death (event 3); MixinLivingEntityEvents passes
  * both here.
+ *
+ * Also the pop itself, small: the totem flying at the screen
+ * (MixinTotemAnimation) and its particles (MixinParticleEngine) hide less of
+ * the fight.
  */
 public class TotemPops extends Module {
 
@@ -32,13 +38,77 @@ public class TotemPops extends Module {
     private boolean inChat = true;
     private boolean selfAlert = true;
 
+    private static final String MIDDLE = "Mitte", LOWER = "Unter dem Fadenkreuz", BOTTOM = "Ganz unten";
+    private boolean small = true;
+    private float size = 35f;
+    private String place = MIDDLE;
+    private float particles = 40f, particleSize = 60f;
+
     public TotemPops() {
-        super("TotemPops", "Counts how many totems each player has popped since they last died", ModuleCategory.PLAYER);
+        super("TotemPops", "Zählt die Totems jedes Spielers seit seinem letzten Tod und macht den Totem-Effekt klein", ModuleCategory.PLAYER);
     }
 
     private static TotemPops active() {
         CrystalClient client = CrystalClient.getInstance();
         return client == null ? null : client.getModuleManager().getEnabled(TotemPops.class);
+    }
+
+    private static TotemPops small() {
+        TotemPops module = active();
+        return module != null && module.small ? module : null;
+    }
+
+    /** How big the totem on the screen is drawn: 1 as the game has it, 0 not at all. */
+    public static float animationSize() {
+        TotemPops module = small();
+        return module == null ? 1f : module.size / 100f;
+    }
+
+    /** How far below the middle it is: 0 in the middle, 1 at the bottom edge. */
+    public static float animationDrop() {
+        TotemPops module = small();
+        return module == null ? 0f : module.drop();
+    }
+
+    /** Whether it comes along the middle of the screen instead of from a random side. */
+    public static boolean fliesStraight() { return small() != null; }
+
+    private float drop() { return switch (place) { case LOWER -> 0.35f; case BOTTOM -> 0.62f; default -> 0f; }; }
+
+    /** Whether this one of a totem's particles is left out. */
+    public static boolean skipsParticle() {
+        TotemPops module = small();
+        return module != null && java.util.concurrent.ThreadLocalRandom.current().nextFloat() * 100f >= module.particles;
+    }
+
+    public static float particleScale() {
+        TotemPops module = small();
+        return module == null ? 1f : module.particleSize / 100f;
+    }
+
+    /** The menu's preview: the totem where and as big as it comes, around a crosshair. */
+    public void drawSample(net.minecraft.client.gui.GuiGraphics ctx, int x1, int y1, int x2, int y2) {
+        int cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, h = y2 - y1;
+        float t = System.currentTimeMillis() % 2200 / 1400f, grow = t >= 1f ? 0f : (float) Math.sin(t * Math.PI);
+        float scale = h * 0.55f * (small ? size / 100f : 1f) * grow / 16f;
+        java.util.Random random = new java.util.Random(7);
+        for (int i = 0; i < 60 && t < 1.4f; i++) {
+            double angle = random.nextDouble() * Math.PI * 2, far = (0.1 + random.nextDouble() * 0.5) * h * Math.min(1f, t * 1.3f);
+            boolean gone = small && random.nextFloat() * 100f >= particles;
+            if (gone) continue;
+            int px = cx + (int) (Math.cos(angle) * far * 1.6), py = cy + (int) (Math.sin(angle) * far + t * t * h * 0.12);
+            int s = Math.max(1, Math.round(4 * (small ? particleSize / 100f : 1f)));
+            ctx.fill(px, py, px + s, py + s, i % 3 == 0 ? 0xFFF2E15A : 0xFF6FCB4A);
+        }
+        if (scale > 0.02f) {
+            ctx.pose().pushMatrix();
+            ctx.pose().translate(cx, cy + (small ? drop() : 0f) * h / 2f);
+            ctx.pose().scale(scale, scale);
+            ctx.renderItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING), -8, -8);
+            ctx.pose().popMatrix();
+        }
+        ctx.fill(cx - 4, cy, cx + 5, cy + 1, 0xFFFFFFFF);
+        ctx.fill(cx, cy - 4, cx + 1, cy + 5, 0xFFFFFFFF);
     }
 
     /** From the entity event: a totem was used (35) or the entity died (3). */
@@ -92,6 +162,11 @@ public class TotemPops extends Module {
     @Override
     public List<Setting<?>> getSettings() {
         return List.of(
+                new BooleanSetting("Kleine Totem-Pops", () -> small, v -> small = v, true),
+                new SliderSetting("Größe auf dem Bildschirm", () -> size, v -> size = v, 0f, 100f, 5f, 0),
+                new EnumSetting("Position", () -> place, v -> place = v, List.of(MIDDLE, LOWER, BOTTOM)),
+                new SliderSetting("Partikelmenge", () -> particles, v -> particles = v, 0f, 100f, 5f, 0),
+                new SliderSetting("Partikelgröße", () -> particleSize, v -> particleSize = v, 20f, 100f, 5f, 0),
                 new BooleanSetting("Im Namensschild", () -> inNametag, v -> inNametag = v, true),
                 new BooleanSetting("Im Chat melden", () -> inChat, v -> inChat = v, true),
                 new BooleanSetting("Eigene Totems warnen", () -> selfAlert, v -> selfAlert = v, true));

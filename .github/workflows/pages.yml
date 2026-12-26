@@ -1,4 +1,4 @@
-# Keeps the website (https://lunar0710.github.io/Crystal/) up to date: when
+# Keeps the website (https://lunar0710.github.io/Blossom-client-Main/) up to date: when
 # website/ changes, its files are copied onto the gh-pages branch, which
 # GitHub Pages serves ("Deploy from a branch", gh-pages, / (root)).
 name: Website

@@ -78,7 +78,8 @@ export class RunningGames {
   private pendingReply: ((line: string) => void) | null = null
   private shellBuffer = ''
 
-  constructor(private readonly onChange: (games: RunningGameWithUsage[]) => void) {}
+  /** {@code onAdoptedEnd}: a game taken over from an earlier launcher is gone. */
+  constructor(private readonly onChange: (games: RunningGameWithUsage[]) => void, private readonly onAdoptedEnd: (instanceId: string) => void = () => {}) {}
 
   list(): RunningGameWithUsage[] {
     return [...this.games.values()].map(g => ({ ...g, usage: this.usage.get(g.pid) ?? null }))
@@ -271,7 +272,7 @@ export class RunningGames {
       }
       // Adopted games send no exit event: they leave once their process is gone.
       for (const game of [...this.games.values()]) {
-        if (game.adopted && !raw.has(game.pid)) this.remove(game.instanceId)
+        if (game.adopted && !raw.has(game.pid)) { this.onAdoptedEnd(game.instanceId); this.remove(game.instanceId) }
       }
       this.onChange(this.list())
     } catch (err) {

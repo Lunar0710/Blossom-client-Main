@@ -29,7 +29,7 @@ public class AutoReconnect extends Module {
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public AutoReconnect() {
-        super("AutoReconnect", "Automatically rejoins the server after a disconnect", ModuleCategory.MISC);
+        super("AutoReconnect", "Verbindet dich nach einem Verbindungsabbruch wieder", ModuleCategory.MISC);
     }
 
     @Override

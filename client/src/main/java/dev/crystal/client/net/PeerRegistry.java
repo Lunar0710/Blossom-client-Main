@@ -9,12 +9,12 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Other Nexora players on the same Minecraft server, as the Nexora server
+ * Other Blossom players on the same Minecraft server, as the Blossom server
  * last described them. Filled from the network thread, read while rendering.
  */
 public final class PeerRegistry {
 
-    /** What another Nexora player wears and is doing. */
+    /** What another Blossom player wears and is doing. */
     public record Peer(UUID uuid, String name, String capeId, Map<String, Item> items, String emote, long emoteStartedAt) {
         Peer withEmote(String id) {
             return new Peer(uuid, name, capeId, items, id, System.currentTimeMillis());
@@ -22,11 +22,19 @@ public final class PeerRegistry {
     }
 
     private static final Map<UUID, Peer> PEERS = new ConcurrentHashMap<>();
+    private static final Map<String, Peer> BY_NAME = new ConcurrentHashMap<>();
 
     private PeerRegistry() {}
 
     public static Peer get(UUID uuid) {
         return uuid == null ? null : PEERS.get(uuid);
+    }
+
+    /** By id, else by name: some servers give players ids of their own instead of Mojang's. */
+    public static Peer of(net.minecraft.world.entity.player.Player player) {
+        if (PEERS.isEmpty() || player == null) return null;
+        Peer peer = PEERS.get(player.getUUID());
+        return peer != null ? peer : BY_NAME.get(player.getScoreboardName());
     }
 
     /** The peer behind a rendered entity id, or null for anyone who isn't one. */
@@ -35,7 +43,7 @@ public final class PeerRegistry {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return null;
         Entity entity = mc.level.getEntity(entityId);
-        return entity == null ? null : PEERS.get(entity.getUUID());
+        return entity instanceof net.minecraft.world.entity.player.Player player ? of(player) : null;
     }
 
     static void put(Peer peer) {
@@ -45,18 +53,23 @@ public final class PeerRegistry {
             peer = new Peer(peer.uuid(), peer.name(), peer.capeId(), peer.items(), old.emote(), old.emoteStartedAt());
         }
         PEERS.put(peer.uuid(), peer);
+        PeerCapes.texture(peer.capeId()); // loads it now, so it is there when the player comes into view
+        if (peer.name() != null) BY_NAME.put(peer.name(), peer);
     }
 
     static void setEmote(UUID uuid, String emote) {
-        PEERS.computeIfPresent(uuid, (id, peer) -> peer.withEmote(emote));
+        Peer peer = PEERS.computeIfPresent(uuid, (id, p) -> p.withEmote(emote));
+        if (peer != null && peer.name() != null) BY_NAME.put(peer.name(), peer);
     }
 
     static void remove(UUID uuid) {
-        PEERS.remove(uuid);
+        Peer gone = PEERS.remove(uuid);
+        if (gone != null && gone.name() != null) BY_NAME.remove(gone.name());
     }
 
     static void clear() {
         PEERS.clear();
+        BY_NAME.clear();
     }
 
     public static int size() {

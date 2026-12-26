@@ -36,13 +36,14 @@ public class ModuleManager {
         register(new InventoryCleanup());
         register(new AutoTool());
         register(new dev.crystal.client.module.player.Emotes());
+        register(new dev.crystal.client.module.player.CosmeticsMenu());
+        register(new dev.crystal.client.module.player.BlossomPacks());
         register(new dev.crystal.client.module.player.AutoBuilder());
         register(new Cooldowns());
         register(new PotionEffectsDisplay());
         register(new SaturationDisplay());
         register(new ToggleSneakSprint());
         register(new NickHider());
-        register(new UHCOverlay());
         register(new LowHealthWarning());
         register(new DurabilityWarning());
 
@@ -65,26 +66,30 @@ public class ModuleManager {
         //? if >=1.21.6
         register(new ColorSaturation());
         register(new Crosshair());
+        register(new AttackIndicator());
         register(new FogCustomizer());
         register(new dev.crystal.client.module.render.SkyColor());
-        register(new dev.crystal.client.module.render.RenderLimits());
+        // Everything for the frame rate in one module: in Blossom Lite that is LiteBoost.
+        if (dev.crystal.client.Lite.ON) register(new dev.crystal.client.module.render.LiteBoost());
+        else register(new dev.crystal.client.module.render.RenderLimits());
+        register(new dev.crystal.client.module.render.AutoFps());
         register(new dev.crystal.client.module.render.HitMarker());
         register(new dev.crystal.client.module.hud.PotCounter());
-        register(new dev.crystal.client.module.hud.FightSummary());
         register(new dev.crystal.client.module.player.TotemPops());
-        register(new dev.crystal.client.module.render.LowFire());
+        register(new dev.crystal.client.module.render.Overlays());
         register(new dev.crystal.client.module.render.KillEffect());
+        register(new dev.crystal.client.module.render.Trail());
+        register(new dev.crystal.client.module.render.DamageNumbers());
+        register(new dev.crystal.client.module.render.TargetRing());
+        register(new dev.crystal.client.module.render.JumpRings());
         register(new dev.crystal.client.module.hud.InventoryHUD());
         register(new dev.crystal.client.module.hud.TPSDisplay());
-        register(new dev.crystal.client.module.hud.SessionStats());
         register(new dev.crystal.client.module.hud.OpponentArmor());
-        register(new dev.crystal.client.module.hud.HealthDisplay());
         register(new dev.crystal.client.module.hud.ArrowCounter());
         register(new dev.crystal.client.module.player.DeathCoords());
-        register(new dev.crystal.client.module.hud.KillCam());
-        register(new dev.crystal.client.module.hud.SpotifyHUD());
-        register(new dev.crystal.client.module.hud.SpotifyLyrics());
-        register(new PerformanceMode());
+        register(new dev.crystal.client.module.hud.MediaPlayer());
+        register(new dev.crystal.client.module.hud.MediaLyrics());
+        if (!dev.crystal.client.Lite.ON) register(new PerformanceMode());
         register(new BackgroundFps());
         register(new CapeFlutter());
         register(new FOVChanger());
@@ -99,7 +104,6 @@ public class ModuleManager {
         register(new HypixelBedwars());
         register(new HypixelMods());
         register(new ScreenshotUploader());
-        register(new TabEditor());
         register(new Waypoints());
         register(new ActionBarDisplay());
         register(new AutoTextHotkey());
@@ -113,6 +117,7 @@ public class ModuleManager {
         // HUD
         register(new FPSDisplay());
         register(new dev.crystal.client.module.hud.FrameGraph());
+        register(new FpsBench());
         register(new CPSDisplay());
         register(new Coordinates());
         register(new Watermark());
@@ -121,6 +126,8 @@ public class ModuleManager {
         register(new Keystrokes());
         register(new TargetHUD());
         register(new BossBar());
+        //? if >=1.21.6
+        register(new LocatorBarHUD());
         register(new DirectionHUD());
         register(new Scoreboard());
         register(new ComboCounter());
@@ -130,6 +137,11 @@ public class ModuleManager {
         register(new MemoryUsage());
         register(new Playtime());
         register(new PvPInfo());
+        register(new dev.crystal.client.module.hud.SessionStats());
+        register(new dev.crystal.client.module.hud.FightTimer());
+        register(new dev.crystal.client.module.hud.JumpReset());
+        register(new dev.crystal.client.module.hud.BreakProgress());
+        register(new dev.crystal.client.module.hud.PickupLog());
         register(new ReachDisplay());
         register(new Stopwatch());
         register(new TNTCountdown());
@@ -145,19 +157,24 @@ public class ModuleManager {
         register(new dev.crystal.client.module.render.HitColor());
         register(new dev.crystal.client.module.render.NameTags());
         register(new dev.crystal.client.module.render.TeamView());
-        register(new dev.crystal.client.module.render.CrystalLogo());
+        register(new dev.crystal.client.module.render.BlossomLogo());
         register(new dev.crystal.client.module.render.SmartCulling());
         register(new dev.crystal.client.module.render.ParticleChanger());
         register(new dev.crystal.client.module.render.BetterSounds());
         register(new dev.crystal.client.module.misc.PackOrganizer());
         register(new dev.crystal.client.module.render.Items2D());
         register(new dev.crystal.client.module.render.ItemPhysics());
-        register(new dev.crystal.client.module.render.GlintColorizer());
         //? if >=1.21.6
         register(new dev.crystal.client.module.render.MotionBlur());
         register(new dev.crystal.client.module.render.WorldEditCUI());
         register(new dev.crystal.client.module.misc.MumbleLink());
         register(new dev.crystal.client.module.render.Skins3D());
+        register(new dev.crystal.client.module.render.HeldItem());
+        register(new dev.crystal.client.module.hud.VanillaHud());
+        register(new dev.crystal.client.module.misc.SmartDisconnect());
+        register(new dev.crystal.client.module.misc.ShulkerPreview());
+        //? if >=1.21.9
+        register(new dev.crystal.client.module.misc.ChatHeads());
     }
 
     /** Module by its class, for hot paths. Filled once at registration; modules are never replaced. */

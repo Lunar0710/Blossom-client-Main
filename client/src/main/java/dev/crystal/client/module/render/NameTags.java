@@ -1,5 +1,6 @@
 package dev.crystal.client.module.render;
 
+import dev.crystal.client.module.EnumSetting;
 import dev.crystal.client.module.BooleanSetting;
 import dev.crystal.client.module.Module;
 import dev.crystal.client.module.ModuleCategory;
@@ -21,10 +22,14 @@ public class NameTags extends Module {
     private boolean showOwn = true;
     private boolean showHealth = true;
     private boolean showPing = false;
+    private boolean showArmor = false;
+    private boolean showDistance = false;
+    private static final String POINTS = "Punkte (20❤)", HEARTS = "Herzen (10❤)", PERCENT = "Prozent (100%)";
+    private String healthStyle = POINTS;
     private float backgroundOpacity = 25f;
 
     public NameTags() {
-        super("NameTags", "Your own nametag in third person, player health and background opacity", ModuleCategory.RENDER);
+        super("NameTags", "Dein eigener Name in der Außensicht, Leben der Spieler und Hintergrund", ModuleCategory.RENDER);
         setEnabled(true);
     }
 
@@ -46,11 +51,23 @@ public class NameTags extends Module {
                 text.append(Component.literal(" " + ping + "ms").withStyle(pc));
             }
         }
+        if (showArmor && player.getArmorValue() > 0) {
+            text.append(Component.literal(" " + player.getArmorValue() + "⛨").withStyle(ChatFormatting.AQUA));
+        }
+        var self = net.minecraft.client.Minecraft.getInstance().player;
+        if (showDistance && self != null && self != player) {
+            text.append(Component.literal(" " + Math.round(self.distanceTo(player)) + "m").withStyle(ChatFormatting.GRAY));
+        }
         if (!showHealth) return text;
         float health = player.getHealth() + player.getAbsorptionAmount();
         float fraction = player.getMaxHealth() <= 0 ? 0 : player.getHealth() / player.getMaxHealth();
+        String amount = switch (healthStyle) {
+            case HEARTS -> String.format(java.util.Locale.ROOT, "%.1f❤", health / 2f);
+            case PERCENT -> Math.round(100f * health / Math.max(1f, player.getMaxHealth())) + "%";
+            default -> Math.round(health) + "❤";
+        };
         ChatFormatting color = fraction > 0.6f ? ChatFormatting.GREEN : fraction > 0.3f ? ChatFormatting.YELLOW : ChatFormatting.RED;
-        text.append(Component.literal(" " + Math.round(health) + "❤").withStyle(color));
+        text.append(Component.literal(" " + amount).withStyle(color));
         return text;
     }
 
@@ -59,6 +76,9 @@ public class NameTags extends Module {
         return List.of(
                 new BooleanSetting("Show Own Nametag", () -> showOwn, v -> showOwn = v, true),
                 new BooleanSetting("Show Health", () -> showHealth, v -> showHealth = v, true),
+                new EnumSetting("Leben als", () -> healthStyle, v -> healthStyle = v, List.of(POINTS, HEARTS, PERCENT)),
+                new BooleanSetting("Rüstung zeigen", () -> showArmor, v -> showArmor = v, false),
+                new BooleanSetting("Entfernung zeigen", () -> showDistance, v -> showDistance = v, false),
                 new BooleanSetting("Ping zeigen", () -> showPing, v -> showPing = v, false),
                 new SliderSetting("Background Opacity", () -> backgroundOpacity, v -> backgroundOpacity = v, 0f, 100f, 5f, 0));
     }

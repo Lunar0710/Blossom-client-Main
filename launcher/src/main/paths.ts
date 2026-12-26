@@ -3,7 +3,7 @@ import os from 'os'
 import fs from 'fs'
 
 /**
- * Where Nexora keeps everything that isn't the app itself: instances, the
+ * Where Blossom keeps everything that isn't the app itself: instances, the
  * downloaded JDK, caches, logs, cosmetics.
  *
  * Configurable because the default sits on the system drive, and a large
@@ -11,7 +11,9 @@ import fs from 'fs'
  * read from a module-level variable rather than the store on every call, since
  * this is used deep inside path helpers that have no store reference.
  */
-const DEFAULT_ROOT = path.join(os.homedir(), '.crystal')
+const DEFAULT_ROOT = path.join(os.homedir(), '.blossom')
+/** The folder made inside a drive or folder the player picks. */
+export const ROOT_NAME = 'BlossomClient'
 
 let dataRoot = DEFAULT_ROOT
 
@@ -26,6 +28,45 @@ export function defaultCrystalRoot(): string {
 /** Called once at startup with the stored value, and again whenever the user changes it. */
 export function setCrystalRoot(root: string | undefined | null): void {
   dataRoot = root && root.trim() ? root : DEFAULT_ROOT
+}
+
+/** Renames a folder on the same drive. False while something in it is open; the next start tries again. */
+function renamed(from: string, to: string): boolean {
+  if (!fs.existsSync(from)) return fs.existsSync(to)
+  if (fs.existsSync(to)) return false
+  try { fs.renameSync(from, to); return true } catch { return false }
+}
+
+/**
+ * The data folder used to be called ~/.crystal or <picked>/Nexora. Renames it and
+ * points the saved paths of the instances at the new name. A rename keeps every
+ * world and setting in place; if it does not work, everything stays as it was.
+ */
+export function renameOldRoot(store: { get(key: string): unknown; set(key: string, value: unknown): void }): void {
+  const stored = store.get('dataRoot') as string | undefined
+  const old = stored?.trim() ? stored : path.join(os.homedir(), '.crystal')
+  const base = path.basename(old).toLowerCase()
+  if (base !== 'nexora' && base !== '.crystal') return
+  const next = stored?.trim() ? path.join(path.dirname(old), ROOT_NAME) : DEFAULT_ROOT
+  const had = fs.existsSync(old)
+  if (!renamed(old, next)) {
+    // Still in use: go on with the old folder for now. Without one there is nothing to keep.
+    if (had) store.set('dataRoot', old)
+    return
+  }
+  const moved = (v: unknown): unknown => typeof v === 'string'
+    ? (v === old || v.startsWith(old + path.sep) ? next + v.slice(old.length) : v)
+    : Array.isArray(v) ? v.map(moved)
+    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, moved(x)])) : v
+  const instances = store.get('instances')
+  if (instances) store.set('instances', moved(instances))
+  store.set('dataRoot', next)
+}
+
+/** Settings of the Blossom mod inside a game folder; older versions called it .crystal. */
+export function modDir(gameDir: string): string {
+  const next = path.join(gameDir, '.blossom'), old = path.join(gameDir, '.crystal')
+  return fs.existsSync(old) && !renamed(old, next) && !fs.existsSync(next) ? old : next
 }
 
 /** crystalRoot()/<segments>, with the directory created. */

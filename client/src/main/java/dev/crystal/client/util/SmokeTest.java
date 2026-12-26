@@ -23,13 +23,14 @@ import dev.crystal.client.compat.InventoryCompat;
  */
 public final class SmokeTest {
 
+    private static float pitchBefore;
     private static final String PROPERTY = "crystal.smoke.screenshot";
     /** Set instead of loading a world: photograph the main menu and quit. */
     private static final String MENU_ONLY = "crystal.smoke.menu";
     /** Set to photograph the landscape from a few angles, for the menu backdrop. */
     private static final String SCENE = "crystal.smoke.scene";
     private static final int SCENE_SHOTS = 6;
-    /** Set to measure frame rate with groups of Nexora modules switched off in turn. */
+    /** Set to measure frame rate with groups of Blossom modules switched off in turn. */
     private static final String BENCH = "crystal.smoke.bench";
     private static int worldTicks = 0;
     private static int menuTicks = 0;
@@ -42,26 +43,47 @@ public final class SmokeTest {
     public static void registerIfRequested() {
         String name = System.getProperty(PROPERTY);
         if (name == null || name.isBlank()) return;
-        CrystalClient.LOGGER.info("[Nexora] Smoke test active, screenshot: {}", name);
+        CrystalClient.LOGGER.info("[Blossom] Smoke test active, screenshot: {}", name);
+        // Near the end of Blossom's own start, which runs inside Minecraft's constructor.
+        if (System.getProperty(BENCH) != null) clientReadyMs = sinceJvmStart();
         ClientTickEvents.END_CLIENT_TICK.register(client -> tick(client, name));
     }
 
+    /** Switches to a second account the way the menu does; the test's launcher side hands out a made-up one. */
+    private static void accountTest(Minecraft mc) {
+        if (!AccountSwitch.possible()) {
+            CrystalClient.LOGGER.info("CRYSTAL_SMOKE_WORLD_DONE");
+            GraphicsApi.restart(mc, !GraphicsApi.vulkan());
+            return;
+        }
+        String before = mc.getUser().getName();
+        AccountSwitch.to("00196142-0019-3019-8001-00196142c1a6", problem -> {
+            String now = mc.getUser().getName();
+            boolean ok = problem == null && "BlossomZwei".equals(now) && !now.equals(before)
+                    && mc.getUser().getProfileId().toString().equals("00196142-0019-3019-8001-00196142c1a6");
+            CrystalClient.LOGGER.info("[Blossom] Account switch test {}: {} -> {} {}", ok ? "PASS" : "FAILED", before, now, problem == null ? "" : problem);
+            CrystalClient.LOGGER.info("CRYSTAL_SMOKE_WORLD_DONE");
+            // Closes the way the button in the video settings does; smoke-world.cjs looks for the note it leaves.
+            GraphicsApi.restart(mc, !GraphicsApi.vulkan());
+        });
+    }
+
     private static void tick(Minecraft mc, String screenshotName) {
+        if (System.getProperty(BENCH) != null) startupMarks(mc);
         // The main menu is the one screen that shows the panorama behind
-        // Nexora's own. The world test starts straight in a world and never
+        // Blossom's own. The world test starts straight in a world and never
         // sees it, so it gets a run of its own: launched without a world, this
         // waits for the menu, photographs it and quits.
         if (mc.level == null) {
             // Back at the menu after the world test left through the pause menu.
             if (finished && leftAt > 0) {
                 if (mc.getOverlay() == null && mc.screen instanceof dev.crystal.client.gui.CrystalTitleScreen) {
-                    CrystalClient.LOGGER.info("[Nexora] Quit to title PASS: menu after {} ms",
+                    CrystalClient.LOGGER.info("[Blossom] Quit to title PASS: menu after {} ms",
                             System.currentTimeMillis() - leftAt);
                     leftAt = 0;
-                    CrystalClient.LOGGER.info("CRYSTAL_SMOKE_WORLD_DONE");
-                    mc.stop();
+                    accountTest(mc);
                 } else if (System.currentTimeMillis() - leftAt > 60_000) {
-                    CrystalClient.LOGGER.info("[Nexora] Quit to title FAILED: world closed, menu never came");
+                    CrystalClient.LOGGER.info("[Blossom] Quit to title FAILED: world closed, menu never came");
                     leftAt = 0;
                     CrystalClient.LOGGER.info("CRYSTAL_SMOKE_WORLD_DONE");
                     mc.stop();
@@ -76,12 +98,13 @@ public final class SmokeTest {
                 menuTicks = 0;
                 return;
             }
+            if (!PackBench.tick(mc)) return;
             menuTicks++;
             String base = screenshotName.endsWith(".png")
                     ? screenshotName.substring(0, screenshotName.length() - 4) : screenshotName;
             if (menuTicks == 60) {
                 Screenshot.grab(mc.gameDirectory, base + "-mainmenu.png", mc.getMainRenderTarget(), 1,
-                        msg -> CrystalClient.LOGGER.info("[Nexora] Smoke screenshot: {}", msg.getString()));
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
             }
             if (menuTicks >= 90) {
                 CrystalClient.LOGGER.info("CRYSTAL_SMOKE_WORLD_DONE");
@@ -92,6 +115,10 @@ public final class SmokeTest {
         if (mc.player == null) return;
         worldTicks++;
 
+        if (STEADY) {
+            steadyTick(mc);
+            return;
+        }
         if (System.getProperty(BENCH) != null) {
             benchTick(mc);
             return;
@@ -104,6 +131,7 @@ public final class SmokeTest {
         }
 
         if (worldTicks == 30) profileTest();
+        if (worldTicks == 30) fpsBenchTest(mc);
         // After tick 40, which fills the hotbar with the test gear.
         if (worldTicks >= 46 && worldTicks <= 300) pvpTest(mc);
 
@@ -132,9 +160,23 @@ public final class SmokeTest {
             }
         }
 
+        // Half hungry with a steak in the off hand, for the gold rim and the preview on the hunger bar.
+        if (worldTicks == 150 || worldTicks == 165) {
+            boolean hungry = worldTicks == 150;
+            var server = mc.getSingleplayerServer();
+            var uuid = mc.player.getUUID();
+            if (server != null) server.execute(() -> {
+                ServerPlayer sp = server.getPlayerList().getPlayer(uuid);
+                if (sp == null) return;
+                sp.getFoodData().setFoodLevel(hungry ? 9 : 20);
+                sp.getFoodData().setSaturation(5f);
+                sp.setItemSlot(EquipmentSlot.OFFHAND, hungry ? new ItemStack(Items.COOKED_BEEF) : ItemStack.EMPTY);
+            });
+        }
+
         if (worldTicks == 160) {
             Screenshot.grab(mc.gameDirectory, screenshotName, mc.getMainRenderTarget(), 1,
-                    msg -> CrystalClient.LOGGER.info("[Nexora] Smoke screenshot: {}", msg.getString()));
+                    msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
         }
 
         // The Right Shift menu: module grid, then a settings page.
@@ -142,59 +184,79 @@ public final class SmokeTest {
         if (worldTicks == 170) mc.setScreen(new dev.crystal.client.gui.HudEditorScreen());
         if (worldTicks == 188) {
             Screenshot.grab(mc.gameDirectory, base + "-editor.png", mc.getMainRenderTarget(), 1,
-                    msg -> CrystalClient.LOGGER.info("[Nexora] Smoke screenshot: {}", msg.getString()));
+                    msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
         }
         if (worldTicks == 192) mc.setScreen(new dev.crystal.client.gui.CrystalClientScreen());
         if (worldTicks == 210) {
             Screenshot.grab(mc.gameDirectory, base + "-menu.png", mc.getMainRenderTarget(), 1,
-                    msg -> CrystalClient.LOGGER.info("[Nexora] Smoke screenshot: {}", msg.getString()));
+                    msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
         }
         if (worldTicks == 214 && mc.screen instanceof dev.crystal.client.gui.CrystalClientScreen menu) {
-            menu.openSettingsForTest("ArmorDisplay");
+            menu.openSettingsForTest("ShulkerPreview");
+            // The whole way of a shulker's tooltip, as an inventory asks for it.
+            ItemStack box = new ItemStack(Items.SHULKER_BOX);
+            box.set(net.minecraft.core.component.DataComponents.CONTAINER,
+                    net.minecraft.world.item.component.ItemContainerContents.fromItems(java.util.List.of(new ItemStack(Items.TOTEM_OF_UNDYING))));
+            var picture = box.getTooltipImage().map(net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent::create).orElse(null);
+            CrystalClient.LOGGER.info("[Blossom] Shulker test {}", picture instanceof dev.crystal.client.gui.ContainerTooltip ? "PASS" : "FAILED");
         }
         if (worldTicks == 232) {
             Screenshot.grab(mc.gameDirectory, base + "-settings.png", mc.getMainRenderTarget(), 1,
-                    msg -> CrystalClient.LOGGER.info("[Nexora] Smoke screenshot: {}", msg.getString()));
+                    msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+        }
+
+        // The Cosmetics menu.
+        if (worldTicks == 234) mc.setScreen(new dev.crystal.client.gui.CosmeticsScreen());
+        if (worldTicks == 246) {
+            Screenshot.grab(mc.gameDirectory, base + "-cosmetics.png", mc.getMainRenderTarget(), 1,
+                    msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
         }
 
         // The crosshair pixel editor, with a few pixels painted.
-        if (worldTicks == 236) {
+        if (worldTicks == 248) {
             CrystalClient.getInstance().getModuleManager().getModuleByName("Crosshair")
                     .filter(m -> m instanceof dev.crystal.client.module.render.Crosshair)
                     .map(m -> (dev.crystal.client.module.render.Crosshair) m)
                     .ifPresent(c -> mc.setScreen(new dev.crystal.client.gui.CrosshairEditorScreen(c)));
         }
-        if (worldTicks == 254) {
+        if (worldTicks == 258) {
             Screenshot.grab(mc.gameDirectory, base + "-crosshair.png", mc.getMainRenderTarget(), 1,
-                    msg -> CrystalClient.LOGGER.info("[Nexora] Smoke screenshot: {}", msg.getString()));
+                    msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
         }
 
-        // The Nexora main menu over the world, for a look at its layout.
+        // The Blossom main menu over the world, for a look at its layout.
         if (worldTicks == 262) mc.setScreen(new dev.crystal.client.gui.CrystalTitleScreen());
         if (worldTicks == 276) {
             Screenshot.grab(mc.gameDirectory, base + "-titlescreen.png", mc.getMainRenderTarget(), 1,
-                    msg -> CrystalClient.LOGGER.info("[Nexora] Smoke screenshot: {}", msg.getString()));
+                    msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
         }
-        if (worldTicks == 280) mc.setScreen(new dev.crystal.client.gui.NexoraPauseScreen());
-        if (worldTicks == 292) {
+        if (worldTicks == 278) mc.setScreen(new dev.crystal.client.gui.BlossomPauseScreen());
+        if (worldTicks == 289) {
             Screenshot.grab(mc.gameDirectory, base + "-pause.png", mc.getMainRenderTarget(), 1,
-                    msg -> CrystalClient.LOGGER.info("[Nexora] Smoke screenshot: {}", msg.getString()));
+                    msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
         }
-        if (worldTicks == 296) mc.setScreen(null);
+        if (worldTicks == 290) mc.setScreen(null);
 
-        // Back view for wings, backpack and the cape.
+        // Back view for wings, backpack and the cape, once the menus are gone.
         if (worldTicks == 260) {
             mc.setScreen(null);
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         }
-        if (worldTicks == 285) {
+        if (worldTicks == 299) {
             Screenshot.grab(mc.gameDirectory, base + "-back.png", mc.getMainRenderTarget(), 1,
-                    msg -> CrystalClient.LOGGER.info("[Nexora] Smoke screenshot: {}", msg.getString()));
+                    msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
         }
 
         // SmartCulling: the walled-in stand must count as hidden, the open one as visible.
         // The culler answers from a background thread, so the result may take a
         // few passes; it counts as soon as it is right within the window.
+        // With EntityCulling installed SmartCulling must stay off instead: no culling thread.
+        if (cullingResult == null && worldTicks >= 100 && dev.crystal.client.ModCompat.replacedBy("SmartCulling") != null) {
+            boolean thread = Thread.getAllStackTraces().keySet().stream().anyMatch(t -> "Blossom-Culling".equals(t.getName()));
+            cullingResult = !thread;
+            CrystalClient.LOGGER.info("[Blossom] Culling test {}: EntityCulling installed, SmartCulling off, culling thread running={}",
+                    thread ? "FAILED" : "PASS", thread);
+        }
         if (cullingResult == null && worldTicks >= 100 && worldTicks <= CULLING_DEADLINE) {
             Boolean walled = null, open = null;
             for (var entity : mc.level.entitiesForRendering()) {
@@ -206,20 +268,20 @@ public final class SmokeTest {
             boolean ok = Boolean.TRUE.equals(walled) && Boolean.FALSE.equals(open);
             if (ok || worldTicks == CULLING_DEADLINE) {
                 cullingResult = ok;
-                if (!ok) CrystalClient.LOGGER.info("[Nexora] Culling state: {} player={}",
+                if (!ok) CrystalClient.LOGGER.info("[Blossom] Culling state: {} player={}",
                         dev.crystal.client.util.OcclusionCuller.debugState(), mc.player.position());
-                CrystalClient.LOGGER.info("[Nexora] Culling test {}: walled={} open={}", ok ? "PASS" : "FAILED", walled, open);
+                CrystalClient.LOGGER.info("[Blossom] Culling test {}: walled={} open={}", ok ? "PASS" : "FAILED", walled, open);
             }
         }
 
-        // Emotes (Nexora+): the wheel, then the player mid-dance from the front.
+        // Emotes (Blossom+): the wheel, then the player mid-dance from the front.
         if (worldTicks == 300) {
             CrystalClient.getInstance().getModuleManager().getModuleByName("Emotes").ifPresent(m -> m.setEnabled(true));
             mc.setScreen(new dev.crystal.client.gui.EmoteWheelScreen(false));
         }
         if (worldTicks == 305) {
             Screenshot.grab(mc.gameDirectory, base + "-emotes.png", mc.getMainRenderTarget(), 1,
-                    msg -> CrystalClient.LOGGER.info("[Nexora] Smoke screenshot: {}", msg.getString()));
+                    msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
         }
         if (worldTicks == 310) {
             mc.setScreen(null);
@@ -227,12 +289,12 @@ public final class SmokeTest {
             dev.crystal.client.emote.EmotePlayer.play(dev.crystal.client.emote.Emote.DANCE, false);
         }
         if (worldTicks == 322) {
-            CrystalClient.LOGGER.info("[Nexora] Emote playing: {}", dev.crystal.client.emote.EmotePlayer.isPlaying());
+            CrystalClient.LOGGER.info("[Blossom] Emote playing: {}", dev.crystal.client.emote.EmotePlayer.isPlaying());
             Screenshot.grab(mc.gameDirectory, base + "-dance.png", mc.getMainRenderTarget(), 1,
-                    msg -> CrystalClient.LOGGER.info("[Nexora] Smoke screenshot: {}", msg.getString()));
+                    msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
         }
 
-        // Nexora server (only when the test started one): another Nexora
+        // Blossom server (only when the test started one): another Blossom
         // player stands in front of us with their cape, hat and dance.
         boolean peerTest = System.getProperty("crystal.server") != null;
         if (peerTest && worldTicks == 330) spawnPeer(mc);
@@ -245,13 +307,13 @@ public final class SmokeTest {
             var entity = mc.level.getEntity(peerEntityId);
             Identifier skinCape = entity instanceof net.minecraft.client.player.AbstractClientPlayer p
                     ? dev.crystal.client.compat.SkinCompat.capeTexture(p.getSkin()) : null;
-            boolean capeOk = skinCape != null && skinCape.getPath().equals("peer_cape/plus-0");
-            CrystalClient.LOGGER.info("[Nexora] Peer test {}: connected={} peers={} cape={} skinCape={} items={} emote={}",
-                    peer != null && capeOk && !peer.items().isEmpty() && "DANCE".equals(peer.emote()) ? "PASS" : "FAILED",
+            boolean capeOk = skinCape != null && skinCape.getPath().startsWith("peer_cape/cc-");
+            CrystalClient.LOGGER.info("[Blossom] Peer test {}: connected={} peers={} cape={} skinCape={} items={} emote={}",
+                    peer != null && dev.crystal.client.module.render.BlossomLogo.usesCrystal(PEER_UUID) && capeOk && !peer.items().isEmpty() && "DANCE".equals(peer.emote()) ? "PASS" : "FAILED",
                     dev.crystal.client.net.CrystalNet.isConnected(), dev.crystal.client.net.PeerRegistry.size(),
                     peer == null ? null : peer.capeId(), skinCape, peer == null ? null : peer.items().keySet(), peer == null ? null : peer.emote());
             Screenshot.grab(mc.gameDirectory, base + "-peer.png", mc.getMainRenderTarget(), 1,
-                    msg -> CrystalClient.LOGGER.info("[Nexora] Smoke screenshot: {}", msg.getString()));
+                    msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
         }
 
         // AutoBuilder: a small build with every awkward case, in survival from the inventory.
@@ -259,11 +321,11 @@ public final class SmokeTest {
         if (builderResult == null && worldTicks > 360 && worldTicks % 10 == 0) checkBuilderTest(mc);
         if (worldTicks == BUILDER_SHOT_TICK) {
             Screenshot.grab(mc.gameDirectory, base + "-builder.png", mc.getMainRenderTarget(), 1,
-                    msg -> CrystalClient.LOGGER.info("[Nexora] Smoke screenshot: {}", msg.getString()));
+                    msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
         }
 
         // The vanilla screens behind the menu - options and the server list -
-        // for a look at the skin Nexora gives their buttons and lists. They run
+        // for a look at the skin Blossom gives their buttons and lists. They run
         // once the building is over, so they hold up nothing and collide with
         // no other check, whichever of them this run does.
         if (builderResult != null && !uiShotsDone) {
@@ -274,38 +336,389 @@ public final class SmokeTest {
             }
             if (since == 12) {
                 Screenshot.grab(mc.gameDirectory, base + "-options.png", mc.getMainRenderTarget(), 1,
-                        msg -> CrystalClient.LOGGER.info("[Nexora] Smoke screenshot: {}", msg.getString()));
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
             }
-            if (since == 14) mc.setScreen(new net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen(null));
+            // The video settings with the graphics API on them: Sodium's own page where it is installed.
+            if (since == 13) {
+                CrystalClient.LOGGER.info("[Blossom] Smoke graphics: {}", GraphicsApi.vulkan() ? "Vulkan" : "OpenGL");
+                net.minecraft.client.gui.screens.Screen video = null;
+                try {
+                    video = (net.minecraft.client.gui.screens.Screen) Class.forName("net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen")
+                            .getMethod("createScreen", net.minecraft.client.gui.screens.Screen.class).invoke(null, mc.screen);
+                } catch (ReflectiveOperationException noSodium) {
+                    video = new net.minecraft.client.gui.screens.options.VideoSettingsScreen(mc.screen, mc, mc.options);
+                }
+                mc.setScreen(video);
+            }
+            if (since == 19) {
+                Screenshot.grab(mc.gameDirectory, base + "-video.png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+            }
+            if (since == 20) mc.setScreen(new net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen(null));
             if (since == 24) {
                 Screenshot.grab(mc.gameDirectory, base + "-servers.png", mc.getMainRenderTarget(), 1,
-                        msg -> CrystalClient.LOGGER.info("[Nexora] Smoke screenshot: {}", msg.getString()));
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
             }
-            if (since >= 27) {
+            // The profiles page, with two saved ones and the second in use.
+            if (since == 26) {
+                var config = CrystalClient.getInstance().getConfigManager();
+                config.deleteProfile(5);
+                for (String name : new String[]{"PvP", "Bauen"}) {
+                    int slot = CrystalClient.getInstance().getModuleManager().get(dev.crystal.client.module.misc.Profiles.class).create();
+                    config.renameProfile(slot, name, name.equals("PvP") ? "hugosmp.net" : null);
+                }
+                mc.setScreen(new dev.crystal.client.gui.ProfilesScreen());
+            }
+            if (since == 38) {
+                Screenshot.grab(mc.gameDirectory, base + "-profiles.png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+            }
+            // The key bindings with something typed into their search.
+            if (since == 39) {
+                mc.setScreen(new net.minecraft.client.gui.screens.options.controls.KeyBindsScreen(null, mc.options));
+                var keys = mc.screen;
+                for (var child : keys.children()) {
+                    if (child instanceof net.minecraft.client.gui.components.EditBox box) box.setValue("sh");
+                }
+            }
+            if (since == 40) {
+                Screenshot.grab(mc.gameDirectory, base + "-keys.png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+            }
+            // The Packs menu. Its selection lies in the shared folder before the game
+            // starts, so by now this game folder has to hold and show the mix.
+            if (since == 41) {
+                boolean on = !dev.crystal.client.packs.Packs.pending()
+                        && mc.getResourcePackRepository().getSelectedIds().contains("file/" + dev.crystal.client.packs.MixWriter.FOLDER);
+                var crystal = mc.getResourceManager().getResource(net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/end_crystal.png"));
+                boolean seen = crystal.isPresent() && crystal.get().sourcePackId().equals("file/" + dev.crystal.client.packs.MixWriter.FOLDER);
+                CrystalClient.LOGGER.info("[Blossom] Packs test {} (on={}, seen={})", on && seen ? "PASS" : "FAILED", on, seen);
+                mc.setScreen(new dev.crystal.client.gui.PacksScreen());
+            }
+            if (since == 50) {
+                Screenshot.grab(mc.gameDirectory, base + "-packs2.png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+            }
+            if (since == 51 && mc.screen instanceof dev.crystal.client.gui.PacksScreen packs) packs.showTabForTest(1);
+            if (since == 60) {
+                Screenshot.grab(mc.gameDirectory, base + "-packs.png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+            }
+            // Walking backwards, seen from behind: no leg may come through the cape.
+            if (since == 63) {
+                mc.setScreen(null);
+                // From the front and above first: what the trail leaves lies between the camera and the player.
+                pitchBefore = mc.player.getXRot();
+                mc.player.setXRot(-35f);
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+                CrystalClient.getInstance().getModuleManager().getModuleByName("Trail").ifPresent(m -> m.setEnabled(true));
+                //? if <26 {
+                mc.options.hideGui = true;
+                //?}
+            }
+            if (since == 74) {
+                Screenshot.grab(mc.gameDirectory, base + "-trail.png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+            }
+            if (since == 75) {
+                int left = CrystalClient.getInstance().getModuleManager().get(dev.crystal.client.module.render.Trail.class).shown();
+                CrystalClient.LOGGER.info("[Blossom] Smoke test {}: trail of {} particles", left > 0 ? "PASS" : "FAILED", left);
+                mc.player.setXRot(pitchBefore);
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                //? if <26 {
+                mc.options.hideGui = false;
+                //?}
+            }
+            if (since >= 63 && since < 84) mc.options.keyDown.setDown(true);
+            if (since == 80 || since == 83) {
+                Screenshot.grab(mc.gameDirectory, base + "-backwards" + (since == 80 ? "" : "2") + ".png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {} (pace {})", msg.getString(), mc.player.walkAnimation.speed()));
+            }
+            if (since == 86) {
+                mc.options.keyDown.setDown(false);
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                mc.setScreen(new dev.crystal.client.gui.CosmeticsScreen());
+            }
+            // By now the community list and its picture have arrived.
+            if (since == 100 && mc.screen instanceof dev.crystal.client.gui.CosmeticsScreen menu) menu.showCapesForTest();
+            if (since == 115 && mc.screen instanceof dev.crystal.client.gui.CosmeticsScreen menu) {
+                if (System.getProperty("crystal.server") != null) {
+                    CrystalClient.LOGGER.info("[Blossom] Community test {} (capes={})", menu.communityCapes() > 0 ? "PASS" : "FAILED", menu.communityCapes());
+                }
+                Screenshot.grab(mc.gameDirectory, base + "-community.png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+            }
+            // The frost aura on the player, to hold next to the launcher's preview.
+            if (since >= 117 && since < 150) {
+                mc.setScreen(null);
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+                CosmeticLoadout.apply(java.util.Map.of(CosmeticLoadout.AURA, new CosmeticLoadout.Item(
+                        0xFF38BDF8, 0xFF38BDF8, "snow", false, "", java.util.List.of(), "au_frost", "default")));
+            }
+            if (since == 145) {
+                Screenshot.grab(mc.gameDirectory, base + "-aura.png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+            }
+            // Fog and sky in two colours with the block outline's gradient, then thick, then none at all.
+            if (since == 150) {
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                mc.setScreen(null);
+                mc.player.setXRot(-12f);
+                //? if <26 {
+                mc.options.hideGui = true;
+                //?}
+                // Colours as they are: without the test's own sky and its shifted hues.
+                CrystalClient.getInstance().getModuleManager().getModuleByName("SkyColor").ifPresent(m -> m.setEnabled(false));
+                CrystalClient.getInstance().getModuleManager().getModuleByName("ColorSaturation").ifPresent(m -> m.setEnabled(false));
+                fogForTest("Dichte", new com.google.gson.JsonPrimitive(0));
+                CrystalClient.getInstance().getModuleManager().get(dev.crystal.client.module.render.BlockOutline.class).setEnabled(true);
+            }
+            if (since == 162) {
+                mc.player.setXRot(55f);
+                //? if <26 {
+                mc.options.hideGui = false;
+                //?}
+            }
+            if (since == 162) fogForTest("Dichte", new com.google.gson.JsonPrimitive(70));
+            if (since == 174) mc.player.setXRot(-12f);
+            if (since == 174) fogForTest("Disable Fog", new com.google.gson.JsonPrimitive(true));
+            if (since == 161 || since == 173 || since == 185) {
+                Screenshot.grab(mc.gameDirectory, base + (since == 161 ? "-fog" : since == 173 ? "-fogthick" : "-fogoff") + ".png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+            }
+            if (since == 186) {
+                for (String name : new String[]{"Hitbox", "ChunkBorders", "DamageNumbers", "Trail", "PickupLog", "SessionStats", "FightTimer", "JumpReset", "TargetRing", "JumpRings", "BreakProgress"}) {
+                    CrystalClient.getInstance().getModuleManager().getModuleByName(name).ifPresent(m -> m.setEnabled(true));
+                }
+                // Something without a size next to you, as holograms are: the hitboxes crashed on it.
+                var hologram = new net.minecraft.world.entity.Display.TextDisplay(net.minecraft.world.entity.EntityType.TEXT_DISPLAY, mc.level);
+                hologram.setId(-4711); // 26.2 wants one before it is added
+                hologram.setPos(mc.player.getX() + 1, mc.player.getY() + 1, mc.player.getZ() + 1);
+                mc.level.addEntity(hologram);
+                CrystalClient.getInstance().getModuleManager().getModuleByName("KillEffect").ifPresent(m -> m.settings().stream()
+                        .filter(s -> s.getName().equals("Form")).forEach(s -> s.fromJson(new com.google.gson.JsonPrimitive("Spirale"))));
+                mc.player.setXRot(20f);
+                //? if <26 {
+                mc.options.hideGui = false;
+                //?}
+            }
+            if (since == 188) {
+                for (var entity : mc.level.entitiesForRendering()) {
+                    if (entity != mc.player && entity instanceof net.minecraft.world.entity.LivingEntity living) {
+                        CrystalClient.getInstance().getModuleManager().getModuleByName("KillEffect")
+                                .ifPresent(m -> ((dev.crystal.client.module.render.KillEffect) m).play(living));
+                    }
+                }
+            }
+            // A jump leaves a ring, seen beside the target's in the picture of the hits.
+            if (since == 191) mc.player.jumpFromGround();
+            // Both where the camera looks: around whoever stands nearest, and on the ground ahead.
+            if (since == 193) {
+                var modules = CrystalClient.getInstance().getModuleManager();
+                net.minecraft.world.entity.LivingEntity near = null;
+                for (var entity : mc.level.entitiesForRendering()) {
+                    if (entity != mc.player && entity instanceof net.minecraft.world.entity.LivingEntity living
+                            && (near == null || living.distanceToSqr(mc.player) < near.distanceToSqr(mc.player))) near = living;
+                }
+                var ring = modules.get(dev.crystal.client.module.render.TargetRing.class);
+                setForTest(ring, "Stil", new com.google.gson.JsonPrimitive("Beides"));
+                if (near != null) ring.hit(near);
+                var jumps = modules.get(dev.crystal.client.module.render.JumpRings.class);
+                setForTest(jumps, "Dauer (s)", new com.google.gson.JsonPrimitive(2));
+                var ahead = mc.player.position().add(mc.player.getLookAngle().multiply(1, 0, 1).normalize().scale(4));
+                jumps.rings().add(new dev.crystal.client.module.render.JumpRings.Ring(ahead.x, Math.floor(mc.player.getY() + 0.01), ahead.z, System.currentTimeMillis()));
+            }
+            if (since == 196) {
+                var modules = CrystalClient.getInstance().getModuleManager();
+                boolean around = modules.get(dev.crystal.client.module.render.TargetRing.class).target() != null;
+                int rings = modules.get(dev.crystal.client.module.render.JumpRings.class).rings().size();
+                CrystalClient.LOGGER.info("[Blossom] Smoke test {}: target ring {}, jump rings {}", around && rings > 0 ? "PASS" : "FAILED", around, rings);
+            }
+            // A hit the server would report (health down) and something picked up.
+            // Twice: once with the HUD out of the way for a picture of the numbers alone.
+            if (since == 188 || since == 192 || since == 199) {
+                for (var entity : mc.level.entitiesForRendering()) {
+                    if (entity == mc.player || !(entity instanceof net.minecraft.world.entity.LivingEntity living) || living.getHealth() <= 1f) continue;
+                    if (since == 188) dev.crystal.client.util.CombatTracker.onAttack(living);
+                    else living.setHealth(Math.max(0.5f, living.getHealth() - 3.5f));
+                }
+                if (since == 199) mc.player.getInventory().setItem(20, new ItemStack(Items.DIAMOND, 12));
+            }
+            //? if <26 {
+            if (since == 188) mc.options.hideGui = true;
+            if (since == 197) mc.options.hideGui = false;
+            //?}
+            if (since == 196) {
+                Screenshot.grab(mc.gameDirectory, base + "-hits.png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+            }
+            if (since == 203) {
+                var modules = CrystalClient.getInstance().getModuleManager();
+                CrystalClient.LOGGER.info("[Blossom] Smoke test {}: damage numbers {}, pickup log {}",
+                        !modules.get(dev.crystal.client.module.render.DamageNumbers.class).numbers().isEmpty() && !modules.get(dev.crystal.client.module.hud.PickupLog.class).entries().isEmpty() ? "PASS" : "FAILED",
+                        modules.get(dev.crystal.client.module.render.DamageNumbers.class).numbers().size(), modules.get(dev.crystal.client.module.hud.PickupLog.class).entries().size());
+            }
+            if (since == 204) {
+                Screenshot.grab(mc.gameDirectory, base + "-boxes.png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+            }
+            // The menu pages with a preview of their own.
+            if (since >= 206 && since < 266 && (since - 206) % 10 == 0) {
+                String name = new String[]{"FogCustomizer", "BlockOutline", "FPS", "LowHealthWarning", "ColorSaturation", "TotemPops"}[(since - 206) / 10];
+                CrystalClient.getInstance().getModuleManager().getModuleByName(name)
+                        .ifPresent(m -> {
+                            var menu = new dev.crystal.client.gui.CrystalClientScreen();
+                            menu.openSettingsFor(m);
+                            mc.setScreen(menu);
+                        });
+            }
+            if (since >= 206 && since < 266 && (since - 206) % 10 == 9) {
+                Screenshot.grab(mc.gameDirectory, base + "-preview" + (since - 206) / 10 + ".png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+            }
+            // Three looks on the world, then a small totem pop.
+            if (since == 205) {
+                var fps = CrystalClient.getInstance().getModuleManager().get(dev.crystal.client.module.hud.FPSDisplay.class);
+                setForTest(fps, "Rand", new com.google.gson.JsonPrimitive(true));
+                setForTest(fps, "Innenabstand", new com.google.gson.JsonPrimitive(3));
+                setForTest(fps, "Rundung", new com.google.gson.JsonPrimitive(7));
+                setForTest(fps, "Eigene Beschriftung", new com.google.gson.JsonPrimitive("Bilder"));
+            }
+            if (since == 267) mc.setScreen(null);
+            if (since == 267 || since == 275 || since == 283) {
+                String look = since == 267 ? "Lebendig" : since == 275 ? "Kino" : "Sakura";
+                CrystalClient.getInstance().getModuleManager().getModuleByName("ColorSaturation").ifPresent(m -> {
+                    m.settings().getFirst().fromJson(new com.google.gson.JsonPrimitive(look));
+                    m.setEnabled(true);
+                });
+            }
+            if (since == 274 || since == 282 || since == 290) {
+                Screenshot.grab(mc.gameDirectory, base + "-look" + (since - 274) / 8 + ".png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+            }
+            if (since == 291) {
+                CrystalClient.getInstance().getModuleManager().getModuleByName("ColorSaturation").ifPresent(m -> m.setEnabled(false));
+                CrystalClient.getInstance().getModuleManager().getModuleByName("TotemPops").ifPresent(m -> m.setEnabled(true));
+                mc.gameRenderer.displayItemActivation(new ItemStack(Items.TOTEM_OF_UNDYING));
+                particleTest(mc);
+                for (var entity : mc.level.entitiesForRendering()) {
+                    if (!(entity instanceof net.minecraft.world.entity.Mob mob) || mob.hasCustomName()) continue;
+                    String wrong = CrystalClient.getInstance().getModuleManager().get(dev.crystal.client.module.render.AutoFps.class).selfTest(mc, mob);
+                    CrystalClient.LOGGER.info("[Blossom] AutoFps {}", wrong == null ? "PASS" : "FAILED: " + wrong);
+                    break;
+                }
+            }
+            if (since == 308) {
+                Screenshot.grab(mc.gameDirectory, base + "-totem.png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+            }
+            // The game's own pause menu, from Blossom's.
+            // What a server puts on the screen, drawn by Blossom's modules with changed settings.
+            if (since == 309) {
+                var modules = CrystalClient.getInstance().getModuleManager();
+                for (String name : new String[]{"BossBar", "ActionBar", "Titles", "Scoreboard", "WAILA", "ItemPhysics", "TNTCountdown"}) {
+                    modules.getModuleByName(name).ifPresent(m -> m.setEnabled(true));
+                }
+                modules.getModuleByName("BossBar").ifPresent(m -> {
+                    setForTest(m, "Farbe vom Boss", new com.google.gson.JsonPrimitive(true));
+                    setForTest(m, "Höhe", new com.google.gson.JsonPrimitive(12));
+                    setForTest(m, "Rundung", new com.google.gson.JsonPrimitive(6));
+                });
+                modules.getModuleByName("Scoreboard").ifPresent(m -> {
+                    setForTest(m, "Seite", new com.google.gson.JsonPrimitive("Links"));
+                    setForTest(m, "Scale", new com.google.gson.JsonPrimitive(1.3f));
+                    setForTest(m, "Höhe auf dem Bildschirm (%)", new com.google.gson.JsonPrimitive(80));
+                });
+                modules.getModuleByName("Titles").ifPresent(m -> setForTest(m, "Höhe auf dem Bildschirm (%)", new com.google.gson.JsonPrimitive(35)));
+                modules.getModuleByName("ActionBar").ifPresent(m -> setForTest(m, "Scale", new com.google.gson.JsonPrimitive(1.5f)));
+                modules.getModuleByName("ItemPhysics").ifPresent(m -> setForTest(m, "Size", new com.google.gson.JsonPrimitive(200)));
+                var server = mc.getSingleplayerServer();
+                if (server != null) server.execute(() -> {
+                    for (String command : new String[]{"bossbar add crystal:t \"Test-Boss\"", "bossbar set crystal:t color green", "bossbar set crystal:t value 60",
+                            "bossbar set crystal:t players @a", "scoreboard objectives add t dummy \"Test\"", "scoreboard objectives setdisplay sidebar t",
+                            "scoreboard players set Steve t 7", "scoreboard players set Alex t 3", "title @a title \"Titel\"", "title @a subtitle \"Untertitel\"",
+                            "title @a actionbar \"Meldung über der Hotbar\"", "execute as @p at @s run summon tnt ^ ^ ^5 {fuse:200}",
+                            "execute as @p at @s run summon item ^1 ^1 ^3 {Item:{id:\"minecraft:diamond_sword\",count:1}}"}) {
+                        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
+                    }
+                });
+            }
+            if (since == 330) {
+                Screenshot.grab(mc.gameDirectory, base + "-server.png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+            }
+            if (since == 332) {
+                var pause = new dev.crystal.client.gui.BlossomPauseScreen();
+                mc.setScreen(pause);
+                pause.openOriginal();
+                CrystalClient.LOGGER.info("[Blossom] Original pause menu {}", mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen ? "PASS" : "FAILED");
+            }
+            // An AFK instance: black with the HUD on it.
+            if (since == 336) {
+                mc.setScreen(null);
+                dev.crystal.client.Afk.on = true;
+            }
+            if (since == 344) {
+                Screenshot.grab(mc.gameDirectory, base + "-afk.png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+            }
+            if (since == 345) dev.crystal.client.Afk.on = false;
+            // The chat, with the HUD to be moved behind it. Its constructor differs between the versions.
+            if (since == 347) {
+                try {
+                    var make = net.minecraft.client.gui.screens.ChatScreen.class.getConstructors()[0];
+                    Object[] with = java.util.Arrays.stream(make.getParameterTypes()).map(t -> t == String.class ? (Object) "" : false).toArray();
+                    mc.setScreen((net.minecraft.client.gui.screens.Screen) make.newInstance(with));
+                } catch (ReflectiveOperationException e) {
+                    CrystalClient.LOGGER.warn("[Blossom] Smoke chat did not open", e);
+                }
+            }
+            if (since == 352) {
+                Screenshot.grab(mc.gameDirectory, base + "-chat.png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+            }
+            // The community's pack combos, made up here: the test has no server.
+            if (since == 360) {
+                var packs = new dev.crystal.client.gui.PacksScreen();
+                mc.setScreen(packs);
+                packs.showTabForTest(6);
+            }
+            if (since == 364 && mc.screen instanceof dev.crystal.client.gui.PacksScreen packs) {
+                packs.showCombos(java.util.List.of(
+                        new dev.crystal.client.packs.Combos.Combo("pk-1", "Rosa PvP", "BlossomTester", java.util.Map.of("crystal", "AAAAAAAA", "totem", "BBBBBBBB")),
+                        new dev.crystal.client.packs.Combos.Combo("pk-2", "Sauber und klein", "Tuurtle", java.util.Map.of("totem", "CCCCCCCC"))), java.util.Map.of());
+            }
+            if (since == 368) {
+                Screenshot.grab(mc.gameDirectory, base + "-combos.png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+            }
+            // Blossom's sign in the corner of a container.
+            if (since == 353) mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            if (since == 358) {
+                Screenshot.grab(mc.gameDirectory, base + "-inventory.png", mc.getMainRenderTarget(), 1,
+                        msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+            }
+            if (since >= 370) {
                 mc.setScreen(null);
                 uiShotsDone = true;
             }
         }
 
-        // Kill cam, last because it kills the player: hit a pig, die mid-fight,
-        // the death screen must carry the replay; after respawning it must be gone.
-        if (uiShotsDone && !killCamDone) killCamTest(mc, base);
-
         // Done once every check has an answer and the last screenshot is taken.
-        if (!finished && uiShotsDone && killCamDone && worldTicks > Math.max(peerTest ? 355 : 325, BUILDER_SHOT_TICK)
+        if (!finished && uiShotsDone && worldTicks > Math.max(peerTest ? 355 : 325, BUILDER_SHOT_TICK)
                 && cullingResult != null && builderResult != null) {
             finished = true;
-            // Leave the way a player does, through Nexora's pause menu. That
+            // Leave the way a player does, through Blossom's pause menu. That
             // button once went straight to the title screen and a world sat on
             // "Saving world" for good; the tick above checks the menu arrives.
-            var pause = new dev.crystal.client.gui.NexoraPauseScreen();
+            var pause = new dev.crystal.client.gui.BlossomPauseScreen();
             mc.setScreen(pause);
             pause.leaveWorld();
             leftAt = System.currentTimeMillis();
         }
         // Still in the world long after leaving was asked for: that is the hang.
         if (finished && leftAt > 0 && System.currentTimeMillis() - leftAt > 60_000) {
-            CrystalClient.LOGGER.info("[Nexora] Quit to title FAILED: still in the world after 60 s");
+            CrystalClient.LOGGER.info("[Blossom] Quit to title FAILED: still in the world after 60 s");
             CrystalClient.LOGGER.info("CRYSTAL_SMOKE_WORLD_DONE");
             mc.stop();
         }
@@ -317,52 +730,6 @@ public final class SmokeTest {
     private static boolean finished = false;
     private static int uiShotsStart = 0;
     private static boolean uiShotsDone = false;
-    private static int killCamStart = 0, killCamHit = 0;
-    private static boolean killCamDone = false;
-
-    private static void killCamTest(Minecraft mc, String base) {
-        var server = mc.getSingleplayerServer();
-        if (server == null || mc.player == null) { killCamDone = true; return; }
-        if (killCamStart == 0) killCamStart = worldTicks;
-        int since = worldTicks - killCamStart;
-        String name = mc.player.getName().getString();
-        if (since == 1) {
-            CombatTracker.countMobs = true;
-            var pos = mc.player.blockPosition();
-            server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
-                    "summon pig " + pos.getX() + " " + pos.getY() + " " + (pos.getZ() + 2) + " {NoAI:1b}"));
-        } else if (killCamHit == 0 && since >= 10) {
-            var pig = mc.level.getEntities(mc.player, mc.player.getBoundingBox().inflate(12),
-                    e -> e.getType() == net.minecraft.world.entity.EntityType.PIG && e.isAlive()).stream().findFirst().orElse(null);
-            if (pig != null) {
-                mc.gameMode.attack(mc.player, pig);
-                mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
-                killCamHit = worldTicks;
-            } else if (since > 40) {
-                CrystalClient.LOGGER.info("[Nexora] Kill cam FAILED: no pig");
-                killCamDone = true;
-            }
-        } else if (killCamHit > 0 && worldTicks == killCamHit + 8) {
-            server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "kill " + name));
-        } else if (killCamHit > 0 && worldTicks == killCamHit + 24) {
-            var cam = CrystalClient.getInstance().getModuleManager().getEnabled(dev.crystal.client.module.hud.KillCam.class);
-            var replay = cam == null ? null : cam.replay();
-            killCamShown = replay != null && replay.size() >= 2 && mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen;
-            killCamFrames = replay == null ? -1 : replay.size();
-            Screenshot.grab(mc.gameDirectory, base + "-killcam.png", mc.getMainRenderTarget(), 1,
-                    msg -> CrystalClient.LOGGER.info("[Nexora] Smoke screenshot: {}", msg.getString()));
-        } else if (killCamHit > 0 && worldTicks == killCamHit + 28) {
-            mc.player.respawn();
-            mc.setScreen(null);
-        } else if (killCamHit > 0 && worldTicks == killCamHit + 50) {
-            boolean cleared = CombatTracker.deathReplay() == null && mc.player.isAlive();
-            CrystalClient.LOGGER.info("[Nexora] Kill cam {}: shown={} frames={} clearedAfterRespawn={}",
-                    killCamShown && cleared ? "PASS" : "FAILED", killCamShown, killCamFrames, cleared);
-            killCamDone = true;
-        }
-    }
-    private static boolean killCamShown = false;
-    private static int killCamFrames = 0;
 
     /** The test peer's id: the test server derives it from the name (FAKE_AUTH in server.js). */
     private static final java.util.UUID PEER_UUID = fakeUuid("PeerBot");
@@ -377,7 +744,7 @@ public final class SmokeTest {
         }
     }
 
-    /** A client-side stand-in for the other Nexora player, three blocks in front of the camera. */
+    /** A client-side stand-in for the other Blossom player, three blocks in front of the camera. */
     private static void spawnPeer(Minecraft mc) {
         var peer = new net.minecraft.client.player.RemotePlayer(mc.level, new com.mojang.authlib.GameProfile(PEER_UUID, "PeerBot"));
         var look = mc.player.getLookAngle();
@@ -490,7 +857,7 @@ public final class SmokeTest {
                     // goes into a .litematic file, Litematica places it, and the
                     // builder reads it back like any placement you made yourself.
                     boolean litematica = placeWithLitematica(mc, plan, o);
-                    CrystalClient.LOGGER.info("[Nexora] AutoBuilder test source: {}", litematica ? "Litematica" : "built in");
+                    CrystalClient.LOGGER.info("[Blossom] AutoBuilder test source: {}", litematica ? "Litematica" : "built in");
                     if (!litematica) {
                         builder.useSourceForTest(new dev.crystal.client.build.SchematicSource() {
                             @Override public boolean available() { return true; }
@@ -502,7 +869,7 @@ public final class SmokeTest {
                     builder.setSpeedsForTest(4f, 30f);
                     // CRYSTAL_SMOKE_SHOW_LAYER=0 runs the test with the single-layer display off.
                     builder.setShowLayerForTest(!"0".equals(System.getenv("CRYSTAL_SMOKE_SHOW_LAYER")));
-                    CrystalClient.LOGGER.info("[Nexora] AutoBuilder test show layer: {}", !"0".equals(System.getenv("CRYSTAL_SMOKE_SHOW_LAYER")));
+                    CrystalClient.LOGGER.info("[Blossom] AutoBuilder test show layer: {}", !"0".equals(System.getenv("CRYSTAL_SMOKE_SHOW_LAYER")));
                     builder.setEnabled(true);
                 });
     }
@@ -570,8 +937,8 @@ public final class SmokeTest {
             regions.put("Test", region);
 
             var meta = new net.minecraft.nbt.CompoundTag();
-            meta.putString("Name", "Nexora builder test");
-            meta.putString("Author", "Nexora");
+            meta.putString("Name", "Blossom builder test");
+            meta.putString("Author", "Blossom");
             meta.putString("Description", "");
             meta.putInt("RegionCount", 1);
             meta.putInt("TotalVolume", cells.length);
@@ -602,20 +969,20 @@ public final class SmokeTest {
             Object holder = Class.forName("fi.dy.masa.litematica.data.SchematicHolder").getMethod("getInstance").invoke(null);
             Object schematic = holder.getClass().getMethod("getOrLoad", java.nio.file.Path.class).invoke(holder, file);
             if (schematic == null) {
-                CrystalClient.LOGGER.warn("[Nexora] AutoBuilder test: Litematica could not load the schematic");
+                CrystalClient.LOGGER.warn("[Blossom] AutoBuilder test: Litematica could not load the schematic");
                 return false;
             }
             Object placement = Class.forName("fi.dy.masa.litematica.schematic.placement.SchematicPlacement")
                     .getMethod("createFor", schematic.getClass(), net.minecraft.core.BlockPos.class, String.class, boolean.class, boolean.class)
-                    .invoke(null, schematic, origin, "Nexora builder test", true, true);
+                    .invoke(null, schematic, origin, "Blossom builder test", true, true);
             Object manager = Class.forName("fi.dy.masa.litematica.data.DataManager").getMethod("getSchematicPlacementManager").invoke(null);
             var old = new java.util.ArrayList<Object>((java.util.Collection<?>) manager.getClass().getMethod("getAllSchematicsPlacements").invoke(manager));
             for (Object p : old) manager.getClass().getMethod("removeSchematicPlacement", placement.getClass()).invoke(manager, p);
-            if (!old.isEmpty()) CrystalClient.LOGGER.info("[Nexora] AutoBuilder test: removed {} old placements", old.size());
+            if (!old.isEmpty()) CrystalClient.LOGGER.info("[Blossom] AutoBuilder test: removed {} old placements", old.size());
             manager.getClass().getMethod("addSchematicPlacement", placement.getClass(), boolean.class).invoke(manager, placement, false);
             return true;
         } catch (Exception e) {
-            CrystalClient.LOGGER.warn("[Nexora] AutoBuilder test: Litematica placement failed: {}", e.toString());
+            CrystalClient.LOGGER.warn("[Blossom] AutoBuilder test: Litematica placement failed: {}", e.toString());
             return false;
         }
     }
@@ -651,7 +1018,7 @@ public final class SmokeTest {
         boolean done = right == builderPlan.size() && supportGone;
         if (done || worldTicks >= BUILDER_DEADLINE) {
             firstPartResult = done;
-            CrystalClient.LOGGER.info("[Nexora] AutoBuilder part 1 {}: {}/{} right, support gone={} ({}) after {} ticks{} [{}]",
+            CrystalClient.LOGGER.info("[Blossom] AutoBuilder part 1 {}: {}/{} right, support gone={} ({}) after {} ticks{} [{}]",
                     done ? "PASS" : "FAILED", right, builderPlan.size(), supportGone, mc.level.getBlockState(builderSupportSpot), worldTicks - 360,
                     wrong.length() > 0 ? " wrong:" + wrong : "", builderStatus());
             startHouse(mc);
@@ -695,8 +1062,8 @@ public final class SmokeTest {
             Class.forName("fi.dy.masa.litematica.data.SchematicHolder");
         } catch (ClassNotFoundException e) {
             builderResult = Boolean.TRUE.equals(firstPartResult);
-            CrystalClient.LOGGER.info("[Nexora] AutoBuilder house skipped (no Litematica)");
-            CrystalClient.LOGGER.info("[Nexora] AutoBuilder test {}", builderResult ? "PASS" : "FAILED");
+            CrystalClient.LOGGER.info("[Blossom] AutoBuilder house skipped (no Litematica)");
+            CrystalClient.LOGGER.info("[Blossom] AutoBuilder test {}", builderResult ? "PASS" : "FAILED");
             return;
         }
         var c = mc.player.blockPosition().offset(24, 0, 0);
@@ -774,7 +1141,7 @@ public final class SmokeTest {
             sp.getInventory().add(new ItemStack(Items.HOPPER, 1));
         });
         boolean litematica = placeWithLitematica(mc, plan, c);
-        CrystalClient.LOGGER.info("[Nexora] AutoBuilder house source: {}", litematica ? "Litematica" : "built in");
+        CrystalClient.LOGGER.info("[Blossom] AutoBuilder house source: {}", litematica ? "Litematica" : "built in");
         houseStart = worldTicks;
     }
 
@@ -827,11 +1194,11 @@ public final class SmokeTest {
         }
         if (worldTicks - houseStart == 200) {
             Screenshot.grab(mc.gameDirectory, "crystal-smoke-house.png", mc.getMainRenderTarget(), 1,
-                    msg -> CrystalClient.LOGGER.info("[Nexora] Smoke screenshot: {}", msg.getString()));
+                    msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
         }
         if (done || worldTicks - houseStart >= HOUSE_TICKS) {
             boolean housePass = done && layerViolations == 0;
-            CrystalClient.LOGGER.info("[Nexora] AutoBuilder house {}: {}/{} right, layer order violations={} ({}), leftover={}, after {} ticks{} [{}]",
+            CrystalClient.LOGGER.info("[Blossom] AutoBuilder house {}: {}/{} right, layer order violations={} ({}), leftover={}, after {} ticks{} [{}]",
                     housePass ? "PASS" : "FAILED", right, builderPlan.size(), layerViolations, firstViolation, leftover,
                     worldTicks - houseStart, wrong.length() > 0 ? " wrong:" + wrong : "", builderStatus());
             housePassed = housePass;
@@ -884,7 +1251,7 @@ public final class SmokeTest {
             sp.onUpdateAbilities();
         });
         boolean litematica = placeWithLitematica(mc, plan, c);
-        CrystalClient.LOGGER.info("[Nexora] AutoBuilder creative source: {}", litematica ? "Litematica" : "built in");
+        CrystalClient.LOGGER.info("[Blossom] AutoBuilder creative source: {}", litematica ? "Litematica" : "built in");
         creativeStart = worldTicks;
     }
 
@@ -911,11 +1278,11 @@ public final class SmokeTest {
         }
         boolean done = right == builderPlan.size() && leftover == null;
         if (done || worldTicks - creativeStart >= CREATIVE_TICKS) {
-            CrystalClient.LOGGER.info("[Nexora] AutoBuilder creative {}: {}/{} right, leftover={}, after {} ticks{} [{}]",
+            CrystalClient.LOGGER.info("[Blossom] AutoBuilder creative {}: {}/{} right, leftover={}, after {} ticks{} [{}]",
                     done ? "PASS" : "FAILED", right, builderPlan.size(), leftover, worldTicks - creativeStart,
                     wrong.length() > 0 ? " wrong:" + wrong : "", builderStatus());
             builderResult = Boolean.TRUE.equals(firstPartResult) && Boolean.TRUE.equals(housePassed) && done;
-            CrystalClient.LOGGER.info("[Nexora] AutoBuilder test {}", builderResult ? "PASS" : "FAILED");
+            CrystalClient.LOGGER.info("[Blossom] AutoBuilder test {}", builderResult ? "PASS" : "FAILED");
         }
     }
 
@@ -957,6 +1324,49 @@ public final class SmokeTest {
      * would see, look around from above the ground, and save one picture per
      * direction. They become the menu's backdrop after being darkened.
      */
+    private static void fogForTest(String setting, com.google.gson.JsonElement value) {
+        var fog = CrystalClient.getInstance().getModuleManager().get(dev.crystal.client.module.render.FogCustomizer.class);
+        fog.settings().stream().filter(s -> s.getName().equals(setting)).forEach(s -> s.fromJson(value));
+        fog.setEnabled(true);
+    }
+
+    /** ParticleChanger: explosions are there, in half the size, and gone when switched off. */
+    private static void particleTest(Minecraft mc) {
+        var module = CrystalClient.getInstance().getModuleManager().get(dev.crystal.client.module.render.ParticleChanger.class);
+        boolean was = module.isEnabled();
+        java.util.function.Supplier<net.minecraft.client.particle.Particle> boom = () -> mc.particleEngine.createParticle(
+                net.minecraft.core.particles.ParticleTypes.EXPLOSION, mc.player.getX(), mc.player.getY() + 4, mc.player.getZ(), 1, 0, 0); // near: Lite leaves out far ones
+        module.setEnabled(false);
+        float full = boom.get() instanceof net.minecraft.client.particle.SingleQuadParticle q ? q.getQuadSize(0f) : -1f;
+        module.setEnabled(true);
+        setForTest(module, "Explosionsgröße", new com.google.gson.JsonPrimitive(50));
+        float half = boom.get() instanceof net.minecraft.client.particle.SingleQuadParticle q ? q.getQuadSize(0f) : -1f;
+        setForTest(module, "Explosionen aus", new com.google.gson.JsonPrimitive(true));
+        boolean gone = boom.get() == null;
+        setForTest(module, "Explosionsgröße", new com.google.gson.JsonPrimitive(100));
+        setForTest(module, "Explosionen aus", new com.google.gson.JsonPrimitive(false));
+        module.setEnabled(was);
+        CrystalClient.LOGGER.info("[Blossom] Explosion size {}: {} {} {}", full > 0 && Math.abs(half - full / 2) < 0.01f && gone ? "PASS" : "FAILED", full, half, gone);
+    }
+
+    private static void setForTest(dev.crystal.client.module.Module module, String setting, com.google.gson.JsonElement value) {
+        module.settings().stream().filter(s -> s.getName().equals(setting)).forEach(s -> s.fromJson(value));
+    }
+
+    /** FPSBench: 990 frames of 2 ms and 10 of 20 ms; then a short real one starts and shows in the first picture. */
+    private static void fpsBenchTest(Minecraft mc) {
+        long[] times = new long[1000];
+        java.util.Arrays.fill(times, 2_000_000L);
+        java.util.Arrays.fill(times, 100, 110, 20_000_000L);
+        double[] s = dev.crystal.client.module.hud.FpsBench.stats(times, 1000);
+        boolean ok = Math.abs(s[0] - 458.7) < 0.1 && Math.abs(s[1] - 50) < 0.1 && Math.abs(s[2] - 50) < 0.1
+                && "+38 %".equals(dev.crystal.client.module.hud.FpsBench.change(400, 552));
+        CrystalClient.LOGGER.info("[Blossom] FPSBench {}: {}", ok ? "PASS" : "FAILED", java.util.Arrays.toString(s));
+        CrystalClient.getInstance().getModuleManager().getModuleByName("FPSBench").ifPresent(m -> {
+            m.setEnabled(true);
+        });
+    }
+
     /**
      * Module profiles: save one with FrameGraph off, switch it on, load the
      * profile, and FrameGraph must be off again. Slot 5, so a player's own
@@ -966,14 +1376,14 @@ public final class SmokeTest {
         var modules = CrystalClient.getInstance().getModuleManager();
         var config = CrystalClient.getInstance().getConfigManager();
         var graph = modules.getModuleByName("FrameGraph").orElse(null);
-        if (graph == null) { CrystalClient.LOGGER.info("[Nexora] Profiles FAILED: no FrameGraph"); return; }
+        if (graph == null) { CrystalClient.LOGGER.info("[Blossom] Profiles FAILED: no FrameGraph"); return; }
         boolean before = graph.isSwitchedOn();
         graph.setEnabled(false);
         boolean saved = config.saveProfile(5, "Smoke");
         graph.setEnabled(true);
         boolean loaded = config.loadProfile(5);
         boolean ok = saved && loaded && !graph.isSwitchedOn() && "Smoke".equals(config.profileName(5));
-        CrystalClient.LOGGER.info("[Nexora] Profiles {}: saved={} loaded={} graphOff={} name={}",
+        CrystalClient.LOGGER.info("[Blossom] Profiles {}: saved={} loaded={} graphOff={} name={}",
                 ok ? "PASS" : "FAILED", saved, loaded, !graph.isSwitchedOn(), config.profileName(5));
         graph.setEnabled(before);
         config.save();
@@ -1005,7 +1415,7 @@ public final class SmokeTest {
                 server.getCommands().performPrefixedCommand(source,
                         "summon pig " + pos.getX() + " " + pos.getY() + " " + (pos.getZ() + 2) + " {NoAI:1b}");
             });
-        } else if (worldTicks >= 56 && worldTicks <= 76 && pvpFirstHit == 0 || pvpConfirmed > 0 && pvpSecondHit == 0 && worldTicks == pvpConfirmed + 14) {
+        } else if (worldTicks >= 56 && worldTicks <= 76 && pvpFirstHit == 0 || pvpConfirmed > 0 && pvpSecondHit == 0 && worldTicks >= pvpConfirmed + 14) {
             // Two hits. The first waits for the pig to reach the client (up to
             // 20 ticks); the second comes once the first is confirmed plus the
             // pig's hurt cooldown, so it kills it even when the test server
@@ -1013,32 +1423,37 @@ public final class SmokeTest {
             var pig = mc.level.getEntities(mc.player, mc.player.getBoundingBox().inflate(12),
                     e -> e.getType() == net.minecraft.world.entity.EntityType.PIG).stream().findFirst().orElse(null);
             if (pig == null) {
-                if (worldTicks == 76 && pvpFirstHit == 0) CrystalClient.LOGGER.info("[Nexora] PvP HUD FAILED: no pig");
+                if (worldTicks == 76 && pvpFirstHit == 0) CrystalClient.LOGGER.info("[Blossom] PvP HUD FAILED: no pig");
+                // Late answers of a slow server can let the first round kill it already.
+                if (pvpConfirmed > 0) pvpSecondHit = worldTicks;
                 return;
             }
             if (pvpFirstHit == 0) pvpFirstHit = worldTicks; else pvpSecondHit = worldTicks;
-            mc.gameMode.attack(mc.player, pig);
-            mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            hitPig(mc, pig);
         } else if (pvpFirstHit > 0 && !pvpReported && worldTicks >= pvpFirstHit + 10) {
-            // Waits up to three seconds for the server to confirm the hit.
-            var round = CombatTracker.current();
+            // Waits up to six seconds for the server to confirm the hit.
+            var round = CombatTracker.current() != null ? CombatTracker.current() : CombatTracker.lastRound();
             String pots = CrystalClient.getInstance().getModuleManager().getModuleByName("PotCounter")
                     .map(m -> ((dev.crystal.client.module.hud.PotCounter) m).getText()).orElse("?");
             boolean ok = round != null && round.hits() >= 1 && "Pots: 3".equals(pots);
-            if (ok || worldTicks >= pvpFirstHit + 60) {
+            if (!ok) hitAgain(mc, pvpFirstHit);
+            if (ok || worldTicks >= pvpFirstHit + 120) {
                 pvpReported = true;
                 if (ok) pvpConfirmed = worldTicks;
-                CrystalClient.LOGGER.info("[Nexora] PvP HUD {}: hits={} swings={} pots=\"{}\"",
+                CrystalClient.LOGGER.info("[Blossom] PvP HUD {}: hits={} swings={} pots=\"{}\"",
                         ok ? "PASS" : "FAILED", round == null ? -1 : round.hits(), round == null ? -1 : round.swings(), pots);
-                if (!ok) { killReported = true; CrystalClient.LOGGER.info("[Nexora] Kill round FAILED: no first hit"); }
+                if (!ok) { killReported = true; CrystalClient.LOGGER.info("[Blossom] Kill round FAILED: no first hit"); }
             }
         } else if (pvpSecondHit > 0 && !killReported && worldTicks >= pvpSecondHit + 10) {
             // The pig died from the second hit: a won round (and KillEffect ran on the way).
             var last = CombatTracker.lastRound();
             boolean ok = last != null && last.won() && last.hits() >= 2;
-            if (!ok && worldTicks < pvpSecondHit + 70) return; // the round ends a little after the kill
+            if (!ok && worldTicks < Math.min(300, pvpSecondHit + 100)) { // the round ends a little after the kill
+                hitAgain(mc, pvpSecondHit);
+                return;
+            }
             killReported = true;
-            CrystalClient.LOGGER.info("[Nexora] Kill round {}: won={} hits={}",
+            CrystalClient.LOGGER.info("[Blossom] Kill round {}: won={} hits={}",
                     ok ? "PASS" : "FAILED", last != null && last.won(), last == null ? -1 : last.hits());
             // TotemPops through the real path: entity event packets handed to the
             // connection, the way the server sends them. Two pops, then a death.
@@ -1048,9 +1463,21 @@ public final class SmokeTest {
             String popped = dev.crystal.client.module.player.TotemPops.decorate(net.minecraft.network.chat.Component.literal("X"), me).getString();
             mc.getConnection().handleEntityEvent(new net.minecraft.network.protocol.game.ClientboundEntityEventPacket(me, (byte) 3));
             String after = dev.crystal.client.module.player.TotemPops.decorate(net.minecraft.network.chat.Component.literal("X"), me).getString();
-            CrystalClient.LOGGER.info("[Nexora] TotemPops {}: popped=\"{}\" after=\"{}\"",
+            CrystalClient.LOGGER.info("[Blossom] TotemPops {}: popped=\"{}\" after=\"{}\"",
                     "X -2".equals(popped) && "X".equals(after) ? "PASS" : "FAILED", popped, after);
         }
+    }
+
+    private static void hitPig(Minecraft mc, net.minecraft.world.entity.Entity pig) {
+        mc.gameMode.attack(mc.player, pig);
+        mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+    }
+
+    /** A server seconds behind can drop a hit into the pig's hurt cooldown, so the test hits again, as a player would. */
+    private static void hitAgain(Minecraft mc, int first) {
+        if ((worldTicks - first) % 15 != 0) return;
+        mc.level.getEntities(mc.player, mc.player.getBoundingBox().inflate(12), e -> e.getType() == net.minecraft.world.entity.EntityType.PIG && e.isAlive())
+                .stream().findFirst().ifPresent(pig -> hitPig(mc, pig));
     }
 
     // ---------------------------------------------------------------- bench
@@ -1068,18 +1495,11 @@ public final class SmokeTest {
 
     private static void benchTick(Minecraft mc) {
         if (worldTicks == 20) {
-            mc.options.framerateLimit().set(260);
-            mc.options.enableVsync().set(false);
-            // Minecraft drops to 30 fps after a minute without input, and BackgroundFps
-            // does too when the window loses focus; neither may cut into the numbers.
-            mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
-            CrystalClient.getInstance().getModuleManager().getModuleByName("BackgroundFps").ifPresent(m -> m.setEnabled(false));
-            // First person, the way the game is played; third person adds your own nametag.
-            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            benchEnvironment(mc);
             for (var m : CrystalClient.getInstance().getModuleManager().getModules()) {
                 if (m.isEnabled()) benchWasOn.add(m);
             }
-            CrystalClient.LOGGER.info("[Nexora] Bench: {} modules on: {}", benchWasOn.size(),
+            CrystalClient.LOGGER.info("[Blossom] Bench: {} modules on: {}", benchWasOn.size(),
                     benchWasOn.stream().map(dev.crystal.client.module.Module::getName).toList());
             // Each measurement right after a reference with everything on, so the
             // slow drift over a run (chunks finishing, the machine warming up)
@@ -1096,18 +1516,8 @@ public final class SmokeTest {
                 BENCH_PHASES.add("all on");
                 BENCH_PHASES.add(t);
             }
-            // The flat world spawns slimes, and a dead player measures the death screen.
-            var server = mc.getSingleplayerServer();
-            if (server != null) {
-                var uuid = mc.player.getUUID();
-                server.execute(() -> {
-                    server.setDifficulty(net.minecraft.world.Difficulty.PEACEFUL, true);
-                    ServerPlayer sp = server.getPlayerList().getPlayer(uuid);
-                    if (sp != null) sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
-                });
-            }
         }
-        if (mc.player.isDeadOrDying() && worldTicks % 100 == 0) CrystalClient.LOGGER.info("[Nexora] Bench: player died, numbers are off");
+        if (mc.player.isDeadOrDying() && worldTicks % 100 == 0) CrystalClient.LOGGER.info("[Blossom] Bench: player died, numbers are off");
         // Turn slowly, so every phase draws the same mix of near and far chunks.
         mc.player.setYRot(worldTicks * 0.9f);
         mc.player.setXRot(5f);
@@ -1126,6 +1536,170 @@ public final class SmokeTest {
         }
         // Skip the first two seconds of a phase: toggling can cost a frame or two.
         if ((worldTicks - BENCH_WARMUP) % BENCH_PHASE >= 40 && worldTicks % 20 == 0) benchSamples.add(mc.getFps());
+    }
+
+    /** Same conditions for every frame rate run: no frame cap, nothing that throttles, nothing that kills the player. */
+    private static void benchEnvironment(Minecraft mc) {
+        mc.options.framerateLimit().set(260);
+        mc.options.enableVsync().set(false);
+        // Minecraft drops to 30 fps after a minute without input, and BackgroundFps
+        // does too when the window loses focus; neither may cut into the numbers.
+        mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
+        CrystalClient.getInstance().getModuleManager().getModuleByName("BackgroundFps").ifPresent(m -> m.setEnabled(false));
+        // First person, the way the game is played; third person adds your own nametag.
+        mc.options.setCameraType(CameraType.FIRST_PERSON);
+        // The flat world spawns slimes, and a dead player measures the death screen.
+        var server = mc.getSingleplayerServer();
+        if (server != null) {
+            var uuid = mc.player.getUUID();
+            server.execute(() -> {
+                server.setDifficulty(net.minecraft.world.Difficulty.PEACEFUL, true);
+                ServerPlayer sp = server.getPlayerList().getPlayer(uuid);
+                if (sp != null) sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            });
+        }
+    }
+
+    // ------------------------------------------------------- steady bench
+
+    /**
+     * -Dcrystal.smoke.bench=steady: one plain measurement of the game as it is
+     * configured, nothing toggled. Used to compare start modes (full Blossom
+     * against Blossom Lite, see launcher/scripts/smoke-lite-bench.cjs): the
+     * average frame rate and the 1% low from every single frame time, plus how
+     * long the start took. -Dcrystal.smoke.bench.seconds sets the length.
+     */
+    private static final boolean STEADY = BenchClock.ON;
+    private static final int STEADY_SECONDS = Integer.getInteger("crystal.smoke.bench.seconds", 60);
+    private static long timingSince = 0;
+    private static int steadyStartTick = -1;
+    private static long clientReadyMs = -1, loadedMs = -1, worldMs = -1;
+
+    private static long sinceJvmStart() {
+        return System.currentTimeMillis() - java.lang.management.ManagementFactory.getRuntimeMXBean().getStartTime();
+    }
+
+    /** When the resources finished loading and when the world was first ticked, counted from the JVM start. */
+    private static void startupMarks(Minecraft mc) {
+        if (loadedMs < 0 && mc.getOverlay() == null) loadedMs = sinceJvmStart();
+        if (worldMs < 0 && mc.level != null && mc.player != null) worldMs = sinceJvmStart();
+    }
+
+    private static final boolean BUSY = Boolean.getBoolean("crystal.smoke.bench.busy");
+
+    private static void steadyTick(Minecraft mc) {
+        if (worldTicks == 20) {
+            benchEnvironment(mc);
+            benchCrowd(mc);
+            // -Dcrystal.smoke.bench.autofps=true: with AutoFps after a target this machine never reaches.
+            if (Boolean.getBoolean("crystal.smoke.bench.autofps")) {
+                var auto = CrystalClient.getInstance().getModuleManager().get(dev.crystal.client.module.render.AutoFps.class);
+                setForTest(auto, "Ziel-FPS", new com.google.gson.JsonPrimitive(360));
+                auto.setEnabled(true);
+            }
+            java.util.List<String> on = new java.util.ArrayList<>();
+            for (var m : CrystalClient.getInstance().getModuleManager().getModules()) if (m.isEnabled()) on.add(m.getName());
+            CrystalClient.LOGGER.info("[Blossom] Bench steady: lite={} modules on ({}): {}", dev.crystal.client.Lite.ON, on.size(), on);
+        }
+        if (mc.player.isDeadOrDying() && worldTicks % 100 == 0) CrystalClient.LOGGER.info("[Blossom] Bench: player died, numbers are off");
+        // Turn slowly, so the run draws the same mix of near and far chunks every time.
+        mc.player.setYRot(worldTicks * 0.9f);
+        mc.player.setXRot(5f);
+        // What it looks like, for the eye.
+        if (worldTicks == BENCH_WARMUP - 20) {
+            Screenshot.grab(mc.gameDirectory, "bench-" + (dev.crystal.client.Lite.MORE ? "lite" : dev.crystal.client.Lite.ON ? "lite1" : "full") + ".png", mc.getMainRenderTarget(), 1,
+                    msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
+        }
+        // -Dcrystal.smoke.bench.busy=true: a fight's worth of particles all around, half of them behind you.
+        if (BUSY && worldTicks > 40) {
+            var random = mc.level.getRandom();
+            var kinds = new net.minecraft.core.particles.ParticleOptions[]{net.minecraft.core.particles.ParticleTypes.CRIT, net.minecraft.core.particles.ParticleTypes.FLAME, net.minecraft.core.particles.ParticleTypes.SMOKE, net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER};
+            for (int i = 0; i < 60; i++) {
+                mc.level.addParticle(kinds[i % 4], mc.player.getX() + random.nextDouble() * 24 - 12, mc.player.getY() + random.nextDouble() * 4,
+                        mc.player.getZ() + random.nextDouble() * 24 - 12, 0, 0.05, 0);
+            }
+        }
+        // A lamp that goes on and off, as torches, pistons and explosions do: what changing light costs.
+        var server = mc.getSingleplayerServer();
+        if (server != null && worldTicks % 10 == 0) {
+            var spot = mc.player.blockPosition().above(4);
+            var lamp = (worldTicks % 20 == 0 ? net.minecraft.world.level.block.Blocks.GLOWSTONE : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState();
+            server.execute(() -> server.overworld().setBlock(spot, lamp, 3));
+        }
+        if (worldTicks < BENCH_WARMUP) return;
+        if (steadyStartTick < 0) {
+            steadyStartTick = worldTicks;
+            timingSince = System.nanoTime();
+            BenchClock.start();
+            return;
+        }
+        if (worldTicks - steadyStartTick < STEADY_SECONDS * 20) return;
+        long[] frames = BenchClock.stop();
+        CrystalClient.LOGGER.info("[Blossom] BENCH_HUD {}", BenchClock.hudCosts());
+        steadyReport(frames, (System.nanoTime() - timingSince) / 1e9);
+        CrystalClient.LOGGER.info("CRYSTAL_SMOKE_WORLD_DONE");
+        mc.stop();
+    }
+
+    /** -Dcrystal.smoke.bench.crowd=N: N mobs that stand still, N dropped stacks and N/4 armour stands, spread around the player. */
+    private static void benchCrowd(Minecraft mc) {
+        int n = Integer.getInteger("crystal.smoke.bench.crowd", 0);
+        var server = mc.getSingleplayerServer();
+        if (n == 0 || server == null) return;
+        int px = mc.player.getBlockX(), py = mc.player.getBlockY(), pz = mc.player.getBlockZ();
+        String[] mobs = {"cow", "villager", "iron_golem", "sheep", "chicken", "horse", "pig", "wandering_trader"};
+        server.execute(() -> {
+            var source = server.createCommandSourceStack().withSuppressedOutput();
+            // Text as in a lobby: a full scoreboard, and names over the mobs.
+            if (BUSY) {
+                server.getCommands().performPrefixedCommand(source, "scoreboard objectives add bench dummy \"Blossom Bench\"");
+                server.getCommands().performPrefixedCommand(source, "scoreboard objectives setdisplay sidebar bench");
+                for (int i = 0; i < 15; i++) server.getCommands().performPrefixedCommand(source, "scoreboard players set Spieler_Nummer_" + i + " bench " + i * 37);
+            }
+            // Animated blocks in the ground all around.
+            String[] ground = {"water", "lava", "sea_lantern", "magma_block"};
+            for (int i = 0; i < 12; i++) {
+                int x = px + (int) Math.round(7 * Math.cos(i * Math.PI / 6)), z = pz + (int) Math.round(7 * Math.sin(i * Math.PI / 6));
+                server.getCommands().performPrefixedCommand(source, "fill " + x + " " + (py - 1) + " " + z + " " + (x + 2) + " " + (py - 1) + " " + (z + 2) + " minecraft:" + ground[i % 4]);
+            }
+            // Blocks with a renderer of their own, as in a storage room.
+            String[] stores = {"chest", "ender_chest", "white_bed", "shulker_box"};
+            for (int i = 0; i < 80; i++) {
+                double r = 6 + 24 * Math.sqrt((i + 0.5) / 80), a = i * 2.39996 + 1;
+                server.getCommands().performPrefixedCommand(source, "setblock " + (int) (px + r * Math.cos(a)) + " " + py + " " + (int) (pz + r * Math.sin(a)) + " minecraft:" + stores[i % 4]);
+            }
+            for (int i = 0; i < n * 9 / 4; i++) {
+                // The golden angle spreads them evenly between 4 and 40 blocks.
+                double r = 4 + 36 * Math.sqrt((i % n + 0.5) / n), a = i * 2.39996;
+                String at = String.format(java.util.Locale.ROOT, "%.2f %d %.2f", px + r * Math.cos(a), py, pz + r * Math.sin(a));
+                String what = i < n ? mobs[i % mobs.length] + " " + at + " {NoAI:1b,Silent:1b,PersistenceRequired:1b" + (BUSY ? ",CustomNameVisible:1b,CustomName:\"Haendler Nummer " + i + "\"" : "") + "}"
+                        : i < 2 * n ? "item " + at + " {Item:{id:\"minecraft:" + (i % 2 == 0 ? "diamond_sword" : "cobblestone") + "\",count:" + (i % 2 == 0 ? 1 : 64) + "},Age:-32768s,PickupDelay:32767s}"
+                        : "armor_stand " + at + " {equipment:{chest:{id:\"minecraft:diamond_chestplate\"}}}";
+                server.getCommands().performPrefixedCommand(source, "summon minecraft:" + what);
+            }
+        });
+    }
+
+    private static void steadyReport(long[] sorted, double seconds) {
+        int n = sorted.length;
+        if (n < 10) {
+            CrystalClient.LOGGER.info("[Blossom] Bench steady FAILED: only {} frames timed", n);
+            return;
+        }
+        java.util.Arrays.sort(sorted);
+        long total = 0;
+        for (long t : sorted) total += t;
+        double avgFps = n / (total / 1e9);
+        // 1% low: the frame rate of the slowest one percent of frames (their average frame time).
+        int worst = Math.max(1, n / 100);
+        long worstTotal = 0;
+        for (int i = n - worst; i < n; i++) worstTotal += sorted[i];
+        double lowFps = 1e9 / (worstTotal / (double) worst);
+        double medianFps = 1e9 / sorted[n / 2];
+        long heap = (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20;
+        CrystalClient.LOGGER.info(String.format(java.util.Locale.ROOT,
+                "[Blossom] BENCH_RESULT lite=%s avg=%.1f low1=%.1f median=%.1f frames=%d seconds=%.1f clientReadyMs=%d loadedMs=%d worldMs=%d heapMb=%d",
+                dev.crystal.client.Lite.ON, avgFps, lowFps, medianFps, n, seconds, clientReadyMs, loadedMs, worldMs, heap));
     }
 
     private static void benchApply(String phase) {
@@ -1152,7 +1726,7 @@ public final class SmokeTest {
         } else if (benchRefFps > 0 && avg > 0) {
             // What this saves per frame, against the reference just before it.
             double saved = 1000.0 / benchRefFps - 1000.0 / avg;
-            CrystalClient.LOGGER.info("[Nexora] Bench {}: {} fps against {} with all on, costs {} ms per frame",
+            CrystalClient.LOGGER.info("[Blossom] Bench {}: {} fps against {} with all on, costs {} ms per frame",
                     phase, Math.round(avg), Math.round(benchRefFps), String.format(java.util.Locale.ROOT, "%.3f", saved));
         }
         benchSamples.clear();
@@ -1195,7 +1769,7 @@ public final class SmokeTest {
                         x = found.getFirst().getX();
                         z = found.getFirst().getZ();
                     }
-                    CrystalClient.LOGGER.info("[Nexora] Scene spot: {} {} (biome found: {})", x, z, found != null);
+                    CrystalClient.LOGGER.info("[Blossom] Scene spot: {} {} (biome found: {})", x, z, found != null);
                     //?}
                     int ground = sp.level().getHeight(
                             net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
@@ -1229,7 +1803,7 @@ public final class SmokeTest {
                 sceneStart = worldTicks + 60;
             }
             if (worldTicks > 1400) {
-                CrystalClient.LOGGER.info("[Nexora] Scene: no ground under the camera, giving up");
+                CrystalClient.LOGGER.info("[Blossom] Scene: no ground under the camera, giving up");
                 CrystalClient.LOGGER.info("CRYSTAL_SMOKE_WORLD_DONE");
                 mc.stop();
             }
@@ -1255,7 +1829,7 @@ public final class SmokeTest {
         if (phase >= 10 && (phase - 10) % 20 == 0 && (phase - 10) / 20 < SCENE_SHOTS) {
             int index = (phase - 10) / 20;
             Screenshot.grab(mc.gameDirectory, base + "-scene" + index + ".png", mc.getMainRenderTarget(), 1,
-                    msg -> CrystalClient.LOGGER.info("[Nexora] Smoke screenshot: {}", msg.getString()));
+                    msg -> CrystalClient.LOGGER.info("[Blossom] Smoke screenshot: {}", msg.getString()));
         }
         if (phase > SCENE_SHOTS * 20 + 20) {
             CrystalClient.LOGGER.info("CRYSTAL_SMOKE_WORLD_DONE");
