@@ -2,8 +2,8 @@ import { BUILTIN_CAPES, renderCapeTexture } from './capes'
 
 /**
  * Draws every built-in cape once into cosmetics/cape-cache/<id>.png. Other
- * Nexora players' capes arrive in game as an id only (see PeerCapes.java),
- * and this is where the game finds the picture for it. Only Nexora's own
+ * Blossom players' capes arrive in game as an id only (see PeerCapes.java),
+ * and this is where the game finds the picture for it. Only Blossom's own
  * designs are in here: an uploaded cape never reaches anyone else.
  *
  * Redrawn when the launcher version or the number of capes changes, a few
@@ -11,8 +11,8 @@ import { BUILTIN_CAPES, renderCapeTexture } from './capes'
  */
 const api = (window as any).crystal
 
-/** Other players are small on screen; 4x (256x128) is plenty. */
-const MAX_SCALE = 4
+/** Other players are small on screen; 8x (512x256) keeps the prints readable. */
+const MAX_SCALE = 8
 const BATCH = 6
 
 export async function fillCapeCache(): Promise<void> {

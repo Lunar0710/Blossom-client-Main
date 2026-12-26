@@ -34,7 +34,7 @@ public class MixinInactivityFpsLimiter {
 
     /**
      * Pause and option screens over a world at most 60 fps: nothing moves
-     * there, and the graphics card stays cool. Chat, inventories and Nexora's
+     * there, and the graphics card stays cool. Chat, inventories and Blossom's
      * own menu are not pause screens and keep the full frame rate.
      */
     @Inject(method = "getFramerateLimit", at = @At("RETURN"), cancellable = true)

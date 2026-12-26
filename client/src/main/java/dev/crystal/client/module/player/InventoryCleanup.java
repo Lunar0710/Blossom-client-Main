@@ -44,7 +44,7 @@ public class InventoryCleanup extends Module {
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public InventoryCleanup() {
-        super("InventoryCleanup", "Sorts your main inventory and hotbar by item type on a keypress", ModuleCategory.PLAYER);
+        super("InventoryCleanup", "Sortiert Inventar und Hotbar auf Tastendruck", ModuleCategory.PLAYER);
     }
 
     @Override

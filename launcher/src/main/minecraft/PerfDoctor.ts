@@ -3,7 +3,7 @@ import os from 'os'
 import path from 'path'
 import { InstanceManager } from './InstanceManager'
 import { JarReader } from '../util/jarReader'
-import { crystalPath, isPlainFileName } from '../paths'
+import { crystalPath, isPlainFileName, modDir } from '../paths'
 import { logger } from '../logs/Logger'
 
 export type PerfFixKind = 'disable-mod' | 'disable-module' | 'enable-module' | 'install-perf-pack' | 'set-ram' | 'set-option'
@@ -59,8 +59,8 @@ const SAME_JOB: { job: string; ids: string[] }[] = [
 
 /** Mods known to cost frames or memory on their own, and why. */
 const HEAVY: Record<string, string> = {
-  'essential-container': 'Essential bringt eigene Menüs, Cosmetics, Freunde und einen Hintergrunddienst mit. Nexora hat das meiste davon schon.',
-  essential: 'Essential bringt eigene Menüs, Cosmetics, Freunde und einen Hintergrunddienst mit. Nexora hat das meiste davon schon.',
+  'essential-container': 'Essential bringt eigene Menüs, Cosmetics, Freunde und einen Hintergrunddienst mit. Blossom hat das meiste davon schon.',
+  essential: 'Essential bringt eigene Menüs, Cosmetics, Freunde und einen Hintergrunddienst mit. Blossom hat das meiste davon schon.',
   baritone: 'Baritone speichert laufend die Umgebung in einen Cache und schreibt ihn beim Verlassen auf die Platte.',
   'baritone-meteor': 'Baritone speichert laufend die Umgebung in einen Cache und schreibt ihn beim Verlassen auf die Platte.',
   replaymod: 'ReplayMod nimmt mit, solange die Aufnahme an ist, das kostet CPU und Platte.',
@@ -68,7 +68,7 @@ const HEAVY: Record<string, string> = {
 }
 
 /**
- * Nexora modules and what they cost per frame, measured with the world test's
+ * Blossom modules and what they cost per frame, measured with the world test's
  * frame rate run (1.21.11, 2026-09-24). Only the ones that show up clearly.
  */
 const COSTLY_MODULES: Record<string, { ms: number; note: string }> = {
@@ -112,9 +112,9 @@ export class PerfDoctor {
     return map
   }
 
-  /** The instance's Nexora module settings (.crystal/config/crystal.json), or null. */
+  /** The instance's Blossom module settings (.crystal/config/crystal.json), or null. */
   private nexoraConfig(instanceId: string): { path: string; json: any } | null {
-    const file = path.join(this.gameDir(instanceId), '.crystal', 'config', 'crystal.json')
+    const file = path.join(modDir(this.gameDir(instanceId)), 'config', 'crystal.json')
     try {
       return { path: file, json: JSON.parse(fs.readFileSync(file, 'utf8')) }
     } catch {
@@ -150,13 +150,13 @@ export class PerfDoctor {
         id: 'culling-twice',
         level: 'medium',
         title: 'Entity-Culling doppelt',
-        detail: 'EntityCulling und Nexoras SmartCulling prüfen beide, welche Entities hinter Wänden sind. Eins davon reicht.',
+        detail: 'EntityCulling und Blossoms SmartCulling prüfen beide, welche Entities hinter Wänden sind. Eins davon reicht.',
         fix: { kind: 'disable-module', label: 'SmartCulling ausschalten', module: 'SmartCulling' },
       })
     }
 
     // Farms and PvP arenas are full of dropped items and orbs; RenderLimits stops drawing the far ones.
-    if (config?.json?.modules && !enabled('RenderLimits')) {
+    if (config?.json?.modules && !instance?.lite && !enabled('RenderLimits')) {
       findings.push({
         id: 'render-limits',
         level: 'info',
@@ -260,7 +260,7 @@ export class PerfDoctor {
   }
 
   /**
-   * Switches a Nexora module off in the instance's settings. Only while the
+   * Switches a Blossom module off in the instance's settings. Only while the
    * instance is not running: the game writes this file itself when it closes
    * and would put the module back.
    */
@@ -277,7 +277,7 @@ export class PerfDoctor {
   enableModule(instanceId: string, module: string | undefined): { ok: boolean; message: string } {
     if (module !== 'RenderLimits') return { ok: false, message: 'Modul nicht gefunden.' }
     const config = this.nexoraConfig(instanceId)
-    if (!config?.json?.modules) return { ok: false, message: 'Starte die Instanz einmal mit Nexora, dann geht das.' }
+    if (!config?.json?.modules) return { ok: false, message: 'Starte die Instanz einmal mit Blossom, dann geht das.' }
     config.json.modules[module] = { ...(config.json.modules[module] ?? {}), enabled: true }
     fs.writeFileSync(config.path, JSON.stringify(config.json, null, 2))
     logger.info('client', `FPS-Doktor: Modul ${module} eingeschaltet`)

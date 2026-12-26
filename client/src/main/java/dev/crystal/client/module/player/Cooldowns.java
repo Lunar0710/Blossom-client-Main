@@ -37,8 +37,7 @@ public class Cooldowns extends HudModule {
     private final Map<Item, Float> startLeft = new HashMap<>();
 
     public Cooldowns() {
-        super("Cooldowns", "Shows every item on cooldown with the seconds left, and the attack charge", ModuleCategory.PLAYER, 4, 232);
-        setEnabled(true);
+        super("Cooldowns", "Items mit Abklingzeit und wie weit dein Schlag geladen ist", ModuleCategory.PLAYER, 4, 232);
     }
 
     public boolean showAttack() { return showAttack; }
@@ -90,4 +89,7 @@ public class Cooldowns extends HudModule {
                 new BooleanSetting("Angriff zeigen", () -> showAttack, v -> showAttack = v, true),
                 new BooleanSetting("Sekunden zeigen", () -> showSeconds, v -> showSeconds = v, true));
     }
+
+    @Override
+    protected boolean isLine() { return false; }
 }

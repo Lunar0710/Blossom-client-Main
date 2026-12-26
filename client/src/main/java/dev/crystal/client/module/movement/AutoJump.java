@@ -10,7 +10,7 @@ public class AutoJump extends Module {
     private boolean previousValue;
 
     public AutoJump() {
-        super("AutoJump", "Automatically jumps when walking into a block", ModuleCategory.MOVEMENT);
+        super("AutoJump", "Springt von selbst, wenn du gegen einen Block läufst", ModuleCategory.MOVEMENT);
     }
 
     @Override

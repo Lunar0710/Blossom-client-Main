@@ -1,9 +1,14 @@
 package dev.crystal.client.mixin;
 
+import dev.crystal.client.module.player.TotemPops;
+import dev.crystal.client.module.render.LiteBoost;
+import dev.crystal.client.module.render.ParticleChanger;
 import dev.crystal.client.module.render.PerformanceMode;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -11,7 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * PerformanceMode's particle limits. createParticle is where the world asks
+ * PerformanceMode's and LiteBoost's particle limits, and the sizes from
+ * ParticleChanger and TotemPops. createParticle is where the world asks
  * for a particle by type and position, so kinds and distance are filtered
  * there; add is where every particle ends up, including block-break ones
  * made directly, so the per-tick budget is kept there. Both signatures are
@@ -25,11 +31,28 @@ public class MixinParticleEngine {
                                 double vx, double vy, double vz, CallbackInfoReturnable<Particle> cir) {
         PerformanceMode perf = PerformanceMode.active();
         if (perf != null && perf.blocks(options, x, y, z)) cir.setReturnValue(null);
+        LiteBoost lite = LiteBoost.on();
+        if (lite != null && lite.blocks(options, x, y, z)) cir.setReturnValue(null);
+        ParticleChanger changer = ParticleChanger.active();
+        if (changer != null && changer.hides(options.getType())) cir.setReturnValue(null);
+        if (options.getType() == ParticleTypes.TOTEM_OF_UNDYING && TotemPops.skipsParticle()) cir.setReturnValue(null);
+    }
+
+    @Inject(method = "createParticle", at = @At("RETURN"))
+    private void crystal$size(ParticleOptions options, double x, double y, double z,
+                              double vx, double vy, double vz, CallbackInfoReturnable<Particle> cir) {
+        if (!(cir.getReturnValue() instanceof SingleQuadParticle quad)) return;
+        ParticleChanger changer = ParticleChanger.active();
+        float scale = changer == null ? 1f : changer.scale(options.getType());
+        if (options.getType() == ParticleTypes.TOTEM_OF_UNDYING) scale *= TotemPops.particleScale();
+        if (scale != 1f) quad.scale(scale);
     }
 
     @Inject(method = "add", at = @At("HEAD"), cancellable = true)
     private void crystal$budget(Particle particle, CallbackInfo ci) {
         PerformanceMode perf = PerformanceMode.active();
         if (perf != null && !perf.admits(particle)) ci.cancel();
+        LiteBoost lite = LiteBoost.on();
+        if (lite != null && !lite.admits(particle)) ci.cancel();
     }
 }

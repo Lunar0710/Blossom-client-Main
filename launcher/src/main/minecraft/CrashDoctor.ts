@@ -1,10 +1,12 @@
 import fs from 'fs'
+import crypto from 'crypto'
 import os from 'os'
 import path from 'path'
 import { InstanceManager } from './InstanceManager'
 import { JarReader } from '../util/jarReader'
 import { logger } from '../logs/Logger'
 import { crystalPath, isPlainFileName } from '../paths'
+import { silentMemoryExit } from './SilentMemoryExit'
 
 export type FixKind =
   | 'disable-mod'
@@ -58,6 +60,8 @@ export interface DetectedProblem {
   sides?: [ConflictSide, ConflictSide]
   /** replace only: the installed version. */
   currentVersion?: string | null
+  /** A warning the player can dismiss for this mod ("Ich vertraue dieser Mod"). */
+  trust?: { modFile: string; modName: string }
 }
 
 interface InstalledMod {
@@ -149,7 +153,7 @@ export class CrashDoctor {
         id: `replace-${id.toLowerCase()}`,
         group: 'replace',
         title: `${name} braucht Version ${version}`,
-        detail: `Eine andere Mod verlangt genau diese Version. Nexora lädt ${name} ${version} von Modrinth und ersetzt die jetzige Datei.`,
+        detail: `Eine andere Mod verlangt genau diese Version. Blossom lädt ${name} ${version} von Modrinth und ersetzt die jetzige Datei.`,
         fix: { kind: 'update-mod', label: `Auf ${version}`, modFile: installed.file, modName: name, version },
         currentVersion: installed.version,
       })
@@ -167,6 +171,20 @@ export class CrashDoctor {
       })
     }
 
+    // Sodium stops the game when another mod's settings page doesn't fit it.
+    for (const m of log.matchAll(/Mod '([\w-]+)' failed while registering config options/g)) {
+      const installed = mods.get(m[1].toLowerCase())
+      if (!installed) continue
+      push({
+        id: `replace-${m[1].toLowerCase()}`,
+        group: 'replace',
+        title: `${m[1]} passt nicht zu deinem Sodium`,
+        detail: 'Blossom lädt die neueste passende Version von Modrinth und ersetzt die alte Datei.',
+        fix: { kind: 'update-mod', label: 'Ersetzen', modFile: installed.file, modName: m[1] },
+        currentVersion: installed.version,
+      })
+    }
+
     // "Mod 'X' (x) 1.0 requires version 1.21.5 of 'Minecraft' (minecraft), but only the wrong version is present: 1.21.11!"
     const wrongMinecraft = /Mod '(.+?)' \(([^)]+)\)[^\n]*?requires [^\n]*?of '?Minecraft'? \(minecraft\), but only the wrong version is present/gi
     for (const m of log.matchAll(wrongMinecraft)) {
@@ -177,7 +195,7 @@ export class CrashDoctor {
         id: `replace-${id.toLowerCase()}`,
         group: 'replace',
         title: `${name} ist für eine andere Minecraft-Version`,
-        detail: 'Nexora lädt die passende Version von Modrinth und ersetzt die alte Datei.',
+        detail: 'Blossom lädt die passende Version von Modrinth und ersetzt die alte Datei.',
         fix: { kind: 'update-mod', label: 'Ersetzen', modFile: installed.file, modName: name },
         currentVersion: installed.version,
       })
@@ -193,16 +211,41 @@ export class CrashDoctor {
         id: `replace-${id.toLowerCase()}`,
         group: 'replace',
         title: `${needer} braucht eine andere Version von ${name}`,
-        detail: `Nexora lädt die neueste passende Version von ${name} und ersetzt die alte Datei.`,
+        detail: `Blossom lädt die neueste passende Version von ${name} und ersetzt die alte Datei.`,
         fix: { kind: 'update-mod', label: 'Ersetzen', modFile: installed.file, modName: name },
         currentVersion: installed.version,
+      })
+    }
+
+    // Two mods that change the same place: "Mixin [... from mod A] ... cannot inject into ... merged by <class of B>".
+    // Neither is the wrong version, so a new copy wouldn't help; one of them has to go.
+    const clash = /Mixin \[[^\]\n]*from mod ([\w-]+)\][^\n]*FAILED during APPLY[\s\S]{0,6000}?cannot inject into[^\n]*?merged by ([\w.$]+)/g
+    const clashed = new Set<string>()
+    for (const m of log.matchAll(clash)) {
+      const id = m[1].toLowerCase(), installed = mods.get(id)
+      if (!installed || id === 'crystal' || clashed.has(id)) continue
+      clashed.add(id)
+      const other = [...mods.keys()].find(k => k !== id && k.length > 3 && m[2].toLowerCase().split('.').includes(k.replace(/-/g, '')))
+      const rival = other ? mods.get(other) : undefined
+      push({
+        id: `clash-${id}`,
+        group: rival ? 'conflict' : 'other',
+        title: other ? `${id} und ${other} vertragen sich nicht` : `${id} verträgt sich nicht mit einer anderen Mod`,
+        detail: rival ? 'Beide ändern dieselbe Stelle im Spiel, zusammen startet Minecraft nicht. Wähle, welche du behalten willst; die andere wird deaktiviert.'
+          : 'Beide ändern dieselbe Stelle im Spiel, zusammen startet Minecraft nicht.',
+        fix: rival ? null : { kind: 'disable-mod', label: 'Mod deaktivieren', modFile: installed.file, modName: id },
+        currentVersion: installed.version,
+        ...(rival && other ? { sides: [
+          { name: id, version: installed.version, modFile: installed.file },
+          { name: other, version: rival.version, modFile: rival.file },
+        ] } : {}),
       })
     }
 
     // A mod built for another game version often passes Fabric's checks and
     // then breaks while loading: its mixins no longer fit, or its start-up code
     // calls something that is gone. The log names the mod; a matching version
-    // from Modrinth usually fixes it. Nexora's own jar comes with the launcher.
+    // from Modrinth usually fixes it. Blossom's own jar comes with the launcher.
     const crashedBy = [
       /Mixin apply for mod ([\w-]+) failed/g,
       /from mod ([\w-]+)\]? .*?(?:InvalidInjectionException|failed)/g,
@@ -212,12 +255,12 @@ export class CrashDoctor {
       for (const m of log.matchAll(pattern)) {
         const id = m[1].toLowerCase()
         const installed = mods.get(id)
-        if (!installed || id === 'crystal' || id === 'fabricloader' || id === 'minecraft') continue
+        if (!installed || clashed.has(id) || id === 'crystal' || id === 'fabricloader' || id === 'minecraft') continue
         push({
           id: `replace-${id}`,
           group: 'replace',
           title: `${id} ist beim Laden abgestürzt`,
-          detail: 'Meist passt die Mod nicht zu dieser Minecraft-Version. Nexora lädt die passende Version von Modrinth.',
+          detail: 'Meist passt die Mod nicht zu dieser Minecraft-Version. Blossom lädt die passende Version von Modrinth.',
           fix: { kind: 'update-mod', label: 'Ersetzen', modFile: installed.file, modName: id },
           currentVersion: installed.version,
         })
@@ -235,11 +278,30 @@ export class CrashDoctor {
         group: 'install',
         title: `${name} fehlt`,
         detail: lower === 'fabric-api'
-          ? 'Fabric API fehlt. Nexora installiert sie direkt von Modrinth.'
-          : `Eine Mod braucht ${name}. Nexora sucht sie auf Modrinth und installiert sie.`,
+          ? 'Fabric API fehlt. Blossom installiert sie direkt von Modrinth.'
+          : `Eine Mod braucht ${name}. Blossom sucht sie auf Modrinth und installiert sie.`,
         fix: lower === 'fabric-api'
           ? { kind: 'install-fabric-api', label: 'Installieren', modName: name }
           : { kind: 'install-mod', label: 'Installieren', modName: name, project: lower },
+      })
+    }
+
+    // The same for a mod Fabric has never seen, so it only knows the id:
+    // "Mod 'Pop Chams' (walksypopchams) 1.1.1 requires version 2.0.1 or later of walksylib, which is missing!"
+    const needers = new Map<string, Set<string>>()
+    for (const m of log.matchAll(/Mod '([^'\n]+)' \([^)\n]+\)[^\n]*? requires [^\n]*?\bof (?:mod )?([a-z][\w-]+), which is missing/g)) {
+      const lower = m[2].toLowerCase()
+      if (['fabricloader', 'minecraft', 'java'].includes(lower) || mods.has(lower)) continue
+      needers.set(lower, (needers.get(lower) ?? new Set()).add(m[1]))
+    }
+    for (const [id, by] of needers) {
+      const who = [...by]
+      push({
+        id: `install-${id}`,
+        group: 'install',
+        title: `${id} fehlt`,
+        detail: `${who.slice(0, 3).join(', ')}${who.length > 3 ? ` und ${who.length - 3} weitere` : ''} ${who.length > 1 ? 'brauchen' : 'braucht'} diese Bibliothek.`,
+        fix: id === 'fabric-api' ? { kind: 'install-fabric-api', label: 'Installieren', modName: id } : { kind: 'install-mod', label: 'Installieren', modName: id, project: id },
       })
     }
 
@@ -250,7 +312,7 @@ export class CrashDoctor {
         id: 'java-version',
         group: 'other',
         title: `Falsche Java-Version (${javaMatch[4]} statt ${javaMatch[3]})`,
-        detail: 'Nexora lädt die passende Java-Version beim nächsten Start automatisch herunter. Starte einfach erneut.',
+        detail: 'Blossom lädt die passende Java-Version beim nächsten Start automatisch herunter. Starte einfach erneut.',
         fix: null,
       })
     }
@@ -258,7 +320,19 @@ export class CrashDoctor {
     this.nativeCrash(instanceId, push)
     this.javaCrash(instanceId, push)
     // Neither report explained it: find out from what the game did last.
-    if (![...seen].some(id => id.startsWith('java-crash-') || id.startsWith('native-crash-'))) this.silentExit(instanceId, push)
+    // A silent end while loading with a big heap is most often Windows running
+    // out of memory, not the mod that happened to load last; lowering the RAM
+    // is the harmless first try, so that one is shown instead of a mod.
+    const gameDir = this.instances.get(instanceId)?.gameDir || crystalPath('instances', instanceId)
+    const memory = silentMemoryExit({
+      log,
+      currentRam,
+      totalMemMb: os.totalmem() / 1048576,
+      freshNativeCrash: this.freshFile(gameDir, /^hs_err_pid\d+\.log$/),
+      freshCrashReport: this.freshFile(path.join(gameDir, 'crash-reports'), /^crash-.*\.txt$/),
+    })
+    if (memory) push(memory)
+    else if (![...seen].some(id => id.startsWith('java-crash-') || id.startsWith('native-crash-'))) this.silentExit(instanceId, push)
 
     // The player's own Java arguments (instance page) that Java itself rejected.
     const ownArgs = this.instances.get(instanceId)?.jvmArgs ?? []
@@ -388,7 +462,7 @@ export class CrashDoctor {
       if (!skip.test(m[1])) { suspectClass = m[1]; break }
     }
     const suspectJar = suspectClass ? this.jarWithClass(instanceId, suspectClass) : null
-    if (suspectJar && !/^(?:nexora|crystal-client)-/i.test(suspectJar)) {
+    if (suspectJar && !/^(?:blossom|nexora|crystal-client)-/i.test(suspectJar)) {
       push({
         id: `native-crash-${suspectJar}`,
         group: 'other',
@@ -408,6 +482,13 @@ export class CrashDoctor {
         fix: { kind: 'disable-zgc', label: 'Ohne ZGC starten' },
       })
     }
+  }
+
+  /** Whether the folder holds a file matching the name from the last ten minutes. */
+  private freshFile(dir: string, name: RegExp): boolean {
+    try {
+      return fs.readdirSync(dir).some(f => name.test(f) && Date.now() - fs.statSync(path.join(dir, f)).mtimeMs < 10 * 60 * 1000)
+    } catch { return false }
   }
 
   /** Whether Minecraft wrote its log in the last ten minutes, i.e. the game really started. */
@@ -434,9 +515,9 @@ export class CrashDoctor {
    * A normal Minecraft crash report (crash-reports/ from the last few
    * minutes) whose stack runs through another mod before anything of
    * Minecraft's: that mod crashed the game (Essential's cosmetics, say), or
-   * hung it while closing (the "Watchdog" reports). Nexora names it and offers
+   * hung it while closing (the "Watchdog" reports). Blossom names it and offers
    * to turn it off. Without this the crash window had nothing to say about
-   * most crashes, and they all looked like Nexora's.
+   * most crashes, and they all looked like Blossom's.
    */
   private javaCrash(instanceId: string, push: (p: DetectedProblem) => void): void {
     const dir = path.join(this.instances.get(instanceId)?.gameDir || crystalPath('instances', instanceId), 'crash-reports')
@@ -462,10 +543,10 @@ export class CrashDoctor {
       suspectClass = cls
       break
     }
-    // Nexora's own crashes are ours to fix, not a mod to switch off.
+    // Blossom's own crashes are ours to fix, not a mod to switch off.
     if (!suspectClass || suspectClass.startsWith('dev.crystal.')) return
     const jar = this.jarWithClass(instanceId, suspectClass.replace(/\$.*$/, ''))
-    if (!jar || /^(?:nexora|crystal-client)-/i.test(jar)) return
+    if (!jar || /^(?:blossom|nexora|crystal-client)-/i.test(jar)) return
     const name = jar.replace(/\.jar$/, '')
     const hang = /Watchdog/.test(error) || description === 'Client shutdown'
     push({
@@ -475,7 +556,7 @@ export class CrashDoctor {
       detail: (hang
         ? 'Minecraft wartete beim Schließen auf diese Mod, bis es sich selbst beendet hat. '
         : `Der Absturz passierte in dieser Mod${error ? ` (${error.slice(0, 120)})` : ''}. `)
-        + 'Deaktiviere sie oder hol dir eine neuere Version. Nexora selbst war nicht beteiligt.',
+        + 'Deaktiviere sie oder hol dir eine neuere Version. Blossom selbst war nicht beteiligt.',
       fix: { kind: 'disable-mod', label: 'Mod deaktivieren', modFile: jar, modName: name },
     })
   }
@@ -508,7 +589,7 @@ export class CrashDoctor {
         try { if (new JarReader(path.join(this.modsDir(instanceId), file)).has(mixinConfig)) { jar = file; break } } catch { /* unreadable */ }
       }
     } catch { return }
-    if (!jar || /^(?:nexora|crystal-client)-/i.test(jar)) return
+    if (!jar || /^(?:blossom|nexora|crystal-client)-/i.test(jar)) return
     const name = jar.replace(/\.jar$/, '')
     push({
       id: `silent-exit-${jar}`,
@@ -535,6 +616,7 @@ export class CrashDoctor {
         const names = new JarReader(path.join(this.modsDir(instanceId), file)).names()
         const natives = names.filter(n => /\.(dll|so|dylib|jnilib)$/i.test(n) || /(^|\/)natives?\/[^/]+\/[^/]+$/i.test(n))
         if (natives.length === 0) continue
+        if (this.isTrusted(instanceId, file)) continue
         const classes = names.filter(n => n.endsWith('.class')).length
         const licensed = names.some(n => /licen[cs]e.?key/i.test(n))
         if (classes >= 25 && !licensed) continue
@@ -547,9 +629,43 @@ export class CrashDoctor {
           detail: `Diese Mod enthält ein eigenes Programm (${count}) und versteckt ihren Code${licensed ? ' hinter einem Lizenzschlüssel' : ''}. `
             + 'Solche Mods beenden Minecraft oft ohne Fehlermeldung und können auf dem PC tun, was sie wollen. Nimm sie nur aus einer Quelle, der du vertraust.',
           fix: { kind: 'disable-mod', label: 'Mod deaktivieren', modFile: file, modName: name },
+          trust: { modFile: file, modName: name },
         })
       } catch { /* unreadable jar */ }
     }
+  }
+
+  /**
+   * Mods the player trusts (the second button on the hidden-code warning), per
+   * instance, stored with the jar's SHA-256: a replaced file is a different mod
+   * and gets the warning once more.
+   */
+  private trustFile(instanceId: string): string {
+    return path.join(this.instances.get(instanceId)?.gameDir || crystalPath('instances', instanceId), '.nexora-trusted-mods.json')
+  }
+
+  private readTrusted(instanceId: string): Record<string, string> {
+    try { return JSON.parse(fs.readFileSync(this.trustFile(instanceId), 'utf8')) || {} } catch { return {} }
+  }
+
+  private hashOf(instanceId: string, modFile: string): string | null {
+    try { return crypto.createHash('sha256').update(fs.readFileSync(path.join(this.modsDir(instanceId), modFile))).digest('hex') } catch { return null }
+  }
+
+  private isTrusted(instanceId: string, modFile: string): boolean {
+    const saved = this.readTrusted(instanceId)[modFile]
+    return !!saved && saved === this.hashOf(instanceId, modFile)
+  }
+
+  trustMod(instanceId: string, modFile: unknown): { ok: boolean; message: string } {
+    if (typeof modFile !== 'string' || !isPlainFileName(modFile)) return { ok: false, message: 'Ungültiger Dateiname.' }
+    const hash = this.hashOf(instanceId, modFile)
+    if (!hash) return { ok: false, message: `${modFile} nicht gefunden.` }
+    const trusted = this.readTrusted(instanceId)
+    trusted[modFile] = hash
+    fs.writeFileSync(this.trustFile(instanceId), JSON.stringify(trusted, null, 2))
+    logger.info('client', `Mod als vertrauenswürdig markiert: ${modFile}`)
+    return { ok: true, message: `Blossom warnt bei ${modFile} nicht mehr.` }
   }
 
   disableMod(instanceId: string, modFile: string | undefined): { ok: boolean; message: string } {
@@ -562,14 +678,39 @@ export class CrashDoctor {
     return { ok: true, message: `${modFile} deaktiviert.` }
   }
 
+  /**
+   * Keeps this crash's launch log as crash-logs/<id>.log, since the next start
+   * overwrites crystal-launch.log: the short id the crash window shows then
+   * still leads to the log. The newest 10 stay.
+   */
+  keepCrashLog(instanceId: string, id: string): void {
+    if (!/^[0-9a-f]{12}$/.test(id)) return
+    const gameDir = this.instances.get(instanceId)?.gameDir || crystalPath('instances', instanceId)
+    const logPath = path.join(gameDir, 'crystal-launch.log')
+    if (!fs.existsSync(logPath)) return
+    try {
+      const dir = path.join(gameDir, 'crash-logs')
+      fs.mkdirSync(dir, { recursive: true })
+      fs.copyFileSync(logPath, path.join(dir, `${id}.log`))
+      const old = fs.readdirSync(dir).filter(f => f.endsWith('.log'))
+        .map(f => ({ f, t: fs.statSync(path.join(dir, f)).mtimeMs }))
+        .sort((a, b) => b.t - a.t).slice(10)
+      for (const { f } of old) fs.rmSync(path.join(dir, f), { force: true })
+      logger.info('client', `Absturz ${id}: Log gesichert unter ${path.join(dir, `${id}.log`)}`)
+    } catch (err) {
+      logger.warn('client', `Crash-Log ${id} konnte nicht gesichert werden`, String(err))
+    }
+  }
+
   /** The launch log with anything personal or secret taken out, for sharing. */
-  shareableLog(instanceId: string): string | null {
+  shareableLog(instanceId: string, id?: string): string | null {
     const gameDir = this.instances.get(instanceId)?.gameDir || crystalPath('instances', instanceId)
     const logPath = path.join(gameDir, 'crystal-launch.log')
     if (!fs.existsSync(logPath)) return null
-    const lines = fs.readFileSync(logPath, 'utf8').split('\n')
     // mclo.gs takes at most 25,000 lines; the end of the log is where crashes are.
-    return lines.slice(-25000).join('\n')
+    const lines = fs.readFileSync(logPath, 'utf8').split('\n').slice(-24999)
+    if (id && /^[0-9a-f]{12}$/.test(id)) lines.unshift(`# Blossom crash id: ${id}`)
+    return lines.join('\n')
       .replace(/(accessToken|access_token|session|token)(["'=:\s]+)[\w.\-]{20,}/gi, '$1$2<entfernt>')
       .replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '<entfernt>')
       .replace(/([A-Za-z]:[\\/]+Users[\\/]+)[^\\/\s]+/gi, '$1<user>')

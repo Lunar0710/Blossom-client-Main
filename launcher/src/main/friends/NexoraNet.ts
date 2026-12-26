@@ -2,7 +2,7 @@ import Store from 'electron-store'
 import { BrowserWindow, Notification } from 'electron'
 import WebSocket from 'ws'
 import crypto from 'crypto'
-import { AuthManager } from '../auth/AuthManager'
+import { AuthManager, RankGrant } from '../auth/AuthManager'
 import { crystalServerAddress } from '../cosmetics/CrystalServer'
 import { FriendManager } from './FriendManager'
 import { logger } from '../logs/Logger'
@@ -18,7 +18,7 @@ function pemToDer(pem: string): Buffer {
 }
 
 /**
- * What the Nexora server needs to know it's really this account, without
+ * What the Blossom server needs to know it's really this account, without
  * asking Mojang (see server/worker/src/proof.js): the Mojang-signed public
  * key, the challenge signed with its private key, and the Mojang-signed
  * profile that carries the name.
@@ -56,7 +56,9 @@ async function loginProof(accessToken: string, uuid: string, serverId: string) {
   }
 }
 
-/** How the launcher's own connection to the Nexora server is doing. */
+interface Answer { ok: boolean; error?: string; [more: string]: unknown }
+
+/** How the launcher's own connection to the Blossom server is doing. */
 export type NetState = 'no-server' | 'offline-account' | 'no-account' | 'connecting' | 'online' | 'error'
 
 export interface SocialFriend { uuid: string; name: string | null; status: 'offline' | 'launcher' | 'game' }
@@ -73,7 +75,7 @@ export interface SocialSnapshot {
 }
 
 /**
- * The launcher's own connection to the Nexora server, for friends and chat.
+ * The launcher's own connection to the Blossom server, for friends and chat.
  * It proves who you are the way the game does: Mojang is told this account
  * "joins" the server's challenge, and the server asks Mojang whether it did.
  * Offline accounts can't do that, so they get no friends or chat.
@@ -94,6 +96,14 @@ export class NexoraNet {
   private timer: NodeJS.Timeout | null = null
   private pingTimer: NodeJS.Timeout | null = null
   private stopped = false
+  /** Rank changes the server hasn't answered yet. */
+  private asked = new Map<number, (result: Answer) => void>()
+  private askId = 0
+  /** Set by ipc.ts: connected as owner; and this account's rank changed. */
+  onOwner: (() => void) | null = null
+  onRank: (() => void) | null = null
+  /** A one-time code that proves this account to the Discord bot (EarlyAccess.syncRoles). */
+  onLink: ((code: string) => void) | null = null
 
   constructor(private store: Store, private auth: AuthManager, private localFriends: FriendManager) {}
 
@@ -131,6 +141,27 @@ export class NexoraNet {
     return true
   }
 
+  /** Gives a player a rank for everyone, or takes it away (null). The server checks that this account is the owner. */
+  setGrant(name: string, grant: Partial<RankGrant> | null) { return this.ask({ t: 'rank-set', name, grant }) }
+
+  /** Everything this player has been given one by one; an empty list takes it all away. */
+  setGifts(name: string, items: string[]) { return this.ask({ t: 'gifts-set', name, items }) }
+
+  /** Sends a request and waits for the server's answer to it. */
+  ask(message: object): Promise<Answer> {
+    const ws = this.ws
+    if (!ws || ws.readyState !== WebSocket.OPEN || this.state !== 'online') {
+      return Promise.resolve({ ok: false, error: 'Keine Verbindung zum Blossom-Server. Melde dich mit deinem Minecraft-Konto an und versuch es gleich nochmal.' })
+    }
+    const id = ++this.askId
+    return new Promise(resolve => {
+      const done = (result: Answer) => { clearTimeout(timer); this.asked.delete(id); resolve(result) }
+      const timer = setTimeout(() => done({ ok: false, error: 'Der Blossom-Server antwortet nicht.' }), 12000)
+      this.asked.set(id, done)
+      ws.send(JSON.stringify({ ...message, id }))
+    })
+  }
+
   private setState(state: NetState): void {
     if (this.state === state) return
     this.state = state
@@ -160,16 +191,16 @@ export class NexoraNet {
     try {
       ws = new WebSocket(address, { handshakeTimeout: 10000, maxPayload: 1024 * 1024 })
     } catch (err) {
-      logger.warn('launcher', 'Nexora-Server nicht erreichbar', String(err))
+      logger.warn('launcher', 'Blossom-Server nicht erreichbar', String(err))
       this.setState('error')
       return this.later()
     }
     this.ws = ws
-    ws.on('message', data => this.onMessage(ws, data.toString()).catch(err => logger.warn('launcher', 'Nexora-Server: Nachricht nicht verarbeitet', String(err))))
-    ws.on('error', err => logger.debug?.('launcher', 'Nexora-Server Verbindung: ' + String(err)))
+    ws.on('message', data => this.onMessage(ws, data.toString()).catch(err => logger.warn('launcher', 'Blossom-Server: Nachricht nicht verarbeitet', String(err))))
+    ws.on('error', err => logger.debug?.('launcher', 'Blossom-Server Verbindung: ' + String(err)))
     ws.on('close', (code, reason) => {
       // The server says why it closed (not verified, bad hello ...): worth a line in the log.
-      if (code >= 4000) logger.warn('launcher', `Nexora-Server hat die Verbindung beendet: ${code} ${reason.toString()}`)
+      if (code >= 4000) logger.warn('launcher', `Blossom-Server hat die Verbindung beendet: ${code} ${reason.toString()}`)
       if (this.ws !== ws) return
       if (this.pingTimer) clearInterval(this.pingTimer)
       this.ws = null
@@ -188,7 +219,7 @@ export class NexoraNet {
         // Proof by Mojang's signatures (see server/worker/src/proof.js): the
         // server can't ask Mojang from Cloudflare. The token stays on this PC.
         const proof = await loginProof(profile.accessToken, profile.uuid, m.serverId).catch(err => {
-          logger.warn('launcher', 'Nachweis für den Nexora-Server nicht erstellt', String(err))
+          logger.warn('launcher', 'Nachweis für den Blossom-Server nicht erstellt', String(err))
           return null
         })
         // The classic check as well, for a server that can reach Mojang.
@@ -208,8 +239,28 @@ export class NexoraNet {
         ws.send(JSON.stringify({ t: 'friends' }))
         this.pingTimer = setInterval(() => { try { ws.send('{"t":"ping"}') } catch { } }, 30000)
         this.migrateLocalFriends(ws)
+        if (m.rank === 'owner') this.onOwner?.()
+        ws.send('{"t":"link"}')
         return
       }
+      case 'rank-set':
+      case 'gifts-set':
+      case 'cape':
+        this.asked.get(m.id)?.({ ...m, ok: m.ok === true })
+        return
+      case 'capes-waiting':
+        this.notify('Neues Cape', `${m.by} hat „${m.name}“ eingereicht.`)
+        break
+      case 'cape-decided':
+        this.notify(m.cape?.name ?? 'Dein Cape', m.cape?.state === 'ok' ? 'Freigegeben. Jetzt kann es jeder tragen.' : `Nicht freigegeben: ${m.cape?.reason ?? ''}`)
+        break
+      case 'rank':
+        this.onRank?.()
+        ws.send('{"t":"link"}')
+        return
+      case 'link':
+        this.onLink?.(String(m.code))
+        return
       case 'friends':
         this.friends = m.friends ?? []
         this.incoming = m.incoming ?? []

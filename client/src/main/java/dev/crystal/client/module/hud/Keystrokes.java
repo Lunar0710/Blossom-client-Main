@@ -16,9 +16,10 @@ public class Keystrokes extends HudModule {
     private int idleTextColor = 0xFFAAB2C0;
     private float keySize = 14f;
     private boolean showClicks = true;
+    private float gap = 2f, corners = 2f;
 
     public Keystrokes() {
-        super("Keystrokes", "Shows WASD and click inputs on screen", 4, 200);
+        super("Keystrokes", "Zeigt WASD und deine Mausklicks", 4, 200);
     }
 
     public boolean forward() { return Minecraft.getInstance().options.keyUp.isDown(); }
@@ -34,6 +35,8 @@ public class Keystrokes extends HudModule {
     public int getPressedTextColor() { return pressedTextColor; }
     public int getIdleTextColor() { return idleTextColor; }
     public int getKeySize() { return Math.round(keySize); }
+    public int getGap() { return Math.round(gap); }
+    public int getCorners() { return Math.round(corners); }
     public boolean isShowClicks() { return showClicks; }
 
     /** Unused — the key grid draws itself; only here to satisfy the HUD contract. */
@@ -50,7 +53,12 @@ public class Keystrokes extends HudModule {
                 new ColorSetting("Pressed Text", () -> pressedTextColor, v -> pressedTextColor = v, 0xFFFFFFFF),
                 new ColorSetting("Idle Text", () -> idleTextColor, v -> idleTextColor = v, 0xFFAAB2C0),
                 new SliderSetting("Key Size", () -> keySize, v -> keySize = v, 10f, 24f, 1f, 0),
+                new SliderSetting("Abstand", () -> gap, v -> gap = v, 0f, 8f, 1f, 0),
+                new SliderSetting("Rundung", () -> corners, v -> corners = v, 0f, 12f, 1f, 0),
                 new BooleanSetting("Show Clicks", () -> showClicks, v -> showClicks = v, true)
         );
     }
+
+    @Override
+    protected boolean isLine() { return false; }
 }

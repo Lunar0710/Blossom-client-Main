@@ -1,5 +1,7 @@
 package dev.crystal.client.module.player;
 
+import dev.crystal.client.module.Setting;
+import dev.crystal.client.module.BooleanSetting;
 import dev.crystal.client.CrystalClient;
 import dev.crystal.client.event.events.TickEvent;
 import dev.crystal.client.module.Module;
@@ -10,6 +12,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 
 import java.util.function.Consumer;
+import java.util.List;
 
 /**
  * Where you died, as a chat line the moment it happens: coordinates and
@@ -18,10 +21,11 @@ import java.util.function.Consumer;
 public class DeathCoords extends Module {
 
     private boolean reported = false;
+    private boolean copies = false, time = false;
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public DeathCoords() {
-        super("DeathCoords", "Tells you where you died, click to copy the coordinates", ModuleCategory.PLAYER);
+        super("DeathCoords", "Sagt dir, wo du gestorben bist. Klick kopiert die Koordinaten", ModuleCategory.PLAYER);
         setEnabled(true);
     }
 
@@ -45,7 +49,7 @@ public class DeathCoords extends Module {
         String coords = x + " " + y + " " + z;
         String dimension = mc.level.dimension() == net.minecraft.world.level.Level.NETHER ? "Nether"
                 : mc.level.dimension() == net.minecraft.world.level.Level.END ? "End" : "Oberwelt";
-        Component line = Component.literal("[Nexora] ").withStyle(ChatFormatting.RED)
+        Component line = Component.literal("[Blossom] ").withStyle(ChatFormatting.RED)
                 .append(Component.literal("Gestorben bei ").withStyle(ChatFormatting.GRAY))
                 .append(Component.literal(coords).withStyle(s -> s.withColor(ChatFormatting.WHITE).withUnderlined(true)
                         //? if >=1.21.5 {
@@ -54,6 +58,15 @@ public class DeathCoords extends Module {
                         /*.withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, coords))))
                         *///?}
                 .append(Component.literal(" (" + dimension + ")").withStyle(ChatFormatting.GRAY));
+        if (time) line = line.copy().append(Component.literal(" um " + java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))).withStyle(ChatFormatting.GRAY));
+        if (copies) mc.keyboardHandler.setClipboard(coords);
         mc.player.displayClientMessage(line, false);
+    }
+
+    @Override
+    public List<Setting<?>> getSettings() {
+        return List.of(
+                new BooleanSetting("Gleich kopieren", () -> copies, v -> copies = v, false),
+                new BooleanSetting("Uhrzeit dazu", () -> time, v -> time = v, false));
     }
 }

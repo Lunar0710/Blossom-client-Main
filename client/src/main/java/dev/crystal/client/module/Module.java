@@ -19,30 +19,57 @@ public abstract class Module {
 
     protected final Minecraft mc = Minecraft.getInstance();
 
+    /**
+     * Its job is done by another installed mod (ModCompat): never started, whatever the config says.
+     * Fixed for the session, so the hot isEnabled() check stays a field read.
+     */
+    private final boolean replaced;
+
+    /** The installed mod that does this module's job (ModCompat), or null. */
+    private final String replacedBy;
+
     public Module(String name, String description, ModuleCategory category) {
         this.name = name;
         this.description = description;
         this.category = category;
+        this.replacedBy = dev.crystal.client.ModCompat.replacedBy(name);
+        this.replaced = replacedBy != null;
     }
 
     public void onEnable() {}
     public void onDisable() {}
 
+    /** After a saved state was read into the settings, with what was saved: for settings that are newer than it. */
+    public void onSettingsLoaded(com.google.gson.JsonObject saved) {}
+
     public void setEnabled(boolean enabled) {
+        // A module another installed mod replaces (ModCompat) keeps its saved switch
+        // but never runs: no onEnable, no listeners, and isEnabled() stays false.
+        if (replaced) {
+            this.enabled = enabled;
+            return;
+        }
         if (this.enabled == enabled) return;
         this.enabled = enabled;
         if (enabled) onEnable(); else onDisable();
     }
 
     public void toggle() {
+        if (replaced) return;
         if (!enabled && isLocked()) return;
         setEnabled(!enabled);
     }
 
-    /** Switched on and allowed to run: a Nexora+ module counts as off without Nexora+. */
-    public boolean isEnabled() { return enabled && !isLocked(); }
+    /** Whether this module can run at all in this session: false for those another mod replaces. */
+    public final boolean runsInThisMode() { return !replaced; }
 
-    /** The saved on/off switch, kept while a Nexora+ module is locked so it comes back with Nexora+. */
+    /** The installed mod that does this module's job instead (the module then stays off), or null. */
+    public final String replacedBy() { return replacedBy; }
+
+    /** Switched on and allowed to run: a Blossom+ module counts as off without Blossom+. */
+    public boolean isEnabled() { return enabled && !replaced && !isLocked(); }
+
+    /** The saved on/off switch, kept while a Blossom+ module is locked so it comes back with Blossom+. */
     public boolean isSwitchedOn() { return enabled; }
 
     public boolean isPlusOnly() { return PlusModules.NAMES.contains(name); }
@@ -50,7 +77,7 @@ public abstract class Module {
     /** A test feature (OwnerModules): only the owner and testers see it, hidden and off for everyone else. */
     public boolean isOwnerOnly() { return OwnerModules.NAMES.contains(name); }
 
-    /** A Nexora+ module without Nexora+, or a test feature for someone who is neither owner nor tester. */
+    /** A Blossom+ module without Blossom+, or a test feature for someone who is neither owner nor tester. */
     public boolean isLocked() {
         if (isOwnerOnly() && !"owner".equals(CrystalProfile.rank()) && !CrystalProfile.isTester()) return true;
         return isPlusOnly() && !CrystalProfile.hasPerks();
