@@ -25,9 +25,7 @@ public class KeybindSetting extends Setting<Integer> {
 
     @Override
     public String getDisplayValue() {
-        if (!isBound()) return "None";
-        String name = GLFW.glfwGetKeyName(getValue(), 0);
-        return name != null ? name.toUpperCase() : "Key " + getValue();
+        return dev.crystal.client.util.KeyNames.of(getValue());
     }
 
     @Override public JsonElement toJson() { return new JsonPrimitive(getValue()); }

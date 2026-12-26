@@ -19,7 +19,7 @@ public class ShinyPots extends Module {
     private boolean lingering = true;
 
     public ShinyPots() {
-        super("ShinyPots", "Gives potions the enchantment shimmer again", ModuleCategory.RENDER);
+        super("ShinyPots", "Tränke schimmern wieder wie früher", ModuleCategory.RENDER);
     }
 
     public boolean shouldShine(ItemStack stack) {

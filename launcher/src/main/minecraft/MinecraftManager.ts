@@ -7,10 +7,10 @@ import os from 'os'
 import https from 'https'
 import Store from 'electron-store'
 import { AuthProfile } from '../auth/AuthManager'
-import { LaunchPipeline } from './LaunchPipeline'
+import { LaunchPipeline, LaunchTimings } from './LaunchPipeline'
 import { logger } from '../logs/Logger'
 import { crystalPath, isPlainFileName } from '../paths'
-import { adoptiumJdk, extractTarGz, javaCandidates, javaInJdk } from './platform'
+import { jdkDownload, cleanJavaEnv, extractTarGz, javaCandidates, javaInJdk } from './platform'
 import { compareVersions, downloadJavaMajor, fabricMetaFor, isSupportedVersion, javaFits, needsX64JavaOnArmMac } from './versions'
 
 // Electron/Node 18+ ships a global fetch; not covered by this tsconfig's
@@ -22,9 +22,9 @@ declare function fetch(url: string, init?: { headers?: Record<string, string> })
   arrayBuffer(): Promise<ArrayBuffer>
 }>
 
-// Nexora's own jar is nexora-<mod>+<mc>.jar; before 1.6 it was crystal-client-…,
+// Blossom's own jar is blossom-<mod>+<mc>.jar; before 1.9 it was nexora-…, before 1.6 crystal-client-…,
 // which older instances and build folders may still hold.
-const CRYSTAL_MOD_JAR = /^(?:nexora|crystal-client)-([\d.]+)(?:\+([\d.]+))?\.jar$/
+const CRYSTAL_MOD_JAR = /^(?:blossom|nexora|crystal-client)-([\d.]+(?:-beta\.\d+)?)(?:\+([\d.]+))?\.jar$/
 const FABRIC_API_MARKER = 'fabric-api-'
 const MODRINTH_HEADERS = { 'User-Agent': 'crystal-client/1.0.0 (github.com/crystal-client)' }
 
@@ -39,12 +39,13 @@ export interface LaunchOptions {
   lowStutterGc?: boolean
   loader?: 'vanilla' | 'fabric' | 'forge'
   profile?: AuthProfile | null
-  // Whether to inject Nexora's own Fabric mod (HUD + QoL modules) into this
+  // Whether to inject Blossom's own Fabric mod (HUD + QoL modules) into this
   // instance's mods folder before launching. false = plain "Vanilla + Mods"
   // launch using only whatever the user installed themselves (Modrinth/manual).
   injectCrystal?: boolean
   /** Test runs only, see LaunchPipelineOptions. */
   extraJvmArgs?: string[]
+  env?: Record<string, string>
   extraGameArgs?: string[]
 }
 
@@ -69,7 +70,7 @@ export class MinecraftManager {
     this.store = store
   }
 
-  // Nexora's client mod is built against exactly one Minecraft version, so
+  // Blossom's client mod is built against exactly one Minecraft version, so
   // the launcher only offers that one — anything else would load a mod jar
   // compiled against mismatched mappings.
   // Only ever returns versions Mojang actually publishes — if the manifest
@@ -94,7 +95,7 @@ export class MinecraftManager {
     return loaders
   }
 
-  /** Whether a Nexora client build exists for this Minecraft version. */
+  /** Whether a Blossom client build exists for this Minecraft version. */
   hasCrystalFor(version: string): boolean {
     return this.findBundledCrystalJar(version) !== null
   }
@@ -124,11 +125,14 @@ export class MinecraftManager {
   }
 
   async launch(opts: LaunchOptions, emit: (event: string, data: unknown) => void): Promise<boolean> {
+    const timings = new LaunchTimings()
     const javaPath = await this.ensureJava(opts.version, emit)
+    timings.mark('java')
     if (!javaPath) {
       emit('launch:error',
         `Es konnte kein Java ${downloadJavaMajor(opts.version)} für Minecraft ${opts.version} gefunden oder heruntergeladen werden.\n\n` +
-        `Prüfe deine Internetverbindung, oder installiere Java ${downloadJavaMajor(opts.version)} manuell (adoptium.net).`)
+        (this.javaError ? `Grund: ${this.javaError}\n\n` : '') +
+        `Prüfe deine Internetverbindung und deinen Virenscanner und starte noch einmal. Sonst installiere Java ${downloadJavaMajor(opts.version)} manuell (adoptium.net).`)
       return false
     }
 
@@ -146,32 +150,33 @@ export class MinecraftManager {
     if (opts.injectCrystal) {
       if (!this.hasCrystalFor(opts.version) && this.findBundledCrystalJar(LEGACY_JAR_MC_VERSION)) {
         emit('launch:error',
-          `Nexora gibt es für Minecraft ${opts.version} noch nicht. Die Nexora-Module kommen Version für Version dazu.\n\n` +
-          'Starte diese Instanz so lange ohne Nexora ("Vanilla + Mods"), oder nimm eine Version mit Nexora.')
+          `Blossom gibt es für Minecraft ${opts.version} noch nicht. Die Blossom-Module kommen Version für Version dazu.\n\n` +
+          'Starte diese Instanz so lange ohne Blossom ("Vanilla + Mods"), oder nimm eine Version mit Blossom.')
         return false
       }
       if (!this.injectCrystalMod(modsDir, opts.version)) {
         emit('launch:error',
-          'Nexora-Client-Mod nicht gefunden.\n\n' +
+          'Blossom-Client-Mod nicht gefunden.\n\n' +
           `Gesucht in: ${this.resolveCrystalModSourceDir()}\n\n` +
           'Client bauen mit "gradlew build" im client-Ordner, oder "Vanilla + Mods" wählen.')
         return false
       }
 
-      // Nexora's fabric.mod.json hard-requires fabric-api — without it Fabric
+      // Blossom's fabric.mod.json hard-requires fabric-api — without it Fabric
       // Loader refuses to start at all, so this has to succeed before we even
       // try to launch, not be left for the user to figure out from a crash log.
       if (!(await this.ensureFabricApi(modsDir, opts.version, emit))) {
         emit('launch:error',
-          'Fabric API (von Nexora benötigt) konnte nicht installiert werden.\n\n' +
+          'Fabric API (von Blossom benötigt) konnte nicht installiert werden.\n\n' +
           'Prüfe deine Internetverbindung oder installiere Fabric API manuell in den mods-Ordner.')
         return false
       }
     } else {
-      // "Vanilla + Mods" launch: strip any previously injected Nexora jar so
+      // "Vanilla + Mods" launch: strip any previously injected Blossom jar so
       // switching modes on the same instance doesn't silently keep it active.
       this.removeCrystalMod(modsDir)
     }
+    timings.mark('mods')
 
     try {
       return await this.pipeline.launch({
@@ -184,7 +189,9 @@ export class MinecraftManager {
         lowStutterGc: opts.lowStutterGc,
         profile: opts.profile,
         extraJvmArgs: opts.extraJvmArgs,
+        env: opts.env,
         extraGameArgs: opts.extraGameArgs,
+        timings,
       }, emit)
     } catch (err) {
       emit('launch:error', err instanceof Error ? (err.message || err.stack || err.name) : 'Unbekannter Fehler beim Starten')
@@ -196,7 +203,7 @@ export class MinecraftManager {
     return opts.loader || 'vanilla'
   }
 
-  // Locates the compiled Nexora Client Fabric jar, wherever this build ships it.
+  // Locates the compiled Blossom Client Fabric jar, wherever this build ships it.
   // Anchored to the app root rather than __dirname: this file compiles into a
   // nested folder, so relative climbing silently resolves to the wrong place.
   private resolveCrystalModSourceDir(): string {
@@ -213,7 +220,7 @@ export class MinecraftManager {
 
   /**
    * The newest client jar built for this Minecraft version. Jars are named
-   * nexora-<mod>+<mc>.jar (one per Minecraft version); the older
+   * blossom-<mod>+<mc>.jar (one per Minecraft version); the older
    * crystal-client-<mod>.jar without "+<mc>" is the 1.21.11 build.
    */
   private findBundledCrystalJar(mcVersion: string): string | null {
@@ -227,7 +234,7 @@ export class MinecraftManager {
       .map(f => ({ f, info: this.parseJarName(f) }))
       .filter((j): j is { f: string; info: { mod: string; mc: string } } => j.info !== null && j.info.mc === mcVersion)
       // Same version under both names (a build folder from before the rename): the new name wins.
-      .sort((a, b) => this.compareVersions(a.info.mod, b.info.mod) || Number(a.f.startsWith('nexora-')) - Number(b.f.startsWith('nexora-')))
+      .sort((a, b) => this.compareVersions(a.info.mod, b.info.mod) || Number(a.f.startsWith('blossom-')) - Number(b.f.startsWith('blossom-')))
 
     const jar = jars[jars.length - 1]
     return jar ? path.join(dir, jar.f) : null
@@ -262,7 +269,7 @@ export class MinecraftManager {
       return true
     }
 
-    emit('launch:progress', { step: 'Installiere Fabric API (von Nexora benötigt)...', percent: 40 })
+    emit('launch:progress', { step: 'Installiere Fabric API (von Blossom benötigt)...', percent: 40 })
 
     try {
       const versionsUrl = `https://api.modrinth.com/v2/project/fabric-api/version` +
@@ -322,33 +329,69 @@ export class MinecraftManager {
    * ~/.crystal/jdk and use that from then on — cached, so this only ever
    * happens once per machine.
    */
-  private async ensureJava(version: string, emit: (event: string, data: unknown) => void): Promise<string | null> {
+  private javaError = ''
+
+  /** Every file of a version without starting it, plus Mojang's own version file and the server jar (RustGame). */
+  downloadGame(version: string, manifest: string, onProgress: (step: string, part: number) => void): Promise<void> {
+    return this.pipeline.downloadGame(version, manifest, onProgress)
+  }
+
+  /** Java and every file of a Fabric version, without starting it; part: 0 to 1. Throws with the reason. */
+  async prepareGame(version: string, gameDir: string, onProgress: (step: string, part: number) => void): Promise<void> {
+    let reason = ''
+    const emit = (event: string, data: unknown) => {
+      if (event === 'launch:error') reason = String(data)
+      else if (event === 'launch:progress') {
+        const { step, percent } = data as { step: string; percent: number }
+        onProgress(step.replace(/\.\.\.$/, ''), Math.min(1, percent / 85))
+      }
+    }
+    const javaPath = await this.ensureJava(version, emit)
+    if (!javaPath) throw new Error(this.javaError || 'Java ließ sich nicht laden.')
+    const profile = { uuid: '', username: '', accessToken: '' } as AuthProfile
+    const ok = await this.pipeline.launch({ version, loader: 'fabric', gameDir, javaPath, maxRam: 4096, profile, prepareOnly: true }, emit)
+    if (!ok) throw new Error(reason || 'Die Spieldateien ließen sich nicht laden.')
+  }
+
+  async ensureJava(version: string, emit: (event: string, data: unknown) => void): Promise<string | null> {
     const major = downloadJavaMajor(version)
     const forceX64 = needsX64JavaOnArmMac(version)
     const bundledDir = crystalPath('jdk', forceX64 ? `${major}-x64` : String(major))
     // Check our own previously-downloaded copy first — no point re-validating
     // it every launch, and it can't be some unrelated stale Java 8 install.
-    if (fs.existsSync(javaInJdk(bundledDir))) return javaInJdk(bundledDir)
+    // It has to answer with its version: a virus scanner can leave half of it behind.
+    this.javaError = ''
+    if (this.getJavaMajorVersion(javaInJdk(bundledDir)) === major) return javaInJdk(bundledDir)
 
     // An installed Java only counts on the matching architecture; on Apple
     // Silicon old versions need the x64 one, so those always use our own copy.
-    const existing = forceX64 ? null : this.findJava(version)
+    const existing = forceX64 ? null : this.findJava(version, major)
     if (existing) return existing
+    // Without a download a newer one still beats not starting at all.
+    const instead = (reason: string): string | null => {
+      logger.error('client', `Java ${major}: ${reason}`)
+      this.javaError = reason
+      return forceX64 ? null : this.findJava(version)
+    }
 
-    const download = adoptiumJdk(major, forceX64)
+    const download = jdkDownload(major, forceX64)
     if (!download) {
-      logger.error('client', `Kein Java-Download für ${process.platform}/${process.arch} verfügbar`)
-      return null
+      return instead(`Kein Java-Download für ${process.platform}/${process.arch} verfügbar`)
     }
 
     emit('launch:progress', { step: `Lade Java ${major} herunter (einmalig)...`, percent: 5 })
 
     try {
-      const res = await fetch(download.url)
-      if (!res.ok) {
-        logger.error('client', `Java-Download fehlgeschlagen: HTTP ${res.status}`)
-        return null
+      let res: Awaited<ReturnType<typeof fetch>> | null = null, problem = ''
+      for (const url of download.urls) {
+        try {
+          const answer = await fetch(url)
+          if (answer.ok) { res = answer; break }
+          problem = `HTTP ${answer.status}`
+        } catch (err) { problem = String(err) }
+        logger.warn('client', `Java ${major} von ${new URL(url).host}: ${problem}`)
       }
+      if (!res) return instead(`Download fehlgeschlagen (${problem})`)
 
       const cacheDir = crystalPath('cache')
       fs.mkdirSync(cacheDir, { recursive: true })
@@ -368,26 +411,26 @@ export class MinecraftManager {
       // (…/Contents/Home/bin/java on macOS) whatever patch version Adoptium serves.
       const inner = fs.readdirSync(extractDir).find(f => fs.statSync(path.join(extractDir, f)).isDirectory())
       if (!inner) {
-        logger.error('client', 'Java-Archiv hatte kein erwartetes JDK-Verzeichnis')
-        return null
+        return instead('Das heruntergeladene Archiv ist unvollständig')
       }
 
-      fs.rmSync(bundledDir, { recursive: true, force: true })
-      fs.renameSync(path.join(extractDir, inner), bundledDir)
-      fs.rmSync(extractDir, { recursive: true, force: true })
-      fs.unlinkSync(archivePath)
+      fs.rmSync(bundledDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 400 })
+      // A virus scanner often still holds the fresh files, and Windows then refuses to move the folder.
+      try { fs.renameSync(path.join(extractDir, inner), bundledDir) } catch { fs.cpSync(path.join(extractDir, inner), bundledDir, { recursive: true }) }
+      try {
+        fs.rmSync(extractDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 400 })
+        fs.rmSync(archivePath, { force: true })
+      } catch { /* left over, replaced next time */ }
 
       const bundledJava = javaInJdk(bundledDir)
-      if (!fs.existsSync(bundledJava)) {
-        logger.error('client', `Java-Installation unvollständig, erwartet: ${bundledJava}`)
-        return null
+      if (this.getJavaMajorVersion(bundledJava) !== major) {
+        return instead(`Java startet nicht (${bundledJava}), vielleicht blockiert es der Virenscanner`)
       }
 
       logger.info('client', `Java ${major} automatisch installiert unter ${bundledDir}`)
       return bundledJava
     } catch (err) {
-      logger.error('client', 'Automatische Java-Installation fehlgeschlagen', err)
-      return null
+      return instead(err instanceof Error ? err.message : String(err))
     }
   }
 
@@ -397,19 +440,47 @@ export class MinecraftManager {
    * `openjdk version "21.0.12" ...` (new, major = 21).
    */
   private getJavaMajorVersion(javaPath: string): number | null {
+    // Asking a Java for its version starts a whole JVM (a few hundred ms per
+    // candidate, every launch). The answer only changes when the file does,
+    // so it is remembered per path, size and modification time.
+    let key: string | null = null
+    try {
+      const stat = fs.statSync(javaPath)
+      key = `${javaPath}|${stat.size}|${stat.mtimeMs}|64`
+    } catch { /* "java" from PATH: nothing to stat, always asked */ }
+    const cacheFile = crystalPath('cache', 'java-versions.json')
+    let cache: Record<string, number> = {}
+    if (key) {
+      try { cache = JSON.parse(fs.readFileSync(cacheFile, 'utf8')) } catch { /* first time */ }
+      if (typeof cache[key] === 'number') return cache[key]
+    }
+    const major = this.askJavaMajorVersion(javaPath)
+    if (key && major !== null) {
+      try {
+        cache[key] = major
+        fs.mkdirSync(path.dirname(cacheFile), { recursive: true })
+        fs.writeFileSync(cacheFile, JSON.stringify(cache))
+      } catch { /* only a cache */ }
+    }
+    return major
+  }
+
+  private askJavaMajorVersion(javaPath: string): number | null {
     // "java -version" writes its output to stderr, not stdout, and exits 0 —
     // execFileSync only returns stdout, so it looked like empty output no
     // matter what Java was actually installed. spawnSync captures both.
-    const result = spawnSync(javaPath, ['-version'], { encoding: 'utf8' })
+    const result = spawnSync(javaPath, ['-version'], { encoding: 'utf8', timeout: 30000, env: cleanJavaEnv() })
     const text = (result.stderr || '') + (result.stdout || '')
     const match = text.match(/version "(\d+)(?:\.(\d+))?/)
-    if (!match) return null
+    // A 32-bit Java cannot hold the memory Minecraft gets.
+    if (!match || !/64-bit/i.test(text)) return null
     const first = parseInt(match[1], 10)
     // "1.8.0_411" -> major is the SECOND number; "21.0.12" -> major is the first.
     return first === 1 ? parseInt(match[2] || '0', 10) : first
   }
 
-  private findJava(version: string): string | null {
+  /** An installed Java: exactly this major version, or without `exact` any that is new enough. */
+  private findJava(version: string, exact?: number): string | null {
     const candidates = javaCandidates()
 
     // Existence alone isn't enough — a stale Java 8 on JAVA_HOME/PATH would
@@ -418,7 +489,7 @@ export class MinecraftManager {
     for (const candidate of candidates) {
       if (candidate !== 'java' && !fs.existsSync(candidate)) continue
       const major = this.getJavaMajorVersion(candidate)
-      if (major !== null && javaFits(version, major)) return candidate
+      if (major !== null && (exact ? major === exact : javaFits(version, major))) return candidate
     }
     return null
   }

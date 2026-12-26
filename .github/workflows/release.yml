@@ -32,7 +32,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
 
       - name: Build client mod
         working-directory: client
@@ -75,7 +75,7 @@ jobs:
         if: runner.os == 'Windows'
         with:
           name: mod-jars
-          path: client/build/libs/nexora-*+*.jar
+          path: client/build/libs/blossom-*+*.jar
           if-no-files-found: error
 
   publish:
@@ -97,6 +97,11 @@ jobs:
           NOTES=".github/release-notes/${VERSION}.md"
           TITLE="$(head -n 1 .github/release-notes/${VERSION}.title)"
           test -f "$NOTES"
+          # Only for players with the Early Access mark; the launcher looks for this line (UpdateManager.ts).
+          if [ -f ".github/release-notes/${VERSION}.early" ]; then
+            { echo "Nur für Early Access"; echo; cat "$NOTES"; } > notes.early.md
+            NOTES=notes.early.md
+          fi
           ls -la dist
           # A draft may already exist from a run whose upload failed; finish that one.
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
@@ -112,9 +117,15 @@ jobs:
               sleep 15
             done
           done
-          # A pre-release for the team first when release-notes/<version>.prerelease exists.
-          if [ -f ".github/release-notes/${VERSION}.prerelease" ]; then
-            gh release edit "$GITHUB_REF_NAME" --draft=false --prerelease
-          else
+          # Who gets it first:
+          #  <version>.prerelease  team test build, made public by hand (promote.yml)
+          #  <version>.early       only players with the Early Access mark (Settings > Ränge),
+          #                        made public by hand (promote.yml)
+          #  <version>.now         everyone at once (urgent crash fixes)
+          #  neither               early access: Blossom+ and the team now, everyone
+          #                        three days later (early-access.yml promotes it)
+          if [ -f ".github/release-notes/${VERSION}.now" ]; then
             gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+          else
+            gh release edit "$GITHUB_REF_NAME" --draft=false --prerelease
           fi

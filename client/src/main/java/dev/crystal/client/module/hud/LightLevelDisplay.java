@@ -16,7 +16,7 @@ public class LightLevelDisplay extends HudModule {
     private boolean showSkyLight = false;
 
     public LightLevelDisplay() {
-        super("LightLevel", "Shows the light level where you stand (mobs spawn at block light 0)", 4, 200);
+        super("LightLevel", "Lichtlevel an deiner Position. Bei Blocklicht 0 erscheinen Monster", 4, 200);
     }
 
     @Override

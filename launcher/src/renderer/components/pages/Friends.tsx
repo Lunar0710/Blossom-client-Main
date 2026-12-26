@@ -1,12 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { UserPlus, Users, X, Check, Send, MessageCircle, UserMinus, RefreshCw, Gamepad2, LogIn, MailPlus } from 'lucide-react'
+import { UserPlus, Users, X, Check, Send, UserMinus, RefreshCw, Gamepad2, LogIn, MailPlus } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { notify } from '../../store/notificationStore'
+import { nameColor, type RankId } from '../../data/ranks'
+import { PlayerHead } from '../ui/PlayerHead'
+import { BlossomLogo } from '../../theme/logoVariants'
 import { Page, PageHeader, EmptyState } from '../ui/Page'
 
 type Status = 'offline' | 'launcher' | 'game'
 interface Person { uuid: string; name: string | null }
-interface Friend extends Person { status: Status }
+interface Friend extends Person { status: Status; rank?: RankId }
 interface ChatMessage { id: string; from: string; to: string; name: string; text: string; at: number }
 interface Invite { from: Person; server: string; at: number }
 type NetState = 'no-server' | 'offline-account' | 'no-account' | 'connecting' | 'online' | 'error'
@@ -22,21 +25,20 @@ interface Snapshot {
 const api = (window as any).crystal
 
 const STATUS_LABEL: Record<Status, string> = { game: 'Spielt gerade', launcher: 'Im Launcher', offline: 'Offline' }
-const STATUS_DOT: Record<Status, string> = { game: 'bg-crystal-success', launcher: 'bg-sky-400', offline: 'bg-crystal-muted/40' }
+const STATUS_DOT: Record<Status, string> = { game: 'bg-crystal-success', launcher: 'bg-crystal-accent', offline: 'bg-crystal-muted/40' }
 const STATE_TEXT: Record<Exclude<NetState, 'online'>, string> = {
-  'no-server': 'Der Nexora-Server ist gerade nicht erreichbar. Prüf deine Internetverbindung, es wird gleich erneut versucht.',
+  'no-server': 'Der Blossom-Server ist gerade nicht erreichbar. Prüf deine Internetverbindung, es wird gleich erneut versucht.',
   'offline-account': 'Freunde und Chat brauchen ein Microsoft-Konto. Mit einem Offline-Konto geht das nicht.',
   'no-account': 'Melde dich an, dann siehst du hier deine Freunde.',
-  connecting: 'Verbinde mit dem Nexora-Server…',
-  error: 'Der Nexora-Server ist gerade nicht erreichbar. Nexora versucht es gleich wieder.',
+  connecting: 'Verbinde mit dem Blossom-Server…',
+  error: 'Der Blossom-Server ist gerade nicht erreichbar. Blossom versucht es gleich wieder.',
 }
 
-function Avatar({ name, status, size = 32 }: { name: string | null; status?: Status; size?: number }) {
+function Avatar({ name, status, size = 36 }: { name: string | null; status?: Status; size?: number }) {
   return (
-    <span className="relative shrink-0 rounded-full bg-crystal-accent/12 ring-1 ring-inset ring-white/10 flex items-center justify-center text-crystal-text font-semibold"
-      style={{ width: size, height: size, fontSize: size * 0.38 }}>
-      {(name ?? '?').charAt(0).toUpperCase()}
-      {status && <span className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-crystal-card ${STATUS_DOT[status]}`} aria-hidden="true" />}
+    <span className="relative shrink-0">
+      <PlayerHead name={name} size={size} className={`!rounded-[10px] ${status === 'offline' ? 'grayscale opacity-60' : ''}`} />
+      {status && <span className={`absolute -right-1 -bottom-1 h-3 w-3 rounded-full ring-[3px] ring-crystal-panel ${STATUS_DOT[status]}`} aria-hidden="true" />}
     </span>
   )
 }
@@ -187,7 +189,7 @@ export function Friends() {
           <div className="space-y-6">
             {invites.length > 0 && (
               <section>
-                <h2 className="nexora-display text-[15px] text-crystal-text mb-3 px-0.5">Einladungen</h2>
+                <h2 className="nexora-display text-[19px] text-crystal-text mb-3">Einladungen</h2>
                 <div className="crystal-card divide-y divide-white/[0.06] overflow-hidden">
                   {invites.map(inv => (
                     <div key={inv.from.uuid + inv.at} className="flex items-center gap-3 px-3.5 py-2.5">
@@ -207,14 +209,14 @@ export function Friends() {
             )}
             {requests > 0 && (
               <section>
-                <h2 className="nexora-display text-[15px] text-crystal-text mb-3 px-0.5">Anfragen</h2>
+                <h2 className="nexora-display text-[19px] text-crystal-text mb-3">Anfragen</h2>
                 <div className="crystal-card divide-y divide-white/[0.06] overflow-hidden">
                   {snap!.incoming.map(p => (
                     <div key={p.uuid} className="flex items-center gap-3 px-3.5 py-2.5">
                       <Avatar name={p.name} size={28} />
                       <p className="flex-1 min-w-0 text-[13px] text-crystal-text truncate">{p.name ?? 'Unbekannt'}</p>
                       <button onClick={() => api?.socialSend({ t: 'friend-accept', uuid: p.uuid })} aria-label={`${p.name} annehmen`}
-                        className="p-1.5 rounded-full bg-crystal-accent text-crystal-bg hover:brightness-110 nexora-ease"><Check size={13} /></button>
+                        className="p-1.5 rounded-full bg-crystal-accent text-on-accent hover:brightness-110 nexora-ease"><Check size={13} /></button>
                       <button onClick={() => api?.socialSend({ t: 'friend-decline', uuid: p.uuid })} aria-label={`${p.name} ablehnen`}
                         className="p-1.5 rounded-full text-crystal-muted hover:text-crystal-text hover:bg-white/[0.06] nexora-ease"><X size={13} /></button>
                     </div>
@@ -235,7 +237,7 @@ export function Friends() {
             )}
 
             <section>
-              <h2 className="nexora-display text-[15px] text-crystal-text mb-3 px-0.5">
+              <h2 className="nexora-display text-[19px] text-crystal-text mb-3">
                 Freunde <span className="text-crystal-muted font-normal">{friends.filter(f => f.status !== 'offline').length} online</span>
               </h2>
               {friends.length === 0 ? (
@@ -249,13 +251,13 @@ export function Friends() {
                     const unread = snap!.unread[f.uuid] ?? 0
                     return (
                       <button key={f.uuid} onClick={() => setOpen(f.uuid)}
-                        className={`w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-left nexora-ease ${open === f.uuid ? 'nexora-nav-active' : 'hover:bg-white/[0.04]'}`}>
+                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[12px] text-left nexora-ease ${open === f.uuid ? 'bg-crystal-accent/15' : 'hover:bg-white/[0.04]'}`}>
                         <Avatar name={f.name} status={f.status} />
                         <span className="flex-1 min-w-0">
-                          <span className="block text-[13px] text-crystal-text truncate">{f.name ?? 'Unbekannt'}</span>
-                          <span className={`block text-[11px] ${f.status === 'game' ? 'text-crystal-success' : 'text-crystal-muted'}`}>{STATUS_LABEL[f.status]}</span>
+                          <span className="block text-[15px] font-medium text-crystal-text truncate" style={{ color: nameColor(f.rank) }}>{f.name ?? 'Unbekannt'}</span>
+                          <span className={`block text-[13px] ${f.status === 'game' ? 'text-crystal-success' : 'text-crystal-muted'}`}>{STATUS_LABEL[f.status]}</span>
                         </span>
-                        {unread > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-crystal-accent text-crystal-bg text-[11px] font-semibold flex items-center justify-center tabular">{unread}</span>}
+                        {unread > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-crystal-accent text-on-accent text-[11px] font-semibold flex items-center justify-center tabular">{unread}</span>}
                       </button>
                     )
                   })}
@@ -264,19 +266,19 @@ export function Friends() {
             </section>
           </div>
 
-          <section className="crystal-card flex flex-col h-[520px] overflow-hidden">
+          <section className="crystal-card flex flex-col h-[max(420px,calc(100vh-270px))] overflow-hidden">
             {!openFriend ? (
               <div className="flex-1 flex flex-col items-center justify-center text-center px-8">
-                <MessageCircle size={26} strokeWidth={1.5} className="text-crystal-muted/70 mb-3" />
-                <p className="text-[13px] text-crystal-text font-medium">Wähl einen Freund</p>
-                <p className="text-xs text-crystal-muted mt-1 max-w-[40ch]">Nachrichten kommen auch an, wenn er gerade offline ist, und erscheinen im Spiel als Hinweis.</p>
+                <BlossomLogo size={92} className="opacity-20 mb-5" />
+                <p className="nexora-display text-[20px] text-crystal-text">Wähl einen Freund</p>
+                <p className="text-[14px] text-crystal-muted mt-1.5 max-w-[40ch]">Nachrichten kommen auch an, wenn er gerade offline ist, und erscheinen im Spiel als Hinweis.</p>
               </div>
             ) : (
               <>
                 <header className="flex items-center gap-3 px-4 py-3 border-b border-white/[0.06]">
                   <Avatar name={openFriend.name} status={openFriend.status} />
                   <div className="flex-1 min-w-0">
-                    <p className="text-[13.5px] font-medium text-crystal-text truncate">{openFriend.name}</p>
+                    <p className="text-[13.5px] font-medium text-crystal-text truncate" style={{ color: nameColor(openFriend.rank) }}>{openFriend.name}</p>
                     <p className="text-[11px] text-crystal-muted flex items-center gap-1">
                       {openFriend.status === 'game' && <Gamepad2 size={11} />}{STATUS_LABEL[openFriend.status]}
                     </p>
@@ -296,9 +298,9 @@ export function Friends() {
                     const mine = msg.from === snap!.me?.uuid
                     return (
                       <div key={msg.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-                        <div className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-[13px] leading-snug ${mine ? 'bg-crystal-accent text-crystal-bg rounded-br-md' : 'bg-white/[0.06] text-crystal-text rounded-bl-md'}`}>
+                        <div className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-[13px] leading-snug ${mine ? 'bg-crystal-accent text-on-accent rounded-br-md' : 'bg-white/[0.06] text-crystal-text rounded-bl-md'}`}>
                           <p className="whitespace-pre-wrap break-words">{msg.text}</p>
-                          <p className={`text-[10px] mt-0.5 ${mine ? 'text-crystal-bg/60' : 'text-crystal-muted'}`}>{time(msg.at)}</p>
+                          <p className={`text-[10px] mt-0.5 ${mine ? 'text-on-accent opacity-60' : 'text-crystal-muted'}`}>{time(msg.at)}</p>
                         </div>
                       </div>
                     )

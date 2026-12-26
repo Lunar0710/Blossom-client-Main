@@ -24,8 +24,7 @@ public class DurabilityWarning extends Module {
     private boolean includeHands = true;
 
     public DurabilityWarning() {
-        super("DurabilityWarning", "Warns above the hotbar when armor or your tool is about to break", ModuleCategory.PLAYER);
-        setEnabled(true);
+        super("DurabilityWarning", "Warnt über der Hotbar, bevor Rüstung oder Werkzeug kaputtgeht", ModuleCategory.PLAYER);
     }
 
     /** The most worn item under the threshold, or null when everything is fine. */

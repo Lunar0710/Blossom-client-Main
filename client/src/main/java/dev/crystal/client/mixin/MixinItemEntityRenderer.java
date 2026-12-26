@@ -54,7 +54,8 @@ public class MixinItemEntityRenderer {
     /*private float crystal$bob(float value) {
     *///?}
         // sin() = -1 makes vanilla's "sin * 0.1 + 0.1" bob offset exactly 0.
-        return crystal$items2D() != null || crystal$physics() != null ? -1f : Mth.sin(value);
+        Items2D flat = crystal$items2D();
+        return crystal$physics() != null || flat != null && !flat.isFloating() ? -1f : Mth.sin(value);
     }
 
     //? if >=1.21.5 {
@@ -78,13 +79,22 @@ public class MixinItemEntityRenderer {
         ItemPhysics physics = crystal$physics();
         if (physics != null && ((ItemGroundState) state).crystal$isOnGround()) {
             // Lying on the ground: a fixed random turn, then tipped flat.
-            matrices.mulPose(Axis.YP.rotation(state.bobOffset));
+            if (physics.isScattered()) matrices.mulPose(Axis.YP.rotation(state.bobOffset));
             matrices.mulPose(Axis.XP.rotationDegrees(90f));
+            matrices.scale(physics.getSize(), physics.getSize(), physics.getSize());
             return;
         }
-        if (crystal$items2D() != null) {
+        Items2D flat = crystal$items2D();
+        if (flat != null) {
             matrices.mulPose(cameraRotation);
             matrices.mulPose(Axis.YP.rotationDegrees(180f));
+            matrices.scale(flat.getSize(), flat.getSize(), flat.getSize());
+            return;
+        }
+        if (physics != null) {
+            // The game turns an item by its age / 20 plus its own start.
+            matrices.mulPose(Axis.YP.rotation(state.ageInTicks / 20f * physics.getSpin() + state.bobOffset));
+            matrices.scale(physics.getSize(), physics.getSize(), physics.getSize());
             return;
         }
         matrices.mulPose(spin);

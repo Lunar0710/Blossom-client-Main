@@ -19,26 +19,22 @@
             "output": "graded",
             "uniforms": {
                 "CrystalColorGrade": [
-                    {
-                        "name": "Saturation",
-                        "type": "float",
-                        "value": 1
-                    },
-                    {
-                        "name": "Hue",
-                        "type": "float",
-                        "value": 0
-                    },
-                    {
-                        "name": "Brightness",
-                        "type": "float",
-                        "value": 1
-                    },
-                    {
-                        "name": "Contrast",
-                        "type": "float",
-                        "value": 1
-                    }
+                    { "name": "Saturation", "type": "float", "value": 1.0 },
+                    { "name": "Hue", "type": "float", "value": 0.0 },
+                    { "name": "Brightness", "type": "float", "value": 1.0 },
+                    { "name": "Contrast", "type": "float", "value": 1.0 },
+                    { "name": "Vibrance", "type": "float", "value": 0.0 },
+                    { "name": "Warmth", "type": "float", "value": 0.0 },
+                    { "name": "Tint", "type": "float", "value": 0.0 },
+                    { "name": "Shadows", "type": "float", "value": 0.0 },
+                    { "name": "Highlights", "type": "float", "value": 0.0 },
+                    { "name": "Split", "type": "float", "value": 0.0 },
+                    { "name": "Fade", "type": "float", "value": 0.0 },
+                    { "name": "Vignette", "type": "float", "value": 0.0 },
+                    { "name": "Strength", "type": "float", "value": 1.0 },
+                    { "name": "Pad0", "type": "float", "value": 0.0 },
+                    { "name": "Pad1", "type": "float", "value": 0.0 },
+                    { "name": "Pad2", "type": "float", "value": 0.0 }
                 ]
             }
         },

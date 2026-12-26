@@ -41,7 +41,7 @@ export function JvmArgsPanel({ instanceId, jvmArgs }: { instanceId: string; jvmA
     setText(joinArgs(kept))
     setSaved(joinArgs(kept))
     notify(dropped.length
-      ? { type: 'warning', title: 'Java-Argumente', message: `Gespeichert, ohne: ${dropped.join(' ')}. RAM stellst du in den Einstellungen ein, der Klassenpfad bleibt Nexoras.` }
+      ? { type: 'warning', title: 'Java-Argumente', message: `Gespeichert, ohne: ${dropped.join(' ')}. RAM stellst du in den Einstellungen ein, der Klassenpfad bleibt Blossoms.` }
       : { type: 'success', title: 'Java-Argumente', message: kept.length ? 'Gilt ab dem nächsten Start.' : 'Geleert.' })
   }
 
@@ -50,7 +50,7 @@ export function JvmArgsPanel({ instanceId, jvmArgs }: { instanceId: string; jvmA
   return (
     <section className="crystal-card mb-4">
       <button onClick={() => setOpen(!open)} aria-expanded={open} className="w-full flex items-center gap-3 px-4 py-3 text-left">
-        <Terminal size={15} strokeWidth={1.75} className="text-crystal-muted shrink-0" />
+        <Terminal size={18} strokeWidth={1.75} className="text-crystal-accent shrink-0" />
         <span className="flex-1">
           <span className="block text-[13px] text-crystal-text">Java-Argumente{count ? ` (${count})` : ''}</span>
           <span className="block text-xs text-crystal-muted">Für Mods, die einen -javaagent oder einen eigenen -D-Schalter brauchen.</span>

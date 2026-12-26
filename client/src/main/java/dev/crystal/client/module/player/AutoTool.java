@@ -26,7 +26,7 @@ public class AutoTool extends Module {
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public AutoTool() {
-        super("AutoTool", "Automatically switches to the best tool for the block you're mining", ModuleCategory.PLAYER);
+        super("AutoTool", "Wechselt beim Abbauen zum besten Werkzeug", ModuleCategory.PLAYER);
     }
 
     @Override

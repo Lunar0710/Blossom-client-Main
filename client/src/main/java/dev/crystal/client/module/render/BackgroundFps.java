@@ -19,7 +19,7 @@ public class BackgroundFps extends Module {
     private float fps = 15f;
 
     public BackgroundFps() {
-        super("BackgroundFps", "Lowers FPS while the game window is in the background", ModuleCategory.RENDER);
+        super("BackgroundFps", "Weniger FPS, solange Minecraft im Hintergrund ist", ModuleCategory.RENDER);
         setEnabled(true);
     }
 

@@ -23,7 +23,7 @@ public class AutoTextHotkey extends Module {
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public AutoTextHotkey() {
-        super("AutoTextHotkey", "Binds a key to send a preset chat message", ModuleCategory.MISC);
+        super("AutoTextHotkey", "Schickt auf Tastendruck eine feste Nachricht in den Chat", ModuleCategory.MISC);
     }
 
     @Override

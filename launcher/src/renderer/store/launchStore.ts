@@ -19,4 +19,5 @@ const api = (window as any).crystal
 // Subscribed once for the app's lifetime, whichever page is open.
 api?.on('launch:progress', (data: { step: string; percent: number }) => useLaunchStore.getState().setProgress(data))
 api?.on('launch:started', () => useLaunchStore.getState().setProgress(null))
+api?.on('launch:exit', () => useLaunchStore.getState().setProgress(null))
 api?.on('launch:error', () => useLaunchStore.getState().setProgress(null))

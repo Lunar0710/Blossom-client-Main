@@ -26,7 +26,7 @@ public class TargetHUD extends HudModule {
     private long lastSeen;
 
     public TargetHUD() {
-        super("TargetHUD", "A card with your target's health, armour and distance", 4, 160);
+        super("TargetHUD", "Karte mit Leben, Rüstung und Entfernung deines Gegners", 4, 160);
     }
 
     public boolean compare() { return compare; }
@@ -56,4 +56,7 @@ public class TargetHUD extends HudModule {
                 new BooleanSetting("Nur Spieler", () -> onlyPlayers, v -> onlyPlayers = v, true),
                 new BooleanSetting("Mit dir vergleichen", () -> compare, v -> compare = v, true));
     }
+
+    @Override
+    protected boolean isLine() { return false; }
 }

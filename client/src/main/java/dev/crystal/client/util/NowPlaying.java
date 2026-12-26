@@ -4,11 +4,13 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.platform.NativeImage;
 import dev.crystal.client.CrystalClient;
+import dev.crystal.client.compat.TextureCompat;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
 
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -17,22 +19,20 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * What Spotify is playing right now, and the song's lyrics with their times,
- * for the Spotify and Lyrics HUD elements.
+ * What is playing on this PC right now, in whichever player, and the song's
+ * lyrics with their times, for the media player and Lyrics HUD elements.
  *
- * Read from the operating system, not from Spotify's web API, so nothing needs
- * a login: on Windows from the media controls (a small PowerShell script kept
- * running), on macOS through AppleScript, on Linux through playerctl. Lyrics
+ * The launcher reads the player (MediaReader.ts) and writes what is on to
+ * nowplaying/state.txt in the Blossom folder; the mod only reads that file and
+ * leaves its wishes in nowplaying/ask.txt. It starts no programs itself. Lyrics
  * come from LRCLIB, a free database of time-synced lyrics.
  *
  * Everything runs on one background thread that starts when a HUD element asks
@@ -43,7 +43,7 @@ public final class NowPlaying {
     private NowPlaying() {}
 
     /** A song as last reported. {@link #position()} runs the clock on while it plays. */
-    public record Track(String title, String artist, boolean playing, long positionMs, long durationMs, long sampledAt) {
+    public record Track(String title, String artist, boolean playing, long positionMs, long durationMs, long sampledAt, String source) {
         public long position() {
             long p = playing ? positionMs + (System.currentTimeMillis() - sampledAt) : positionMs;
             return durationMs > 0 ? Math.max(0, Math.min(durationMs, p)) : Math.max(0, p);
@@ -58,7 +58,6 @@ public final class NowPlaying {
     private static volatile long lastReport;
     private static volatile long lastAsked;
     private static Thread worker;
-    private static Process process;
 
     private static volatile String lyricsFor = null;
     private static volatile List<Line> lyrics = List.of();
@@ -66,7 +65,7 @@ public final class NowPlaying {
 
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(6)).build();
 
-    /** The song playing now, or null when Spotify is closed or silent. */
+    /** The song playing now, or null when nothing is. */
     public static Track current() {
         lastAsked = System.currentTimeMillis();
         ensureRunning();
@@ -88,110 +87,101 @@ public final class NowPlaying {
 
     private static synchronized void ensureRunning() {
         if (worker != null && worker.isAlive()) return;
-        worker = new Thread(NowPlaying::run, "Nexora NowPlaying");
+        worker = new Thread(NowPlaying::run, "Blossom NowPlaying");
         worker.setDaemon(true);
         worker.start();
     }
 
     // Half a minute before stopping: a menu or F1 hiding the HUD for a moment
-    // shouldn't restart the script each time.
+    // shouldn't start everything again each time.
     private static boolean idle() {
         return System.currentTimeMillis() - lastAsked > 30000;
     }
 
-    static {
-        // The game closing normally takes the script with it; the script itself
-        // also watches the game's process, for when the game crashes.
-        Runtime.getRuntime().addShutdownHook(new Thread(NowPlaying::stopProcess, "Nexora NowPlaying stop"));
+    // ------------------------------------------------------------ the cover
+
+    private static final Identifier COVER_ID = Identifier.fromNamespaceAndPath("crystal", "nowplaying_cover");
+    /** Changes with the picture nowplaying/cover.png; empty when there is none. */
+    private static volatile String coverName = "";
+    private static String coverUploaded = "";
+    private static boolean coverReady;
+
+    /** The cover of what is playing, or null. On the render thread. */
+    public static Identifier cover() {
+        String name = coverName;
+        if (name.isEmpty()) return null;
+        if (!name.equals(coverUploaded)) {
+            coverUploaded = name; // a picture that cannot be read is not tried again every frame
+            coverReady = false;
+            try {
+                NativeImage image = NativeImage.read(Files.readAllBytes(FOLDER.resolve("cover.png")));
+                // Replaces (and frees) the last one.
+                Minecraft.getInstance().getTextureManager().register(COVER_ID, TextureCompat.create(COVER_ID::toString, image));
+                coverReady = true;
+            } catch (Exception e) {
+                CrystalClient.LOGGER.debug("[Blossom] Cover not read: {}", e.toString());
+            }
+        }
+        return coverReady ? COVER_ID : null;
     }
 
+    /** "Spotify" for "Spotify.exe" or "SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"; empty for one it cannot name. */
+    static String sourceName(String app) {
+        String a = app.toLowerCase(Locale.ROOT);
+        String[][] known = {{"spotify", "Spotify"}, {"soundcloud", "SoundCloud"}, {"youtube", "YouTube"}, {"tidal", "TIDAL"}, {"deezer", "Deezer"},
+                {"applemusic", "Apple Music"}, {"itunes", "iTunes"}, {"liner", "Liner"}, {"vlc", "VLC"}, {"zunemusic", "Media Player"}, {"foobar", "foobar2000"},
+                {"opera", "Opera"}, {"msedge", "Edge"}, {"microsoftedge", "Edge"}, {"brave", "Brave"}, {"vivaldi", "Vivaldi"}, {"zen", "Zen"},
+                {"firefox", "Firefox"}, {"308046b0af4a39cb", "Firefox"}, {"chrom", "Chrome"}};
+        for (String[] k : known) if (a.contains(k[0])) return k[1];
+        return "";
+    }
+
+    private static final Path FOLDER = CrystalPaths.root().resolve("nowplaying");
+    private static int asked;
+    private static volatile String wish = "";
+
     private static void run() {
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
         try {
-            while (!idle()) {
-                if (os.contains("win")) readWindows();
-                else if (os.contains("mac")) { readMac(); sleep(1000); }
-                else { readLinux(); sleep(1000); }
+            for (int i = 0; !idle(); i++) {
+                if (i % 5 == 0) ask();
+                read();
+                sleep(1000);
             }
         } catch (InterruptedException ignored) {
         } finally {
-            stopProcess();
             current = null;
         }
     }
 
-    /** Keeps the PowerShell script running and reads a line from it every second. */
-    private static void readWindows() throws InterruptedException {
+    /** Tells the launcher that the player is wanted, and the last button pressed: "3 NEXT". */
+    private static synchronized void ask() {
         try {
-            Path script = CrystalPaths.root().resolve("nowplaying.ps1");
-            try (InputStream in = NowPlaying.class.getResourceAsStream("/assets/crystal/nowplaying.ps1")) {
-                if (in == null) { sleep(5000); return; }
-                Files.createDirectories(script.getParent());
-                Files.copy(in, script, StandardCopyOption.REPLACE_EXISTING);
-            }
-            process = new ProcessBuilder("powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-                    "-WindowStyle", "Hidden", "-File", script.toString(), "-GamePid", String.valueOf(ProcessHandle.current().pid()))
-                    .redirectErrorStream(true).start();
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
-                String line;
-                while (!idle() && (line = reader.readLine()) != null) {
-                    if (line.startsWith("np\t")) {
-                        String[] p = line.split("\t", -1);
-                        if (p.length >= 7) {
-                            report(p[2], p[3], "Playing".equalsIgnoreCase(p[1]), parse(p[4]), parse(p[5]), parse(p[6]));
-                        }
-                    } else if (line.equals("none")) {
-                        current = null;
-                        lastReport = System.currentTimeMillis();
-                    }
-                }
-            }
-        } catch (Exception e) {
-            CrystalClient.LOGGER.debug("[Nexora] NowPlaying (Windows) stopped: {}", e.toString());
-        } finally {
-            stopProcess();
+            Files.createDirectories(FOLDER);
+            Files.writeString(FOLDER.resolve("ask.txt"), wish);
+        } catch (IOException e) {
+            CrystalClient.LOGGER.debug("[Blossom] Media player not asked for: {}", e.toString());
         }
-        if (!idle()) sleep(5000); // the script ended on its own: wait before starting it again
     }
 
-    private static void readMac() {
-        String script = "if application \"Spotify\" is running then\n"
-                + "tell application \"Spotify\"\n"
-                + "return (player state as string) & \"\\t\" & (name of current track) & \"\\t\" & (artist of current track) & \"\\t\" & ((player position * 1000) as integer) & \"\\t\" & (duration of current track)\n"
-                + "end tell\nend if";
-        String out = run(List.of("osascript", "-e", script));
-        String[] p = out == null ? new String[0] : out.trim().split("\t", -1);
-        if (p.length >= 5) report(p[1], p[2], "playing".equalsIgnoreCase(p[0]), parse(p[3]), parse(p[4]), System.currentTimeMillis());
-        else { current = null; lastReport = System.currentTimeMillis(); }
+    /** One line from the launcher: "none", or "np", status, title, artist, position, length, updated at, player, cover. */
+    private static void read() {
+        Path file = FOLDER.resolve("state.txt");
+        try {
+            if (System.currentTimeMillis() - Files.getLastModifiedTime(file).toMillis() > 8000) { current = null; return; }
+            String[] p = Files.readString(file).trim().split("\t", -1);
+            if (p.length == 1 && p[0].equals("none")) { current = null; lastReport = System.currentTimeMillis(); }
+            if (p.length < 8 || !p[0].equals("np")) return;
+            coverName = p.length > 8 ? p[8].trim() : "";
+            report(p[2], p[3], "Playing".equalsIgnoreCase(p[1]), parse(p[4]), parse(p[5]), parse(p[6]), sourceName(p[7]));
+        } catch (IOException e) {
+            current = null; // no launcher running, or it is just writing the file
+        }
     }
 
-    private static void readLinux() {
-        String out = run(List.of("playerctl", "-p", "spotify", "metadata", "--format",
-                "{{status}}\t{{title}}\t{{artist}}\t{{position}}\t{{mpris:length}}"));
-        String[] p = out == null ? new String[0] : out.trim().split("\t", -1);
-        // playerctl reports microseconds.
-        if (p.length >= 5) report(p[1], p[2], "Playing".equalsIgnoreCase(p[0]), parse(p[3]) / 1000, parse(p[4]) / 1000, System.currentTimeMillis());
-        else { current = null; lastReport = System.currentTimeMillis(); }
-    }
-
-    private static void report(String title, String artist, boolean playing, long pos, long dur, long at) {
+    private static void report(String title, String artist, boolean playing, long pos, long dur, long at, String source) {
         if (title == null || title.isBlank()) { current = null; lastReport = System.currentTimeMillis(); return; }
-        current = new Track(title.trim(), artist == null ? "" : artist.trim(), playing, pos, dur, at > 0 ? at : System.currentTimeMillis());
+        current = new Track(title.trim(), artist == null ? "" : artist.trim(), playing, pos, dur, at > 0 ? at : System.currentTimeMillis(), source);
         lastReport = System.currentTimeMillis();
-    }
-
-    private static String run(List<String> command) {
-        try {
-            Process p = new ProcessBuilder(command).redirectErrorStream(false).start();
-            if (!p.waitFor(3, TimeUnit.SECONDS)) { p.destroyForcibly(); return null; }
-            return new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private static synchronized void stopProcess() {
-        if (process != null) { process.descendants().forEach(ProcessHandle::destroyForcibly); process.destroyForcibly(); process = null; }
     }
 
     private static long parse(String s) {
@@ -204,26 +194,10 @@ public final class NowPlaying {
 
     public enum Control { PLAY_PAUSE, NEXT, PREVIOUS }
 
-    /**
-     * Play/pause, next or previous song in Spotify, without leaving the game.
-     * Windows: the media keys every player listens to; macOS: AppleScript;
-     * Linux: playerctl. Runs off the game thread.
-     */
+    /** Play/pause, next or previous in the player that is shown, without leaving the game. The launcher does it. */
     public static void control(Control action) {
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        List<String> command;
-        if (os.contains("win")) {
-            int key = switch (action) { case PLAY_PAUSE -> 179; case NEXT -> 176; case PREVIOUS -> 177; };
-            command = List.of("powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command",
-                    "(New-Object -ComObject WScript.Shell).SendKeys([char]" + key + ")");
-        } else if (os.contains("mac")) {
-            String verb = switch (action) { case PLAY_PAUSE -> "playpause"; case NEXT -> "next track"; case PREVIOUS -> "previous track"; };
-            command = List.of("osascript", "-e", "tell application \"Spotify\" to " + verb);
-        } else {
-            String verb = switch (action) { case PLAY_PAUSE -> "play-pause"; case NEXT -> "next"; case PREVIOUS -> "previous"; };
-            command = List.of("playerctl", "-p", "spotify", verb);
-        }
-        Thread t = new Thread(() -> run(command), "Nexora Spotify control");
+        wish = ++asked + " " + action.name();
+        Thread t = new Thread(NowPlaying::ask, "Blossom media control");
         t.setDaemon(true);
         t.start();
     }
@@ -242,10 +216,10 @@ public final class NowPlaying {
             try {
                 found = fetchLyrics(t);
             } catch (Exception e) {
-                CrystalClient.LOGGER.debug("[Nexora] Lyrics for {} not loaded: {}", t.title(), e.toString());
+                CrystalClient.LOGGER.debug("[Blossom] Lyrics for {} not loaded: {}", t.title(), e.toString());
             }
             if (key.equals(lyricsFor)) { lyrics = found; lyricsLoading = false; }
-        }, "Nexora Lyrics");
+        }, "Blossom Lyrics");
         fetch.setDaemon(true);
         fetch.start();
     }
@@ -312,7 +286,7 @@ public final class NowPlaying {
 
     private static String get(String url) throws Exception {
         HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10))
-                .header("User-Agent", "Nexora Client (https://github.com/Lunar0710/Crystal)").GET().build();
+                .header("User-Agent", "Blossom Client (https://github.com/Lunar0710/Blossom-client-Main)").GET().build();
         HttpResponse<String> response = HTTP.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         return response.statusCode() == 200 ? response.body() : null;
     }

@@ -16,7 +16,7 @@ public class ChatFilter extends Module {
     private String blockedKeywords = "";
 
     public ChatFilter() {
-        super("ChatFilter", "Hides spam and unwanted messages from chat", ModuleCategory.MISC);
+        super("ChatFilter", "Blendet Spam und ungewollte Nachrichten aus", ModuleCategory.MISC);
     }
 
     /** Comma-separated, case-insensitive; a message containing any of these is dropped. */
