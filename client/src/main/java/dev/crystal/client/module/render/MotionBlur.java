@@ -18,7 +18,7 @@ public class MotionBlur extends Module {
     private float strength = 50f;
 
     public MotionBlur() {
-        super("MotionBlur", "Adds a motion blur trail when turning the camera quickly", ModuleCategory.RENDER);
+        super("MotionBlur", "Bewegungsunschärfe, wenn du dich schnell umsiehst", ModuleCategory.RENDER);
     }
 
     /** 0 - 0.9, how much of the previous frame stays visible. */

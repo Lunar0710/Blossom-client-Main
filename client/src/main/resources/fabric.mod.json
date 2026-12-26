@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "crystal",
   "version": "${version}",
-  "name": "Nexora Client",
-  "description": "Nexora — A legit, feature-rich Minecraft client with a custom HUD and quality-of-life tools",
-  "authors": ["Nexora Development Team"],
+  "name": "Blossom Client",
+  "description": "Blossom — A legit, feature-rich Minecraft client with a custom HUD and quality-of-life tools",
+  "authors": ["Blossom Development Team"],
   "contact": {
     "homepage": "https://crystal-client.dev",
     "issues": "https://github.com/crystal-client/issues"

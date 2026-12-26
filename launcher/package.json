@@ -1,7 +1,7 @@
 {
   "name": "crystal-launcher",
-  "version": "1.7.1",
-  "description": "Nexora Client Launcher",
+  "version": "2.0.0-beta.16",
+  "description": "Blossom Client Launcher",
   "main": "dist/main/index.js",
   "scripts": {
     "dev": "concurrently \"npm run dev:main\" \"npm run dev:renderer\"",
@@ -12,7 +12,11 @@
     "build:main": "tsc -p tsconfig.main.json",
     "predist": "node -e \"require('fs').rmSync('release',{recursive:true,force:true})\"",
     "dist": "npm run build && electron-builder",
-    "start": "electron ."
+    "start": "electron .",
+    "gen:cosmetics": "node scripts/cosmetic-models/gen.cjs",
+    "check:cosmetics": "node scripts/cosmetic-models/gen.cjs --check",
+    "gen:thumbs": "node scripts/cosmetic-models/showcase/thumbs.cjs",
+    "test:crash": "node scripts/test-silent-memory-exit.cjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
@@ -50,7 +54,7 @@
   },
   "build": {
     "appId": "dev.crystal.launcher",
-    "productName": "Nexora Launcher",
+    "productName": "Blossom Launcher",
     "win": {
       "target": "nsis",
       "icon": "src/renderer/assets/icons/crystal.ico"
@@ -67,7 +71,7 @@
       ],
       "icon": "build/icon.png",
       "category": "public.app-category.games",
-      "artifactName": "Nexora-Launcher-${version}-mac-${arch}.${ext}"
+      "artifactName": "Blossom-Launcher-${version}-mac-${arch}.${ext}"
     },
     "linux": {
       "target": [
@@ -75,7 +79,7 @@
       ],
       "icon": "build/icon.png",
       "category": "Game",
-      "artifactName": "Nexora-Launcher-${version}-linux-${arch}.${ext}"
+      "artifactName": "Blossom-Launcher-${version}-linux-${arch}.${ext}"
     },
     "extraResources": [
       {
@@ -90,13 +94,17 @@
         "from": "../client/build/libs",
         "to": "crystal-mod",
         "filter": [
-          "nexora-*.jar",
-          "!nexora-*-sources.jar"
+          "blossom-*.jar",
+          "!blossom-*-sources.jar"
         ]
       },
       {
         "from": "src/main/splash.html",
         "to": "splash.html"
+      },
+      {
+        "from": "src/main/nowplaying.ps1",
+        "to": "nowplaying.ps1"
       }
     ],
     "directories": {
@@ -105,10 +113,12 @@
     "publish": {
       "provider": "github",
       "owner": "Lunar0710",
-      "repo": "Crystal"
+      "repo": "Blossom-client-Main"
     },
+    "compression": "maximum",
     "nsis": {
-      "artifactName": "Nexora-Launcher-Setup-${version}.exe",
+      "artifactName": "Blossom-Launcher-Setup-${version}.exe",
+      "differentialPackage": false,
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "perMachine": false,

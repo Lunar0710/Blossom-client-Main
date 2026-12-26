@@ -25,5 +25,7 @@ jobs:
         run: |
           TAG="${{ github.event.inputs.tag }}"
           [ -z "$TAG" ] && TAG="${GITHUB_REF_NAME#promote-}"
-          gh release edit "$TAG" --prerelease=false --latest
+          # It is for everyone now, so the Early Access line goes.
+          gh release view "$TAG" --json body --jq .body | sed '1{/^Nur für Early Access/d}' > notes.md
+          gh release edit "$TAG" --prerelease=false --latest --notes-file notes.md
           gh release view "$TAG" --json tagName,isPrerelease,isLatest

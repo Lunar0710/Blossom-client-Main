@@ -9,7 +9,7 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 
 /**
- * Toggle (not hold) — Nexora's keybind system is toggle-only, so this reduces
+ * Toggle (not hold) — Blossom's keybind system is toggle-only, so this reduces
  * FOV like a spyglass for as long as it's enabled rather than while a key is
  * held. Actual FOV change happens in MixinGameRenderer#getFov; this class just
  * holds the settings and the sensitivity-restore state.
@@ -21,8 +21,8 @@ import net.minecraft.client.Minecraft;
 public class Zoom extends Module {
     private static final double MIN_FACTOR = 1.5;
     private static final double MAX_FACTOR = 50.0;
-    /** Each wheel notch multiplies or divides the zoom by this. */
-    private static final double SCROLL_STEP = 1.2;
+    /** By how many percent each wheel notch zooms further. */
+    private float scrollStep = 20f;
 
     private double factor = 4.0;
     private boolean smooth = true;
@@ -36,7 +36,7 @@ public class Zoom extends Module {
     private boolean sensitivityLowered = false;
 
     public Zoom() {
-        super("Zoom", "Reduces your FOV like a spyglass while enabled; scroll to zoom further", ModuleCategory.RENDER);
+        super("Zoom", "Näher heran wie mit dem Fernrohr. Das Mausrad zoomt weiter", ModuleCategory.RENDER);
     }
 
     public double getFactor() { return currentFactor; }
@@ -47,7 +47,8 @@ public class Zoom extends Module {
     /** One wheel step: positive zooms in, negative zooms out. */
     public void scroll(double amount) {
         if (amount == 0) return;
-        currentFactor = clamp(amount > 0 ? currentFactor * SCROLL_STEP : currentFactor / SCROLL_STEP);
+        double step = 1 + scrollStep / 100;
+        currentFactor = clamp(amount > 0 ? currentFactor * step : currentFactor / step);
         applySensitivity();
     }
 
@@ -100,7 +101,8 @@ public class Zoom extends Module {
                 new SliderSetting("Factor", () -> (float) factor, v -> factor = v, 1.5f, 10f, 0.5f),
                 new BooleanSetting("Smooth Zoom", () -> smooth, v -> smooth = v, true),
                 new BooleanSetting("Lower Sensitivity", () -> lowerSensitivity, v -> { lowerSensitivity = v; applySensitivity(); }, true),
-                new BooleanSetting("Scroll To Zoom", () -> scrollToZoom, v -> scrollToZoom = v, true)
+                new BooleanSetting("Scroll To Zoom", () -> scrollToZoom, v -> scrollToZoom = v, true),
+                new SliderSetting("Mausrad-Schritt (%)", () -> scrollStep, v -> scrollStep = v, 5f, 60f, 5f, 0)
         );
     }
 

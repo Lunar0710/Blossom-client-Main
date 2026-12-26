@@ -141,7 +141,10 @@ export class UpdateGuard {
       return false
     }
 
-    const url = `https://github.com/${repoConfig.owner}/${repoConfig.repo}/releases/download/v${lastGoodVersion}/Nexora-Launcher-Setup-${lastGoodVersion}.exe`
+    // Installers up to 1.8 were published under the old name.
+    const [major, minor] = lastGoodVersion.split('.').map(Number)
+    const product = major > 1 || minor >= 9 ? 'Blossom' : 'Nexora'
+    const url = `https://github.com/${repoConfig.owner}/${repoConfig.repo}/releases/download/v${lastGoodVersion}/${product}-Launcher-Setup-${lastGoodVersion}.exe`
     const installerPath = path.join(os.tmpdir(), `crystal-rollback-${lastGoodVersion}.exe`)
 
     try {

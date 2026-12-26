@@ -15,7 +15,7 @@ public class SpeedDisplay extends HudModule {
     private double speed = 0;
 
     public SpeedDisplay() {
-        super("SpeedDisplay", "Shows how fast you move in blocks per second", 4, 176);
+        super("SpeedDisplay", "Wie schnell du bist, in Blöcken pro Sekunde", 4, 176);
     }
 
     @Override

@@ -7,7 +7,7 @@ import dev.crystal.client.compat.InventoryCompat;
 public class ItemCounter extends HudModule {
 
         public ItemCounter() {
-        super("ItemCounter", "Shows the total count of the item in your held stack across your inventory", 4, 88);
+        super("ItemCounter", "Wie viele du vom Item in deiner Hand insgesamt hast", 4, 88);
     }
 
     @Override

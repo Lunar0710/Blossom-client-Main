@@ -2,6 +2,7 @@ package dev.crystal.client.mixin;
 
 import dev.crystal.client.CrystalClient;
 import dev.crystal.client.module.misc.ChatFilter;
+import dev.crystal.client.module.misc.ChatHeads;
 import dev.crystal.client.module.misc.ChatMod;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -54,7 +55,7 @@ public class MixinChatHud {
         ChatMod chat = client == null ? null : client.getModuleManager().getEnabled(ChatMod.class);
         if (chat == null) {
             crystal$lastPlain = null;
-            return message;
+            return crystal$head(message.getString(), message);
         }
         String plain = message.getString();
         if (chat.isStackDuplicates() && plain.equals(crystal$lastPlain) && !allMessages.isEmpty()
@@ -67,7 +68,14 @@ public class MixinChatHud {
             crystal$lastPlain = plain;
             crystal$repeat = 1;
         }
-        return chat.decorate(message, crystal$repeat);
+        return crystal$head(plain, chat.decorate(message, crystal$repeat));
+    }
+
+    @Unique
+    private static Component crystal$head(String plain, Component line) {
+        CrystalClient client = CrystalClient.getInstance();
+        ChatHeads heads = client == null ? null : client.getModuleManager().getEnabled(ChatHeads.class);
+        return heads == null ? line : heads.decorate(plain, line);
     }
 
     @Inject(method = ADD_MESSAGE, at = @At("TAIL"))

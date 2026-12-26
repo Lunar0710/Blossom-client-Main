@@ -6,7 +6,10 @@ import dev.crystal.client.module.ModuleCategory;
 import dev.crystal.client.module.Setting;
 import dev.crystal.client.module.SliderSetting;
 import java.util.List;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 
 /**
  * Fullbright via vanilla's own gamma value.
@@ -19,43 +22,97 @@ import net.minecraft.client.Minecraft;
 public class Lighting extends Module {
 
     private float brightness = 16f;
-    private double previousGamma;
-    private boolean applied = false;
+    /** The player's own brightness while a brighter one is set, else null. */
+    private static Double before;
 
     public Lighting() {
-        super("Lighting", "Maxes out brightness so dark areas are fully lit — visual only", ModuleCategory.RENDER);
+        super("Lighting", "Volle Helligkeit, auch in dunklen Höhlen", ModuleCategory.RENDER);
+        ClientTickEvents.END_CLIENT_TICK.register(Lighting::tick);
+        // Your own brightness goes back into options.txt.
+        ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
+            if (restore()) mc.options.save();
+        });
     }
 
-    @Override
-    public void onEnable() {
-        var options = Minecraft.getInstance().options;
-        if (options == null) return;
+    /** The frame rate test compares with and without light. */
+    private static final boolean OLD_LIGHT = Boolean.getBoolean("crystal.smoke.oldlight");
+    private static boolean wasDark;
 
-        previousGamma = options.gamma().get();
-        setGamma((double) brightness);
-        applied = true;
+    /** No light and dark, for Lite and the performance mode: everything is fully bright, and chunks stay as they are when only light changes (MixinLightRebuild). */
+    public static boolean lightsOut() {
+        return !OLD_LIGHT && (LiteBoost.wantsNoLight() || PerformanceMode.wantsNoLight());
     }
 
-    @Override
-    public void onDisable() {
-        var options = Minecraft.getInstance().options;
-        if (options == null || !applied) return;
-
-        setGamma(previousGamma);
-        applied = false;
+    private static void tick(Minecraft mc) {
+        boolean dark = lightsOut();
+        refresh();
+        // The light in the chunks is from when they were built.
+        if (wasDark && !dark && mc.level != null) {
+            //? if >=26 {
+            /*mc.levelExtractor.allChanged();
+            *///?} else {
+            mc.levelRenderer.allChanged();
+            //?}
+        }
+        wasDark = dark;
     }
 
-    private void setGamma(double value) {
+    @Override public void onEnable() { refresh(); }
+    @Override public void onDisable() { refresh(); }
+
+    /** Sets the brightness this module or "Licht aus" asks for, or puts the player's own back. */
+    public static void refresh() {
         var options = Minecraft.getInstance().options;
-        if (options == null) return;
+        var client = dev.crystal.client.CrystalClient.getInstance();
+        if (options == null || client == null || client.getModuleManager() == null) return;
+        Lighting module = client.getModuleManager().getEnabled(Lighting.class);
+        if (module == null && !lightsOut()) {
+            restore();
+            return;
+        }
+        double want = module != null ? module.brightness : 16, now = options.gamma().get();
+        if (now == want) return;
+        if (before == null) before = Math.min(1, now);
+        setGamma(want);
+    }
+
+    /** Puts the player's own brightness back; false if it was never changed. */
+    static boolean restore() {
+        if (before == null) return false;
+        setGamma(before);
+        before = null;
+        return true;
+    }
+
+    private static void setGamma(double value) {
+        setGamma(Minecraft.getInstance().options, value);
+    }
+
+    private static void setGamma(Options options, double value) {
         ((SimpleOptionAccessor) (Object) options.gamma()).crystal$setRawValue(value);
+    }
+
+    /** The brighter value while options.txt is being written, else null. */
+    private static Double during;
+
+    /** While options.txt is written, the brightness is the player's own (MixinOptionsSave). */
+    public static void beforeSave(Options options) {
+        if (before == null) return;
+        during = options.gamma().get();
+        setGamma(options, before);
+    }
+
+    public static void afterSave(Options options) {
+        if (during == null) return;
+        setGamma(options, during);
+        during = null;
     }
 
     @Override
     public List<Setting<?>> getSettings() {
         return List.of(new SliderSetting("Brightness", () -> brightness, v -> {
             brightness = v;
-            if (isEnabled()) setGamma((double) brightness);
+            refresh();
         }, 1f, 20f, 1f, 0));
     }
 }

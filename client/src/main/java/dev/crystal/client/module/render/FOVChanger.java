@@ -11,7 +11,7 @@ public class FOVChanger extends Module {
     private float fov = 90f;
 
     public FOVChanger() {
-        super("FOVChanger", "Overrides your field of view independently of the vanilla slider", ModuleCategory.RENDER);
+        super("FOVChanger", "Eigenes Sichtfeld, unabhängig vom Regler in Minecraft", ModuleCategory.RENDER);
     }
 
     public float getFov() { return fov; }
@@ -19,6 +19,6 @@ public class FOVChanger extends Module {
 
     @Override
     public List<Setting<?>> getSettings() {
-        return List.of(new SliderSetting("FOV", () -> fov, v -> fov = v, 30f, 110f, 5f));
+        return List.of(new SliderSetting("FOV", () -> fov, v -> fov = v, 30f, 110f, 1f, 0));
     }
 }

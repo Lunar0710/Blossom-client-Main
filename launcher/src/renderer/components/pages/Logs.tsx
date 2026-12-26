@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Sparkles, RefreshCw, FolderOpen, Copy, Trash2, ChevronDown } from 'lucide-react'
+import { RefreshCw, FolderOpen, Copy, Trash2, ChevronDown } from 'lucide-react'
 import { Page, PageHeader, EmptyState } from '../ui/Page'
 import { notify } from '../../store/notificationStore'
 import { RunningGamesPanel, useRunningGames } from '../ui/RunningGamesPanel'
@@ -15,14 +15,6 @@ interface LogFile {
 interface Instance {
   id: string
   name: string
-}
-
-interface CrashAnalysis {
-  success: boolean
-  summary?: string
-  likelyCause?: string
-  suggestedFix?: string
-  error?: string
 }
 
 const api = (window as any).crystal
@@ -50,9 +42,6 @@ export function Logs() {
   const [files, setFiles] = useState<LogFile[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [content, setContent] = useState('')
-  const [analysis, setAnalysis] = useState<CrashAnalysis | null>(null)
-  const [analyzing, setAnalyzing] = useState(false)
-  const [hasKey, setHasKey] = useState(false)
 
   const current = SOURCES.find(s => s.id === source)!
 
@@ -62,7 +51,6 @@ export function Logs() {
       setInstances(all)
       setInstanceId(id => (all.some(i => i.id === id) ? id : all[0]?.id ?? ''))
     })
-    api?.hasClaudeApiKey().then(setHasKey)
   }, [])
 
   useEffect(() => { load() }, [source, instanceId])
@@ -79,7 +67,6 @@ export function Logs() {
 
   async function load() {
     setSelected(null)
-    setAnalysis(null)
 
     if (!current.perInstance) {
       setFiles([])
@@ -104,7 +91,6 @@ export function Logs() {
 
   async function openFile(name: string) {
     setSelected(name)
-    setAnalysis(null)
     const text = source === 'crashes'
       ? await api?.readCrash(instanceId, name)
       : await api?.readLog(instanceId, name)
@@ -134,19 +120,6 @@ export function Logs() {
     await api?.clearLauncherLog(source)
     load()
     notify({ type: 'info', message: `${current.label}-Log geleert` })
-  }
-
-  async function analyze() {
-    if (!selected) return
-    if (!hasKey) {
-      notify({ type: 'error', message: 'Hinterlege zuerst einen Anthropic-API-Key in den Einstellungen.' })
-      return
-    }
-    setAnalyzing(true)
-    const result: CrashAnalysis = await api?.analyzeCrash(instanceId, selected)
-    setAnalyzing(false)
-    setAnalysis(result)
-    if (!result?.success) notify({ type: 'error', message: result?.error || 'Analyse fehlgeschlagen' })
   }
 
   return (
@@ -234,29 +207,6 @@ export function Logs() {
             </div>
 
             <div className="space-y-3 min-w-0">
-              {source === 'crashes' && selected && (
-                <div className="crystal-card">
-                  <div className="flex items-center gap-3 px-4 py-3">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] text-crystal-text">Absturz erklären lassen</p>
-                      <p className="text-xs text-crystal-muted">
-                        {hasKey ? 'Claude liest den Crash-Report und schlägt eine Lösung vor.' : 'Dafür brauchst du einen Anthropic-API-Key in den Einstellungen.'}
-                      </p>
-                    </div>
-                    <button onClick={analyze} disabled={analyzing || !hasKey} className="crystal-btn-primary text-xs py-1.5 disabled:opacity-50">
-                      <Sparkles size={12} /> {analyzing ? 'Analysiere…' : 'Analysieren'}
-                    </button>
-                  </div>
-                  {analysis?.success && (
-                    <dl className="border-t border-crystal-border px-4 py-3 space-y-2.5 text-[13px]">
-                      <div><dt className="crystal-label">Was passiert ist</dt><dd className="text-crystal-text mt-0.5 select-text">{analysis.summary}</dd></div>
-                      <div><dt className="crystal-label">Wahrscheinliche Ursache</dt><dd className="text-crystal-text mt-0.5 select-text">{analysis.likelyCause}</dd></div>
-                      <div><dt className="crystal-label">So behebst du es</dt><dd className="text-crystal-text mt-0.5 whitespace-pre-wrap select-text">{analysis.suggestedFix}</dd></div>
-                    </dl>
-                  )}
-                </div>
-              )}
-
               <LogView content={content} placeholder="Wähle links eine Datei aus." />
             </div>
           </div>
