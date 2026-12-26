@@ -17,7 +17,7 @@ public class SkinChanger extends Module {
     private String targetUsername = "";
 
     public SkinChanger() {
-        super("SkinChanger", "Preview any Minecraft username's skin on your own client", ModuleCategory.PLAYER);
+        super("SkinChanger", "Zeigt dir jeden Skin an deiner Figur, nur für dich sichtbar", ModuleCategory.PLAYER);
     }
 
     public String getTargetUsername() { return targetUsername; }

@@ -3,7 +3,7 @@ package dev.crystal.client.module;
 import java.util.Set;
 
 /**
- * Modules that only run for players with Nexora+ (see CrystalProfile.hasPerks).
+ * Modules that only run for players with Blossom+ (see CrystalProfile.hasPerks).
  * Listed by module name; everything not listed here is free.
  */
 public final class PlusModules {

@@ -10,8 +10,8 @@ import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The emote the local player is doing right now, and the ones other Nexora
- * players do (told by the Nexora server, see CrystalNet).
+ * The emote the local player is doing right now, and the ones other Blossom
+ * players do (told by the Blossom server, see CrystalNet).
  *
  * An emote ends by itself, or as soon as the player walks, jumps or opens the
  * wheel again; moving is never blocked by an emote.
@@ -24,10 +24,21 @@ public final class EmotePlayer {
     private static Emote current = null;
     private static long startedAt = 0;
     private static Vec3 startPos = null;
-    /** The camera from before the emote, when Nexora switched it; null when untouched. */
+    /** The camera from before the emote, when Blossom switched it; null when untouched. */
     private static CameraType cameraBefore = null;
 
+    /** What the figure in the cosmetics menu shows; only seen there, nobody else is told. */
+    private static Emote preview = null;
+    private static long previewAt = 0;
+
     private EmotePlayer() {}
+
+    /** The emote under the mouse in the cosmetics menu, or null. */
+    public static void preview(Emote emote) {
+        if (emote == preview) return;
+        preview = emote;
+        previewAt = System.currentTimeMillis();
+    }
 
     public static void play(Emote emote, boolean turnCamera) {
         Minecraft mc = Minecraft.getInstance();
@@ -82,11 +93,16 @@ public final class EmotePlayer {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         if (entityId == mc.player.getId()) {
+            if (preview != null) {
+                float t = (System.currentTimeMillis() - previewAt) / 1000f;
+                preview.apply(model, preview.isLooping() ? t : t % (preview.duration() + 0.6f));
+                return;
+            }
             if (current == null || mc.options.getCameraType().isFirstPerson() || !moduleOn()) return;
             current.apply(model, elapsed());
             return;
         }
-        // Another Nexora player. Their own client decides when it ends; a
+        // Another Blossom player. Their own client decides when it ends; a
         // one-off emote also stops here once its time is up, in case the
         // "ended" message got lost.
         PeerRegistry.Peer peer = PeerRegistry.forEntity(entityId);

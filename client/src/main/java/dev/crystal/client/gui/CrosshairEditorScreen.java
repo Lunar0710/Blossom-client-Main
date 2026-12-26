@@ -52,28 +52,28 @@ public class CrosshairEditorScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
-        context.fill(0, 0, width, height, 0xB0080A10);
+        context.fill(0, 0, width, height, 0xC4050506);
     }
 
     // ------------------------------------------------------------ layout
 
     private void layout() {
-        cell = Math.max(6, Math.min(14, (height - 110) / GRID));
+        cell = Math.max(6, Math.min(14, (height - 128) / GRID));
         int gridSize = cell * GRID;
         int previewW = 120;
         int total = gridSize + 24 + previewW;
         gridX = width / 2 - total / 2;
-        gridY = Math.max(40, height / 2 - gridSize / 2 - 14);
+        gridY = Math.max(44, height / 2 - gridSize / 2 - 14);
 
         buttons.clear();
         int bx = gridX, by = gridY + gridSize + 12;
         bx = addButton("Leeren", bx, by, this::clear, false);
         bx = addButton("Umkehren", bx, by, this::invert, false);
-        bx = addButton(mirror ? "Spiegeln: an" : "Spiegeln: aus", bx, by, () -> mirror = !mirror, false);
+        bx = addButton("Spiegeln", bx, by, () -> mirror = !mirror, mirror);
 
-        int py = gridY + 20;
+        int py = gridY + 16;
         int px = gridX + gridSize + 24;
-        int ty = py + 118;
+        int ty = py + 66;
         int tx = px;
         tx = addButton("Kreuz", tx, ty, () -> template("cross"), false);
         tx = addButton("Punkt", tx, ty, () -> template("dot"), false);
@@ -83,15 +83,15 @@ public class CrosshairEditorScreen extends Screen {
         tx = addButton("X", tx, ty, () -> template("x"), false);
 
         int footerY = by + 26;
-        int saveW = font.width("Speichern") + 20;
-        int cancelW = font.width("Abbrechen") + 20;
+        int saveW = GuiRender.width("Speichern") + 20;
+        int cancelW = GuiRender.width("Abbrechen") + 20;
         int right = gridX + total;
         buttons.add(new Button("Speichern", right - saveW, footerY, right, footerY + 18, this::save, true));
         buttons.add(new Button("Abbrechen", right - saveW - 6 - cancelW, footerY, right - saveW - 6, footerY + 18, this::onClose, false));
     }
 
     private int addButton(String label, int x, int y, Runnable action, boolean primary) {
-        int w = font.width(label) + 16;
+        int w = GuiRender.width(label) + 16;
         buttons.add(new Button(label, x, y, x + w, y + 18, action, primary));
         return x + w + 4;
     }
@@ -104,18 +104,23 @@ public class CrosshairEditorScreen extends Screen {
         layout();
         int gridSize = cell * GRID;
 
-        ctx.drawString(font, "Fadenkreuz-Editor", gridX, gridY - 26, 0xFFE8E8EA, false);
-        ctx.drawString(font, "Linksklick malen · Rechtsklick radieren", gridX, gridY - 14, 0xFF8F8F95, false);
+        // The same window as the module menu, around everything below.
+        int right = gridX + gridSize + 24 + 120;
+        PanelScreen.surface(ctx, gridX - 14, gridY - 40, right + 14, gridY + gridSize + 68, 10, accent);
+        GuiRender.sign(ctx, gridX - 4, gridY - 31, 16, accent);
+        GuiRender.heading(ctx, "Fadenkreuz", gridX + 19, gridY - 32, 1f, GuiRender.INK);
+        GuiRender.scaledText(ctx, "Links malt, rechts radiert", gridX + 19, gridY - 21, 0.85f, GuiRender.ASH);
+        ctx.fill(gridX - 4, gridY - 10, right + 4, gridY - 9, 0x10FFFFFF);
 
         // Grid
-        GuiRender.roundedRect(ctx, gridX - 4, gridY - 4, gridX + gridSize + 4, gridY + gridSize + 4, 6, 0xFF111112);
+        GuiRender.roundedRect(ctx, gridX - 4, gridY - 4, gridX + gridSize + 4, gridY + gridSize + 4, 6, GuiRender.tone(accent, 0.04f));
         int hx = (mouseX - gridX) / Math.max(1, cell), hy = (mouseY - gridY) / Math.max(1, cell);
         boolean hovering = mouseX >= gridX && mouseY >= gridY && hx < GRID && hy < GRID;
         int centre = GRID / 2;
         for (int y = 0; y < GRID; y++) {
             for (int x = 0; x < GRID; x++) {
                 int x1 = gridX + x * cell, y1 = gridY + y * cell;
-                int base = (x == centre || y == centre) ? 0xFF1C2130 : 0xFF161A24;
+                int base = (x == centre || y == centre) ? GuiRender.tone(accent, 0.17f) : GuiRender.tone(accent, 0.09f);
                 ctx.fill(x1, y1, x1 + cell - 1, y1 + cell - 1, base);
                 if (cells[y * GRID + x]) ctx.fill(x1, y1, x1 + cell - 1, y1 + cell - 1, crosshair.getColor() | 0xFF000000);
                 if (hovering && mirrorTargets(hx, hy).contains(y * GRID + x)) {
@@ -124,26 +129,20 @@ public class CrosshairEditorScreen extends Screen {
             }
         }
 
-        // Preview: real size on a sky/grass strip, and 3x to see detail.
-        int px = gridX + gridSize + 24, py = gridY + 20;
-        ctx.drawString(font, "Vorschau", px, gridY + 4, 0xFF8F8F95, false);
+        // Preview: real size on a sky/grass strip.
+        int px = gridX + gridSize + 24, py = gridY + 16;
+        GuiRender.text(ctx, "Vorschau", px, gridY + 4, GuiRender.ASH);
         int pw = 120, ph = 56;
-        GuiRender.roundedRect(ctx, px, py, px + pw, py + ph, 4, 0xFF87B7E8);
-        ctx.fill(px, py + ph / 2 + 8, px + pw, py + ph, 0xFF4E8C3A);
+        GuiRender.scene(ctx, px, py, px + pw, py + ph);
+        GuiRender.roundedOutline(ctx, px, py, px + pw, py + ph, 2, 0x26FFFFFF);
         drawCells(ctx, px + pw / 2, py + ph / 2, Math.max(1, Math.round(crosshair.getThickness())));
 
-        GuiRender.roundedRect(ctx, px, py + ph + 6, px + pw, py + ph + 6 + 50, 4, 0xFF111112);
-        drawCells(ctx, px + pw / 2, py + ph + 6 + 25, 3);
 
-        ctx.drawString(font, "Vorlagen", px, py + 108, 0xFF8F8F95, false);
+        
 
         for (Button b : buttons) {
             boolean hover = b.contains(mouseX, mouseY);
-            int bg = b.primary ? (hover ? GuiRender.blend(accent | 0xFF000000, 0xFFFFFFFF, 0.15f) : accent | 0xFF000000)
-                    : (hover ? 0x33FFFFFF : 0x1FFFFFFF);
-            GuiRender.roundedRect(ctx, b.x1, b.y1, b.x2, b.y2, 5, bg);
-            int tw = font.width(b.label);
-            ctx.drawString(font, b.label, b.x1 + (b.x2 - b.x1 - tw) / 2, b.y1 + 5, b.primary ? 0xFF0C0C0D : 0xFFE8E8EA, false);
+            PanelScreen.chip(ctx, new PanelScreen.Box(b.x1, b.y1, b.x2, b.y2), b.label, b.primary, hover, accent);
         }
     }
 

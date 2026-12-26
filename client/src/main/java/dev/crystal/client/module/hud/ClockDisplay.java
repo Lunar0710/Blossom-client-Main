@@ -15,7 +15,7 @@ public class ClockDisplay extends HudModule {
     private boolean twelveHours = false;
 
     public ClockDisplay() {
-        super("Clock", "Displays your system's real-world time on screen", 4, 292);
+        super("Clock", "Die echte Uhrzeit deines PCs", 4, 292);
     }
 
     @Override

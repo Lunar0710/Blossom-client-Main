@@ -7,6 +7,9 @@ import os from 'os'
 import fs from 'fs'
 import { crystalPath } from '../paths'
 
+/** The servers Blossom Rust can speak with: 1.20.2 to 26.4.1. */
+const SERVER_PROTOCOLS = Array.from({ length: 16 }, (_, i) => 764 + i)
+
 export interface Instance {
   id: string
   name: string
@@ -14,12 +17,21 @@ export interface Instance {
   loader: string
   gameDir: string
   createdAt: number
-  /** Launch with Nexora's own mod (HUD + modules) or as a plain modded game. */
+  /** Launch with Blossom's own mod (HUD + modules) or as a plain modded game. */
   useCrystalClient: boolean
+  /** Blossom Lite: the FPS-first module set, no cosmetics or server connection (only with useCrystalClient). */
+  lite?: boolean
+  /** Vulkan in place of OpenGL (Vulkan.ts). */
+  vulkan?: boolean
+  /** Blossom Rust: everything that costs frames turned down (GameOptions.rustFast). */
+  maxFps?: boolean
+  /** Blossom Rust: the protocol its servers speak, when their answer can't be trusted (RustGame.ts). Unset: asks each server. */
+  serverProtocol?: number
   /** The account this instance always starts with; unset means the active one. */
   accountUuid?: string
   /** Set when the folder lives outside ~/.crystal and must not be deleted. */
   imported?: boolean
+  /** The tile: "pic:<picture>:<colour>", "letter:<colour>" or an own small picture as a data URL (InstanceTile.tsx). */
   icon?: string
   /** The player's own Java arguments for this instance (a mod that needs a -javaagent, say). */
   jvmArgs?: string[]
@@ -27,7 +39,7 @@ export interface Instance {
 
 /**
  * Only what can safely go on the Java command line: options starting with "-",
- * at most 30 of them. Classpath and heap stay Nexora's (RAM is set in the
+ * at most 30 of them. Classpath and heap stay Blossom's (RAM is set in the
  * settings; a second -cp would drop the game's own classpath).
  */
 export function cleanJvmArgs(input: unknown): string[] {
@@ -39,6 +51,8 @@ export function cleanJvmArgs(input: unknown): string[] {
     .filter(a => !/^(?:-cp|-classpath|--class-path|-Xmx|-Xms|-XX:MaxHeapSize|-XX:InitialHeapSize)(?:$|[=\d:])/i.test(a))
     .slice(0, 30)
 }
+
+const ICON = /^(?:pic:[a-z0-9-]+:\d|letter:\d|data:image\/(?:webp|png);base64,[A-Za-z0-9+/=]+)$/
 
 // A fresh instance starts empty; these are created so the folders exist for
 // drag-and-drop and for the content browser to write into.
@@ -62,7 +76,7 @@ export class InstanceManager {
 
   /**
    * A copy of an instance under a new name: mods, settings, packs and the
-   * Nexora config. Logs, crash reports, world backups and screenshots stay
+   * Blossom config. Logs, crash reports, world backups and screenshots stay
    * behind; worlds only when asked for (they can be large).
    */
   async duplicate(id: string, withWorlds: boolean): Promise<Instance | null> {
@@ -78,6 +92,11 @@ export class InstanceManager {
           recursive: true,
           filter: src => path.basename(src) !== 'session.lock',
         })
+      }
+      // What was already prepared, and the settings that come back when Lite or Max FPS goes off.
+      for (const key of ['fpsUnlimited', 'smoothLightOff', 'liteBefore', 'liteStep', 'rustFast', 'rustModules', 'rustBefore']) {
+        const value = this.store.get(`${key}.${id}`)
+        if (value !== undefined) this.store.set(`${key}.${copy.id}`, value)
       }
     } catch (err) {
       // A half copy (disk full, a locked file) is taken out again rather than left in the list.
@@ -160,13 +179,17 @@ export class InstanceManager {
     if (index === -1) return null
 
     if ('jvmArgs' in patch) patch = { ...patch, jvmArgs: cleanJvmArgs(patch.jvmArgs) }
+    if ('maxFps' in patch) patch = { ...patch, maxFps: patch.maxFps === true || undefined }
+    if ('serverProtocol' in patch && !SERVER_PROTOCOLS.includes(Number(patch.serverProtocol))) patch = { ...patch, serverProtocol: undefined }
+    if ('name' in patch) patch = { ...patch, name: String(patch.name ?? '').trim().slice(0, 60) || instances[index].name }
+    if ('icon' in patch && !(typeof patch.icon === 'string' && patch.icon.length < 100_000 && ICON.test(patch.icon))) patch = { ...patch, icon: undefined }
     instances[index] = { ...instances[index], ...patch, id: instances[index].id }
     this.store.set('instances', instances)
     return instances[index]
   }
 
   /**
-   * Removes an instance from Nexora. Its folder is never destroyed: it holds
+   * Removes an instance from Blossom. Its folder is never destroyed: it holds
    * the player's worlds, and a single mis-click used to rm -rf all of them.
    * The folder is moved into <data root>/trash instead, where it can be
    * restored by hand or cleared deliberately. Imported folders belong to the

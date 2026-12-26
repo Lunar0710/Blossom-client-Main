@@ -1,4 +1,5 @@
 import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron'
+import fs from 'fs'
 import path from 'path'
 import Store from 'electron-store'
 import { MinecraftManager } from './minecraft/MinecraftManager'
@@ -6,11 +7,18 @@ import { UpdateManager, type UpdateInfo } from './updater/UpdateManager'
 import { UpdateGuard } from './updater/UpdateGuard'
 import { registerIpcHandlers } from './ipc'
 import { syncThemeToClient } from './theme/ThemeSync'
-import { BrandingManager } from './branding/BrandingManager'
+import { applyIcon } from './branding/BrandingManager'
 import { logger } from './logs/Logger'
-import { setCrystalRoot } from './paths'
+import { renameOldRoot, setCrystalRoot } from './paths'
 
+// The settings folder in AppData had the old name too. Renamed before anything in it is opened.
+const settingsDir = path.join(app.getPath('appData'), 'Blossom Launcher'), oldSettingsDir = path.join(app.getPath('appData'), 'crystal-launcher')
+if (!fs.existsSync(path.join(settingsDir, 'config.json')) && fs.existsSync(oldSettingsDir)) {
+  try { if (fs.existsSync(settingsDir)) fs.rmdirSync(settingsDir); fs.renameSync(oldSettingsDir, settingsDir) } catch { /* in use; next start */ }
+}
+app.setPath('userData', fs.existsSync(path.join(settingsDir, 'config.json')) || !fs.existsSync(oldSettingsDir) ? settingsDir : oldSettingsDir)
 const store = new Store()
+renameOldRoot(store)
 // Applied before anything touches the data folder (logs are written from the first lines below).
 setCrystalRoot(store.get('dataRoot') as string | undefined)
 const isDev = process.env.NODE_ENV === 'development'
@@ -23,13 +31,16 @@ function createSplash(): BrowserWindow {
     ? path.join(process.resourcesPath, 'splash.html')
     : path.join(__dirname, '../../src/main/splash.html')
 
+  // Without a title a window is called "crystal-launcher" (the package) until its page is there.
   const win = new BrowserWindow({
+    title: 'Blossom Launcher',
+    icon: path.join(__dirname, '../../src/renderer/assets/icons/crystal.png'),
     width: 340,
     height: 300,
     frame: false,
     resizable: false,
     transparent: false,
-    backgroundColor: '#0d0f14',
+    backgroundColor: '#000000',
     show: true,
     webPreferences: {
       preload: path.join(__dirname, 'splashPreload.js'),
@@ -43,26 +54,27 @@ function createSplash(): BrowserWindow {
 }
 
 function setSplashStatus(text: string, percent?: number) {
-  splashWindow?.webContents.send('splash:status', { text, percent })
+  if (splashWindow && !splashWindow.isDestroyed() && !splashWindow.webContents.isDestroyed()) splashWindow.webContents.send('splash:status', { text, percent })
 }
 
-const UI_ZOOM = 0.88
+const UI_ZOOM = 1
 
 function createMainWindow() {
   mainWindow = new BrowserWindow({
-    // Compact like Feather's launcher: the page is drawn at UI_ZOOM, so this
+    title: 'Blossom Launcher',
+    // The page is drawn at UI_ZOOM, so this
     // window still holds the ~1100px layout the pages were built for.
-    width: 1040,
-    height: 650,
-    minWidth: 940,
-    minHeight: 590,
+    width: 1280,
+    height: 800,
+    minWidth: 1040,
+    minHeight: 680,
     // macOS keeps its native traffic lights, inset into our own title bar;
     // Windows and Linux get a frameless window with the custom caption buttons.
     ...(process.platform === 'darwin'
       ? { titleBarStyle: 'hiddenInset' as const, trafficLightPosition: { x: 14, y: 11 } }
       : { frame: false }),
     transparent: false,
-    backgroundColor: '#0d0f14',
+    backgroundColor: '#000000',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
@@ -88,8 +100,7 @@ function createMainWindow() {
     mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'))
   }
 
-  // Everything a little smaller, the way Feather's launcher reads. Set on every
-  // load, because a reload would otherwise fall back to 100%.
+  // Set on every load: Electron remembers the smaller zoom older versions used.
   mainWindow.webContents.on('did-finish-load', () => mainWindow?.webContents.setZoomFactor(UI_ZOOM))
 
   mainWindow.once('ready-to-show', () => {
@@ -98,7 +109,7 @@ function createMainWindow() {
     if (splashWindow && !splashWindow.isDestroyed()) splashWindow.close()
     splashWindow = null
     if (!mainWindow || mainWindow.isDestroyed()) return
-    try { new BrandingManager(store).apply(mainWindow) } catch (err) { logger.warn('launcher', 'Branding nicht angewendet', String(err)) }
+    try { applyIcon(mainWindow) } catch (err) { logger.warn('launcher', 'Branding nicht angewendet', String(err)) }
     mainWindow.show()
     // Made it to a real, rendering window — this build is confirmed good.
     new UpdateGuard(store).confirmStartupSuccess()
@@ -147,7 +158,7 @@ process.on('uncaughtException', err => logger.error('launcher', 'Uncaught except
 process.on('unhandledRejection', reason => logger.error('launcher', 'Unhandled rejection', reason))
 
 app.whenReady().then(async () => {
-  logger.info('launcher', `Nexora Launcher ${app.getVersion()} gestartet`, {
+  logger.info('launcher', `Blossom Launcher ${app.getVersion()} gestartet`, {
     electron: process.versions.electron,
     node: process.versions.node,
     platform: process.platform,
@@ -162,11 +173,11 @@ app.whenReady().then(async () => {
   if (updateCheck.broken) {
     dialog.showMessageBoxSync({
       type: 'error',
-      title: 'Nexora Update fehlgeschlagen',
+      title: 'Blossom Update fehlgeschlagen',
       message: `Das Update auf Version ${updateCheck.pendingVersion} konnte nicht gestartet werden.`,
       detail: updateCheck.lastGoodVersion
-        ? `Version ${updateCheck.lastGoodVersion} wird jetzt wiederhergestellt. Nexora startet danach neu.`
-        : 'Es ist keine vorherige funktionierende Version bekannt. Lade Nexora bitte neu herunter.',
+        ? `Version ${updateCheck.lastGoodVersion} wird jetzt wiederhergestellt. Blossom startet danach neu.`
+        : 'Es ist keine vorherige funktionierende Version bekannt. Lade Blossom bitte neu herunter.',
     })
     const rolledBack = await updateGuard.rollback(updateCheck.lastGoodVersion)
     if (rolledBack) {
@@ -225,7 +236,7 @@ app.whenReady().then(async () => {
     }
   }
 
-  setSplashStatus('Nexora wird gestartet...', 100)
+  setSplashStatus('Blossom wird gestartet...', 100)
   createMainWindow()
 
   // A skipped update still shows as the dismissible banner inside the launcher.

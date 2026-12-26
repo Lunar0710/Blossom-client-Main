@@ -1,8 +1,11 @@
 package dev.crystal.client.module.hud;
 
+import dev.crystal.client.module.Setting;
+import dev.crystal.client.module.SliderSetting;
 import dev.crystal.client.util.CombatTracker;
 
 import java.util.Locale;
+import java.util.List;
 
 /**
  * The reach of your last hit, measured the way the server does: from your
@@ -13,15 +16,24 @@ import java.util.Locale;
  */
 public class ReachDisplay extends HudModule {
 
+    private float seconds = 3f, decimals = 2f;
+
     public ReachDisplay() {
-        super("ReachDisplay", "The reach of your last hit, eyes to hitbox, like the server measures it", 4, 148);
+        super("ReachDisplay", "Reichweite deines letzten Treffers, gemessen wie auf dem Server", 4, 148);
     }
 
     @Override
     public String getText() {
         boolean[] confirmed = new boolean[1];
-        double reach = CombatTracker.recentReach(3000, confirmed);
+        double reach = CombatTracker.recentReach(Math.round(seconds * 1000), confirmed);
         if (reach < 0) return "Reach: –";
-        return "Reach: " + (confirmed[0] ? "" : "~") + String.format(Locale.ROOT, "%.2f", reach);
+        return "Reach: " + (confirmed[0] ? "" : "~") + String.format(Locale.ROOT, "%." + Math.round(decimals) + "f", reach);
+    }
+
+    @Override
+    protected List<Setting<?>> getExtraSettings() {
+        return List.of(
+                new SliderSetting("Bleibt stehen (s)", () -> seconds, v -> seconds = v, 1f, 15f, 1f, 0),
+                new SliderSetting("Nachkommastellen", () -> decimals, v -> decimals = v, 1f, 3f, 1f, 0));
     }
 }

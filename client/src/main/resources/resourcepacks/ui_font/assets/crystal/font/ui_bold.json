@@ -1,0 +1,32 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        " ": 2.2,
+        "\u200c": 0
+      }
+    },
+    {
+      "type": "ttf",
+      "file": "crystal:geist-semibold.ttf",
+      "size": 9.0,
+      "oversample": 6.0,
+      "shift": [
+        0.0,
+        0.5
+      ]
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:include/default",
+      "filter": {
+        "uniform": false
+      }
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:include/unifont"
+    }
+  ]
+}

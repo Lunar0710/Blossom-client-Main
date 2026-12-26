@@ -11,11 +11,31 @@ public final class ColorUtil {
         return (alpha << 24) | (argb & 0x00FFFFFF);
     }
 
+    /** The same colour with only {@code part} (0 to 1) of its alpha. */
+    public static int scaleAlpha(int argb, float part) {
+        return Math.round((argb >>> 24) * Math.max(0f, Math.min(1f, part))) << 24 | argb & 0xFFFFFF;
+    }
+
+    /** {@code a} turning into {@code b}, 0 to 1; every channel, alpha too. */
+    public static int mix(int a, int b, float part) {
+        int out = 0;
+        for (int shift = 24; shift >= 0; shift -= 8) {
+            int from = a >>> shift & 0xFF, to = b >>> shift & 0xFF;
+            out |= Math.round(from + (to - from) * part) << shift;
+        }
+        return out;
+    }
+
     /** Hue cycling driven by wall-clock time, so every module using it stays in sync. */
     public static int rainbow(float speed) {
+        return rainbow(speed, 0f);
+    }
+
+    /** The same, {@code ahead} of it by a part of the circle (0 to 1). */
+    public static int rainbow(float speed, float ahead) {
         float hue = (System.currentTimeMillis() % (long) (10000 / Math.max(0.1f, speed)))
                 / (10000f / Math.max(0.1f, speed));
-        return 0xFF000000 | hsbToRgb(hue, 0.85f, 1f);
+        return 0xFF000000 | hsbToRgb(hue + ahead, 0.85f, 1f);
     }
 
     /** Green at full health through yellow to red at empty — used by hitbox/target colouring. */

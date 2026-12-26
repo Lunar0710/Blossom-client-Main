@@ -27,7 +27,7 @@ import net.minecraft.client.renderer.PostPass;
 import net.minecraft.resources.Identifier;
 
 /**
- * Live uniforms for Nexora's color_grade post effect. Vanilla fills a post
+ * Live uniforms for Blossom's color_grade post effect. Vanilla fills a post
  * pass's uniform buffers once from the JSON, so the ColorSaturation sliders
  * would otherwise only apply after a resource reload. Here the buffer is
  * rewritten with the current slider values right before the pass draws, but
@@ -77,15 +77,13 @@ public class MixinPostEffectPass {
 
         ColorSaturation module = CrystalClient.getInstance().getModuleManager().get(ColorSaturation.class);
         if (module == null) return;
-        if (!changed(buffer, module.getSaturation(), module.getHue(), module.getBrightness(), module.getContrast())) return;
+        float[] values = module.values();
+        if (!changed(buffer, values)) return;
 
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            var data = Std140Builder.onStack(stack, 16)
-                    .putFloat(module.getSaturation())
-                    .putFloat(module.getHue())
-                    .putFloat(module.getBrightness())
-                    .putFloat(module.getContrast())
-                    .get();
+            Std140Builder block = Std140Builder.onStack(stack, values.length * 4);
+            for (float value : values) block.putFloat(value);
+            var data = block.get();
             RenderSystem.getDevice().createCommandEncoder().writeToBuffer(buffer.slice(), data);
         }
     }

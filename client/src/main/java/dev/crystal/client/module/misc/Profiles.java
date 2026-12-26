@@ -5,12 +5,11 @@ import dev.crystal.client.CrystalClient;
 import dev.crystal.client.config.ConfigManager;
 import dev.crystal.client.event.events.TickEvent;
 import dev.crystal.client.module.ButtonSetting;
-import dev.crystal.client.module.EnumSetting;
+import dev.crystal.client.module.HiddenTextSetting;
 import dev.crystal.client.module.KeybindSetting;
 import dev.crystal.client.module.Module;
 import dev.crystal.client.module.ModuleCategory;
 import dev.crystal.client.module.Setting;
-import dev.crystal.client.module.TextSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
@@ -19,115 +18,99 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Module profiles: the whole set of modules and their settings saved under a
- * name ("PvP", "Bauen", "Aufnehmen") in one of five slots, and loaded again
- * with a click or cycled with a key. The switcher itself and the menu key and
- * accent stay as they are when a profile loads.
+ * Module profiles: every module with its settings under a name ("PvP", "Bauen").
+ * They are made and switched on their own page of the menu (gui.ProfilesScreen).
  *
- * Works while switched off too, like the Nexora menu: the module being on
- * only matters for the cycle key.
+ * The active profile follows along: what you change belongs to it, and it is
+ * saved when you switch to another one. The menu key, the accent and this
+ * module itself stay as they are.
+ *
+ * Works while switched off too: the module being on only matters for the key
+ * that goes through the profiles.
  */
 public class Profiles extends Module {
 
-    private static final int SLOTS = 5;
-    private static final List<String> SLOT_NAMES = List.of("1", "2", "3", "4", "5");
+    public static final int SLOTS = 10;
 
-    private String slot = "1";
-    /** Name typed for the selected slot; saved with the profile. */
-    private final String[] names = new String[SLOTS + 1];
-    /** Server address typed for the selected slot: joining it loads the profile. */
-    private final String[] servers = new String[SLOTS + 1];
+    /** Slot of the profile in use, 0 for none. */
+    private int active = 0;
     private int cycleKey = GLFW.GLFW_KEY_UNKNOWN;
     private boolean wasPressed = false;
 
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public Profiles() {
-        super("Profiles", "Save all module settings as a profile and switch between them", ModuleCategory.MISC);
+        super("Profiles", "Alle Module und Einstellungen als Profil speichern und mit einer Taste wechseln", ModuleCategory.MISC);
     }
 
-    private int slotIndex() {
-        try { return Integer.parseInt(slot); } catch (NumberFormatException e) { return 1; }
-    }
-
-    /** Saved profile names by slot, read from disk at most every two seconds (the menu asks every frame). */
-    private final String[] savedNames = new String[SLOTS + 1];
-    private final String[] savedServers = new String[SLOTS + 1];
-    private long savedNamesAt = 0;
-
-    private String savedName(int index) {
-        long now = System.currentTimeMillis();
-        if (now - savedNamesAt > 2000) {
-            for (int i = 1; i <= SLOTS; i++) {
-                savedNames[i] = config().profileName(i);
-                savedServers[i] = config().profileServer(i);
-            }
-            savedNamesAt = now;
-        }
-        return savedNames[index];
-    }
-
-    private ConfigManager config() {
+    private static ConfigManager config() {
         return CrystalClient.getInstance().getConfigManager();
     }
 
-    private String nameOf(int index) {
-        if (names[index] != null && !names[index].isBlank()) return names[index];
-        String saved = savedName(index);
-        return saved != null ? saved : "Profil " + index;
+    public int active() { return active; }
+
+    /** Makes the current settings a new profile in the first free slot; 0 when all are taken. */
+    public int create() {
+        saveActive();
+        for (int i = 1; i <= SLOTS; i++) {
+            if (config().profileName(i) != null) continue;
+            if (!config().saveProfile(i, "Profil " + i)) return 0;
+            active = i;
+            config().save();
+            return i;
+        }
+        return 0;
     }
 
-    private void save() {
-        int i = slotIndex();
-        String name = nameOf(i);
-        savedNamesAt = 0;
-        String server = servers[i] != null ? servers[i] : config().profileServer(i);
-        tell(config().saveProfile(i, name, server) ? "Profil \"" + name + "\" gespeichert" : "Profil ließ sich nicht speichern");
+    public boolean load(int slot) {
+        if (config().profileName(slot) == null) return false;
+        if (slot != active) saveActive();
+        if (!config().loadProfile(slot)) return false;
+        active = slot;
+        config().save();
+        return true;
     }
 
-    private void load(int i) {
-        if (savedName(i) == null) {
-            tell("Platz " + i + " ist leer");
+    public void delete(int slot) {
+        config().deleteProfile(slot);
+        if (active == slot) active = 0;
+        config().save();
+    }
+
+    /** Writes what has changed since into the profile in use. */
+    public void saveActive() {
+        String name = active == 0 ? null : config().profileName(active);
+        if (name != null) config().saveProfile(active, name, config().profileServer(active));
+    }
+
+    /** Loads the next saved profile. */
+    private void cycle() {
+        for (int step = 1; step <= SLOTS; step++) {
+            int next = (active - 1 + step + SLOTS) % SLOTS + 1;
+            if (next == active || config().profileName(next) == null) continue;
+            if (load(next)) tell("Profil \"" + config().profileName(next) + "\" geladen");
             return;
         }
-        tell(config().loadProfile(i) ? "Profil \"" + nameOf(i) + "\" geladen" : "Profil ließ sich nicht laden");
-    }
-
-    /** Loads the next slot that holds a profile. */
-    private void cycle() {
-        int current = slotIndex();
-        for (int step = 1; step <= SLOTS; step++) {
-            int next = (current - 1 + step) % SLOTS + 1;
-            if (savedName(next) != null) {
-                slot = String.valueOf(next);
-                load(next);
-                return;
-            }
-        }
-        tell("Noch kein Profil gespeichert");
+        tell(active == 0 ? "Noch kein Profil gespeichert" : "Nur ein Profil gespeichert");
     }
 
     /**
-     * On joining a server: loads the profile whose "Automatisch auf Server"
-     * matches its address (the address or its end, so "hypixel.net" also
-     * matches "mc.hypixel.net"). Works with the module switched off too.
+     * On joining a server: loads the profile set for its address (the address or
+     * its end, so "hypixel.net" also matches "mc.hypixel.net"). Works with the
+     * module switched off too.
      */
     public static void onJoin() {
         var server = Minecraft.getInstance().getCurrentServer();
-        if (server == null || server.ip == null) return;
+        Profiles profiles = CrystalClient.getInstance().getModuleManager().get(Profiles.class);
+        if (server == null || server.ip == null || profiles == null) return;
         String ip = server.ip.toLowerCase(java.util.Locale.ROOT).replaceFirst(":\\d+$", "");
-        var config = CrystalClient.getInstance().getConfigManager();
         for (int i = 1; i <= SLOTS; i++) {
-            String wanted = config.profileServer(i);
+            String wanted = config().profileServer(i);
             if (wanted == null || wanted.isBlank()) continue;
             String w = wanted.replaceFirst(":\\d+$", "");
-            if (ip.equals(w) || ip.endsWith("." + w)) {
-                if (config.loadProfile(i)) {
-                    Minecraft mc = Minecraft.getInstance();
-                    if (mc.player != null) mc.player.displayClientMessage(Component.literal("Profil \"" + config.profileName(i) + "\" für " + wanted + " geladen"), true);
-                }
-                return;
-            }
+            if (!ip.equals(w) && !ip.endsWith("." + w)) continue;
+            if (i != profiles.active && profiles.load(i)) profiles.tell("Profil \"" + config().profileName(i) + "\" für " + wanted + " geladen");
+            return;
         }
     }
 
@@ -157,20 +140,15 @@ public class Profiles extends Module {
         wasPressed = pressed;
     }
 
+    private static int number(String text) {
+        try { return Math.max(0, Math.min(SLOTS, Integer.parseInt(text.trim()))); } catch (NumberFormatException e) { return 0; }
+    }
+
     @Override
     public List<Setting<?>> getSettings() {
         return List.of(
-                new EnumSetting("Platz", () -> slot, v -> slot = SLOT_NAMES.contains(v) ? v : "1", SLOT_NAMES),
-                new TextSetting("Name", () -> nameOf(slotIndex()), v -> names[slotIndex()] = v, "", 24),
-                new TextSetting("Automatisch auf Server", () -> {
-                    String typed = servers[slotIndex()];
-                    if (typed != null) return typed;
-                    savedName(slotIndex()); // refreshes both caches
-                    String saved = savedServers[slotIndex()];
-                    return saved != null ? saved : "";
-                }, v -> servers[slotIndex()] = v, "", 64),
-                new ButtonSetting("Speichern", () -> "Speichern", this::save),
-                new ButtonSetting("Laden", () -> savedName(slotIndex()) == null ? "Leer" : "Laden", () -> load(slotIndex())),
+                new HiddenTextSetting("Aktiv", () -> String.valueOf(active), v -> active = number(v)),
+                new ButtonSetting("Profile", () -> "Öffnen", () -> Minecraft.getInstance().setScreen(new dev.crystal.client.gui.ProfilesScreen())),
                 new KeybindSetting("Profil wechseln", () -> cycleKey, v -> cycleKey = v));
     }
 }

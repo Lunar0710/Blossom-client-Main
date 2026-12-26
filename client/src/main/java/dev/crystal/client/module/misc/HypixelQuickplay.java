@@ -14,7 +14,7 @@ import net.minecraft.client.Minecraft;
 public class HypixelQuickplay extends Module {
 
     public HypixelQuickplay() {
-        super("HypixelQuickplay", "Adds a short /cplay command for Hypixel's /play gamemode shortcuts", ModuleCategory.MISC);
+        super("HypixelQuickplay", "Kurzer Befehl /cplay für die Spielmodi auf Hypixel", ModuleCategory.MISC);
     }
 
     public void quickplay(String mode) {

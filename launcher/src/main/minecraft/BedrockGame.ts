@@ -1,0 +1,122 @@
+import { execFile } from 'child_process'
+import fs from 'fs'
+import path from 'path'
+import { shell } from 'electron'
+import type Store from 'electron-store'
+import { logger } from '../logs/Logger'
+import { listPacks, packFolder, type BedrockPack } from './BedrockPacks'
+
+const FAMILY = 'Microsoft.MinecraftUWP_8wekyb3d8bbwe'
+const PROCESS = 'Minecraft.Windows.exe'
+const DATA = () => path.join(process.env.APPDATA ?? '', 'Minecraft Bedrock')
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
+const run = (file: string, args: string[]) => new Promise<string>(done => execFile(file, args, { windowsHide: true }, (_err, out) => done(String(out ?? ''))))
+
+type Emit = (event: string, data: unknown) => void
+export interface BedrockServer { name: string; address: string }
+
+/** "1.26.7101.0" is how the Store counts 26.71.1, and "1.21.12201.0" was 1.21.122.1. */
+export function bedrockVersion(store: string): string | null {
+  const m = store.trim().match(/^1\.(\d+)\.(\d+)\./)
+  if (!m) return null
+  const build = Number(m[2]), minor = Number(m[1])
+  return `${minor >= 26 ? '' : '1.'}${minor}.${Math.floor(build / 100)}${build % 100 ? '.' + build % 100 : ''}`
+}
+
+/** One line of external_servers.txt: number:name:address:port:time. An IPv6 address is in brackets. */
+export function bedrockServer(line: string): BedrockServer | null {
+  const m = line.trim().match(/^\d+:(.*?):([a-z0-9.-]+):(\d+):\d+$/i)
+  return m && { name: m[1].replace(/§./g, '').trim() || m[2], address: `${m[2]}:${m[3]}` }
+}
+
+/** The picture settings that hold frames back: V-Sync off, and 0 is the game's own "unlimited". */
+export function unlockFps(options: string): string {
+  return options.replace(/^(gfx_vsync|gfx_max_framerate):\d+/gm, '$1:0')
+}
+
+/**
+ * Minecraft Bedrock as the player has it from the Microsoft Store or the Xbox app. It is
+ * Microsoft's own program and signs in by itself, so the launcher starts it, sets the frame
+ * limit in its options, joins a server through its own links and keeps the play time.
+ */
+export class BedrockGame {
+  constructor(private store: Store) {}
+
+  async info(): Promise<{ version: string | null; servers: BedrockServer[] }> {
+    if (process.platform !== 'win32') return { version: null, servers: [] }
+    const out = await run('powershell.exe', ['-NoProfile', '-Command', '(Get-AppxPackage Microsoft.MinecraftUWP).Version'])
+    const servers = this.files('external_servers.txt').flatMap(f => fs.readFileSync(f, 'utf8').split('\n').map(bedrockServer))
+    return { version: bedrockVersion(out), servers: servers.filter((s): s is BedrockServer => !!s) }
+  }
+
+  /** The folder with worlds and packs, the player's own one first. */
+  folder(): string {
+    const options = this.files('options.txt')[0]
+    return options ? path.dirname(path.dirname(options)) : DATA()
+  }
+
+  packs(): BedrockPack[] { return listPacks(DATA()) }
+
+  /** Into the recycle bin, so a wrong click is no loss. Not while the game has the files open. */
+  async removePack(id: string): Promise<{ ok: boolean; message: string }> {
+    const dir = packFolder(DATA(), id)
+    if (!dir) return { ok: false, message: 'Dieses Pack gibt es nicht mehr.' }
+    if (await this.pid()) return { ok: false, message: 'Schließ Bedrock erst, dann kann ich das Pack löschen.' }
+    try { await shell.trashItem(dir) } catch (err) {
+      logger.warn('client', 'Bedrock: Pack nicht gelöscht', String(err))
+      return { ok: false, message: 'Das Pack ließ sich nicht löschen.' }
+    }
+    return { ok: true, message: '' }
+  }
+
+  async launch(opts: { joinServer?: string }, emit: Emit): Promise<boolean> {
+    const fail = (text: string) => { emit('launch:error', text); return false }
+    if (process.platform !== 'win32') return fail('Minecraft Bedrock gibt es nur für Windows.')
+    emit('launch:progress', { step: 'Minecraft Bedrock wird gestartet...', percent: 30 })
+    if (!(await this.info()).version) {
+      void shell.openExternal('ms-windows-store://pdp/?ProductId=9NBLGGH2JHXJ')
+      return fail('Minecraft Bedrock ist auf diesem PC nicht installiert. Ich habe dir die Seite im Microsoft Store geöffnet.')
+    }
+    let pid = await this.pid()
+    if (!pid && this.store.get('bedrockFps') !== false) this.unlock()
+
+    // A link joins the server directly, also when the game is already open.
+    const [host, port] = (opts.joinServer ?? '').split(':')
+    if (host) await shell.openExternal(`minecraft://connect/?serverUrl=${encodeURIComponent(host)}&serverPort=${Number(port) || 19132}`)
+    else await run('explorer.exe', [`shell:AppsFolder\\${FAMILY}!Game`])
+
+    for (let i = 0; !pid && i < 60; i++) { await sleep(1000); pid = await this.pid() }
+    if (!pid) return fail('Minecraft Bedrock ist nicht aufgegangen. Öffne es einmal über das Startmenü, dort steht dann, was fehlt.')
+    emit('launch:started', { pid })
+    void this.watch(pid, emit)
+    return true
+  }
+
+  /** Not our child process, so there is no exit event. */
+  private async watch(pid: number, emit: Emit): Promise<void> {
+    while (await this.pid() === pid) await sleep(5000)
+    emit('launch:exit', { code: 0 })
+  }
+
+  private async pid(): Promise<number | null> {
+    const m = (await run('tasklist.exe', ['/FI', `IMAGENAME eq ${PROCESS}`, '/FO', 'CSV', '/NH'])).match(/^"[^"]+","(\d+)"/m)
+    return m ? Number(m[1]) : null
+  }
+
+  private unlock(): void {
+    for (const file of this.files('options.txt')) {
+      try {
+        const old = fs.readFileSync(file, 'utf8'), now = unlockFps(old)
+        if (now !== old) fs.writeFileSync(file, now)
+      } catch (err) { logger.warn('client', 'Bedrock: options.txt nicht geändert', String(err)) }
+    }
+  }
+
+  /** A file of the game from every account on this PC, last used first. */
+  private files(name: string): string[] {
+    const users = path.join(DATA(), 'Users')
+    if (!fs.existsSync(users)) return []
+    return fs.readdirSync(users).map(u => path.join(users, u, 'games', 'com.mojang', 'minecraftpe', name)).filter(f => fs.existsSync(f))
+      .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)
+  }
+}

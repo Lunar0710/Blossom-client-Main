@@ -10,7 +10,7 @@ apply from: rootProject.file('replacements.gradle')
 def mc = stonecutter.current.version
 def javaVersion = (project.property('java_version') as String).toInteger()
 
-// nexora-<mod>+<mc>.jar: the launcher picks the jar by the part after "+". The same
+// blossom-<mod>+<mc>.jar: the launcher picks the jar by the part after "+". The same
 // jar works on its own in any Fabric launcher (with Fabric API), so releases attach it.
 version = "${rootProject.property('mod_version')}+${mc}"
 group = rootProject.property('maven_group')

@@ -6,41 +6,55 @@ import Store from 'electron-store'
 import { MinecraftManager } from './minecraft/MinecraftManager'
 import { InstanceManager, cleanJvmArgs } from './minecraft/InstanceManager'
 import { ContentManager, ContentType } from './minecraft/ContentManager'
-import { UpdateManager } from './updater/UpdateManager'
-import { AuthManager } from './auth/AuthManager'
+import { RustGame } from './minecraft/RustGame'
+import { BedrockGame } from './minecraft/BedrockGame'
+import { searchUrl, watchDownloads } from './minecraft/BedrockPacks'
+import { applyVulkan, changedInGame, takeGraphicsSwitch } from './minecraft/Vulkan'
+import { prepareOptions, prepareRust, rustFast } from './minecraft/GameOptions'
+import { shareSettings } from './minecraft/SharedSettings'
+import { UpdateManager, isEarlyOnly } from './updater/UpdateManager'
+import { AuthManager, RankGrant } from './auth/AuthManager'
 import { RankSyncService } from './auth/RankSyncService'
+import { EarlyAccess } from './auth/EarlyAccess'
 import { DiscordPresence } from './discord/DiscordPresence'
 import { syncThemeToClient, syncProfileToClient } from './theme/ThemeSync'
 
-/** Ranks that get pre-releases: the team, not Nexora+ or members. */
-const PRERELEASE_RANKS = ['owner', 'co_owner', 'admin', 'staff', 'developer', 'media']
+/** Ranks that get pre-releases: the team, not Blossom+ or members. */
+// Ranks that get pre-releases through the auto-updater: the team for test
+// builds, and Blossom+ for early access (every release reaches them three days
+// before everyone else, see .github/workflows/early-access.yml).
+const PRERELEASE_RANKS = ['owner', 'co_owner', 'admin', 'staff', 'developer', 'media', 'crystal_plus']
 import { ExternalClientManager } from './minecraft/ExternalClientManager'
-import { BrandingManager } from './branding/BrandingManager'
-import { ModrinthService } from './minecraft/ModrinthService'
+import { ModrinthService, PACK_BATCH, packBatch, performancePackFits } from './minecraft/ModrinthService'
+import { ShareService } from './minecraft/ShareService'
+import { switchMode, perfPackKey, type StartMode, refreshLite } from './minecraft/LiteSwitch'
+import { registerCommunityCapes } from './cosmetics/CommunityCapes'
 import { CapeManager } from './cosmetics/CapeManager'
+import { offerAccounts, takeAccountSwitch } from './auth/GameAccounts'
+import { AccountGate } from './auth/AccountGate'
 import { crystalServerAddress, writeEquippedCapeId } from './cosmetics/CrystalServer'
 import { SkinService } from './cosmetics/SkinService'
+import { SkinGallery } from './cosmetics/SkinGallery'
 import { LogManager, setInstanceDirResolver, instanceDir } from './logs/LogManager'
-import { ClaudeService } from './claude/ClaudeService'
 import { FriendManager } from './friends/FriendManager'
 import { NexoraNet } from './friends/NexoraNet'
 import { scrubGameDir } from './util/secureStore'
 import { bringGameToFront } from './util/foreground'
 import { logger, LogCategory } from './logs/Logger'
-import { TryCrystalService } from './minecraft/TryCrystalService'
 import { CustomClientInstaller } from './minecraft/CustomClientInstaller'
 import { CrashDoctor } from './minecraft/CrashDoctor'
 import { ScreenshotService } from './screenshots/ScreenshotService'
 import { ServerListService, isValidServerAddress } from './servers/ServerListService'
 import { StatsService } from './stats/StatsService'
 import { RunningGames, gameMarkers } from './minecraft/RunningGames'
+import { MediaReader } from './minecraft/MediaReader'
 import { PerfDoctor, type PerfFix } from './minecraft/PerfDoctor'
-import { FightService } from './stats/FightService'
 import { WorldBackups } from './minecraft/WorldBackups'
-import { detectClients, previewImport, applyImport, ImportSource } from './import/ClientImport'
-import { panoramaFor } from './minecraft/Panorama'
+import { detectClients, previewImport, applyImport, ImportSource, IMPORT_SOURCES } from './import/ClientImport'
+import { groveFaces, panoramaFor } from './minecraft/Panorama'
+import { itemPictures } from './minecraft/ItemPictures'
 import { modMetaIn } from './minecraft/ModMeta'
-import { crystalPath, crystalRoot, defaultCrystalRoot, setCrystalRoot, canUseAsRoot } from './paths'
+import { ROOT_NAME, crystalPath, crystalRoot, defaultCrystalRoot, setCrystalRoot, canUseAsRoot } from './paths'
 
 export function registerIpcHandlers(store: Store) {
   const minecraft = new MinecraftManager(store)
@@ -64,31 +78,27 @@ export function registerIpcHandlers(store: Store) {
     try { syncProfileToClient(auth.getRank(), auth.isTester()) } catch (err) { logger.warn('launcher', 'Rang konnte nicht an den Client übergeben werden', String(err)) }
     // Team ranks get pre-releases too (UpdateManager); kept in the store because the
     // update check at start runs before the ranks are loaded.
-    store.set('updater.prerelease', PRERELEASE_RANKS.includes(auth.getRank()))
+    const early = auth.hasEarlyAccess()
+    store.set('updater.early', early)
+    store.set('updater.prerelease', early || PRERELEASE_RANKS.includes(auth.getRank()))
   }
   rankSync.ready().then(syncProfile)
   setInterval(syncProfile, 3 * 60 * 1000).unref?.()
   const externalClients = new ExternalClientManager(store)
-  const branding = new BrandingManager(store)
   const modrinth = new ModrinthService(instances)
   const capes = new CapeManager(store)
   const skins = new SkinService()
   const logs = new LogManager()
   setInstanceDirResolver(id => instances.get(id)?.gameDir ?? null)
-  const claude = new ClaudeService(store)
   const friends = new FriendManager(store)
-  // Friends and chat through the Nexora server; idle while no server is set.
+  // Friends and chat through the Blossom server; idle while no server is set.
   const social = new NexoraNet(store, auth, friends)
   social.start()
-  const tryCrystal = new TryCrystalService(store, instances, minecraft, auth)
   const clientInstaller = new CustomClientInstaller(instances)
   const crashDoctor = new CrashDoctor(instances)
   const stats = new StatsService(store)
   const screenshots = new ScreenshotService(instances)
   const servers = new ServerListService(store)
-
-  // A snapshot left over from a previous run means that attempt never finished.
-  tryCrystal.recoverInterrupted()
 
   // Window
   ipcMain.handle('window:minimize', () => BrowserWindow.getFocusedWindow()?.minimize())
@@ -106,7 +116,7 @@ export function registerIpcHandlers(store: Store) {
       width: 960, height: 620, minWidth: 640, minHeight: 400,
       ...(process.platform === 'darwin' ? { titleBarStyle: 'hiddenInset' as const } : { frame: false }),
       backgroundColor: '#000000',
-      title: 'Nexora Logs',
+      title: 'Blossom Logs',
       webPreferences: { preload: path.join(__dirname, 'preload.js'), nodeIntegration: false, contextIsolation: true },
     })
     logsWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
@@ -118,7 +128,7 @@ export function registerIpcHandlers(store: Store) {
 
   // The game reads its colours from theme.json; written at every start too, so a
   // theme the file doesn't know yet (or an older launcher's file) is replaced.
-  try { syncThemeToClient(String(store.get('theme') || 'nexora-red'), store.get('customTheme')) } catch { /* no config folder yet */ }
+  try { syncThemeToClient(String(store.get('theme') || 'blossom'), store.get('customTheme')) } catch { /* no config folder yet */ }
 
   // Settings
   ipcMain.handle('settings:get', (_e, key: string) => store.get(key))
@@ -129,7 +139,6 @@ export function registerIpcHandlers(store: Store) {
     }
     // Changing a custom colour reaches the game while the custom theme is on.
     if (key === 'customTheme' && store.get('theme') === 'custom') syncThemeToClient('custom', value)
-    if (key === 'crystalServer') social.restart()
   })
 
   // Auth
@@ -159,7 +168,15 @@ export function registerIpcHandlers(store: Store) {
     auth.removeAccount(uuid)
     syncProfile()
   })
-  // Read-only by design: a rank is something the Nexora team grants, so the
+  // A version like 2.0.0-beta.1 is for Early Access only; normal versions are for everyone.
+  const beta = app.getVersion().includes('-')
+  const early = new EarlyAccess(store)
+  const gate = new AccountGate()
+  const rust = new RustGame(store, minecraft)
+  const bedrock = new BedrockGame(store)
+  ipcMain.handle('beta:access', async () => !beta || await early.check())
+  ipcMain.handle('beta:login', () => early.login())
+  // Read-only by design: a rank is something the Blossom team grants, so the
   // renderer can look it up but never assign one to itself.
   // Awaits the startup rank fetch so a first-ever launch reports the published
   // rank straight away instead of "member" until the next restart.
@@ -172,46 +189,69 @@ export function registerIpcHandlers(store: Store) {
   // Rank management — every handler re-checks the CALLER's own current rank
   // server-side (never trusts a flag the renderer sends), so a compromised
   // renderer can't just claim to be the owner.
-  // Saved here either way; the renderer says so when it didn't reach the others.
-  const publishResult = (r: { ok: boolean; error?: string }) =>
-    r.ok || !rankSync.hasToken() ? true : { saved: true, publishError: r.error || 'Veröffentlichen fehlgeschlagen' }
-  ipcMain.handle('ranks:list', () => {
-    if (auth.getRank() !== 'owner') return []
-    return Object.values(auth.getGrants())
+  // The grant itself goes to the Blossom server, which checks the account again.
+  const isOwner = () => auth.getRank() === 'owner'
+  const saveGrant = async (username: string, change: (now: Partial<RankGrant>) => Partial<RankGrant> | null) => {
+    if (!isOwner()) return { ok: false, error: 'Ränge vergeben kann nur der Owner.' }
+    const name = String(username ?? '').trim()
+    if (!name) return { ok: false, error: 'Der Spielername fehlt.' }
+    // From the newest list, so nothing given in the meantime is lost.
+    const now = (await rankSync.fetchRemoteGrants())[name.toLowerCase()]
+    const live = now && !(now.expiresAt && now.expiresAt <= Date.now()) ? now : { rank: 'member' as const }
+    const result = await social.setGrant(name, change(live))
+    if (result.ok) await rankSync.fetchRemoteGrants()
+    return result
+  }
+  ipcMain.handle('ranks:list', async () => {
+    if (!isOwner()) return []
+    return Object.values(await rankSync.fetchRemoteGrants()).filter(g => !(g.expiresAt && g.expiresAt <= Date.now()))
   })
-  ipcMain.handle('ranks:grant', async (_e, username: string, rank: string, durationMs?: number) => {
-    if (auth.getRank() !== 'owner') return false
-    if (!username?.trim()) return false
-    auth.grantRank(username.trim(), rank as any, durationMs)
-    // Publishing is what makes the rank visible on the other person's own
-    // machine — without it the grant would only ever apply to this install.
-    return publishResult(await rankSync.publish(auth.getGrants()))
+  ipcMain.handle('ranks:grant', (_e, username: string, rank: string, durationMs?: number) =>
+    // A new rank keeps the marks.
+    saveGrant(username, now => ({ tester: now.tester, early: now.early, rank: rank as RankGrant['rank'], ...(durationMs ? { expiresAt: Date.now() + durationMs } : {}) })))
+  ipcMain.handle('ranks:setMark', (_e, username: string, mark: string, on: boolean) => {
+    if (mark !== 'tester' && mark !== 'early') return { ok: false, error: 'Unbekannt.' }
+    return saveGrant(username, now => {
+      const next = { ...now, [mark]: !!on }
+      // An entry without a rank has nothing left once its last mark goes.
+      return next.rank === 'member' && !next.tester && !next.early ? null : next
+    })
   })
-  ipcMain.handle('ranks:setTester', async (_e, username: string, tester: boolean) => {
-    if (auth.getRank() !== 'owner') return false
-    if (!username?.trim()) return false
-    auth.setTester(username.trim(), !!tester)
-    return publishResult(await rankSync.publish(auth.getGrants()))
+  // Single cosmetics, whatever the rank: owner and co-owner give them. The server checks the account again.
+  const mayGive = () => ['owner', 'co_owner'].includes(auth.getRank())
+  const giftsChanged = () => { for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send('cosmetics:gifts') }
+  ipcMain.handle('cosmetics:gifts', async () => {
+    await rankSync.ready()
+    return rankSync.gifts()[(auth.getStoredProfile()?.username ?? '').toLowerCase()]?.items ?? []
   })
-  ipcMain.handle('ranks:revoke', async (_e, username: string) => {
-    if (auth.getRank() !== 'owner') return false
-    auth.revokeGrant(username)
-    return publishResult(await rankSync.publish(auth.getGrants()))
+  ipcMain.handle('cosmetics:allGifts', async () => {
+    if (!mayGive()) return []
+    await rankSync.fetchRemoteGrants()
+    return Object.values(rankSync.gifts())
   })
-
-  // GitHub-backed rank sync. The token lives only in this machine's local
-  // store and is never bundled into the installer — a normal user's launcher
-  // has no token and can therefore only ever read the published ranks.
-  ipcMain.handle('ranks:hasToken', () => auth.getRank() === 'owner' && rankSync.hasToken())
-  ipcMain.handle('ranks:setToken', (_e, token: string) => {
-    if (auth.getRank() !== 'owner') return false
-    rankSync.setToken(token)
-    return true
+  ipcMain.handle('cosmetics:setGifts', async (_e, username: string, items: string[]) => {
+    if (!mayGive()) return { ok: false, error: 'Cosmetics vergeben können nur Owner und Co-Owner.' }
+    const result = await social.setGifts(String(username ?? '').trim(), Array.isArray(items) ? items.map(String) : [])
+    if (result.ok) { await rankSync.fetchRemoteGrants(); giftsChanged() }
+    return result
   })
-  ipcMain.handle('ranks:publishNow', async () => {
-    if (auth.getRank() !== 'owner') return { ok: false, error: 'Nur der Owner kann veröffentlichen.' }
-    return rankSync.publish(auth.getGrants())
-  })
+  ipcMain.handle('ranks:revoke', (_e, username: string) => saveGrant(username, () => null))
+  // Up to Beta 10 a rank given without a GitHub token stayed on the owner's PC: those go out now, once.
+  let movingGrants = false
+  social.onOwner = async () => {
+    if (movingGrants || !isOwner()) return
+    movingGrants = true
+    try {
+      const published = await rankSync.fetchRemoteGrants()
+      for (const [key, grant] of Object.entries(auth.getGrants())) {
+        if (!(published[key]?.grantedAt >= grant.grantedAt) && !(await social.setGrant(grant.username, grant)).ok) continue
+        auth.forgetLocalGrant(key)
+      }
+      await rankSync.fetchRemoteGrants()
+    } finally { movingGrants = false }
+  }
+  social.onLink = code => { early.syncRoles(code) }
+  social.onRank = () => { rankSync.fetchRemoteGrants().then(() => { syncProfile(); giftsChanged() }) }
   ipcMain.handle('ranks:refreshRemote', () => rankSync.fetchRemoteGrants())
 
   // Discord Rich Presence
@@ -245,7 +285,7 @@ export function registerIpcHandlers(store: Store) {
   // failure the UI shows an honest "couldn't load" instead of placeholder posts.
   ipcMain.handle('news:list', async () => {
     try {
-      const res = await (globalThis as any).fetch('https://api.github.com/repos/Lunar0710/Crystal/releases?per_page=10', {
+      const res = await (globalThis as any).fetch('https://api.github.com/repos/Lunar0710/Blossom-client-Main/releases?per_page=10', {
         headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'crystal-launcher' },
       })
       if (!res.ok) return { ok: false, items: [] }
@@ -253,8 +293,9 @@ export function registerIpcHandlers(store: Store) {
       return {
         ok: true,
         items: releases
-          // Pre-releases only for the team, who also get them as updates (UpdateManager).
+          // Pre-releases only for those who also get them as updates (UpdateManager).
           .filter(r => !r.draft && (!r.prerelease || store.get('updater.prerelease') === true))
+          .filter(r => !r.prerelease || !isEarlyOnly(r.body) || store.get('updater.early') === true)
           .map(r => ({
             id: String(r.id),
             title: r.name || r.tag_name,
@@ -272,7 +313,7 @@ export function registerIpcHandlers(store: Store) {
   ipcMain.handle('shell:openExternal', (_e, url: string) => {
     // Only the project's own GitHub pages and uploaded crash logs — never an arbitrary URL from the renderer.
     if (typeof url !== 'string') return
-    if (url.startsWith('https://github.com/Lunar0710/Crystal') || /^https:\/\/mclo\.gs\/[A-Za-z0-9]+$/.test(url)) shell.openExternal(url)
+    if (url.startsWith('https://github.com/Lunar0710/Blossom-client-Main') || /^https:\/\/mclo\.gs\/[A-Za-z0-9]+$/.test(url)) shell.openExternal(url)
   })
 
   // Data folder location. Existing instances keep their stored absolute path,
@@ -282,12 +323,12 @@ export function registerIpcHandlers(store: Store) {
   ipcMain.handle('dataRoot:pick', async () => {
     const win = BrowserWindow.getFocusedWindow()
     const result = await dialog.showOpenDialog(win!, {
-      title: 'Speicherort für Nexora-Dateien wählen',
+      title: 'Speicherort für Blossom-Dateien wählen',
       properties: ['openDirectory', 'createDirectory'],
     })
     if (result.canceled || result.filePaths.length === 0) return null
 
-    const chosen = path.join(result.filePaths[0], 'Nexora')
+    const chosen = path.join(result.filePaths[0], ROOT_NAME)
     const check = canUseAsRoot(chosen)
     if (!check.ok) return { ok: false, error: check.error }
 
@@ -350,6 +391,8 @@ export function registerIpcHandlers(store: Store) {
     return { versionId: newest.id, label: newest.version_number }
   }
 
+  ipcMain.handle('autofix:trustMod', (_e, instanceId: string, modFile: unknown) => crashDoctor.trustMod(instanceId, modFile))
+
   ipcMain.handle('autofix:preview', async (_e, instanceId: string, fix: any) => {
     if (fix?.kind !== 'update-mod' || typeof fix.modFile !== 'string') return null
     return replacementFor(instanceId, fix.modFile, fix.version)
@@ -395,8 +438,9 @@ export function registerIpcHandlers(store: Store) {
 
   // Shares the launch log on mclo.gs (the usual Minecraft log paste site), only
   // when the player clicks it. Tokens and the Windows user name are removed first.
-  ipcMain.handle('autofix:uploadLog', async (_e, instanceId: string) => {
-    const content = crashDoctor.shareableLog(instanceId)
+  ipcMain.handle('autofix:keepCrashLog', (_e, instanceId: string, id: string) => crashDoctor.keepCrashLog(instanceId, id))
+  ipcMain.handle('autofix:uploadLog', async (_e, instanceId: string, id?: string) => {
+    const content = crashDoctor.shareableLog(instanceId, id)
     if (!content) return { ok: false, message: 'Kein Log gefunden.' }
     try {
       const res = await fetch('https://api.mclo.gs/1/log', {
@@ -428,13 +472,21 @@ export function registerIpcHandlers(store: Store) {
   const running = new RunningGames(games => {
     for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send('games:update', games)
   })
+  new MediaReader(() => running.list().length > 0)
   /** Instances between the Play click and a running game; a second click must not start them again. */
   const starting = new Set<string>()
+  /** Lite instances get this version's performance mods as soon as the launcher is open, not only when they are played. */
+  const refreshLiteInstances = async () => {
+    if (!PRERELEASE_RANKS.includes(auth.getRank())) return
+    for (const i of instances.list()) {
+      if (i.lite && !running.isInstanceRunning(i.id) && !starting.has(i.id)) await refreshLite({ store, instances, modrinth }, i.id, app.getVersion())
+    }
+  }
   // Games that outlived an earlier launcher (they start detached) come back into the list.
   running.adoptRunning(id => {
     const instance = instances.get(id)
     return instance ? { name: instance.name, version: instance.version } : null
-  }).catch(() => {})
+  }).catch(() => {}).then(() => { setTimeout(() => { void refreshLiteInstances() }, 15000) })
   ipcMain.handle('games:list', () => running.list())
   ipcMain.handle('games:close', (_e, instanceId: string) => running.close(String(instanceId)))
 
@@ -448,13 +500,9 @@ export function registerIpcHandlers(store: Store) {
   ipcMain.handle('worlds:restore', (_e, id: string, world: string, stamp: string) =>
     running.isInstanceRunning(String(id)) ? busy : worlds.restore(String(id), String(world), String(stamp)))
 
-  // Fight replay: the rounds the client recorded, and one with all its frames.
-  const fights = new FightService(() => instances.list())
-  ipcMain.handle('fights:list', () => fights.list())
-  ipcMain.handle('fights:read', (_e, instanceId: string, file: string) => fights.read(String(instanceId), String(file)))
-  // A picture of the replay card, for sharing. The rect comes in page pixels;
+  // A picture of the Rückblick card, for sharing. The rect comes in page pixels;
   // the page is zoomed (UI_ZOOM), so it is scaled to window pixels first.
-  ipcMain.handle('fights:saveImage', async (e, rect: { x: number; y: number; width: number; height: number }, name: string) => {
+  ipcMain.handle('card:saveImage', async (e, rect: { x: number; y: number; width: number; height: number }, name: string) => {
     const win = BrowserWindow.fromWebContents(e.sender)
     if (!win || !rect) return { ok: false, message: 'Kein Fenster.' }
     const zoom = e.sender.getZoomFactor()
@@ -463,7 +511,7 @@ export function registerIpcHandlers(store: Store) {
       width: Math.max(1, Math.round(Number(rect.width) * zoom)), height: Math.max(1, Math.round(Number(rect.height) * zoom)),
     }
     const image = await e.sender.capturePage(r)
-    const safe = String(name || 'Kampf').replace(/[<>:"/\\|?*\x00-\x1f]/g, '').slice(0, 60) || 'Kampf'
+    const safe = String(name || 'Blossom').replace(/[<>:"/\\|?*\x00-\x1f]/g, '').slice(0, 60) || 'Blossom'
     const { canceled, filePath } = await dialog.showSaveDialog(win, {
       defaultPath: path.join(app.getPath('pictures'), `${safe}.png`),
       filters: [{ name: 'PNG', extensions: ['png'] }],
@@ -509,8 +557,12 @@ export function registerIpcHandlers(store: Store) {
     // The window that asked, not the focused one: a group start or a desktop
     // shortcut runs while the launcher is minimised or in the background.
     const win = BrowserWindow.fromWebContents(e.sender)
+    if (beta && !early.ok) {
+      win?.webContents.send('launch:error', 'Diese Beta ist nur für Spieler mit Early Access.', String(rawOpts?.instanceId ?? ''))
+      return false
+    }
     // One game per instance: a second one would share its worlds and settings,
-    // and replacing the Nexora jar under a running game fails.
+    // and replacing the Blossom jar under a running game fails.
     const launchId = String(rawOpts?.instanceId ?? '')
     if (launchId && (running.isInstanceRunning(launchId) || starting.has(launchId))) {
       win?.webContents.send('launch:error', 'Diese Instanz läuft schon. Eine Instanz kann nur einmal gleichzeitig laufen, für ein zweites Spiel nimm eine andere Instanz.', launchId)
@@ -530,7 +582,10 @@ export function registerIpcHandlers(store: Store) {
     // multiplayer join rejected with "Invalid session".
     // An instance with its own account starts on that one, whatever is active.
     const instanceAccount = launchId ? instances.get(launchId)?.accountUuid : undefined
-    const { profile, error: sessionError } = await auth.ensureFreshProfile(instanceAccount)
+    // Bedrock signs in by itself, with its own Xbox account.
+    const isBedrock = instances.get(launchId)?.loader === 'bedrock'
+    if (isBedrock && isValidServerAddress(joinServer)) opts.joinServer = joinServer
+    const { profile, error: sessionError } = isBedrock ? { profile: null, error: undefined } : await auth.ensureFreshProfile(instanceAccount)
     if (sessionError) {
       win?.webContents.send('launch:error', sessionError, launchId)
       return false
@@ -558,6 +613,13 @@ export function registerIpcHandlers(store: Store) {
       opts.extraJvmArgs = [...(opts.extraJvmArgs ?? []), ...gameMarkers(launchId, profile.uuid, profile.username, Number(opts.maxRam) || 0)]
     }
     // The player's own Java arguments for this instance, set on its page (checked again here).
+    // Blossom Lite is a Blossom+ (and team) perk; without it the instance starts as full Blossom.
+    const liteActive = !!(launchId && opts.injectCrystal && instances.get(launchId)?.lite && PRERELEASE_RANKS.includes(auth.getRank()))
+    if (liteActive) {
+      opts.extraJvmArgs = [...(opts.extraJvmArgs ?? []), '-Dnexora.lite=true']
+    } else if (launchId && opts.injectCrystal && instances.get(launchId)?.lite) {
+      logger.info('launcher', 'Blossom Lite braucht Blossom+, Start mit vollem Blossom')
+    }
     const ownJvmArgs = launchId ? cleanJvmArgs(instances.get(launchId)?.jvmArgs) : []
     if (ownJvmArgs.length) {
       opts.extraJvmArgs = [...(opts.extraJvmArgs ?? []), ...ownJvmArgs]
@@ -572,15 +634,23 @@ export function registerIpcHandlers(store: Store) {
       })
       .catch(err => logger.warn('updater', 'Update-Pruefung vor dem Start fehlgeschlagen', String(err)))
 
-    // Nexora alone keeps vanilla's chunk renderer, which falls far behind at
+    // Blossom alone keeps vanilla's chunk renderer, which falls far behind at
     // high render distance (worst underground, where vanilla's cave culling is
-    // weak). Sodium and EntityCulling close that gap, so a Nexora instance gets
+    // weak). Sodium and EntityCulling close that gap, so a Blossom instance gets
     // the performance pack once. Only once: a mod the player removes afterwards
     // stays removed. A failed download never blocks the launch.
-    const perfKey = `perfPackAuto.${opts.instanceId}`
-    if (opts.injectCrystal && typeof opts.version === 'string' && opts.version.startsWith('1.21') && opts.instanceId
+    // The 2 in the key: 2.0 has a much longer list, which instances from before get once, too.
+    // Blossom Lite gets the pack again once after switching to it, even if mods were removed before.
+    // Which mods that is depends on the version (performancePackFits, PERFORMANCE_PACK); one
+    // without a build for it is not a failure, so the check is not repeated at every start.
+    if (liteActive) {
+      win?.webContents.send('launch:progress', { step: 'Blossom Lite wird aufgefrischt...', percent: 1 })
+      await refreshLite({ store, instances, modrinth }, launchId, app.getVersion())
+    }
+    const perfKey = perfPackKey(String(opts.instanceId), liteActive)
+    if (opts.injectCrystal && typeof opts.version === 'string' && performancePackFits(opts.version) && opts.instanceId
         && store.get('autoPerformancePack') !== false && !store.get(perfKey)) {
-      win?.webContents.send('launch:progress', { step: 'Performance-Mods werden installiert...', percent: 2 })
+      win?.webContents.send('launch:progress', { step: liteActive ? 'Performance-Mods für Blossom Lite werden installiert...' : 'Performance-Mods werden installiert...', percent: 2 })
       try {
         const result = await modrinth.installPerformancePack(opts.instanceId, opts.version)
         if (result.failed.length === 0) store.set(perfKey, true)
@@ -589,28 +659,122 @@ export function registerIpcHandlers(store: Store) {
       }
     }
 
+    // The members the pack got later on, once, for an instance that had it before. What the player removed stays removed.
+    const laterKey = `perfPackLater.${opts.instanceId}`
+    if (opts.injectCrystal && typeof opts.version === 'string' && opts.instanceId && store.get('autoPerformancePack') !== false
+        && store.get(perfKey) && packBatch(store.get(laterKey)) < PACK_BATCH) {
+      win?.webContents.send('launch:progress', { step: 'Neue Mods werden installiert...', percent: 2 })
+      try {
+        const result = await modrinth.installPerformancePack(opts.instanceId, opts.version, undefined, packBatch(store.get(laterKey)))
+        if (result.failed.length === 0) store.set(laterKey, PACK_BATCH)
+      } catch (err) {
+        logger.warn('client', 'Neue Performance-Mods beim Start fehlgeschlagen', String(err))
+      }
+    }
+
+    // Every start, not only with the pack: old copies come along with imported mods, too.
+    if (launchId && typeof opts.version === 'string') {
+      modrinth.fixNoiseMods(launchId)
+      await modrinth.fixSodiumForIris(launchId, opts.version)
+      await modrinth.fixSodiumExtra(launchId, opts.version)
+    }
+
+    // Vulkan or back to OpenGL, after everything that installs mods.
+    const vulkanFor = launchId ? instances.get(launchId) : null
+    if (vulkanFor && vulkanFor.loader !== 'rust' && typeof opts.version === 'string') {
+      const dir = vulkanFor.gameDir || crystalPath('instances', launchId)
+      takeGraphicsSwitch(dir) // One left over from an earlier session.
+      let vulkan = vulkanFor.vulkan === true
+      if (vulkan && changedInGame(store, launchId, opts.version, dir)) vulkan = false
+      if (vulkan) win?.webContents.send('launch:progress', { step: 'Vulkan wird vorbereitet...', percent: 2 })
+      try {
+        const problem = await applyVulkan(store, modrinth, launchId, opts.version, dir, vulkan)
+        if (problem) {
+          logger.warn('client', 'Start ohne Vulkan', problem)
+          win?.webContents.send('launch:progress', { step: `Start mit OpenGL. ${problem}`, percent: 3 })
+          vulkan = false
+        }
+      } catch (err) {
+        logger.warn('client', 'Vulkan konnte nicht umgestellt werden', String(err))
+      }
+      if (vulkan !== (vulkanFor.vulkan === true)) instances.update(launchId, { vulkan })
+      // The button in the game's video settings (GraphicsApi.java) only shows with this.
+      if (opts.injectCrystal && vulkanFor.loader === 'fabric') opts.extraJvmArgs = [...(opts.extraJvmArgs ?? []), `-Dblossom.graphics=${vulkan ? 'vulkan' : 'opengl'}`]
+    }
+
+    // The accounts the in-game menu may offer: names only, never a login.
+    const accountDir = launchId ? instances.get(launchId)?.gameDir || crystalPath('instances', launchId) : ''
+    if (accountDir && profile) offerAccounts(accountDir, auth.listAccounts(), profile.uuid)
+
+    // Another account in the running game, without a restart. The launcher follows: same account, rank and friends.
+    let closeGate = () => {}
+    if (accountDir && profile && opts.injectCrystal) {
+      const opened = await gate.open(async uuid => {
+        const next = await auth.ensureFreshProfile(uuid)
+        if (next.profile && !next.error) setImmediate(async () => {
+          try {
+            if (instances.get(launchId)?.accountUuid) instances.update(launchId, { accountUuid: uuid })
+            else await auth.switchAccount(uuid)
+            syncProfile()
+            social.restart()
+            if (win && !win.isDestroyed()) win.webContents.reload()
+          } catch (err) { logger.warn('launcher', 'Der Launcher ist dem Kontowechsel nicht gefolgt', String(err)) }
+        })
+        return next
+      }).catch(err => { logger.warn('launcher', 'Kontowechsel im Spiel ist diesmal nicht möglich', String(err)); return null })
+      if (opened) { opts.env = opened.env; closeGate = opened.close }
+    }
+
+    // V-Sync and the FPS limit off, and for Lite the picture settings that cost frames.
+    if (launchId && opts.injectCrystal) {
+      try { prepareOptions(store, launchId, instances.get(launchId)?.gameDir || crystalPath('instances', launchId), liteActive) }
+      catch (err) { logger.warn('client', 'options.txt konnte nicht angepasst werden', String(err)) }
+    }
+
+    const rustInstance = instances.get(launchId)
+    if (rustInstance?.loader === 'rust') {
+      // Before the sharing, so what these steps change isn't taken for a change by the player.
+      const dir = rustInstance.gameDir || crystalPath('instances', launchId)
+      try {
+        prepareRust(store, launchId, dir)
+        rustFast(store, launchId, dir, 'options.txt', rustInstance.maxFps === true)
+      } catch (err) { logger.warn('client', 'Max FPS konnte nicht umgestellt werden', String(err)) }
+    }
+
+    // The same settings in every instance, unless switched off. Folders of other launchers are left alone.
+    if (launchId && !isBedrock && store.get('sharedSettings') !== false) {
+      try {
+        shareSettings(crystalRoot(), instances.list().filter(i => !i.imported && i.loader !== 'bedrock').map(i => ({
+          id: i.id, version: i.version, loader: i.loader, gameDir: i.gameDir || crystalPath('instances', i.id),
+          blossom: i.useCrystalClient, lite: i.id === launchId ? liteActive : i.lite === true, fast: i.maxFps === true,
+        })), launchId)
+      } catch (err) { logger.warn('client', 'Einstellungen konnten nicht abgeglichen werden', String(err)) }
+    }
+
     const instanceName = instances.get(opts.instanceId)?.name || 'Minecraft'
-    discord.playing(instanceName, opts.version)
 
     // Minimised windows are throttled by Chromium, which leaves more CPU/GPU for
     // the game. Only a window we minimised gets brought back afterwards.
     let minimizedByLaunch = false
     let playStartedAt = 0
     let sessionUsage: ReturnType<RunningGames['sessionUsage']> = null
-    return minecraft.launch({ ...opts, profile }, (event, data) => {
+    const game = isBedrock ? bedrock : instances.get(launchId)?.loader === 'rust' ? rust : minecraft
+    return game.launch({ ...opts, profile, maxFps: rustInstance?.maxFps, serverProtocol: rustInstance?.serverProtocol }, async (event, data) => {
       if (event === 'launch:started') {
         playStartedAt = Date.now()
         starting.delete(launchId)
+        const isRust = game === rust, dir = instances.get(launchId)?.gameDir || crystalPath('instances', launchId)
+        void discord.playing(isBedrock ? 'Minecraft Bedrock' : isRust ? 'Blossom Rust' : `Minecraft ${opts.version}${liteActive ? ' Lite Edition' : ''}`, path.join(dir, isRust ? 'blossom-rust.log' : 'crystal-launch.log'))
         const pid = (data as { pid?: number })?.pid
         // With the launcher minimised, Windows would open the game behind everything.
         if (pid) bringGameToFront(pid)
-        if (launchId && pid && profile) {
+        if (launchId && pid && (profile || isBedrock)) {
           running.add({
             instanceId: launchId,
             instanceName,
             version: String(opts.version ?? '?'),
-            username: profile.username,
-            accountUuid: profile.uuid,
+            username: profile?.username ?? 'Bedrock',
+            accountUuid: profile?.uuid ?? '',
             pid,
             startedAt: playStartedAt,
             maxRamMb: Number(opts.maxRam) || 0,
@@ -621,6 +785,21 @@ export function registerIpcHandlers(store: Store) {
         starting.delete(launchId)
         sessionUsage = running.sessionUsage(launchId)
         running.remove(launchId)
+        closeGate()
+        // Another account was picked in the game: the same instance again, on that one.
+        const next = accountDir ? takeAccountSwitch(accountDir, auth.listAccounts()) : null
+        if (next) {
+          if (instances.get(launchId)?.accountUuid) instances.update(launchId, { accountUuid: next.uuid })
+          else await auth.switchAccount(next.uuid)
+          if (win && !win.isDestroyed()) win.webContents.send('app:quickLaunch', launchId, isValidServerAddress(next.server) ? next.server : undefined)
+        }
+        // The other graphics API was picked in the game: the same instance again, on that one.
+        const graphics = !next && accountDir ? takeGraphicsSwitch(accountDir) : null
+        if (graphics) {
+          instances.update(launchId, { vulkan: graphics.vulkan })
+          logger.info('launcher', `Grafik-API im Spiel gewechselt: ${graphics.vulkan ? 'Vulkan' : 'OpenGL'}`)
+          if (win && !win.isDestroyed()) win.webContents.send('app:quickLaunch', launchId, isValidServerAddress(graphics.server) ? graphics.server : undefined)
+        }
       }
       if (event === 'launch:started' && win && store.get('minimizeOnLaunch') === true && !win.isMinimized()) {
         win.minimize()
@@ -663,9 +842,53 @@ export function registerIpcHandlers(store: Store) {
     return result.canceled ? null : result.filePaths[0]
   })
 
+  // Bedrock: the version and servers it has, its folder, and a pack or world handed to it.
+  ipcMain.handle('bedrock:info', () => bedrock.info())
+  ipcMain.handle('bedrock:openFolder', () => shell.openPath(bedrock.folder()))
+  ipcMain.handle('bedrock:addFile', async () => {
+    const picked = await dialog.showOpenDialog({ properties: ['openFile'], filters: [{ name: 'Bedrock-Packs und Welten', extensions: ['mcpack', 'mcaddon', 'mcworld', 'mctemplate'] }] })
+    if (!picked.canceled && picked.filePaths[0]) await shell.openPath(picked.filePaths[0])
+  })
+  ipcMain.handle('bedrock:packs', () => bedrock.packs())
+  ipcMain.handle('bedrock:removePack', (_e, id: string) => bedrock.removePack(String(id)))
+  // The search opens in the browser. What is downloaded there shows up in the launcher, and the
+  // page only gets a number for it: it can install what arrived, not any file it names.
+  const arrived: string[] = []
+  let stopWatching = () => {}
+  ipcMain.handle('bedrock:search', (e, site: string, query: string) => {
+    const url = searchUrl(String(site), String(query))
+    if (!url) return
+    stopWatching()
+    stopWatching = watchDownloads(app.getPath('downloads'), file => {
+      const id = arrived.push(file) - 1
+      if (!e.sender.isDestroyed()) e.sender.send('bedrock:arrived', { id, name: path.basename(file) })
+    })
+    return shell.openExternal(url)
+  })
+  ipcMain.handle('bedrock:install', async (_e, id: number) => {
+    const file = arrived[Number(id)]
+    return file ? !(await shell.openPath(file)) : false
+  })
+
   // Instances
   ipcMain.handle('instances:list', () => instances.list())
   ipcMain.handle('instances:create', (_e, data) => instances.create(data))
+  // Changing between Blossom, Lite and Vanilla; the page shows the percent (LiteSwitch.tsx).
+  ipcMain.handle('instances:switchMode', async (e, rawId: string, mode: StartMode) => {
+    const id = String(rawId)
+    if (!['nexora', 'lite', 'vanilla'].includes(mode)) return { ok: false, message: 'Unbekannter Modus.' }
+    if (mode === 'lite' && !PRERELEASE_RANKS.includes(auth.getRank())) return { ok: false, message: 'Blossom Lite gibt es mit Blossom+.' }
+    if (running.isInstanceRunning(id) || starting.has(id)) return { ok: false, message: 'Schließ das Spiel erst, die Instanz läuft gerade.' }
+    starting.add(id)
+    try {
+      const { missing } = await switchMode({ store, instances, minecraft, modrinth }, id, mode,
+        (step, percent) => { if (!e.sender.isDestroyed()) e.sender.send('mode:progress', { step, percent }) })
+      return { ok: true, message: missing.length ? `Diese Mods fehlen noch und kommen beim nächsten Start: ${missing.join(', ')}` : '' }
+    } catch (err) {
+      logger.warn('launcher', 'Wechsel des Startmodus fehlgeschlagen', String(err))
+      return { ok: false, message: err instanceof Error ? err.message : 'Der Wechsel ging nicht.' }
+    } finally { starting.delete(id) }
+  })
   ipcMain.handle('instances:update', (_e, id: string, patch) => instances.update(id, patch))
   ipcMain.handle('instances:import', (_e, version: string) => instances.importFromDisk(version))
   ipcMain.handle('instances:delete', (_e, id: string) => instances.delete(id))
@@ -678,28 +901,22 @@ export function registerIpcHandlers(store: Store) {
     if (!instance) return { ok: false, message: 'Instanz nicht gefunden.' }
     if (process.platform !== 'win32') return { ok: false, message: 'Verknüpfungen gibt es bisher nur unter Windows.' }
     const name = instance.name.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim() || 'Minecraft'
-    const file = path.join(app.getPath('desktop'), `${name} (Nexora).lnk`)
+    const file = path.join(app.getPath('desktop'), `${name} (Blossom).lnk`)
     // A development run is electron.exe with the app folder as its first argument.
     const args = [...(app.isPackaged ? [] : [`"${app.getAppPath()}"`]), `--launch-instance=${instance.id}`].join(' ')
     const ok = shell.writeShortcutLink(file, 'create', {
       target: process.execPath,
       args,
-      description: `Startet ${instance.name} mit Nexora`,
+      description: `Startet ${instance.name} mit Blossom`,
       icon: process.execPath,
       iconIndex: 0,
     })
-    return ok ? { ok: true, message: `"${name} (Nexora)" liegt jetzt auf dem Desktop.` } : { ok: false, message: 'Die Verknüpfung ließ sich nicht anlegen.' }
+    return ok ? { ok: true, message: `"${name} (Blossom)" liegt jetzt auf dem Desktop.` } : { ok: false, message: 'Die Verknüpfung ließ sich nicht anlegen.' }
   })
   ipcMain.handle('trash:open', () => {
     const dir = crystalPath('trash')
     fs.mkdirSync(dir, { recursive: true })
     return shell.openPath(dir)
-  })
-
-  // One-shot Nexora attempt with automatic revert on failure
-  ipcMain.handle('tryCrystal:run', async (_e, instanceId: string) => {
-    const win = BrowserWindow.getFocusedWindow()
-    return tryCrystal.run(instanceId, (event, data) => win?.webContents.send(event, data))
   })
 
   // Installing a custom client jar into one specific instance
@@ -711,7 +928,7 @@ export function registerIpcHandlers(store: Store) {
   ipcMain.handle('clientInstall:uninstall', (_e, instanceId: string, fileName: string) =>
     clientInstaller.uninstall(instanceId, fileName))
 
-  // Friends and chat on the Nexora server: the page reads the snapshot and
+  // Friends and chat on the Blossom server: the page reads the snapshot and
   // sends requests; everything the server says arrives as "social:event".
   ipcMain.handle('social:snapshot', () => social.snapshot())
   ipcMain.handle('social:send', (_e, message: Record<string, unknown>) => social.send(message))
@@ -721,7 +938,7 @@ export function registerIpcHandlers(store: Store) {
   ipcMain.handle('friends:list', () => friends.list())
   ipcMain.handle('friends:add', (_e, username: string) => friends.add(username))
   ipcMain.handle('friends:remove', (_e, id: string) => friends.remove(id))
-  // Which friends are playing with Nexora right now, asked from the Nexora
+  // Which friends are playing with Blossom right now, asked from the Blossom
   // server; empty while no server is set or it can't be reached.
   ipcMain.handle('friends:presence', async () => {
     const address = crystalServerAddress(store)
@@ -767,7 +984,7 @@ export function registerIpcHandlers(store: Store) {
   // Version switching for files that are already installed.
   ipcMain.handle('modrinth:identifyFile', (_e, instanceId: string, type: ContentType, fileName: string) =>
     modrinth.identifyFile(instanceId, type, fileName))
-  ipcMain.handle('perfpack:status', (_e, instanceId: string) => modrinth.performancePackStatus(instanceId))
+  ipcMain.handle('perfpack:status', (_e, instanceId: string) => modrinth.performancePackStatus(instanceId, instances.get(instanceId)?.version))
   ipcMain.handle('perfpack:install', (_e, instanceId: string) => modrinth.installPerformancePack(instanceId, instances.get(instanceId)?.version ?? '1.21.11'))
   ipcMain.handle('modrinth:checkModUpdates', (_e, instanceId: string) => {
     const instance = instances.get(String(instanceId))
@@ -798,7 +1015,7 @@ export function registerIpcHandlers(store: Store) {
     modrinth.getModpackVersions(projectId, gameVersion))
   ipcMain.handle('modrinth:installModpack', (_e, instanceId: string, projectId: string, versionId?: string) =>
     modrinth.installModpack(instanceId, projectId, versionId))
-  ipcMain.handle('modrinth:pickAndInstallModpackFile', async (_e, instanceId: string) => {
+  ipcMain.handle('modrinth:pickAndInstallModpackFile', async (_e, data) => {
     const win = BrowserWindow.getFocusedWindow()
     const result = await dialog.showOpenDialog(win!, {
       title: '.mrpack-Datei auswählen',
@@ -806,8 +1023,24 @@ export function registerIpcHandlers(store: Store) {
       properties: ['openFile'],
     })
     if (result.canceled || result.filePaths.length === 0) return null
-    return modrinth.installModpackFromFile(instanceId, result.filePaths[0])
+    // The instance is only made once the file is known to be a pack: its name and version come from it.
+    const file = result.filePaths[0]
+    const pack = modrinth.readMrpack(file)
+    if (pack.error) return { success: false, error: pack.error }
+    const version = pack.version || data.version
+    const instance = instances.create({
+      ...data, version, name: String(data.name || pack.name || path.basename(file, '.mrpack')).trim() || 'Modpack',
+      useCrystalClient: !!data.useCrystalClient && minecraft.hasCrystalFor(version),
+    })
+    return { ...await modrinth.installModpackFromFile(instance.id, file), instance: instances.get(instance.id) }
   })
+
+  // Instances passed on with a code
+  const shares = new ShareService(store, instances, modrinth)
+  ipcMain.handle('share:create', (_e, id: string) => shares.create(String(id)))
+  ipcMain.handle('share:look', (_e, code: string) => shares.look(String(code)))
+  ipcMain.handle('share:install', (e, code: string, name: string) => shares.install(String(code), String(name),
+    (done, total) => { if (!e.sender.isDestroyed()) e.sender.send('share:progress', { done, total }) }))
 
   ipcMain.handle('modrinth:exportModpack', async (e, instanceId: string) => {
     const inst = instances.get(String(instanceId))
@@ -835,44 +1068,44 @@ export function registerIpcHandlers(store: Store) {
   ipcMain.handle('externalClients:rename', (_e, id: string, name: string) => externalClients.rename(id, name))
   ipcMain.handle('externalClients:launch', (_e, id: string) => externalClients.launch(id))
 
-  // Branding: app icon and own logo, for every rank except Member.
-  const canBrand = () => { const rank = auth.getRank(); return !!rank && rank !== 'member' }
-  ipcMain.handle('branding:list', () => branding.list())
-  ipcMain.handle('branding:getCurrent', () => branding.getCurrentId())
-  ipcMain.handle('branding:setCurrent', (_e, id: string) => {
-    if (!canBrand()) return false
-    const win = BrowserWindow.getFocusedWindow()
-    return branding.setCurrent(win, id)
-  })
-  // Without a rank the default wordmark shows, even if a logo was saved earlier.
-  ipcMain.handle('branding:getLogo', () => (canBrand() ? branding.getCustomLogo() : null))
-  ipcMain.handle('branding:pickLogo', async () => {
-    if (!canBrand()) return { ok: false, error: 'Ein eigenes Logo gibt es ab Nexora+ und für das Team.' }
-    const win = BrowserWindow.getFocusedWindow()
-    const result = await dialog.showOpenDialog(win!, {
-      title: 'Logo auswählen',
-      properties: ['openFile'],
-      filters: [{ name: 'Bild', extensions: ['png', 'jpg', 'jpeg'] }],
-    })
-    if (result.canceled || !result.filePaths[0]) return { ok: false }
-    if (!branding.setCustomLogo(win, result.filePaths[0])) return { ok: false, error: 'Das Bild konnte nicht gelesen werden.' }
-    return { ok: true, logo: branding.getCustomLogo() }
-  })
-  ipcMain.handle('branding:resetLogo', () => {
-    branding.clearCustomLogo(BrowserWindow.getFocusedWindow())
-    return true
-  })
-
   // Skin preview (Mojang lookup happens in main to dodge CORS/CSP)
   ipcMain.handle('skin:fetch', (_e, username: string) => skins.fetchSkin(username))
+  const gallery = new SkinGallery(store, auth)
+  ipcMain.handle('skins:list', () => gallery.list())
+  ipcMain.handle('skins:addFiles', () => gallery.addFiles())
+  ipcMain.handle('skins:save', (_e, name: string, dataUrl: string, slim: boolean) => gallery.add(name, String(dataUrl), slim))
+  ipcMain.handle('skins:update', (_e, id: string, change: { name?: string; slim?: boolean }) => gallery.update(id, change))
+  ipcMain.handle('skins:remove', (_e, id: string) => gallery.remove(id))
+  ipcMain.handle('skins:wear', async (_e, id: string) => {
+    const r = await gallery.wear(id)
+    if (r.username) skins.forget(r.username)
+    return r
+  })
 
   // Equipped cosmetics loadout (cape + headband + aura + wings)
-  ipcMain.handle('cosmetics:getLoadout', () => store.get('cosmetics.loadout', {
-    cape: null, headband: null, aura: null, wings: null,
-  }))
+  // Pets (pt-…) and wings (wg-…) from before 2.0 become the new one of the same kind, or none.
+  const NEW_WINGS: Record<string, string> = {
+    angel: 'seraph', raven: 'seraph', dusk: 'seraph', dragon: 'dragon', dragonwing: 'dragon', nightbat: 'dragon', phoenix: 'phoenix', phoenix2: 'phoenix',
+    monarch: 'butterfly', sakura: 'butterfly', moth: 'butterfly', fae: 'fairy', fairy: 'fairy', frost: 'prism', ice: 'prism', crystal: 'prism', mecha: 'mecha',
+  }
+  ipcMain.handle('cosmetics:getLoadout', () => {
+    const l = store.get('cosmetics.loadout', { cape: null, headband: null, aura: null, wings: null }) as Record<string, unknown>
+    const next = { ...l }
+    if (typeof l.pet === 'string' && l.pet.startsWith('pt-')) {
+      const old = l.pet.slice(3).replace('blackcat', 'cat')
+      next.pet = ['cat', 'fox', 'bee', 'dragon', 'axolotl'].includes(old) ? `md-pet-${old}` : null
+    }
+    if (typeof l.wings === 'string' && l.wings.startsWith('wg-')) {
+      const kind = NEW_WINGS[l.wings.slice(3)]
+      next.wings = kind ? `md-${kind}-wings` : null
+    }
+    if (next.pet !== l.pet || next.wings !== l.wings) store.set('cosmetics.loadout', next)
+    return next
+  })
   ipcMain.handle('cosmetics:setLoadout', (_e, loadout: unknown) => store.set('cosmetics.loadout', loadout))
 
   // Cosmetics / capes
+  registerCommunityCapes(social)
   ipcMain.handle('capes:listCustom', () => capes.listCustom())
   ipcMain.handle('capes:upload', () => capes.upload())
   ipcMain.handle('capes:remove', (_e, id: string) => capes.remove(id))
@@ -884,11 +1117,12 @@ export function registerIpcHandlers(store: Store) {
   // Hats, masks, wings… for the in-game client (CosmeticLoadout.java). Only the
   // fields the Java renderer needs, and only content-changing writes, since the
   // client re-reads the file whenever its modification time changes.
-  ipcMain.handle('cosmetics:syncLoadout', (_e, items: Record<string, { color: string; secondary?: string; variant?: string; plusOnly?: boolean; anchor?: string; boxes?: unknown[] } | null>) => {
+  ipcMain.handle('cosmetics:syncLoadout', (_e, items: Record<string, { id?: string; color: string; secondary?: string; variant?: string; plusOnly?: boolean; anchor?: string; boxes?: unknown[]; model?: string; skin?: string; vid?: string } | null>) => {
     const dir = crystalPath('cosmetics')
     fs.mkdirSync(dir, { recursive: true })
     const target = path.join(dir, 'loadout.json')
     const isHex = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v)
+    const isModelId = (v: unknown): v is string => typeof v === 'string' && /^[a-z0-9_]{1,40}$/.test(v)
     const num = (v: unknown, limit: number) => typeof v === 'number' && Number.isFinite(v) ? Math.max(-limit, Math.min(limit, v)) : 0
     const clean: Record<string, unknown> = {}
     for (const slot of ['hat', 'bandana', 'mask', 'wings', 'backpack', 'aura', 'pet']) {
@@ -910,6 +1144,11 @@ export function registerIpcHandlers(store: Store) {
         plusOnly: !!item.plusOnly,
         anchor: ['head', 'body', 'wing', 'pet'].includes(item.anchor as string) ? item.anchor : null,
         boxes,
+        // 3D model cosmetics: the model and its colour variant (texture). The
+        // boxes above stay as the fallback for older games.
+        ...(isModelId(item.model) ? { model: item.model, skin: isModelId(item.skin) ? item.skin : 'default' } : {}),
+        ...(typeof item.id === 'string' && /^[a-z0-9-]{1,40}$/.test(item.id) ? { id: item.id } : {}),
+        ...(typeof item.vid === 'string' && /^[a-z0-9_-]{1,40}$/.test(item.vid) ? { vid: item.vid } : {}),
       }
     }
     const json = JSON.stringify(clean, null, 2)
@@ -919,6 +1158,67 @@ export function registerIpcHandlers(store: Store) {
       return true
     } catch (err) {
       logger.warn('launcher', 'Cosmetics-Loadout konnte nicht geschrieben werden', String(err))
+      return false
+    }
+  })
+
+  // Everything the in-game Cosmetics menu offers (CosmeticsScreen.java):
+  // items resolved to what the game draws, locked flags, capes, outfits.
+  ipcMain.handle('cosmetics:syncCatalog', (_e, catalog: unknown) => {
+    try {
+      const json = JSON.stringify(catalog)
+      if (!catalog || typeof catalog !== 'object' || json.length > 8_000_000) return false
+      const dir = crystalPath('cosmetics')
+      fs.mkdirSync(dir, { recursive: true })
+      const target = path.join(dir, 'catalog.json')
+      if (fs.existsSync(target) && fs.readFileSync(target, 'utf8') === json) return true
+      fs.writeFileSync(target, json)
+      return true
+    } catch (err) {
+      logger.warn('launcher', 'Cosmetics-Katalog konnte nicht geschrieben werden', String(err))
+      return false
+    }
+  })
+
+  // The emotes on the in-game wheel, in order (EmoteWheelScreen.java).
+  ipcMain.handle('cosmetics:syncEmoteWheel', (_e, emotes: unknown) => {
+    const list = (Array.isArray(emotes) ? emotes : []).filter((v): v is string => typeof v === 'string' && /^[A-Z_]{2,20}$/.test(v)).slice(0, 8)
+    const dir = crystalPath('cosmetics')
+    fs.mkdirSync(dir, { recursive: true })
+    fs.writeFileSync(path.join(dir, 'emote-wheel.json'), JSON.stringify({ emotes: list }))
+    return list
+  })
+
+  // What was put on in the in-game menu since the launcher last looked: the
+  // game writes cosmetics/selection.json, the launcher takes it over into its
+  // own loadout, colour variants and outfits. Returns true when anything changed.
+  ipcMain.handle('cosmetics:adoptGameSelection', () => {
+    const file = crystalPath('cosmetics', 'selection.json')
+    try {
+      if (!fs.existsSync(file)) return false
+      const sel = JSON.parse(fs.readFileSync(file, 'utf8'))
+      const savedAt = Number(sel?.savedAt) || 0
+      if (savedAt <= (store.get('cosmetics.gameSelectionSeen', 0) as number)) return false
+      store.set('cosmetics.gameSelectionSeen', savedAt)
+      const idOk = (v: unknown) => v === null || (typeof v === 'string' && v.length <= 80)
+      if (sel.loadout && typeof sel.loadout === 'object') {
+        const current = (store.get('cosmetics.loadout', {}) as Record<string, unknown>) || {}
+        const next: Record<string, unknown> = { ...current }
+        for (const slot of ['cape', 'hat', 'bandana', 'mask', 'wings', 'backpack', 'aura', 'pet']) {
+          if (slot in sel.loadout && idOk(sel.loadout[slot])) next[slot] = sel.loadout[slot]
+        }
+        store.set('cosmetics.loadout', next)
+      }
+      if (sel.variants && typeof sel.variants === 'object') {
+        const current = (store.get('cosmeticVariants', {}) as Record<string, string>) || {}
+        for (const [k, v] of Object.entries(sel.variants)) if (typeof v === 'string' && k.length <= 40 && v.length <= 40) current[k] = v
+        store.set('cosmeticVariants', current)
+      }
+      if (Array.isArray(sel.outfits)) store.set('cosmeticOutfits', sel.outfits.slice(0, 10))
+      if (Array.isArray(sel.favorites)) store.set('cosmeticFavorites', sel.favorites.filter((f: unknown) => typeof f === 'string' && f.length <= 80).slice(0, 500))
+      return true
+    } catch (err) {
+      logger.warn('launcher', 'Auswahl aus dem Spiel nicht lesbar', String(err))
       return false
     }
   })
@@ -986,7 +1286,7 @@ export function registerIpcHandlers(store: Store) {
     return true
   })
 
-  // Pictures of every built-in cape, so the game can show other Nexora
+  // Pictures of every built-in cape, so the game can show other Blossom
   // players' capes from just an id (PeerCapes.java, capeCache.ts).
   const capeCacheDir = () => crystalPath('cosmetics', 'cape-cache')
   const capeCacheVersion = (count: number) => `${app.getVersion()}:${Math.floor(Number(count)) || 0}`
@@ -1002,7 +1302,7 @@ export function registerIpcHandlers(store: Store) {
     return { version, current: capeCacheVersion(count) }
   })
   ipcMain.handle('cosmetics:cacheCape', (_e, id: string, dataUrl: string) => {
-    if (typeof id !== 'string' || !/^[a-z]+-\d{1,4}$/.test(id)) return false
+    if (typeof id !== 'string' || !/^[a-z]+-[a-z0-9]{1,24}$/.test(id)) return false
     if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/png;base64,')) return false
     const image = nativeImage.createFromDataURL(dataUrl)
     const { width, height } = image.getSize()
@@ -1022,10 +1322,11 @@ export function registerIpcHandlers(store: Store) {
   ipcMain.handle('stats:summary', () => stats.summary())
   ipcMain.handle('stats:sessionsSince', (_e, since: number) => stats.sessionsSince(Number(since) || 0))
 
-  // Moving over from Lunar or Feather (import/ClientImport.ts).
-  const importSource = (s: unknown): ImportSource => (s === 'feather' ? 'feather' : 'lunar')
+  // Moving over from another client (import/ClientImport.ts).
+  const importSource = (s: unknown): ImportSource => IMPORT_SOURCES.find(x => x === s) ?? 'lunar'
   ipcMain.handle('import:detect', () => detectClients())
-  ipcMain.handle('version:panorama', (_e, versionId: string) => panoramaFor(String(versionId)))
+  ipcMain.handle('version:panorama', async (_e, versionId: string) => (await groveFaces()) ?? panoramaFor(String(versionId)))
+  ipcMain.handle('items:pictures', (_e, names: unknown) => itemPictures(Array.isArray(names) ? names.slice(0, 100).map(String) : []))
   ipcMain.handle('import:preview', (_e, source: string, profile: string, instanceId?: string) =>
     previewImport(importSource(source), String(profile), instanceId ? instances.get(instanceId)?.gameDir : undefined))
   ipcMain.handle('import:apply', async (_e, source: string, profile: string, instanceId: string) => {
@@ -1100,15 +1401,9 @@ export function registerIpcHandlers(store: Store) {
   ipcMain.handle('logs:read', (_e, instanceId: string, fileName: string) => logs.readLog(instanceId, fileName))
   ipcMain.handle('crashes:list', (_e, instanceId: string) => logs.listCrashReports(instanceId))
   ipcMain.handle('crashes:read', (_e, instanceId: string, fileName: string) => logs.readCrashReport(instanceId, fileName))
-  ipcMain.handle('crashes:analyze', async (_e, instanceId: string, fileName: string) => {
-    const text = logs.readCrashReport(instanceId, fileName)
-    return claude.analyzeCrash(text)
-  })
-
-  // Claude API key (used only for crash analysis, stored locally)
-  ipcMain.handle('claude:getApiKey', () => claude.getApiKey())
-  ipcMain.handle('claude:setApiKey', (_e, key: string) => claude.setApiKey(key))
-  ipcMain.handle('claude:hasApiKey', () => claude.hasApiKey())
+  // Left over from the crash analysis and the server address field, both gone since beta 8.
+  store.delete('claude.apiKey')
+  store.delete('crystalServer')
 
   // Updates
   ipcMain.handle('update:check', () => updater.check())
