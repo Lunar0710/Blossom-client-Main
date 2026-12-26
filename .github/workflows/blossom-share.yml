@@ -18,7 +18,7 @@ jobs:
   pictures:
     name: pictures (${{ matrix.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 14
     permissions:
       contents: write
     strategy:
@@ -36,6 +36,7 @@ jobs:
         # What went wrong also becomes a note on the run, readable without signing in.
         run: |
           set -o pipefail
+          command -v import || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick) >/dev/null
           # A server that does not answer is no fault of ours: wait and try again.
           for i in 1 2 3 4 5 6 7 8; do
             bash ./gradlew ":${{ matrix.version }}:build" --continue --no-daemon 2>&1 | tee ../log.txt && exit 0
@@ -78,7 +79,7 @@ jobs:
           game="$CRYSTAL_SMOKE_ROOT/instances/smoke-world/crystal-launch.log"
           # Once more only if the game never started (a download that failed); what goes wrong in the game stays wrong.
           for i in 1 2 3; do
-            xvfb-run -a -s "-screen 0 1920x1080x24" node scripts/smoke-world.cjs 2>&1 | tee ../world.txt && exit 0
+            timeout 420 xvfb-run -a -s "-screen 0 1920x1080x24" bash -c 'mkdir -p "$RUNNER_TEMP/shots"; (for n in $(seq 1 14); do sleep 20; import -window root "$RUNNER_TEMP/shots/crystal-smoke-t$n.png"; done) & node scripts/smoke-world.cjs' 2>&1 | tee ../world.txt && exit 0
             [ -e "$game" ] && exit 1
             echo "::warning::The game did not start: $(tail -12 ../world.txt | cut -c1-300 | head -c 3000 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
             sleep 20
@@ -107,7 +108,8 @@ jobs:
       - name: Hand over the pictures
         if: always()
         run: |
-          mkdir pics && cp "$RUNNER_TEMP"/crystal-world/instances/smoke-world/screenshots/*.png pics/ || true
+          mkdir -p pics; cp "$RUNNER_TEMP"/shots/*.png pics/ || true
+          cp "$RUNNER_TEMP"/crystal-world/instances/smoke-world/screenshots/*.png pics/ || true
           mkdir -p pics; tail -c 400000 "$RUNNER_TEMP"/crystal-world/instances/smoke-world/crystal-launch.log > pics/log.txt || true
           cd pics && echo "$GITHUB_SHA" > commit && git init -q -b "blossom-share-${{ matrix.name }}"
           git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
