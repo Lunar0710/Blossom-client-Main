@@ -9,7 +9,8 @@ export interface LogFile {
   modifiedAt: number
 }
 
-const LAUNCH_LOG = 'crystal-launch.log'
+/** In the game folder itself: the launcher's own log of a start, and Blossom Rust's output. */
+const LAUNCH_LOGS = ['crystal-launch.log', 'blossom-rust.log']
 
 /** Resolves an instance's folder; imported instances live outside ~/.crystal. */
 let resolveGameDir: (instanceId: string) => string | null = () => null
@@ -31,10 +32,11 @@ export class LogManager {
 
     // The launcher writes its own launch log to the instance root — it's the
     // most useful file when the game dies on startup, so surface it first.
-    const launchLog = path.join(root, LAUNCH_LOG)
-    if (fs.existsSync(launchLog)) {
-      const stat = fs.statSync(launchLog)
-      logs.unshift({ name: LAUNCH_LOG, sizeBytes: stat.size, modifiedAt: stat.mtimeMs })
+    for (const name of LAUNCH_LOGS) {
+      const file = path.join(root, name)
+      if (!fs.existsSync(file)) continue
+      const stat = fs.statSync(file)
+      logs.unshift({ name, sizeBytes: stat.size, modifiedAt: stat.mtimeMs })
     }
 
     return logs
@@ -58,8 +60,8 @@ export class LogManager {
 
   readLog(instanceId: string, fileName: string, maxChars = 50_000): string {
     const root = instanceDir(instanceId)
-    const filePath = fileName === LAUNCH_LOG
-      ? path.join(root, LAUNCH_LOG)
+    const filePath = LAUNCH_LOGS.includes(fileName)
+      ? path.join(root, fileName)
       : path.join(root, 'logs', fileName)
     return this.readTail(filePath, maxChars)
   }

@@ -6,6 +6,8 @@ import { crystalPath } from '../paths'
 // Mirrors the CSS custom properties defined in globals.css for each theme id.
 // Kept in sync manually since the renderer's CSS can't be read from the main process.
 const THEME_COLORS: Record<string, Record<string, [number, number, number]>> = {
+  'blossom':          { bg: [12,12,14], panel: [21,21,24], card: [30,30,34], border: [42,42,47], accent: [255,79,171], accent2: [255,147,204], text: [244,243,245], muted: [163,161,168] },
+  'lime':             { bg: [8,10,6], panel: [14,17,11], card: [20,24,16], border: [41,49,32], accent: [163,240,44], accent2: [88,196,60], text: [240,245,232], muted: [134,144,122] },
   'nexora-red':       { bg: [0,0,0], panel: [17,17,19], card: [23,23,26], border: [38,39,42], accent: [195,73,58], accent2: [214,104,90], text: [240,240,240], muted: [138,138,140] },
   'crystal-blue':     { bg: [8,8,9], panel: [14,14,16], card: [20,20,23], border: [42,42,47], accent: [255,255,255], accent2: [190,190,196], text: [240,240,243], muted: [133,133,142] },
   'crystal-crimson':  { bg: [18,11,12], panel: [26,15,17], card: [36,19,22], border: [54,26,30], accent: [245,69,91], accent2: [245,124,61], text: [240,228,229], muted: [138,107,110] },
@@ -49,11 +51,11 @@ function hexRgb(hex: unknown): [number, number, number] | null {
  * menu matches. The custom theme sends the colours the player picked.
  */
 export function syncThemeToClient(themeId: string, custom?: unknown) {
-  let colors = THEME_COLORS[themeId] || THEME_COLORS['nexora-red']
+  let colors = THEME_COLORS[themeId] || THEME_COLORS['blossom']
   if (themeId === 'custom' && custom && typeof custom === 'object') {
     const c = custom as Record<string, unknown>
     const pick = (key: string, fallback: [number, number, number]) => hexRgb(c[key]) ?? fallback
-    const base = THEME_COLORS['nexora-red']
+    const base = THEME_COLORS['blossom']
     colors = {
       bg: pick('bg', base.bg), panel: pick('panel', base.panel), card: pick('card', base.card), border: pick('border', base.border),
       accent: pick('accent', base.accent), accent2: pick('accent-2', base.accent2), text: pick('text', base.text), muted: pick('muted', base.muted),
@@ -75,7 +77,7 @@ export function syncThemeToClient(themeId: string, custom?: unknown) {
 const PERK_RANKS = ['owner', 'co_owner', 'admin', 'staff', 'developer', 'media', 'crystal_plus']
 
 /**
- * Tells the in-game client which rank the logged-in player has, so Nexora+
+ * Tells the in-game client which rank the logged-in player has, so Blossom+
  * perks can unlock there too. Like ranks in general this is cosmetic, not a
  * security boundary: it only decides which visual extras are offered.
  */

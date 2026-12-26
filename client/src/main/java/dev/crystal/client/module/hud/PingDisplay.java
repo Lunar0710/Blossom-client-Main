@@ -1,32 +1,35 @@
 package dev.crystal.client.module.hud;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.PlayerInfo;
+import dev.crystal.client.module.Setting;
+import dev.crystal.client.module.SliderSetting;
+import dev.crystal.client.util.PingMeter;
+import java.util.List;
 
 public class PingDisplay extends HudModule {
 
-        public PingDisplay() {
-        super("Ping", "Displays current server ping", 4, 52);
-        setEnabled(true);
+    private float good = 80f, fair = 150f;
+
+    public PingDisplay() {
+        super("Ping", "Dein Ping zum Server", 4, 52);
     }
 
-    /** Green up to 80 ms, yellow up to 150, red above: where hits start to feel late. */
+    /** Green up to 80 ms, yellow up to 150, red above unless set otherwise: where hits start to feel late. */
     @Override
     public Integer valueColor() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.getConnection() == null) return null;
-        PlayerInfo entry = mc.getConnection().getPlayerInfo(mc.player.getUUID());
-        if (entry == null) return null;
-        int ping = entry.getLatency();
-        return ping <= 80 ? 0xFF3DBE7A : ping <= 150 ? 0xFFE8C547 : 0xFFE5484D;
+        int ping = PingMeter.get();
+        return ping < 0 ? null : ping <= good ? 0xFF3DBE7A : ping <= fair ? 0xFFE8C547 : 0xFFE5484D;
     }
 
     @Override
     public String getText() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.getConnection() == null) return "Ping: N/A";
-        PlayerInfo entry = mc.getConnection().getPlayerInfo(mc.player.getUUID());
-        if (entry == null) return "Ping: N/A";
-        return "Ping: " + entry.getLatency() + "ms";
+        int ping = PingMeter.get();
+        return ping < 0 ? "Ping: N/A" : "Ping: " + ping + "ms";
+    }
+
+    @Override
+    protected List<Setting<?>> getExtraSettings() {
+        return List.of(
+                new SliderSetting("Grün bis (ms)", () -> good, v -> good = v, 20f, 200f, 10f, 0),
+                new SliderSetting("Gelb bis (ms)", () -> fair, v -> fair = v, 40f, 400f, 10f, 0));
     }
 }

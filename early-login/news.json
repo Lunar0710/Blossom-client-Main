@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0-beta.18",
+  "title": "Blossom 2.0 Beta 18 ist da",
+  "points": [
+    "Behoben: Seit Beta 17 blieb der Spielstart unter Windows hängen, Minecraft ging gar nicht erst auf",
+    "Auto-FPS: Du gibst deine Ziel-FPS vor, und Blossom lässt ferne Mobs, Items und Partikel weg, solange es ruckelt. Spieler siehst du immer",
+    "Neues Haustier: die Dicke Katze in vier Farben",
+    "Neuer Hut: eine Ramen-Schüssel mit baumelnden Nudeln",
+    "Das Kopftuch liegt jetzt eng an Kopf, Brust und Rücken an",
+    "Aus Beta 17: neun Cosmetics, sechs Emotes, sechs Module, ein Emote-Rad mit Live-Figuren und neue Launcher-Seiten"
+  ]
+}

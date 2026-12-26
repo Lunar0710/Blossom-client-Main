@@ -19,8 +19,7 @@ public class Coordinates extends HudModule {
     private boolean otherDimension = false;
 
     public Coordinates() {
-        super("Coordinates", "Your position, the direction you face and nether coordinates", 4, 40);
-        setEnabled(true);
+        super("Coordinates", "Deine Position, die Blickrichtung und die Nether-Koordinaten", 4, 40);
     }
 
     @Override

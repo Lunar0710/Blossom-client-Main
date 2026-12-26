@@ -1,5 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { LogIn, ChevronDown, Plus, X, Check } from 'lucide-react'
+import React, { useState, useEffect } from 'react'
+import { LogIn, Plus, X } from 'lucide-react'
+import { PlayerHead } from './PlayerHead'
+import { INSTANCE_ON } from './InstanceTile'
 import { notify } from '../../store/notificationStore'
 import { RankBadge } from './RankBadge'
 import { RankId } from '../../data/ranks'
@@ -18,9 +20,7 @@ export function LoginPanel({ profile, onProfileChange }: { profile: Profile | nu
   const [showOffline, setShowOffline] = useState(false)
   const [rank, setRank] = useState<RankId>('member')
   const [accounts, setAccounts] = useState<Profile[]>([])
-  const [open, setOpen] = useState(false)
   const [switching, setSwitching] = useState<string | null>(null)
-  const menuRef = useRef<HTMLDivElement>(null)
 
   function refreshAccounts() {
     api?.listAccounts().then((list: Profile[]) => setAccounts(list || []))
@@ -31,18 +31,8 @@ export function LoginPanel({ profile, onProfileChange }: { profile: Profile | nu
     if (profile) api?.getRank().then(setRank)
   }, [profile])
 
-  useEffect(() => {
-    if (!open) return
-    const close = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setOpen(false)
-    }
-    window.addEventListener('mousedown', close)
-    return () => window.removeEventListener('mousedown', close)
-  }, [open])
-
   async function addMicrosoft() {
     setLoading(true)
-    setOpen(false)
     const result = await api?.loginMicrosoft()
     setLoading(false)
     if (result) {
@@ -65,16 +55,14 @@ export function LoginPanel({ profile, onProfileChange }: { profile: Profile | nu
   }
 
   async function switchTo(uuid: string) {
-    if (uuid === profile?.uuid) return setOpen(false)
+    if (uuid === profile?.uuid || switching) return
     setSwitching(uuid)
     const result = await api?.switchAccount(uuid)
     setSwitching(null)
-    setOpen(false)
     if (result) onProfileChange(result)
   }
 
-  async function remove(uuid: string, e: React.MouseEvent) {
-    e.stopPropagation()
+  async function remove(uuid: string) {
     await api?.removeAccount(uuid)
     const next = await api?.getProfile()
     onProfileChange(next || null)
@@ -109,87 +97,42 @@ export function LoginPanel({ profile, onProfileChange }: { profile: Profile | nu
     )
   }
 
+  // The active account is there at once, the others follow with the list.
+  const shown = accounts.some(a => a.uuid === profile.uuid) ? accounts : [profile, ...accounts]
   return (
-    <div className="relative" ref={menuRef}>
-      <button
-        onClick={() => setOpen(o => !o)}
-        className="crystal-card w-full p-3 flex items-center gap-3 text-left hover:border-crystal-accent/40 transition-colors"
-      >
-        <Avatar name={profile.username} />
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5">
-            <span className="text-crystal-text text-sm font-medium truncate">{profile.username}</span>
-            <RankBadge rank={rank} />
-          </div>
-          <span className="text-crystal-muted text-xs">
-            {profile.type === 'microsoft' ? 'Microsoft' : 'Offline'}
-            {accounts.length > 1 && ` · ${accounts.length} Konten`}
-          </span>
-        </div>
-        <ChevronDown size={14} className={`text-crystal-muted transition-transform ${open ? 'rotate-180' : ''}`} />
-      </button>
-
-      {open && (
-        <div className="absolute z-20 left-0 right-0 mt-1 rounded-lg border border-crystal-border bg-crystal-panel shadow-xl overflow-hidden">
-          <div className="max-h-64 overflow-y-auto py-1">
-            {accounts.map(acc => (
-              <div
-                key={acc.uuid}
-                onClick={() => switchTo(acc.uuid)}
-                className="group flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-crystal-card"
-              >
-                <Avatar name={acc.username} small />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm text-crystal-text truncate">{acc.username}</p>
-                  <p className="text-[11px] text-crystal-muted">{acc.type === 'microsoft' ? 'Microsoft' : 'Offline'}</p>
-                </div>
-                {switching === acc.uuid && <span className="text-xs text-crystal-muted">…</span>}
-                {acc.uuid === profile.uuid && <Check size={14} className="text-crystal-accent" />}
-                <button
-                  onClick={e => remove(acc.uuid, e)}
-                  title="Konto entfernen"
-                  className="p-1 rounded text-crystal-muted opacity-0 group-hover:opacity-100 hover:text-crystal-danger transition-opacity"
-                >
-                  <X size={12} />
-                </button>
-              </div>
-            ))}
-          </div>
-
-          <div className="border-t border-crystal-border p-2 space-y-1">
-            <button
-              onClick={addMicrosoft}
-              disabled={loading}
-              className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-sm text-crystal-text hover:bg-crystal-card disabled:opacity-60"
-            >
-              <Plus size={14} className="text-crystal-muted" />
-              {loading ? 'Warte auf Microsoft…' : 'Microsoft-Konto hinzufügen'}
-            </button>
-            {!showOffline ? (
-              <button
-                onClick={() => setShowOffline(true)}
-                className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-sm text-crystal-muted hover:text-crystal-text hover:bg-crystal-card"
-              >
-                <Plus size={14} />
-                Offline-Konto hinzufügen
+    <div className="space-y-3">
+      <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(250px,1fr))]">
+        {shown.map(acc => {
+          const active = acc.uuid === profile.uuid
+          return (
+            <div key={acc.uuid} className="group relative">
+              <button onClick={() => switchTo(acc.uuid)} aria-pressed={active} disabled={!!switching}
+                className={`w-full h-[76px] flex items-center gap-3.5 pl-3.5 pr-9 rounded-[16px] border text-left ${active ? INSTANCE_ON : 'bg-crystal-card border-transparent hover:bg-crystal-panel'}`}>
+                <PlayerHead name={acc.username} size={48} className={`shrink-0 !rounded-[10px] ${active ? '' : 'opacity-70 group-hover:opacity-100'}`} />
+                <span className="min-w-0">
+                  <span className="block truncate text-[16px] font-semibold text-crystal-text">{acc.username}</span>
+                  <span className="mt-0.5 flex items-center gap-1.5 text-[13px] text-crystal-muted">
+                    {active ? <><RankBadge rank={rank} /> Aktiv</> : switching === acc.uuid ? 'Wechselt …' : acc.type === 'offline' ? 'Offline' : 'Microsoft'}
+                  </span>
+                </span>
               </button>
-            ) : (
-              <div className="px-1 pt-1">
-                <OfflineForm value={offlineName} onChange={setOfflineName} onSubmit={addOffline} />
-              </div>
-            )}
-          </div>
+              <button onClick={() => remove(acc.uuid)} title="Konto entfernen" aria-label={`${acc.username} entfernen`}
+                className="absolute right-2 top-2 p-1.5 rounded-lg text-crystal-muted opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-crystal-danger">
+                <X size={14} />
+              </button>
+            </div>
+          )
+        })}
+        <div className="h-[76px] flex flex-col justify-center gap-1 px-4 rounded-[16px] border border-dashed border-crystal-border">
+          <button onClick={addMicrosoft} disabled={loading} className="flex items-center gap-2 text-left text-[14px] font-semibold text-crystal-text hover:text-crystal-accent disabled:opacity-60">
+            <Plus size={16} /> {loading ? 'Warte auf Microsoft …' : 'Konto hinzufügen'}
+          </button>
+          <button onClick={() => setShowOffline(o => !o)} aria-expanded={showOffline} className="pl-6 text-left text-[13px] text-crystal-muted hover:text-crystal-text">
+            Ohne Microsoft (offline)
+          </button>
         </div>
-      )}
-    </div>
-  )
-}
-
-function Avatar({ name, small }: { name: string; small?: boolean }) {
-  const size = small ? 'w-7 h-7 text-[11px]' : 'w-9 h-9 text-xs'
-  return (
-    <div className={`${size} rounded-md bg-crystal-border text-crystal-text font-semibold flex items-center justify-center shrink-0`}>
-      {name.charAt(0).toUpperCase()}
+      </div>
+      {showOffline && <OfflineForm value={offlineName} onChange={setOfflineName} onSubmit={addOffline} />}
     </div>
   )
 }

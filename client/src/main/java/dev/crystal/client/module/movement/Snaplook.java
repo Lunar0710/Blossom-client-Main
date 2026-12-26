@@ -24,7 +24,7 @@ public class Snaplook extends Module {
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public Snaplook() {
-        super("Snaplook", "Snaps your camera to fixed angles while a key is held", ModuleCategory.MOVEMENT);
+        super("Snaplook", "Dreht die Kamera auf feste Winkel, solange du die Taste hältst", ModuleCategory.MOVEMENT);
     }
 
     @Override

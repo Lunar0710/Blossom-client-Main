@@ -18,7 +18,7 @@ public class AutoRespawn extends Module {
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public AutoRespawn() {
-        super("AutoRespawn", "Automatically respawns after death", ModuleCategory.PLAYER);
+        super("AutoRespawn", "Lässt dich nach dem Tod sofort neu starten", ModuleCategory.PLAYER);
     }
 
     @Override

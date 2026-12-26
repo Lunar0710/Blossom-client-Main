@@ -18,12 +18,13 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 
 /**
- * 3D Skins: the outer skin layer (hat, jacket, sleeves, trousers) drawn as one
- * small cube per pixel instead of a flat shell, so it has real depth.
+ * 3D Skins: the outer skin layer (hat, jacket, sleeves, trousers) with real depth
+ * instead of a flat shell.
  *
- * Every pixel of an outer-layer face becomes a voxel sitting on that face,
- * textured with exactly that pixel. Transparent pixels are discarded by the
- * cutout layer, so only the drawn parts of a skin show up. The vanilla flat
+ * Every painted pixel of an outer-layer face becomes a flat block that stands on
+ * the skin below, about half a pixel high. Between two painted pixels there is no
+ * wall, so a painted area reads as one piece of cloth with clean edges, and the
+ * pixels at a corner reach around it, so no gap opens there. The vanilla flat
  * layer is hidden meanwhile (MixinPlayerEntityModel). Voxel positions come from
  * the same cuboid and UV layout Minecraft's player model uses.
  *
@@ -34,8 +35,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
  */
 public class Skins3DFeatureRenderer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
-    /** One voxel: centre in part space, outward face direction, texel. */
-    private record Voxel(float x, float y, float z, int nx, int ny, int nz, int u, int v) {}
+    /** One pixel: where it starts on the skin, the directions its texture runs in, its way out, its texel and its neighbours' (-1 past the edge). */
+    private record Voxel(float x, float y, float z, int[] a, int[] b, int[] n, int u, int v, int left, int right, int up, int down) {}
 
     private static final List<Voxel> HAT = cuboid(32, 0, -4, -8, -4, 8, 8, 8);
     private static final List<Voxel> JACKET = cuboid(16, 32, -4, 0, -2, 8, 12, 4);
@@ -73,27 +74,27 @@ public class Skins3DFeatureRenderer extends RenderLayer<AvatarRenderState, Playe
         PlayerModel model = getParentModel();
         RenderType layer = RenderTypes.entityCutoutNoCull(SkinCompat.bodyTexture(state.skin));
         boolean slim = SkinCompat.isSlim(state.skin);
-        float size = CrystalClient.getInstance().getModuleManager().get(Skins3D.class).getVoxelSize();
+        float d = CrystalClient.getInstance().getModuleManager().get(Skins3D.class).getDepth();
         boolean[] mask = paintedPixels(SkinCompat.bodyTexture(state.skin));
 
-        if (state.showHat) draw(matrices, queue, layer, light, model.head, HAT, size, mask);
-        if (state.showJacket) draw(matrices, queue, layer, light, model.body, JACKET, size, mask);
-        if (state.showRightSleeve) draw(matrices, queue, layer, light, model.rightArm, slim ? RIGHT_SLEEVE_SLIM : RIGHT_SLEEVE_WIDE, size, mask);
-        if (state.showLeftSleeve) draw(matrices, queue, layer, light, model.leftArm, slim ? LEFT_SLEEVE_SLIM : LEFT_SLEEVE_WIDE, size, mask);
-        if (state.showRightPants) draw(matrices, queue, layer, light, model.rightLeg, RIGHT_PANTS, size, mask);
-        if (state.showLeftPants) draw(matrices, queue, layer, light, model.leftLeg, LEFT_PANTS, size, mask);
+        // Not quite the same everywhere: where two parts meet, their surfaces must not lie in one plane.
+        if (state.showHat) draw(matrices, queue, layer, light, model.head, HAT, d * 0.6f, mask);
+        if (state.showJacket) draw(matrices, queue, layer, light, model.body, JACKET, d * 0.46f, mask);
+        if (state.showRightSleeve) draw(matrices, queue, layer, light, model.rightArm, slim ? RIGHT_SLEEVE_SLIM : RIGHT_SLEEVE_WIDE, d * 0.54f, mask);
+        if (state.showLeftSleeve) draw(matrices, queue, layer, light, model.leftArm, slim ? LEFT_SLEEVE_SLIM : LEFT_SLEEVE_WIDE, d * 0.54f, mask);
+        if (state.showRightPants) draw(matrices, queue, layer, light, model.rightLeg, RIGHT_PANTS, d * 0.5f, mask);
+        if (state.showLeftPants) draw(matrices, queue, layer, light, model.leftLeg, LEFT_PANTS, d * 0.48f, mask);
     }
 
     private static void draw(PoseStack matrices, SubmitNodeCollector queue, RenderType layer, int light,
-                             ModelPart part, List<Voxel> voxels, float size, boolean[] mask) {
+                             ModelPart part, List<Voxel> voxels, float depth, boolean[] mask) {
         if (!part.visible) return;
         matrices.pushPose();
         part.translateAndRotate(matrices);
         matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
-        float h = size / 2f;
         queue.submitCustomGeometry(matrices, layer, (entry, vc) -> {
             for (Voxel voxel : voxels) {
-                if (mask == null || mask[voxel.v * 64 + voxel.u]) cube(entry, vc, voxel, h, light);
+                if (mask == null || mask[voxel.v * 64 + voxel.u]) block(entry, vc, voxel, depth, light, mask);
             }
         });
         matrices.popPose();
@@ -140,46 +141,60 @@ public class Skins3DFeatureRenderer extends RenderLayer<AvatarRenderState, Playe
         }
     }
 
-    /** Builds the voxels for all six faces of an outer-layer cuboid (64x64 skin UVs, see ModelPart.Cuboid). */
+    /** The pixels of all six faces of an outer-layer cuboid (64x64 skin UVs, see ModelPart.Cuboid). */
     private static List<Voxel> cuboid(int u, int v, float x0, float y0, float z0, int w, int h, int d) {
         List<Voxel> out = new ArrayList<>();
         float x1 = x0 + w, y1 = y0 + h, z1 = z0 + d;
-        float out1 = 0.5f; // voxel centre half a pixel outside the base model
-        for (int j = 0; j < h; j++) {
-            for (int i = 0; i < w; i++) {
-                // North (front of the player, -z)
-                out.add(new Voxel(x0 + i + 0.5f, y0 + j + 0.5f, z0 - out1, 0, 0, -1, u + d + i, v + d + j));
-                // South (back, +z)
-                out.add(new Voxel(x1 - i - 0.5f, y0 + j + 0.5f, z1 + out1, 0, 0, 1, u + 2 * d + w + i, v + d + j));
-            }
-            for (int i = 0; i < d; i++) {
-                // West (-x)
-                out.add(new Voxel(x0 - out1, y0 + j + 0.5f, z1 - i - 0.5f, -1, 0, 0, u + i, v + d + j));
-                // East (+x)
-                out.add(new Voxel(x1 + out1, y0 + j + 0.5f, z0 + i + 0.5f, 1, 0, 0, u + d + w + i, v + d + j));
-            }
-        }
-        for (int j = 0; j < d; j++) {
-            for (int i = 0; i < w; i++) {
-                // Up is the top of the model (-y in model space), down the bottom.
-                out.add(new Voxel(x0 + i + 0.5f, y0 - out1, z1 - j - 0.5f, 0, -1, 0, u + d + i, v + j));
-                out.add(new Voxel(x0 + i + 0.5f, y1 + out1, z1 - j - 0.5f, 0, 1, 0, u + d + w + i, v + j));
-            }
-        }
+        int[] right = {1, 0, 0}, left = {-1, 0, 0}, down = {0, 1, 0}, up = {0, -1, 0}, back = {0, 0, 1}, front = {0, 0, -1};
+        face(out, x0, y0, z0, right, down, front, u + d, v + d, w, h);
+        face(out, x1, y0, z1, left, down, back, u + 2 * d + w, v + d, w, h);
+        face(out, x0, y0, z1, front, down, left, u, v + d, d, h);
+        face(out, x1, y0, z0, back, down, right, u + d + w, v + d, d, h);
+        // Up is the top of the model (-y in model space).
+        face(out, x0, y0, z1, right, front, up, u + d, v, w, d);
+        face(out, x0, y1, z1, right, front, down, u + d + w, v, w, d);
         return out;
     }
 
-    private static void cube(PoseStack.Pose e, VertexConsumer vc, Voxel p, float h, int light) {
+    private static void face(List<Voxel> out, float x, float y, float z, int[] a, int[] b, int[] n, int u, int v, int across, int along) {
+        for (int j = 0; j < along; j++) {
+            for (int i = 0; i < across; i++) {
+                int texel = (v + j) * 64 + u + i;
+                out.add(new Voxel(x + a[0] * i + b[0] * j, y + a[1] * i + b[1] * j, z + a[2] * i + b[2] * j, a, b, n, u + i, v + j,
+                        i > 0 ? texel - 1 : -1, i < across - 1 ? texel + 1 : -1, j > 0 ? texel - 64 : -1, j < along - 1 ? texel + 64 : -1));
+            }
+        }
+    }
+
+    private static void block(PoseStack.Pose e, VertexConsumer vc, Voxel p, float depth, int light, boolean[] mask) {
         float u = (p.u + 0.5f) / 64f, v = (p.v + 0.5f) / 64f;
-        // Thin along the face normal so neighbouring faces' voxels don't bulge at the edges.
-        float hx = p.nx != 0 ? 0.5f : h, hy = p.ny != 0 ? 0.5f : h, hz = p.nz != 0 ? 0.5f : h;
-        float ax = p.x - hx, bx = p.x + hx, ay = p.y - hy, by = p.y + hy, az = p.z - hz, bz = p.z + hz;
-        quad(e, vc, u, v, light, 0, 0, -1, bx, ay, az, ax, ay, az, ax, by, az, bx, by, az);
-        quad(e, vc, u, v, light, 0, 0, 1, ax, ay, bz, bx, ay, bz, bx, by, bz, ax, by, bz);
-        quad(e, vc, u, v, light, -1, 0, 0, ax, ay, az, ax, ay, bz, ax, by, bz, ax, by, az);
-        quad(e, vc, u, v, light, 1, 0, 0, bx, ay, bz, bx, ay, az, bx, by, az, bx, by, bz);
-        quad(e, vc, u, v, light, 0, -1, 0, ax, ay, az, bx, ay, az, bx, ay, bz, ax, ay, bz);
-        quad(e, vc, u, v, light, 0, 1, 0, ax, by, bz, bx, by, bz, bx, by, az, ax, by, az);
+        int[] a = p.a, b = p.b, n = p.n;
+        // Around the corner: front and back close the sides, top and bottom close all four edges.
+        boolean flat = n[1] != 0;
+        float a0 = p.left < 0 && (flat || n[2] != 0) ? -depth : 0f, a1 = p.right < 0 && (flat || n[2] != 0) ? 1f + depth : 1f;
+        float b0 = p.up < 0 && flat ? -depth : 0f, b1 = p.down < 0 && flat ? 1f + depth : 1f;
+        side(e, vc, p, u, v, light, n[0], n[1], n[2], a0, b0, depth, a1, b0, depth, a1, b1, depth, a0, b1, depth);
+        if (open(mask, p.left)) side(e, vc, p, u, v, light, -a[0], -a[1], -a[2], a0, b0, 0, a0, b0, depth, a0, b1, depth, a0, b1, 0);
+        if (open(mask, p.right)) side(e, vc, p, u, v, light, a[0], a[1], a[2], a1, b0, depth, a1, b0, 0, a1, b1, 0, a1, b1, depth);
+        if (open(mask, p.up)) side(e, vc, p, u, v, light, -b[0], -b[1], -b[2], a0, b0, 0, a1, b0, 0, a1, b0, depth, a0, b0, depth);
+        if (open(mask, p.down)) side(e, vc, p, u, v, light, b[0], b[1], b[2], a0, b1, depth, a1, b1, depth, a1, b1, 0, a0, b1, 0);
+    }
+
+    /** Whether a wall is needed towards that pixel: there is none, or it isn't painted. */
+    private static boolean open(boolean[] mask, int texel) {
+        return texel < 0 || mask == null || !mask[texel];
+    }
+
+    /** A quad given in the pixel's own directions: across, along, out. */
+    private static void side(PoseStack.Pose e, VertexConsumer vc, Voxel p, float u, float v, int light, float nx, float ny, float nz,
+                             float a1, float b1, float c1, float a2, float b2, float c2, float a3, float b3, float c3, float a4, float b4, float c4) {
+        quad(e, vc, u, v, light, nx, ny, nz,
+                at(p, 0, a1, b1, c1), at(p, 1, a1, b1, c1), at(p, 2, a1, b1, c1), at(p, 0, a2, b2, c2), at(p, 1, a2, b2, c2), at(p, 2, a2, b2, c2),
+                at(p, 0, a3, b3, c3), at(p, 1, a3, b3, c3), at(p, 2, a3, b3, c3), at(p, 0, a4, b4, c4), at(p, 1, a4, b4, c4), at(p, 2, a4, b4, c4));
+    }
+
+    private static float at(Voxel p, int axis, float a, float b, float c) {
+        return (axis == 0 ? p.x : axis == 1 ? p.y : p.z) + p.a[axis] * a + p.b[axis] * b + p.n[axis] * c;
     }
 
     private static void quad(PoseStack.Pose e, VertexConsumer vc, float u, float v, int light, float nx, float ny, float nz,
