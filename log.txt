@@ -1,0 +1,856 @@
+Fetching distribution.
+Downloading https://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%............90%.............100%
+
+Welcome to Gradle 9.9.4!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.4/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Running Stonecutter 0.9.8
+Warning: Stonecutter is used with Groovy buildscripts
+------------------------------------------------------------------------------------
+Stonecutter requires a more complex Gradle setup than typical Java projects.
+While Groovy DSL works, Kotlin DSL offers significant advantages:
+- The type-safe model prevents silent failures and Groovy's dynamic typing
+  shenanigans that are hell to debug.
+- Full IDE support with code completion, documentation and source navigation.
+- Kotlin-exclusive operator functions for simpler configurations.
+------------------------------------------------------------------------------------
+For more information see:
+- https://stonecutter.kikugie.dev/wiki/v2/faq#groovy-support
+- https://docs.gradle.org/current/userguide/migrating_from_groovy_to_kotlin_dsl.html
+
+To acknowledge and disable this warning add to the `gradle.properties`:
+```
+dev.kikugie.stonecutter.hard_mode=true
+```
+------------------------------------------------------------------------------------
+
+> Configure project :1.20.1
+Fabric Loom: 1.20.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+> Configure project :1.21.1
+Fabric Loom: 1.20.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+duplicate input class net/fabricmc/fabric/mixin/tag/package-info, from /home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-convention-tags-v2/2.12.0+c3656daa19/164fe01e6867332061725744e5ff97637e376252/fabric-convention-tags-v2-2.12.0+c3656daa19.jar and /home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-tag-api-v1/1.3.1+1eb36c0719/1bf87cb97360251988e24a68907157a5c5f6636e/fabric-tag-api-v1-1.3.1+1eb36c0719.jar
+
+> Configure project :1.21.10
+Fabric Loom: 1.20.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+> Configure project :1.21.11
+Fabric Loom: 1.20.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Cannot remap modifiers because it does not exist in any of the targets [] or their parents.
+
+> Configure project :1.21.4
+Fabric Loom: 1.20.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+> Configure project :1.21.5
+Fabric Loom: 1.20.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+> Configure project :1.21.6
+Fabric Loom: 1.20.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+> Configure project :1.21.7
+Fabric Loom: 1.20.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+> Configure project :1.21.8
+Fabric Loom: 1.20.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+> Configure project :1.21.9
+Fabric Loom: 1.20.2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+> Configure project :26.2
+Fabric Loom: 1.20.2
+
+> Configure project :26.3
+Fabric Loom: 1.20.2
+
+> Configure project :26.4.1
+Fabric Loom: 1.20.2
+
+> Task :1.21.1:stonecutterPrepare
+> Task :1.21.1:stonecutterGenerate
+
+> Task :1.21.1:compileJava
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomBackground.java:6: error: cannot find symbol
+import net.minecraft.client.renderer.texture.ReloadableTexture;
+                                            ^
+  symbol:   class ReloadableTexture
+  location: package net.minecraft.client.renderer.texture
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomBackground.java:7: error: cannot find symbol
+import net.minecraft.client.renderer.texture.TextureContents;
+                                            ^
+  symbol:   class TextureContents
+  location: package net.minecraft.client.renderer.texture
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomBackground.java:39: error: cannot find symbol
+    private static final class Grove extends ReloadableTexture {
+                                             ^
+  symbol:   class ReloadableTexture
+  location: class BlossomBackground
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomBackground.java:43: error: cannot find symbol
+        public TextureContents loadContents(ResourceManager resources) throws IOException {
+               ^
+  symbol:   class TextureContents
+  location: class Grove
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/PerformanceMode.java:28: error: cannot find symbol
+import net.minecraft.server.level.ParticleStatus;
+                                 ^
+  symbol:   class ParticleStatus
+  location: package net.minecraft.server.level
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/CapeFlutter.java:9: error: package net.minecraft.client.renderer.entity.state does not exist
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+                                                 ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/CapeFlutter.java:39: error: cannot find symbol
+    public void apply(PlayerRenderState state) {
+                      ^
+  symbol:   class PlayerRenderState
+  location: class CapeFlutter
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/Skins3DFeatureRenderer.java:15: error: package net.minecraft.client.renderer.entity.state does not exist
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+                                                 ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/Skins3DFeatureRenderer.java:36: error: cannot find symbol
+public class Skins3DFeatureRenderer extends RenderLayer<PlayerRenderState, PlayerModel> {
+                                                        ^
+  symbol: class PlayerRenderState
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/Skins3DFeatureRenderer.java:50: error: cannot find symbol
+    public Skins3DFeatureRenderer(RenderLayerParent<PlayerRenderState, PlayerModel> context) {
+                                                    ^
+  symbol:   class PlayerRenderState
+  location: class Skins3DFeatureRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/Skins3DFeatureRenderer.java:54: error: cannot find symbol
+    public static boolean activeFor(PlayerRenderState state) {
+                                    ^
+  symbol:   class PlayerRenderState
+  location: class Skins3DFeatureRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/Skins3DFeatureRenderer.java:65: error: cannot find symbol
+                       PlayerRenderState state, float limbAngle, float limbDistance) {
+                       ^
+  symbol:   class PlayerRenderState
+  location: class Skins3DFeatureRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/Skins3DFeatureRenderer.java:72: error: cannot find symbol
+    public void submit(PoseStack matrices, dev.crystal.client.compat.LegacySubmit queue, int light, PlayerRenderState state, float limbAngle, float limbDistance) {
+                                                                                                    ^
+  symbol:   class PlayerRenderState
+  location: class Skins3DFeatureRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:16: error: package net.minecraft.client.renderer.entity.state does not exist
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+                                                 ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:38: error: cannot find symbol
+public class CosmeticsFeatureRenderer extends RenderLayer<PlayerRenderState, PlayerModel> {
+                                                          ^
+  symbol: class PlayerRenderState
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:45: error: cannot find symbol
+    public CosmeticsFeatureRenderer(RenderLayerParent<PlayerRenderState, PlayerModel> context) {
+                                                      ^
+  symbol:   class PlayerRenderState
+  location: class CosmeticsFeatureRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:53: error: cannot find symbol
+                       PlayerRenderState state, float limbAngle, float limbDistance) {
+                       ^
+  symbol:   class PlayerRenderState
+  location: class CosmeticsFeatureRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:60: error: cannot find symbol
+    public void submit(PoseStack matrices, dev.crystal.client.compat.LegacySubmit queue, int light, PlayerRenderState state, float limbAngle, float limbDistance) {
+                                                                                                    ^
+  symbol:   class PlayerRenderState
+  location: class CosmeticsFeatureRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:143: error: cannot find symbol
+    private static Item worn(PlayerRenderState state, String slot) {
+                             ^
+  symbol:   class PlayerRenderState
+  location: class CosmeticsFeatureRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:151: error: cannot find symbol
+    public static boolean coversCape(PlayerRenderState state) {
+                                     ^
+  symbol:   class PlayerRenderState
+  location: class CosmeticsFeatureRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:191: error: cannot find symbol
+                                  PlayerRenderState state, boolean hat, boolean helmet, float move) {
+                                  ^
+  symbol:   class PlayerRenderState
+  location: class CosmeticsFeatureRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:251: error: cannot find symbol
+    static float flap(PlayerRenderState state) {
+                      ^
+  symbol:   class PlayerRenderState
+  location: class CosmeticsFeatureRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:264: error: cannot find symbol
+                                    Item wings, CosmeticModels.Model wingModel, PlayerRenderState state) {
+                                                                                ^
+  symbol:   class PlayerRenderState
+  location: class CosmeticsFeatureRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/WorldRenderHandler.java:56: error: cannot find symbol
+import net.minecraft.client.renderer.ShapeRenderer;
+                                    ^
+  symbol:   class ShapeRenderer
+  location: package net.minecraft.client.renderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinInactivityFpsLimiter.java:3: error: cannot find symbol
+import com.mojang.blaze3d.platform.FramerateLimitTracker;
+                                  ^
+  symbol:   class FramerateLimitTracker
+  location: package com.mojang.blaze3d.platform
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinEntityRenderer.java:8: error: package net.minecraft.client.renderer.entity.state does not exist
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+                                                 ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinEntityRenderer.java:24: error: cannot find symbol
+    private void crystal$decorateLabel(Entity entity, EntityRenderState state, float tickProgress, CallbackInfo ci) {
+                                                      ^
+  symbol:   class EntityRenderState
+  location: class MixinEntityRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinFogRenderer.java:8: error: cannot find symbol
+import net.minecraft.client.renderer.FogParameters;
+                                    ^
+  symbol:   class FogParameters
+  location: package net.minecraft.client.renderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinFogRenderer.java:80: error: cannot find symbol
+    private static void crystal$distance(CallbackInfoReturnable<FogParameters> cir) {
+                                                                ^
+  symbol:   class FogParameters
+  location: class MixinFogRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinScrollableWidget.java:6: error: cannot find symbol
+import net.minecraft.client.gui.components.AbstractScrollArea;
+                                          ^
+  symbol:   class AbstractScrollArea
+  location: package net.minecraft.client.gui.components
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinCapeFeatureRenderer.java:13: error: package net.minecraft.client.renderer.entity.state does not exist
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+                                                 ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinCapeFeatureRenderer.java:58: error: cannot find symbol
+    private void crystal$wavy(PoseStack matrices, net.minecraft.client.renderer.MultiBufferSource buffers, int light, PlayerRenderState state, float f, float g, CallbackInfo ci) {
+                                                                                                                      ^
+  symbol:   class PlayerRenderState
+  location: class MixinCapeFeatureRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinItemEntityRenderer.java:14: error: package net.minecraft.client.renderer.entity.state does not exist
+import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
+                                                 ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinItemEntityRenderer.java:46: error: cannot find symbol
+    private void crystal$rememberGround(ItemEntity entity, ItemEntityRenderState state, float tickProgress, CallbackInfo ci) {
+                                                           ^
+  symbol:   class ItemEntityRenderState
+  location: class MixinItemEntityRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinItemEntityRenderer.java:75: error: cannot find symbol
+    private void crystal$rotate(PoseStack matrices, org.joml.Quaternionf spin, ItemEntityRenderState state, PoseStack sameMatrices,
+                                                                               ^
+  symbol:   class ItemEntityRenderState
+  location: class MixinItemEntityRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinItemEntityRenderState.java:4: error: package net.minecraft.client.renderer.entity.state does not exist
+import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
+                                                 ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinLiteItemCount.java:3: error: package net.minecraft.client.renderer.entity.state does not exist
+import net.minecraft.client.renderer.entity.state.ItemClusterRenderState;
+                                                 ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPlayerEntityModel.java:6: error: package net.minecraft.client.renderer.entity.state does not exist
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+                                                 ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPlayerEntityModel.java:20: error: cannot find symbol
+    private void crystal$emote(PlayerRenderState state, CallbackInfo ci) {
+                               ^
+  symbol:   class PlayerRenderState
+  location: class MixinPlayerEntityModel
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPlayerEntityModel.java:29: error: cannot find symbol
+    private void crystal$hideFlatLayer(PlayerRenderState state, CallbackInfo ci) {
+                                       ^
+  symbol:   class PlayerRenderState
+  location: class MixinPlayerEntityModel
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPlayerCapeModel.java:5: error: cannot find symbol
+import net.minecraft.client.model.PlayerCapeModel;
+                                 ^
+  symbol:   class PlayerCapeModel
+  location: package net.minecraft.client.model
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPlayerCapeModel.java:6: error: package net.minecraft.client.renderer.entity.state does not exist
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+                                                 ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPlayerCapeModel.java:27: error: cannot find symbol
+    private void crystal$flutter(PlayerRenderState state, CallbackInfo ci) {
+                                 ^
+  symbol:   class PlayerRenderState
+  location: class MixinPlayerCapeModel
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinInactivityFpsLimiter.java:14: error: cannot find symbol
+@Mixin(FramerateLimitTracker.class)
+       ^
+  symbol: class FramerateLimitTracker
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinScrollableWidget.java:23: error: cannot find symbol
+@Mixin(AbstractScrollArea.class)
+       ^
+  symbol: class AbstractScrollArea
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinItemEntityRenderState.java:9: error: cannot find symbol
+@Mixin(ItemEntityRenderState.class)
+       ^
+  symbol: class ItemEntityRenderState
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinLiteItemCount.java:10: error: cannot find symbol
+@Mixin(ItemClusterRenderState.class)
+       ^
+  symbol: class ItemClusterRenderState
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinPlayerCapeModel.java:23: error: cannot find symbol
+@Mixin(PlayerCapeModel.class)
+       ^
+  symbol: class PlayerCapeModel
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/util/NowPlaying.java:94: error: cannot find symbol
+            int c = image.getPixel(x, y), cr = c >> 16 & 255, cg = c >> 8 & 255, cb = c & 255;
+                         ^
+  symbol:   method getPixel(int,int)
+  location: variable image of type NativeImage
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/util/OcclusionCuller.java:224: error: method isSolidRender in class BlockStateBase cannot be applied to given types;
+        return level.getBlockState(pos).isSolidRender();
+                                       ^
+  required: BlockGetter,BlockPos
+  found:    no arguments
+  reason: actual and formal argument lists differ in length
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/util/Wallpaper.java:254: error: cannot find symbol
+            out.setPixel(x, y, (int) Math.round(255 * inside) << 24 | pixels[y * w + x] & 0xFFFFFF);
+               ^
+  symbol:   method setPixel(int,int,int)
+  location: variable out of type NativeImage
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/util/PostEffects.java:39: error: cannot find symbol
+        ResourceLocation current = mc.gameRenderer.currentPostEffect();
+                                                  ^
+  symbol:   method currentPostEffect()
+  location: variable gameRenderer of type GameRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/util/PostEffects.java:43: error: cannot find symbol
+            if (currentIsOurs) mc.gameRenderer.clearPostEffect();
+                                              ^
+  symbol:   method clearPostEffect()
+  location: variable gameRenderer of type GameRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/util/SmokeTest.java:1667: error: cannot find symbol
+        mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
+                                                                ^
+  symbol:   class InactivityFpsLimit
+  location: package net.minecraft.client
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/util/SmokeTest.java:1667: error: cannot find symbol
+        mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
+                  ^
+  symbol:   method inactivityFpsLimit()
+  location: variable options of type Options
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/CrystalClient.java:263: error: method register in interface RegistrationHelper cannot be applied to given types;
+                        helper.register(new dev.crystal.client.render.CosmeticsFeatureRenderer(
+                              ^
+  required: RenderLayer<T,? extends EntityModel<T>>
+  found:    CosmeticsFeatureRenderer
+  reason: cannot infer type-variable(s) T
+    (argument mismatch; CosmeticsFeatureRenderer cannot be converted to RenderLayer<T,? extends EntityModel<T>>)
+  where T is a type-variable:
+    T extends LivingEntity declared in method <T>register(RenderLayer<T,? extends EntityModel<T>>)
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/CrystalClient.java:265: error: method register in interface RegistrationHelper cannot be applied to given types;
+                        helper.register(new dev.crystal.client.render.Skins3DFeatureRenderer(
+                              ^
+  required: RenderLayer<T,? extends EntityModel<T>>
+  found:    Skins3DFeatureRenderer
+  reason: cannot infer type-variable(s) T
+    (argument mismatch; Skins3DFeatureRenderer cannot be converted to RenderLayer<T,? extends EntityModel<T>>)
+  where T is a type-variable:
+    T extends LivingEntity declared in method <T>register(RenderLayer<T,? extends EntityModel<T>>)
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalHUD.java:794: error: invalid method reference
+            context.blit(RenderType::guiTextured, image, line.shift, -1, 0f, 0f, 9, 9, 9, 9);
+                         ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/Cooldowns.java:64: error: incompatible types: ItemStack cannot be converted to Item
+            if (stack.isEmpty() || seen.contains(stack.getItem()) || !cooldowns.isOnCooldown(stack)) continue;
+                                                                                             ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/module/player/Cooldowns.java:66: error: incompatible types: ItemStack cannot be converted to Item
+            float left = cooldowns.getCooldownPercent(stack, 0f);
+                                                      ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/MediaCard.java:93: error: invalid method reference
+        if (cover != null) ctx.blit(RenderType::guiTextured, cover, cx, cy, 0f, 0f, cs, cs, cs, cs);
+                                    ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/PanelScreen.java:104: error: invalid method reference
+            ctx.blit(RenderType::guiTextured, picture, x1, y1, 0f, 0f, w, h, w, h, w, h, 0xFFFFFFFF);
+                     ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CrystalClientScreen.java:412: error: invalid method reference
+            else ctx.blit(RenderType::guiTextured, id, bx, by, 0f, 0f, THUMB_W, THUMB_H, THUMB_W, THUMB_H, THUMB_W, THUMB_H, 0xFFFFFFFF);
+                          ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/HitColor.java:66: error: cannot find symbol
+            for (int x = 0; x < 16; x++) image.setPixel(x, y, wanted);
+                                              ^
+  symbol:   method setPixel(int,int,int)
+  location: variable image of type NativeImage
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/PacksScreen.java:375: error: invalid method reference
+        ctx.blit(RenderType::guiTextured, t.id(), x + (w - tw) / 2, y + (h - th) / 2, 0f, 0f, tw, th, t.w(), t.h(), t.w(), t.h());
+                 ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/packs/Thumbs.java:120: error: cannot find symbol
+            out.setPixel(x, y, color);
+               ^
+  symbol:   method setPixel(int,int,int)
+  location: variable out of type NativeImage
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/packs/Thumbs.java:126: error: cannot find symbol
+        return image.getPixel(Math.min(image.getWidth() - 1, (int) x), Math.min(image.getHeight() - 1, (int) y));
+                    ^
+  symbol:   method getPixel(int,int)
+  location: variable image of type NativeImage
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/packs/Thumbs.java:143: error: cannot find symbol
+            out.setPixel(x, y, a == 0 ? 0 : a / (n * n) << 24 | r / a << 16 | g / a << 8 | b / a);
+               ^
+  symbol:   method setPixel(int,int,int)
+  location: variable out of type NativeImage
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/EmoteWheelScreen.java:283: error: invalid method reference
+                ctx.blit(RenderType::guiTextured, texture, -part[2] / 2, i == 1 ? -long_ : 0, u, v, wide, long_, wide, part[3], 64, 64, color);
+                         ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:124: error: invalid method reference
+        ctx.blit(RenderType::guiTextured, ResourceLocation.withDefaultNamespace("textures/block/" + name + ".png"), x, y, 0f, 0f, w, h, tile, tile);
+                 ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:233: error: invalid method reference
+        ctx.blit(RenderType::guiTextured, GLOW, cx - radius, cy - radius, 0f, 0f, radius * 2, radius * 2, 128, 128, 128, 128,
+                 ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:257: error: invalid method reference
+        ctx.blit(RenderType::guiTextured, set[r], x1, y1, 0f, 0f, r, r, q, q, full, full, color);
+                 ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:258: error: invalid method reference
+        ctx.blit(RenderType::guiTextured, set[r], x2 - r, y1, (float) q, 0f, r, r, q, q, full, full, color);
+                 ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:259: error: invalid method reference
+        ctx.blit(RenderType::guiTextured, set[r], x1, y2 - r, 0f, (float) q, r, r, q, q, full, full, color);
+                 ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:260: error: invalid method reference
+        ctx.blit(RenderType::guiTextured, set[r], x2 - r, y2 - r, (float) q, (float) q, r, r, q, q, full, full, color);
+                 ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:267: error: invalid method reference
+        ctx.blit(RenderType::guiTextured, DISC[r], x1, cy, 0f, v, r, r, q, q, full, full, color);
+                 ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:268: error: invalid method reference
+        ctx.blit(RenderType::guiTextured, DISC[r], x2 - r, cy, (float) q, v, r, r, q, q, full, full, color);
+                 ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:282: error: invalid method reference
+        ctx.blit(RenderType::guiTextured, MARK, x, y, 0f, 0f, size, size, 128, 128, 128, 128, color);
+                 ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:289: error: invalid method reference
+        ctx.blit(RenderType::guiTextured, id, x, y, 0f, 0f, size, size, n, n, n, n, color);
+                 ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:325: error: invalid method reference
+        ctx.blit(RenderType::guiTextured, LOGO, cx - w / 2, y, 0f, 0f, w, h, 1040, 214, 1040, 214, fade(0xFFFFFFFF, appear));
+                 ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/GuiRender.java:392: error: invalid method reference
+        else ctx.blit(RenderType::guiTextured, DISC[r], cx - r, cy - r, 0f, 0f, r * 2, r * 2,
+                      ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/FoodBar.java:55: error: invalid method reference
+        for (int i = 0; i < 10; i++) ctx.blitSprite(RenderType::guiTextured, EMPTY, right - i * 8 - 9, y, 9, 9);
+                                                    ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/FoodBar.java:65: error: invalid method reference
+            ctx.blitSprite(RenderType::guiTextured, i * 2 + 1 == to ? HALF : FULL, right - i * 8 - 9, y, 9, 9, color);
+                           ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/FoodBar.java:76: error: invalid method reference
+            ctx.blit(RenderType::guiTextured, RIM, right - i * 8 - end, y, 9 - end, 0f, end - start, 9, end - start, 9, 9, 9, color);
+                     ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/FoodBar.java:89: error: cannot find symbol
+                .withStyle(st -> st.withFont(FONT).withColor(0xFFFFFF).withShadowColor(0));
+                                                                      ^
+  symbol:   method withShadowColor(int)
+  location: class Style
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomBackground.java:42: error: method does not override or implement a method from a supertype
+        @Override
+        ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomBackground.java:52: error: cannot find symbol
+                for (int x = 0; x < w; x++) image.setPixel(x, y, row[x]);
+                                                 ^
+  symbol:   method setPixel(int,int,int)
+  location: variable image of type NativeImage
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomBackground.java:55: error: cannot find symbol
+            try (TextureContents near = TextureContents.load(resources, NEAR)) { return new TextureContents(image, near.metadata()); }
+                 ^
+  symbol:   class TextureContents
+  location: class Grove
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomBackground.java:55: error: cannot find symbol
+            try (TextureContents near = TextureContents.load(resources, NEAR)) { return new TextureContents(image, near.metadata()); }
+                                        ^
+  symbol:   variable TextureContents
+  location: class Grove
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomBackground.java:55: error: cannot find symbol
+            try (TextureContents near = TextureContents.load(resources, NEAR)) { return new TextureContents(image, near.metadata()); }
+                                                                                            ^
+  symbol:   class TextureContents
+  location: class Grove
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomBackground.java:84: error: cannot find symbol
+            net.minecraft.client.Minecraft.getInstance().getTextureManager().registerAndLoad(GROVE, new Grove());
+                                                                            ^
+  symbol:   method registerAndLoad(ResourceLocation,Grove)
+  location: class TextureManager
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomBackground.java:97: error: invalid method reference
+            ctx.blit(RenderType::guiTextured, GROVE, i * drawW, 0, 0f, 0f, drawW, drawH, GROVE_W, GROVE_H, GROVE_W, GROVE_H, white);
+                     ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomBackground.java:119: error: invalid method reference
+        ctx.blit(RenderType::guiTextured, NEAR, (width - nearW) / 2, (height - nearH) / 2, 0f, 0f, nearW, nearH, NEAR_W, NEAR_H, NEAR_W, NEAR_H, white);
+                 ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/ScreenshotScreen.java:52: error: invalid method reference
+        ctx.blit(RenderType::guiTextured, ScreenshotToast.texture(), (width - w) / 2, 10, 0f, 0f, w, h, w, h);
+                 ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:739: error: invalid method reference
+        if (texture.getPath().startsWith("peer_cape/cc-")) ctx.blit(RenderType::guiTextured, texture, x, y, 16f, 16f, w, h, 160, 256, 1024, 512);
+                                                                    ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/CosmeticsScreen.java:740: error: invalid method reference
+        else ctx.blit(RenderType::guiTextured, texture, x, y, 0f, 0f, w, h, texW, texH, texW, texH);
+                      ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/ContainerTooltip.java:18: error: ContainerTooltip is not abstract and does not override abstract method getHeight() in ClientTooltipComponent
+public record ContainerTooltip(List<ItemStack> items, int color) implements TooltipComponent, ClientTooltipComponent {
+       ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/ContainerTooltip.java:40: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/ContainerTooltip.java:46: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/LooksScreen.java:148: error: invalid method reference
+                ctx.blit(RenderType::guiTextured, id, x1, y1, 0f, (PIC_H - shown) / 2f, w, h, PIC_W, shown, PIC_W, PIC_H);
+                         ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/ScreenshotToast.java:72: error: invalid method reference
+        ctx.blit(RenderType::guiTextured, ID, b[0], b[1], 0f, 0f, b[2], b[3], b[2], b[3]);
+                 ^
+  cannot find symbol
+    symbol:   method guiTextured()
+    location: class RenderType
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/net/PeerCapes.java:157: error: cannot find symbol
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) sheet.setPixel(x, y, face.getPixel(x * FACE_W / w, y * FACE_H / h));
+                                                                                             ^
+  symbol:   method getPixel(int,int)
+  location: variable face of type NativeImage
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/net/PeerCapes.java:159: error: cannot find symbol
+                int color = face.getPixel(x, y);
+                                ^
+  symbol:   method getPixel(int,int)
+  location: variable face of type NativeImage
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/net/PeerCapes.java:160: error: cannot find symbol
+                sheet.setPixel(K + x, K + y, color);
+                     ^
+  symbol:   method setPixel(int,int,int)
+  location: variable sheet of type NativeImage
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/net/PeerCapes.java:161: error: cannot find symbol
+                sheet.setPixel(22 * K - 1 - x, K + y, color);
+                     ^
+  symbol:   method setPixel(int,int,int)
+  location: variable sheet of type NativeImage
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/Trail.java:55: error: incompatible types: int cannot be converted to Vector3f
+            case RAINBOW -> new DustParticleOptions(ColorUtil.hsbToRgb((float) (part - Math.floor(part)), 0.75f, 1f), size);
+                                                                      ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/Trail.java:56: error: incompatible types: int cannot be converted to Vector3f
+            case OWN -> new DustParticleOptions(color & 0xFFFFFF, size);
+                                                      ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/ParticleChanger.java:83: error: incompatible types: int cannot be converted to Vector3f
+            case RAINBOW -> new DustParticleOptions(ColorUtil.hsbToRgb(hue, 0.75f, 1f), 1f);
+                                                                      ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/KillEffect.java:69: error: incompatible types: int cannot be converted to Vector3f
+            case RAINBOW -> new DustParticleOptions(ColorUtil.hsbToRgb((float) part, 0.75f, 1f), 1.3f);
+                                                                      ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/PerformanceMode.java:89: error: cannot find symbol
+            ParticleTypes.CHERRY_LEAVES, ParticleTypes.PALE_OAK_LEAVES, ParticleTypes.BUBBLE, ParticleTypes.BUBBLE_POP);
+                                                      ^
+  symbol:   variable PALE_OAK_LEAVES
+  location: class ParticleTypes
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/PerformanceMode.java:188: error: cannot find symbol
+        if (reduceParticles && o.particles().get() == ParticleStatus.ALL) o.particles().set(ParticleStatus.DECREASED);
+                                                      ^
+  symbol:   variable ParticleStatus
+  location: class PerformanceMode
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/PerformanceMode.java:188: error: cannot find symbol
+        if (reduceParticles && o.particles().get() == ParticleStatus.ALL) o.particles().set(ParticleStatus.DECREASED);
+                                                                                            ^
+  symbol:   variable ParticleStatus
+  location: class PerformanceMode
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/PerformanceMode.java:210: error: cannot find symbol
+            o.particles().set(ParticleStatus.valueOf(saved.get("particles").getAsString()));
+                              ^
+  symbol:   variable ParticleStatus
+  location: class PerformanceMode
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/Overlays.java:126: error: cannot find symbol
+                    int argb = image.getPixel(x, y);
+                                    ^
+  symbol:   method getPixel(int,int)
+  location: variable image of type NativeImage
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/Overlays.java:132: error: cannot find symbol
+                    image.setPixel(x, y, (a << 24) | (clamp(nr) << 16) | (clamp(ng) << 8) | clamp(nb));
+                         ^
+  symbol:   method setPixel(int,int,int)
+  location: variable image of type NativeImage
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/WorldEditCUI.java:177: error: no suitable method found for setNormal(Pose,Vector3f)
+        lines.addVertex(entry, (float) (x1 - cam.x), (float) (y1 - cam.y), (float) (z1 - cam.z)).setColor(color).setNormal(entry, normal);
+                                                                                                                ^
+    method VertexConsumer.setNormal(float,float,float) is not applicable
+      (actual and formal argument lists differ in length)
+    method VertexConsumer.setNormal(Pose,float,float,float) is not applicable
+      (actual and formal argument lists differ in length)
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/module/render/WorldEditCUI.java:178: error: no suitable method found for setNormal(Pose,Vector3f)
+        lines.addVertex(entry, (float) (x2 - cam.x), (float) (y2 - cam.y), (float) (z2 - cam.z)).setColor(color).setNormal(entry, normal);
+                                                                                                                ^
+    method VertexConsumer.setNormal(float,float,float) is not applicable
+      (actual and formal argument lists differ in length)
+    method VertexConsumer.setNormal(Pose,float,float,float) is not applicable
+      (actual and formal argument lists differ in length)
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/Skins3DFeatureRenderer.java:36: error: Skins3DFeatureRenderer is not abstract and does not override abstract method render(PoseStack,MultiBufferSource,int,PlayerRenderState,float,float,float,float,float,float) in RenderLayer
+public class Skins3DFeatureRenderer extends RenderLayer<PlayerRenderState, PlayerModel> {
+       ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/Skins3DFeatureRenderer.java:63: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/Skins3DFeatureRenderer.java:132: error: cannot find symbol
+                for (int x = 0; x < 64; x++) mask[y * 64 + x] = (image.getPixel(x, y) >>> 24) >= 16;
+                                                                      ^
+  symbol:   method getPixel(int,int)
+  location: variable image of type NativeImage
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:38: error: CosmeticsFeatureRenderer is not abstract and does not override abstract method render(PoseStack,MultiBufferSource,int,PlayerRenderState,float,float,float,float,float,float) in RenderLayer
+public class CosmeticsFeatureRenderer extends RenderLayer<PlayerRenderState, PlayerModel> {
+       ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/CosmeticsFeatureRenderer.java:51: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/WorldRenderHandler.java:231: error: cannot find symbol
+        Vec3 camera = ctx.cameraPos(), out = Vec3.atLowerCornerOf(module.side().getUnitVec3i());
+                                                                               ^
+  symbol:   method getUnitVec3i()
+  location: class Direction
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/WorldRenderHandler.java:233: error: cannot find symbol
+        Vec3 ahead = Vec3.atLowerCornerOf(mc.player.getDirection().getUnitVec3i());
+                                                                  ^
+  symbol:   method getUnitVec3i()
+  location: class Direction
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/WorldRenderHandler.java:239: error: cannot find symbol
+        float filled = module.filled(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+                                       ^
+  symbol:   method getDeltaTracker()
+  location: variable mc of type Minecraft
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/WorldRenderHandler.java:278: error: cannot find symbol
+        float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
+                                               ^
+  symbol:   method getDeltaTracker()
+  location: class Minecraft
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/WorldRenderHandler.java:365: error: cannot find symbol
+        float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
+                                               ^
+  symbol:   method getDeltaTracker()
+  location: class Minecraft
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/WorldRenderHandler.java:491: error: no suitable method found for setNormal(Pose,Vector3f)
+        lines.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(from).setNormal(pose, normal);
+                                                                                ^
+    method VertexConsumer.setNormal(float,float,float) is not applicable
+      (actual and formal argument lists differ in length)
+    method VertexConsumer.setNormal(Pose,float,float,float) is not applicable
+      (actual and formal argument lists differ in length)
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/WorldRenderHandler.java:492: error: no suitable method found for setNormal(Pose,Vector3f)
+        lines.addVertex(pose, (float) x2, (float) y2, (float) z2).setColor(to).setNormal(pose, normal);
+                                                                              ^
+    method VertexConsumer.setNormal(float,float,float) is not applicable
+      (actual and formal argument lists differ in length)
+    method VertexConsumer.setNormal(Pose,float,float,float) is not applicable
+      (actual and formal argument lists differ in length)
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/WorldRenderHandler.java:554: error: cannot find symbol
+        ShapeRenderer.renderShape(ctx.poseStack(), consumer, shape, x, y, z, color);
+        ^
+  symbol:   variable ShapeRenderer
+  location: class WorldRenderHandler
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/WorldRenderHandler.java:621: error: cannot find symbol
+        double minY = mc.level != null ? mc.level.getMinY() : -64;
+                                                 ^
+  symbol:   method getMinY()
+  location: variable level of type ClientLevel
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/render/WorldRenderHandler.java:687: error: cannot find symbol
+        Vec3 camera = ctx.cameraPos(), at = target.getPosition(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+                                                                                      ^
+  symbol:   method getDeltaTracker()
+  location: class Minecraft
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinKeyBindSearch.java:80: error: replaceEntries(Collection<E>) has protected access in AbstractSelectionList
+        keyBindsList.replaceEntries(shown);
+                    ^
+  where E is a type-variable:
+    E extends Entry<E> declared in class AbstractSelectionList
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinFogRenderer.java:82: error: cannot find symbol
+        FogParameters fog = cir.getReturnValue();
+        ^
+  symbol:   class FogParameters
+  location: class MixinFogRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinFogRenderer.java:83: error: cannot find symbol
+        if (module == null || fog == FogParameters.NO_FOG) return;
+                                     ^
+  symbol:   variable FogParameters
+  location: class MixinFogRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinFogRenderer.java:85: error: cannot find symbol
+            if (module.noFog()) cir.setReturnValue(new FogParameters(Float.MAX_VALUE / 4, Float.MAX_VALUE / 2, fog.shape(), fog.red(), fog.green(), fog.blue(), fog.alpha()));
+                                                       ^
+  symbol:   class FogParameters
+  location: class MixinFogRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinFogRenderer.java:90: error: cannot find symbol
+        cir.setReturnValue(new FogParameters(module.start(fog.start()), module.end(fog.end()), fog.shape(),
+                               ^
+  symbol:   class FogParameters
+  location: class MixinFogRenderer
+/home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/mixin/MixinScrollableWidget.java:40: error: cannot find symbol
+        if (module == null || !scrollbarVisible() || !((AbstractScrollArea) (Object) this).visible) return;
+                                                        ^
+  symbol:   class AbstractScrollArea
+  location: class MixinScrollableWidget
+Note: /home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/util/OcclusionCuller.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+138 errors
+
+> Task :1.21.1:compileJava FAILED
+
+[Incubating] Problems report is available at: file:///home/runner/work/Blossom-client-Main/Blossom-client-Main/client/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':1.21.1:compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  /home/runner/work/Blossom-client-Main/Blossom-client-Main/client/versions/1.21.1/build/generated/stonecutter/main/java/dev/crystal/client/gui/BlossomBackground.java:6: error: cannot find symbol
+  import net.minecraft.client.renderer.texture.ReloadableTexture;
+                                              ^
+    symbol:   class ReloadableTexture
+    location: package net.minecraft.client.renderer.texture
+  138 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 2m 28s
+3 actionable tasks: 3 executed
