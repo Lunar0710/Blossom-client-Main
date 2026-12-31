@@ -91,7 +91,7 @@
 
   // ---- friends ----
   const me = { uuid: '0', name: 'Blossom' }
-  const social = { state: 'online', me, incoming: [{ uuid: '5', name: 'Lina' }], outgoing: [], unread: {}, friends: [{ uuid: '1', name: 'shiilix_1', status: 'game', frame: 'petals' }, { uuid: '2', name: 'Lunar_cpvp', status: 'game' }, { uuid: '3', name: '09Chris09', status: 'launcher', frame: 'neon' }, { uuid: '4', name: 'QUESTIONS_', status: 'launcher' }] }
+  const social = { state: 'online', me, incoming: [{ uuid: '5', name: 'Lina' }], outgoing: [], unread: {}, friends: [{ uuid: '1', name: 'shiilix_1', status: 'game', frame: 'petals', plate: 'petals', nameStyle: 'blossom' }, { uuid: '2', name: 'Lunar_cpvp', status: 'game', rank: 'owner', frame: 'crown', plate: 'gold' }, { uuid: '3', name: '09Chris09', status: 'launcher', frame: 'neon', plate: 'pixel' }, { uuid: '4', name: 'QUESTIONS_', status: 'launcher' }] }
   let msg = 0, ownProfile = null
   const line = (from, to, text, ago = 0) => ({ id: ++msg, from, to, text, at: Date.now() - ago * MIN })
   // The friends are real players: no invented messages from them.
@@ -126,7 +126,7 @@
     hint('Minecraft would open now. To play you need the real launcher.')
   }
 
-  const settings = { language: sessionStorage.getItem('demo-language') ?? 'en', theme: 'blossom', themeBlossomMoved: true, lastSeenVersion: "2.0.0-beta.27", lastInstance: 'pvp', maxRam: 4096 }
+  const settings = { language: sessionStorage.getItem('demo-language') ?? 'en', theme: 'blossom', themeBlossomMoved: true, lastSeenVersion: "2.0.0-beta.28", lastInstance: 'pvp', maxRam: 4096 }
   let loadout = { cape: 'builtin:art-2', pet: 'md-pet-fox' }, servers = [['1', 'Friends server', 'smp.example.com'], ['2', 'PvP-Training', 'pvp.example.com'], ['3', 'Bauprojekt', 'bau.example.com']].map(([id, name, address]) => ({ id, name, address }))
   let gallery = ['Blossom', 'shiilix_1', 'Lunar_cpvp'].map(name => ({ id: 'skin' + name, name, slim: slim(name), dataUrl: skinOf(name) }))
   const PING = { 'smp.example.com': ['Welcome back', 7, 20, 18], 'pvp.example.com': ['Crystal, Sword and Mace', 143, 500, 24], 'bau.example.com': ['We are building a city', 3, 50, 31] }
@@ -156,7 +156,7 @@
     getVersionOptions: () => ['26.2', '26.1', '1.21.11', '1.21.10', '1.21.8', '1.21.5', '1.21.4', '1.20.1', '1.8.9'].map(id => ({ id, fabric: id !== '1.8.9', crystal: !['1.20.1', '1.8.9'].includes(id) })),
     getProfile: () => ({ username: me.name, uuid: me.uuid }), listAccounts: () => [{ username: me.name, uuid: me.uuid }],
     getRank: () => 'crystal_plus', getSystemMemory: () => ({ suggestedMb: 4096, totalMb: 16384 }),
-    getVersionInfo: () => ({ current: "2.0.0-beta.27", version: "2.0.0-beta.27" }), checkUpdate: () => ({ available: false }),
+    getVersionInfo: () => ({ current: "2.0.0-beta.28", version: "2.0.0-beta.28" }), checkUpdate: () => ({ available: false }),
     getInstallTarget: id => ({ instanceId: id, instanceName: find(id).name, minecraftVersion: find(id).version, loader: 'fabric', fabricLoaderVersion: '0.17.3', fabricAvailable: true, modsDir: 'mods', modsDirWritable: true, installed: [] }),
     getDataRoot: () => ({ current: 'C:\\Blossom', default: 'C:\\Blossom' }),
     // the page has no server: nobody can hand anything in here
@@ -181,8 +181,9 @@
     installFromModrinth: async (id, project, _v, _l, type) => { await wait(500); const n = project.toLowerCase().replace(/ /g, '-') + '.jar', l = filesOf(id, type); if (!l.some(f => f.fileName === n)) l.unshift(file(n, 0)); return { success: true, fileName: n } },
     listNews: () => ({ ok: true, items: [{ id: '3', title: 'Blossom 2.0', tag: 'v2.0.0', body: 'New name, new look in black and pink, and a new launcher.', publishedAt: new Date(now - DAY).toISOString(), url: '' }, { id: '2', title: 'Nexora 1.7: Together', tag: 'v1.7.1', body: 'Invite friends and join a server together.', publishedAt: '2026-09-28T10:00:00Z', url: '' }] }),
     profileOwn: () => ({ ok: true, uuid: '0', name: 'Blossom', rank: 'crystal_plus', profile: ownProfile }),
-    profileOf: name => ({ ok: true, uuid: '9', name, rank: null, friend: true, status: 'launcher', profile: null }),
+    profileOf: name => ({ ok: true, uuid: '9', name, rank: null, friend: true, status: 'launcher', profile: { bio: '', links: {}, version: '1.21.11', showTime: false, show: [], ...social.friends.find(f => f.name === name), banner: { shiilix_1: 'grove', Lunar_cpvp: 'ender', '09Chris09': 'grid' }[name] ?? 'meadow', discord: null }, both: ['shiilix_1', 'Lunar_cpvp', '09Chris09'].filter(n => n !== name).slice(0, 2) }),
     profileSave: p => { ownProfile = { ...p, version: p.ownVersion ? p.version : summary.byVersion[0].name, playtimeMs: summary.playtimeMs, sessions: summary.sessions }; return { ok: true, profile: ownProfile } },
+    profileDiscord: on => { ownProfile = { bio: '', links: {}, version: '1.21.11', showTime: true, open: true, playtimeMs: summary.playtimeMs, sessions: summary.sessions, show: ['name', 'badges', 'banner'], ...ownProfile, discord: on ? { id: '1200000000000000000', name: 'Blossom', user: 'blossom', avatar: null, banner: null, color: '#ff4fab', deco: null, plate: null, plateColor: null, tag: null, flags: 4194304, boost: true, joined: now - 60 * DAY } : null }; return { ok: true, profile: ownProfile } },
     profileOpen: () => true,
     socialSnapshot: () => structuredClone(social), socialSend: send,
     listRunningGames: () => running, closeGame: id => { running = running.filter(g => g.instanceId !== id); emit('games:update', running) },
@@ -198,8 +199,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Blossom Launcher</title>
-    <script type="module" crossorigin src="./assets/index-wb1eCCP_.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-pLdL-gfO.css">
+    <script type="module" crossorigin src="./assets/index-DccAx6JM.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-_DOboAwF.css">
     <meta name="robots" content="noindex">
   </head>
   <body>
