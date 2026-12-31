@@ -126,10 +126,13 @@
     hint('Minecraft would open now. To play you need the real launcher.')
   }
 
-  const settings = { language: sessionStorage.getItem('demo-language') ?? 'en', theme: 'blossom', themeBlossomMoved: true, lastSeenVersion: "2.0.0-beta.28", lastInstance: 'pvp', maxRam: 4096 }
+  const settings = { language: sessionStorage.getItem('demo-language') ?? 'en', theme: 'blossom', themeBlossomMoved: true, lastSeenVersion: "2.0.0-beta.30", lastInstance: 'pvp', maxRam: 4096 }
   let loadout = { cape: 'builtin:art-2', pet: 'md-pet-fox' }, servers = [['1', 'Friends server', 'smp.example.com'], ['2', 'PvP-Training', 'pvp.example.com'], ['3', 'Bauprojekt', 'bau.example.com']].map(([id, name, address]) => ({ id, name, address }))
   let gallery = ['Blossom', 'shiilix_1', 'Lunar_cpvp'].map(name => ({ id: 'skin' + name, name, slim: slim(name), dataUrl: skinOf(name) }))
   const PING = { 'smp.example.com': ['Welcome back', 7, 20, 18], 'pvp.example.com': ['Crystal, Sword and Mace', 143, 500, 24], 'bau.example.com': ['We are building a city', 3, 50, 31] }
+  // an own cape in the page: plain pink, painted here
+  const CAPE = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 32; const x = c.getContext('2d'); x.fillStyle = '#ff4fab'; x.fillRect(0, 0, 64, 32); x.fillStyle = '#ffd6e8'; x.fillRect(3, 6, 6, 6); return c.toDataURL() })()
+  let customCapes = [{ id: 'c1', name: 'mein-cape-final2', url: CAPE }]
   const api = {
     platform: 'win32',
     on: (name, f) => { (ears[name] ??= []).push(f); return () => { ears[name] = ears[name].filter(x => x !== f) } },
@@ -156,10 +159,12 @@
     getVersionOptions: () => ['26.2', '26.1', '1.21.11', '1.21.10', '1.21.8', '1.21.5', '1.21.4', '1.20.1', '1.8.9'].map(id => ({ id, fabric: id !== '1.8.9', crystal: !['1.20.1', '1.8.9'].includes(id) })),
     getProfile: () => ({ username: me.name, uuid: me.uuid }), listAccounts: () => [{ username: me.name, uuid: me.uuid }],
     getRank: () => 'crystal_plus', getSystemMemory: () => ({ suggestedMb: 4096, totalMb: 16384 }),
-    getVersionInfo: () => ({ current: "2.0.0-beta.28", version: "2.0.0-beta.28" }), checkUpdate: () => ({ available: false }),
+    getVersionInfo: () => ({ current: "2.0.0-beta.30", version: "2.0.0-beta.30" }), checkUpdate: () => ({ available: false }),
     getInstallTarget: id => ({ instanceId: id, instanceName: find(id).name, minecraftVersion: find(id).version, loader: 'fabric', fabricLoaderVersion: '0.17.3', fabricAvailable: true, modsDir: 'mods', modsDirWritable: true, installed: [] }),
     getDataRoot: () => ({ current: 'C:\\Blossom', default: 'C:\\Blossom' }),
     // the page has no server: nobody can hand anything in here
+    listCustomCapes: () => customCapes.map(c => ({ ...c })), getCapeDataUrl: id => customCapes.find(c => c.id === id)?.url, renameCape: (id, name) => { customCapes.find(c => c.id === id).name = name; return true },
+    removeCape: id => { customCapes = customCapes.filter(c => c.id !== id) }, uploadCape: () => { const c = { id: 'c' + ++msg, name: 'IMG_20261231_142519', url: CAPE }; customCapes.push(c); return c }, replaceCapeImage: () => true,
     communityCapes: () => [], communityPicture: () => null, communityDesk: () => ({ ok: false }),
     getLoadout: () => loadout, setLoadout: l => { loadout = l }, capeCacheStatus: () => ({ version: '1', current: '1' }),
     // the skin gallery: Blossom and two friends' skins to begin with
@@ -199,8 +204,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Blossom Launcher</title>
-    <script type="module" crossorigin src="./assets/index-DccAx6JM.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-_DOboAwF.css">
+    <script type="module" crossorigin src="./assets/index-i9kwr3wJ.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DnR7JSyj.css">
     <meta name="robots" content="noindex">
   </head>
   <body>
