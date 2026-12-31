@@ -41,9 +41,9 @@ public abstract class Setting<T> {
     /** Text shown to the right of the setting's name in the panel. */
     public abstract String getDisplayValue();
 
-    /** Serializes the current value for {@code crystal.json}. */
+    /** Serializes the current value for {@code blossom.json}. */
     public abstract JsonElement toJson();
 
-    /** Restores the value from a previously saved {@code crystal.json} entry. Never throws — a bad/missing entry just keeps the default. */
+    /** Restores the value from a previously saved {@code blossom.json} entry. Never throws — a bad/missing entry just keeps the default. */
     public abstract void fromJson(JsonElement element);
 }

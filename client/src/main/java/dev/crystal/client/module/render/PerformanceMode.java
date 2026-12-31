@@ -54,6 +54,7 @@ public class PerformanceMode extends Module {
     private boolean disableBiomeBlend = true;
     private float entityDistance = 75f;
     private boolean noSmoothLighting = false;
+    private boolean noLight = true;
     private boolean noMipmaps = false;
 
     private float particleBudget = 3000f;
@@ -72,6 +73,9 @@ public class PerformanceMode extends Module {
 
     public static PerformanceMode active() { return active; }
 
+    /** Whether it wants no light and dark (Lighting). */
+    static boolean wantsNoLight() { return active != null && active.noLight; }
+
     private static final Set<ParticleType<?>> EXPLOSIONS = Set.of(
             ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, ParticleTypes.POOF, ParticleTypes.DUST_PLUME);
     private static final Set<ParticleType<?>> SMOKE = Set.of(
@@ -87,11 +91,17 @@ public class PerformanceMode extends Module {
             ParticleTypes.PORTAL, ParticleTypes.REVERSE_PORTAL, ParticleTypes.ENCHANT, ParticleTypes.WITCH,
             ParticleTypes.ENTITY_EFFECT);
 
+    /** Smoke, rain splashes, drips and spores: nothing in a fight depends on them. */
+    static boolean needless(ParticleType<?> type) { return SMOKE.contains(type) || AMBIENT.contains(type); }
+
+    static boolean explosion(ParticleType<?> type) { return EXPLOSIONS.contains(type); }
+    static boolean magic(ParticleType<?> type) { return MAGIC.contains(type); }
+
     private boolean applied = false;
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public PerformanceMode() {
-        super("PerformanceMode", "Lowers the most expensive video settings for more FPS on weaker PCs", ModuleCategory.RENDER);
+        super("PerformanceMode", "Schaltet teure Grafik-Einstellungen für mehr FPS herunter", ModuleCategory.RENDER);
     }
 
     @Override
@@ -140,13 +150,13 @@ public class PerformanceMode extends Module {
         Path backup = backupFile();
         // Never overwrite a value already in the backup: it holds the real
         // original from before an earlier session. Values it is missing (from
-        // an older Nexora) are added before they are changed.
+        // an older Blossom) are added before they are changed.
         JsonObject saved = new JsonObject();
         if (Files.exists(backup)) {
             try {
                 saved = GSON.fromJson(Files.readString(backup), JsonObject.class);
             } catch (Exception e) {
-                CrystalClient.LOGGER.error("[Nexora] Leistungsmodus: Sicherung unlesbar, keine Optionen geändert: {}", e.getMessage());
+                CrystalClient.LOGGER.error("[Blossom] Leistungsmodus: Sicherung unlesbar, keine Optionen geändert: {}", e.getMessage());
                 applied = true;
                 return;
             }
@@ -167,7 +177,7 @@ public class PerformanceMode extends Module {
                 Files.writeString(backup, GSON.toJson(saved));
             } catch (IOException e) {
                 // Without a backup we can't promise a clean restore, so change nothing.
-                CrystalClient.LOGGER.error("[Nexora] Leistungsmodus: Sicherung fehlgeschlagen, keine Optionen geändert: {}", e.getMessage());
+                CrystalClient.LOGGER.error("[Blossom] Leistungsmodus: Sicherung fehlgeschlagen, keine Optionen geändert: {}", e.getMessage());
                 applied = true;
                 return;
             }
@@ -180,7 +190,7 @@ public class PerformanceMode extends Module {
         if (disableEntityShadows) o.entityShadows().set(false);
         if (disableBiomeBlend) o.biomeBlendRadius().set(0);
         o.entityDistanceScaling().set(Math.min(o.entityDistanceScaling().get(), entityDistance / 100.0));
-        if (noSmoothLighting) o.ambientOcclusion().set(false);
+        if (noSmoothLighting || noLight) o.ambientOcclusion().set(false);
         if (noMipmaps && o.mipmapLevels().get() != 0) o.mipmapLevels().set(0);
         o.save();
         applied = true;
@@ -210,7 +220,7 @@ public class PerformanceMode extends Module {
             Files.delete(backup);
         } catch (Exception e) {
             // Keep the backup file so nothing is lost; the next disable retries.
-            CrystalClient.LOGGER.error("[Nexora] Leistungsmodus: Wiederherstellen fehlgeschlagen, Sicherung bleibt erhalten: {}", e.getMessage());
+            CrystalClient.LOGGER.error("[Blossom] Leistungsmodus: Wiederherstellen fehlgeschlagen, Sicherung bleibt erhalten: {}", e.getMessage());
         }
     }
 
@@ -238,6 +248,7 @@ public class PerformanceMode extends Module {
                 new BooleanSetting("No Entity Shadows", () -> disableEntityShadows, v -> { disableEntityShadows = v; reapply(); }, true),
                 new BooleanSetting("No Biome Blend", () -> disableBiomeBlend, v -> { disableBiomeBlend = v; reapply(); }, true),
                 new SliderSetting("Objekt-Sichtweite (%)", () -> entityDistance, v -> { entityDistance = v; reapply(); }, 50f, 100f, 5f, 0),
+                new BooleanSetting("Licht aus (alles hell)", () -> noLight, v -> { noLight = v; reapply(); }, true),
                 new BooleanSetting("Kein weiches Licht", () -> noSmoothLighting, v -> { noSmoothLighting = v; reapply(); }, false),
                 new BooleanSetting("Keine Mipmaps (lädt Texturen neu)", () -> noMipmaps, v -> { noMipmaps = v; reapply(); }, false),
                 new SliderSetting("Neue Partikel pro Sekunde (max = aus)", () -> particleBudget, v -> particleBudget = v, 500f, 10000f, 500f, 0),

@@ -43,8 +43,11 @@ public class MixinCamera {
 
     @Redirect(method = ALIGN, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getViewYRot(F)F"))
     private float crystal$cameraYaw(Entity entity, float tickDelta) {
+        var photo = dev.crystal.client.util.CameraView.current();
+        if (photo != null) return photo.yaw();
         float yaw = entity.getViewYRot(tickDelta);
         if (!isLocalPlayer(entity)) return yaw;
+        yaw += dev.crystal.client.gui.SetupScreen.sway();
 
         Freelook freelook = freelook();
         if (freelook != null) return freelook.getCameraYaw();
@@ -55,6 +58,8 @@ public class MixinCamera {
 
     @Redirect(method = ALIGN, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getViewXRot(F)F"))
     private float crystal$cameraPitch(Entity entity, float tickDelta) {
+        var photo = dev.crystal.client.util.CameraView.current();
+        if (photo != null) return photo.pitch();
         float pitch = entity.getViewXRot(tickDelta);
         if (!isLocalPlayer(entity)) return pitch;
 
@@ -62,21 +67,25 @@ public class MixinCamera {
         return freelook != null ? freelook.getCameraPitch() : pitch;
     }
 
+    /** The photo mode's own distance. The game still shortens it at walls. */
+    @org.spongepowered.asm.mixin.injection.ModifyVariable(method = "getMaxZoom", at = @At("HEAD"), argsOnly = true)
+    private float crystal$photoDistance(float distance) {
+        var photo = dev.crystal.client.util.CameraView.current();
+        return photo == null ? distance : photo.distance();
+    }
+
     private static boolean isLocalPlayer(Entity entity) {
         return CrystalClient.getInstance() != null && entity == Minecraft.getInstance().player;
     }
 
+    // Twice per frame: a map probe, no Optional or lambdas.
     private static Freelook freelook() {
-        return CrystalClient.getInstance().getModuleManager().getModuleByName("Freelook")
-                .filter(m -> m.isEnabled() && ((Freelook) m).isActive())
-                .map(m -> (Freelook) m)
-                .orElse(null);
+        Freelook module = CrystalClient.getInstance().getModuleManager().getEnabled(Freelook.class);
+        return module != null && module.isActive() ? module : null;
     }
 
     private static Snaplook snaplook() {
-        return CrystalClient.getInstance().getModuleManager().getModuleByName("Snaplook")
-                .filter(m -> m.isEnabled() && ((Snaplook) m).isActive())
-                .map(m -> (Snaplook) m)
-                .orElse(null);
+        Snaplook module = CrystalClient.getInstance().getModuleManager().getEnabled(Snaplook.class);
+        return module != null && module.isActive() ? module : null;
     }
 }

@@ -1,5 +1,6 @@
 package dev.crystal.client.module.render;
 
+import dev.crystal.client.module.SliderSetting;
 import dev.crystal.client.module.EnumSetting;
 import dev.crystal.client.module.Module;
 import dev.crystal.client.module.ModuleCategory;
@@ -17,13 +18,19 @@ public class WeatherChanger extends Module {
     private String weather = CLEAR;
 
     public WeatherChanger() {
-        super("WeatherChanger", "Client-side-only override of rain/snow/clear weather rendering", ModuleCategory.RENDER);
+        super("WeatherChanger", "Eigenes Wetter, nur für dich", ModuleCategory.RENDER);
     }
+
+    private float strength = 100f;
+
+    /** How hard it rains, 0 to 1; also how grey the sky gets. */
+    public float getStrength() { return strength / 100f; }
 
     public String getWeather() { return weather; }
 
     @Override
     public List<Setting<?>> getSettings() {
-        return List.of(new EnumSetting("Weather", () -> weather, v -> weather = v, List.of(CLEAR, RAIN, THUNDER)));
+        return List.of(new EnumSetting("Weather", () -> weather, v -> weather = v, List.of(CLEAR, RAIN, THUNDER)),
+                new SliderSetting("Stärke", () -> strength, v -> strength = v, 25f, 100f, 5f, 0));
     }
 }

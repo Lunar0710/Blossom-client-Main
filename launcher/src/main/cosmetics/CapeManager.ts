@@ -97,7 +97,13 @@ export class CapeManager {
     if (!cape) return null
 
     const filePath = path.join(capesDir(), cape.fileName)
-    if (!fs.existsSync(filePath)) return null
+    if (!fs.existsSync(filePath)) {
+      // Uploaded before the data folder moved: fetch it from the old place.
+      const old = ['.blossom', '.crystal'].map(d => path.join(os.homedir(), d, 'cosmetics', 'capes', cape.fileName)).find(f => fs.existsSync(f))
+      if (!old) return null
+      fs.mkdirSync(capesDir(), { recursive: true })
+      fs.copyFileSync(old, filePath)
+    }
 
     const ext = path.extname(cape.fileName).toLowerCase()
     const mime = MIME[ext] || 'application/octet-stream'
@@ -106,7 +112,7 @@ export class CapeManager {
   }
 
   getSelected(): string {
-    return (this.store.get('cosmetics.selectedCape') as string) || 'builtin:solid-0'
+    return (this.store.get('cosmetics.selectedCape') as string) || 'builtin:art-2'
   }
 
   setSelected(id: string) {

@@ -1,5 +1,5 @@
 import Store from 'electron-store'
-import { seal, unseal, isSealed, canSeal } from '../util/secureStore'
+import { DEFAULT_CRYSTAL_SERVER } from '../cosmetics/CrystalServer'
 import { logger } from '../logs/Logger'
 import type { RankGrant } from './AuthManager'
 
@@ -11,27 +11,26 @@ declare function fetch(url: string, init?: {
   body?: string
 }): Promise<{ ok: boolean; status: number; json(): Promise<any>; text(): Promise<string> }>
 
-const OWNER = 'Lunar0710'
-const REPO = 'Nexora'
-const FILE = 'ranks.json'
-
-const RAW_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${FILE}`
-const API_URL = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE}`
+/** Only read when the Blossom server can't be asked and nothing is cached yet. */
+const RAW_URL = 'https://raw.githubusercontent.com/Lunar0710/Blossom-client-Main/main/ranks.json'
 
 /** Raw ranks.json shape. Keys are lowercased Minecraft usernames. */
 interface RanksFile {
   updatedAt: number
   grants: Record<string, RankGrant>
+  /** Cosmetics given to single players; only the server's list has them. */
+  cosmetics?: Gifts
 }
 
+export type Gifts = Record<string, { username: string; items: string[] }>
+
 /**
- * Shared rank storage with no server to run: ranks.json lives in the public
- * Nexora repo, every launcher READS it over raw.githubusercontent.com, and
- * only the owner's own machine can WRITE it (via a GitHub token that is
- * entered locally and never ships inside the installer).
+ * The ranks everyone sees, from the Blossom server (GET /ranks: ranks.json in
+ * the public repo plus what the owner granted since). Granting goes through
+ * NexoraNet.setGrant: the server knows the owner by the Minecraft account.
  *
- * This is cosmetic-only, exactly like the local grants it replaces — nothing
- * here is an authorization boundary, it just decides which badge someone sees.
+ * This is cosmetic-only: nothing here is an authorization boundary, it just
+ * decides which badge someone sees.
  */
 export class RankSyncService {
   private store: Store
@@ -60,32 +59,15 @@ export class RankSyncService {
     setInterval(() => { this.fetchRemoteGrants() }, intervalMs).unref?.()
   }
 
-  // --- token (owner's machine only) ---------------------------------------
-
-  getToken(): string | null {
-    // Sealed like the account logins: a token with write access to the repo
-    // could otherwise be used to publish a tampered release to everyone.
-    const raw = this.store.get('ranks.githubToken')
-    if (raw && !isSealed(raw) && canSeal()) this.store.set('ranks.githubToken', seal(raw))
-    return unseal<string>(raw) || null
-  }
-
-  setToken(token: string): void {
-    const trimmed = token.trim()
-    if (trimmed) this.store.set('ranks.githubToken', seal(trimmed))
-    else this.store.delete('ranks.githubToken')
-  }
-
-  hasToken(): boolean {
-    return !!this.getToken()
-  }
-
   // --- reading (every launcher) -------------------------------------------
 
   /** Last successfully fetched remote grants — used when offline so ranks don't flicker away. */
   getCachedRemoteGrants(): Record<string, RankGrant> {
     return (this.store.get('ranks.remoteCache') as Record<string, RankGrant>) || {}
   }
+
+  /** Cosmetics given to single players, by name in lower case. */
+  gifts(): Gifts { return (this.store.get('ranks.gifts') as Gifts) || {} }
 
   /**
    * Fetches the published ranks. Falls back to the last cached copy on any
@@ -100,74 +82,27 @@ export class RankSyncService {
 
   private async doFetch(): Promise<Record<string, RankGrant>> {
     try {
-      // Cache-busting query: raw.githubusercontent.com caches for ~5 minutes,
-      // which would otherwise hide a grant that was just published.
-      const res = await fetch(`${RAW_URL}?t=${Date.now()}`)
-      if (!res.ok) {
-        if (res.status !== 404) logger.warn('launcher', `Rang-Sync: HTTP ${res.status}`)
+      const own = await fetch(DEFAULT_CRYSTAL_SERVER.replace(/^ws/, 'http') + '/ranks').catch(() => null)
+      let res = own
+      if (!own?.ok) {
+        // ranks.json alone lacks the newer grants, so the last full list is better.
+        if (Object.keys(this.getCachedRemoteGrants()).length) return this.getCachedRemoteGrants()
+        // Cache-busting query: raw.githubusercontent.com caches for ~5 minutes.
+        res = await fetch(`${RAW_URL}?t=${Date.now()}`)
+      }
+      if (!res?.ok) {
+        logger.warn('launcher', `Rang-Sync: HTTP ${res?.status}`)
         return this.getCachedRemoteGrants()
       }
 
       const data = JSON.parse(await res.text()) as RanksFile
       const grants = data?.grants || {}
       this.store.set('ranks.remoteCache', grants)
+      if (data?.cosmetics) this.store.set('ranks.gifts', data.cosmetics)
       return grants
     } catch (err) {
       logger.warn('launcher', 'Rang-Sync fehlgeschlagen, nutze lokalen Cache', String(err))
       return this.getCachedRemoteGrants()
-    }
-  }
-
-  // --- writing (owner only) -----------------------------------------------
-
-  /**
-   * Publishes the full grant map to the repo. Requires the local token;
-   * without one this is a no-op so a normal user's launcher never tries
-   * (and never could) write.
-   */
-  async publish(grants: Record<string, RankGrant>): Promise<{ ok: boolean; error?: string }> {
-    const token = this.getToken()
-    if (!token) return { ok: false, error: 'Kein GitHub-Token hinterlegt.' }
-
-    const headers = {
-      Authorization: `token ${token}`,
-      Accept: 'application/vnd.github+json',
-      'User-Agent': 'crystal-launcher',
-    }
-
-    try {
-      // The Contents API needs the current blob sha to replace an existing
-      // file; its absence (404) just means we're creating it the first time.
-      let sha: string | undefined
-      const current = await fetch(API_URL, { headers })
-      if (current.ok) sha = (await current.json())?.sha
-
-      const payload: RanksFile = { updatedAt: Date.now(), grants }
-      const content = Buffer.from(JSON.stringify(payload, null, 2)).toString('base64')
-
-      const res = await fetch(API_URL, {
-        method: 'PUT',
-        headers: { ...headers, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: `Update ranks (${Object.keys(grants).length} grants)`,
-          content,
-          ...(sha ? { sha } : {}),
-        }),
-      })
-
-      if (!res.ok) {
-        const detail = await res.text()
-        logger.error('launcher', `Rang-Veröffentlichung fehlgeschlagen: HTTP ${res.status} ${detail}`)
-        return { ok: false, error: `GitHub antwortete mit HTTP ${res.status}` }
-      }
-
-      this.store.set('ranks.remoteCache', grants)
-      logger.info('launcher', `Ränge veröffentlicht (${Object.keys(grants).length} Einträge)`)
-      return { ok: true }
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Unbekannter Fehler'
-      logger.error('launcher', 'Rang-Veröffentlichung fehlgeschlagen', err)
-      return { ok: false, error: message }
     }
   }
 }

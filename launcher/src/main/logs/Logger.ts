@@ -2,6 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import os from 'os'
 import { crystalPath } from '../paths'
+import { t } from '../i18n/lang'
 
 export type LogCategory = 'launcher' | 'client' | 'updater' | 'crash'
 export type LogLevel = 'INFO' | 'WARN' | 'ERROR' | 'DEBUG'
@@ -85,6 +86,7 @@ class Logger {
   }
 
   private write(category: LogCategory, level: LogLevel, message: string, detail?: unknown) {
+    message = t(message)
     try {
       fs.mkdirSync(LOG_ROOT(), { recursive: true })
       const file = this.fileFor(category)

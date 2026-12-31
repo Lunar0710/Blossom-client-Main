@@ -1,52 +1,35 @@
 package dev.crystal.client.module.hud;
 
-import dev.crystal.client.CrystalClient;
-import dev.crystal.client.event.events.TickEvent;
-import java.util.function.Consumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.EntityHitResult;
+import dev.crystal.client.module.BooleanSetting;
+import dev.crystal.client.module.Setting;
+import dev.crystal.client.util.CombatTracker;
+import java.util.List;
 
-/** Tracks the last entity swung at (see {@link ComboCounter} for why this is a swing-based approximation, not a server-confirmed hit). */
+/** The numbers of the fight going on, or of the last one: hits that counted, best combo, hits taken, accuracy. */
 public class PvPInfo extends HudModule {
 
-        private boolean wasAttackPressed = false;
-    private String lastTargetName = null;
-
-    private final Consumer<TickEvent> tickListener = this::onTick;
+    private boolean accuracy = true;
+    private boolean taken = true;
 
     public PvPInfo() {
-        super("PvPInfo", "Shows combo, last hit and combat stats during a fight", 4, 184);
-    }
-
-    @Override
-    public void onEnable() {
-        lastTargetName = null;
-        CrystalClient.getInstance().getEventBus().subscribe(TickEvent.class, tickListener);
-    }
-
-    @Override
-    public void onDisable() {
-        CrystalClient.getInstance().getEventBus().unsubscribe(TickEvent.class, tickListener);
-    }
-
-    private void onTick(TickEvent event) {
-        Minecraft mc = event.getClient();
-        boolean pressed = mc.options.keyAttack.isDown();
-        boolean justPressed = pressed && !wasAttackPressed;
-        wasAttackPressed = pressed;
-
-        if (justPressed && mc.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity target) {
-            lastTargetName = target.getName().getString();
-        }
+        super("PvPInfo", "Treffer, beste Combo und Trefferquote im laufenden oder letzten Kampf", 4, 184);
     }
 
     @Override
     public String getText() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return "PvP: N/A";
+        CombatTracker.Round round = CombatTracker.current();
+        if (round == null) round = CombatTracker.lastRound();
+        if (round == null) return "Hits: -";
+        StringBuilder text = new StringBuilder("Hits: ").append(round.hits()).append("  Best: ").append(round.longestCombo());
+        if (taken) text.append("  Taken: ").append(round.hitsTaken());
+        if (accuracy) text.append("  Acc: ").append(round.accuracy()).append('%');
+        return text.toString();
+    }
 
-        String you = String.format("You: %.1f HP", mc.player.getHealth());
-        return lastTargetName == null ? you : you + " | Last: " + lastTargetName;
+    @Override
+    protected List<Setting<?>> getExtraSettings() {
+        return List.of(
+                new BooleanSetting("Trefferquote zeigen", () -> accuracy, v -> accuracy = v, true),
+                new BooleanSetting("Kassierte Treffer zeigen", () -> taken, v -> taken = v, true));
     }
 }

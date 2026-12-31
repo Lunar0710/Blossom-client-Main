@@ -29,15 +29,8 @@ public class MixinAtmosphericFogModifier {
         FogCustomizer module = CrystalClient.getInstance().getModuleManager().getEnabled(FogCustomizer.class);
         if (module == null) return;
 
-        if (module.isDisableFog()) {
-            fogData.environmentalStart = fogData.renderDistanceEnd;
-            fogData.environmentalEnd = fogData.renderDistanceEnd + 1f;
-            return;
-        }
-
-        float multiplier = module.getDistanceMultiplier();
-        fogData.environmentalStart *= multiplier;
-        fogData.environmentalEnd *= multiplier;
+        fogData.environmentalStart = module.start(fogData.environmentalStart);
+        fogData.environmentalEnd = module.end(fogData.environmentalEnd);
     }
 }
 //?} else {

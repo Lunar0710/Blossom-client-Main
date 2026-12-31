@@ -17,6 +17,11 @@ public class MixinInactivityFpsLimiter {
     @Inject(method = "getFramerateLimit", at = @At("RETURN"), cancellable = true)
     private void crystal$backgroundLimit(CallbackInfoReturnable<Integer> cir) {
         Minecraft mc = Minecraft.getInstance();
+        // An AFK instance: five frames in the world, enough to work its menus.
+        if (mc != null && dev.crystal.client.Afk.on && mc.getOverlay() == null) {
+            cir.setReturnValue(mc.screen == null ? 5 : 30);
+            return;
+        }
         if (mc == null || mc.isWindowActive() || CrystalClient.getInstance() == null) return;
         // Minecraft loads resources a step per frame: capped while tabbed out (or
         // minimised, where vanilla drops to 10), the start crawled for minutes. While
@@ -34,7 +39,7 @@ public class MixinInactivityFpsLimiter {
 
     /**
      * Pause and option screens over a world at most 60 fps: nothing moves
-     * there, and the graphics card stays cool. Chat, inventories and Nexora's
+     * there, and the graphics card stays cool. Chat, inventories and Blossom's
      * own menu are not pause screens and keep the full frame rate.
      */
     @Inject(method = "getFramerateLimit", at = @At("RETURN"), cancellable = true)

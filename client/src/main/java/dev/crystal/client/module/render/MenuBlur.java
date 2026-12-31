@@ -27,7 +27,7 @@ public class MenuBlur extends Module {
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public MenuBlur() {
-        super("MenuBlur", "Blurs the background behind pause and inventory menus", ModuleCategory.RENDER);
+        super("MenuBlur", "Unscharfer Hintergrund hinter Pausenmenü und Inventar", ModuleCategory.RENDER);
         setEnabled(true);
     }
 

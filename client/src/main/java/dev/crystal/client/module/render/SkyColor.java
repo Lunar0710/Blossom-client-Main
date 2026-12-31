@@ -45,7 +45,7 @@ public class SkyColor extends Module {
     private boolean tintSunset = true;
 
     public SkyColor() {
-        super("SkyColor", "Sky in your own colour, a preset or the fog colour", ModuleCategory.RENDER);
+        super("SkyColor", "Himmel in deiner Farbe, einer Vorlage oder der Nebelfarbe", ModuleCategory.RENDER);
     }
 
     /** The colour aimed for, before day and night are applied. */

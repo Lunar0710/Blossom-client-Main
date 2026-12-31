@@ -1,6 +1,5 @@
 package dev.crystal.client.mixin;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.crystal.client.CrystalClient;
 import dev.crystal.client.module.render.ScrollableTooltips;
 import dev.crystal.client.module.render.Zoom;
@@ -25,7 +24,7 @@ public class MixinMouseScroll {
         // In game while zoomed: the wheel zooms instead of switching hotbar slots.
         if (minecraft.screen == null) {
             Zoom zoom = CrystalClient.getInstance().getModuleManager().getEnabled(Zoom.class);
-            if (zoom != null && zoom.isScrollToZoom() && vertical != 0) {
+            if (zoom != null && zoom.isZooming() && zoom.isScrollToZoom() && vertical != 0) {
                 zoom.scroll(vertical);
                 ci.cancel();
             }
@@ -37,7 +36,7 @@ public class MixinMouseScroll {
                 .map(m -> (ScrollableTooltips) m)
                 .orElse(null);
         if (module == null || module.getHoldKey() == org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN) return;
-        if (!InputConstants.isKeyDown(minecraft.getWindow(), module.getHoldKey())) return;
+        if (!dev.crystal.client.util.Keys.down(minecraft, module.getHoldKey())) return;
 
         module.addScroll(vertical);
         ci.cancel();

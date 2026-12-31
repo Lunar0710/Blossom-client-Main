@@ -15,8 +15,10 @@ public class OpponentArmor extends HudModule {
     private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final String[] NAMES = {"Helm", "Brust", "Hose", "Schuhe"};
 
+    private boolean onlyWeakest = false;
+
     public OpponentArmor() {
-        super("OpponentArmor", "Durability of your opponent's armour during a fight", 4, 240);
+        super("OpponentArmor", "Rüstung deines Gegners während des Kampfes", 4, 240);
     }
 
     /** Red or yellow by the opponent's weakest armour piece: that's where it breaks first. */
@@ -40,6 +42,16 @@ public class OpponentArmor extends HudModule {
         LivingEntity opponent = CombatTracker.opponent();
         if (opponent == null) return "";
         StringBuilder text = new StringBuilder(opponent.getName().getString()).append(":");
+        if (onlyWeakest) {
+            int lowest = 101, at = -1;
+            for (int i = 0; i < SLOTS.length; i++) {
+                ItemStack stack = opponent.getItemBySlot(SLOTS[i]);
+                if (stack.isEmpty() || stack.getMaxDamage() <= 0) continue;
+                int percent = Math.round(100f * (stack.getMaxDamage() - stack.getDamageValue()) / stack.getMaxDamage());
+                if (percent < lowest) { lowest = percent; at = i; }
+            }
+            return at < 0 ? text.append("  keine Rüstung").toString() : text.append("  ").append(NAMES[at]).append(" ").append(lowest).append(" %").toString();
+        }
         boolean any = false;
         for (int i = 0; i < SLOTS.length; i++) {
             ItemStack stack = opponent.getItemBySlot(SLOTS[i]);
@@ -49,5 +61,10 @@ public class OpponentArmor extends HudModule {
             any = true;
         }
         return any ? text.toString() : text.append("  keine Rüstung").toString();
+    }
+
+    @Override
+    protected java.util.List<dev.crystal.client.module.Setting<?>> getExtraSettings() {
+        return java.util.List.of(new dev.crystal.client.module.BooleanSetting("Nur das schwächste Teil", () -> onlyWeakest, v -> onlyWeakest = v, false));
     }
 }

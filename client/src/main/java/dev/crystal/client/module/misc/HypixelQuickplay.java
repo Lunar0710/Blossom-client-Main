@@ -5,7 +5,7 @@ import dev.crystal.client.module.ModuleCategory;
 import net.minecraft.client.Minecraft;
 
 /**
- * Backs the client-side {@code /cplay <mode>} command (registered in
+ * Backs the client-side {@code /bplay <mode>} command (registered in
  * {@link dev.crystal.client.CrystalClient}) — sends Hypixel's own
  * {@code /play <mode>} command, just shorter to type. Only actually does
  * anything on Hypixel; harmless no-op elsewhere since the server just won't
@@ -14,7 +14,7 @@ import net.minecraft.client.Minecraft;
 public class HypixelQuickplay extends Module {
 
     public HypixelQuickplay() {
-        super("HypixelQuickplay", "Adds a short /cplay command for Hypixel's /play gamemode shortcuts", ModuleCategory.MISC);
+        super("HypixelQuickplay", "Kurzer Befehl /bplay für die Spielmodi auf Hypixel", ModuleCategory.MISC);
     }
 
     public void quickplay(String mode) {

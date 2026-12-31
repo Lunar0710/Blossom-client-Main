@@ -77,14 +77,18 @@ export function javaInJdk(jdkDir: string): string {
   return path.join(jdkDir, 'bin', JAVA_BINARY)
 }
 
-/** Adoptium download for this machine, or null on an OS/arch it doesn't build for. */
-export function adoptiumJdk(major: number, forceX64 = false): { url: string; archive: 'zip' | 'tar.gz' } | null {
+/** Where a JDK for this machine comes from, best first: Adoptium, and Amazon's Corretto for when that is offline. Null on an OS/arch neither builds for. */
+export function jdkDownload(major: number, forceX64 = false): { urls: string[]; archive: 'zip' | 'tar.gz' } | null {
   const osName = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'mac' : process.platform === 'linux' ? 'linux' : null
   const arch = forceX64 || process.arch === 'x64' ? 'x64' : process.arch === 'arm64' ? 'aarch64' : null
   if (!osName || !arch) return null
+  const archive = osName === 'windows' ? 'zip' : 'tar.gz'
   return {
-    url: `https://api.adoptium.net/v3/binary/latest/${major}/ga/${osName}/${arch}/jdk/hotspot/normal/eclipse?project=jdk`,
-    archive: osName === 'windows' ? 'zip' : 'tar.gz',
+    urls: [
+      `https://api.adoptium.net/v3/binary/latest/${major}/ga/${osName}/${arch}/jdk/hotspot/normal/eclipse?project=jdk`,
+      `https://corretto.aws/downloads/latest/amazon-corretto-${major}-${arch}-${osName === 'mac' ? 'macos' : osName}-jdk.${archive}`,
+    ],
+    archive,
   }
 }
 
@@ -129,4 +133,9 @@ export function javaCandidates(): string[] {
 
   list.push('java') // resolved via PATH
   return list
+}
+
+/** The environment without the Java options other programs set for the whole PC (a small -Xmx in there overrides ours). */
+export function cleanJavaEnv(): NodeJS.ProcessEnv {
+  return Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(_JAVA_OPTIONS|JAVA_TOOL_OPTIONS|JDK_JAVA_OPTIONS)$/i.test(k)))
 }

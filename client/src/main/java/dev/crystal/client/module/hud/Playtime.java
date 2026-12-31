@@ -6,7 +6,7 @@ public class Playtime extends HudModule {
         private long sessionStart = System.currentTimeMillis();
 
     public Playtime() {
-        super("Playtime", "Tracks and displays your current session playtime", 4, 112);
+        super("Playtime", "Wie lange du seit dem Start schon spielst", 4, 112);
     }
 
     @Override

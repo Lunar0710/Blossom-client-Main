@@ -1,3 +1,4 @@
+import { locale } from '@/i18n'
 import React, { useEffect, useState } from 'react'
 import { Cpu, MemoryStick, Clock, X } from 'lucide-react'
 
@@ -26,7 +27,7 @@ export function useRunningGames(): RunningGame[] {
 }
 
 function gb(mb: number): string {
-  return (mb / 1024).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' GB'
+  return (mb / 1024).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' GB'
 }
 
 function duration(ms: number): string {

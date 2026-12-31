@@ -21,15 +21,32 @@ public class TargetHUD extends HudModule {
     private static final long KEEP_MS = 3000;
 
     private boolean onlyPlayers = true;
-    private boolean compare = true;
+    private boolean compare = true, hands = true;
+    private LivingEntity trailOf;
+    private float trail;
+    private long trailAt, hurtAt;
     private LivingEntity last;
     private long lastSeen;
 
     public TargetHUD() {
-        super("TargetHUD", "A card with your target's health, armour and distance", 4, 160);
+        super("TargetHUD", "Karte mit Leben, Rüstung und Entfernung deines Gegners", 4, 160);
     }
 
     public boolean compare() { return compare; }
+    public boolean hands() { return hands; }
+
+    /** The health the white part of the bar still shows: it waits a moment after a hit, then runs down to {@code health}. */
+    public float trail(LivingEntity of, float health) {
+        long now = System.currentTimeMillis();
+        float passed = Math.min(0.1f, (now - trailAt) / 1000f);
+        trailAt = now;
+        if (of != trailOf || health >= trail) { trailOf = of; trail = lowest = health; }
+        if (health < lowest) hurtAt = now;
+        lowest = health;
+        if (now - hurtAt > 350) trail = Math.max(health, trail - 18f * passed);
+        return trail;
+    }
+    private float lowest;
 
     /** The target to show, or null. */
     public LivingEntity target() {
@@ -54,6 +71,10 @@ public class TargetHUD extends HudModule {
     protected List<Setting<?>> getExtraSettings() {
         return List.of(
                 new BooleanSetting("Nur Spieler", () -> onlyPlayers, v -> onlyPlayers = v, true),
-                new BooleanSetting("Mit dir vergleichen", () -> compare, v -> compare = v, true));
+                new BooleanSetting("Mit dir vergleichen", () -> compare, v -> compare = v, true),
+                new BooleanSetting("Items in den Händen", () -> hands, v -> hands = v, true));
     }
+
+    @Override
+    protected boolean isLine() { return false; }
 }

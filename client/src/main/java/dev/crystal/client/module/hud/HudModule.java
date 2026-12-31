@@ -7,7 +7,9 @@ import dev.crystal.client.module.Module;
 import dev.crystal.client.module.ModuleCategory;
 import dev.crystal.client.module.Setting;
 import dev.crystal.client.module.SliderSetting;
-import dev.crystal.client.util.CrystalProfile;
+import dev.crystal.client.module.TextSetting;
+import dev.crystal.client.module.misc.CrystalMenu;
+import dev.crystal.client.util.CombatTracker;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -52,22 +54,9 @@ public abstract class HudModule extends Module implements HudRenderable {
         long now = System.currentTimeMillis();
         if (now - cachedTextAt >= TEXT_REFRESH_MS) {
             cachedTextAt = now;
-            cachedText = getText();
+            cachedText = dev.crystal.client.util.Lang.t(getText());
         }
         return cachedText;
-    }
-
-    private String widthFor = null;
-    private int cachedWidth = 0;
-
-    /** Pixel width of the current display text, measured only when the text actually changed. */
-    public final int getDisplayWidth(net.minecraft.client.gui.Font renderer) {
-        String text = cachedText;
-        if (!text.equals(widthFor)) {
-            widthFor = text;
-            cachedWidth = renderer.width(text);
-        }
-        return cachedWidth;
     }
 
     protected HudModule(String name, String description, int defaultX, int defaultY) {
@@ -95,10 +84,26 @@ public abstract class HudModule extends Module implements HudRenderable {
 
     public int getTextColor() { return textColor; }
     public boolean hasShadow() { return shadow; }
-    public boolean hasBackground() { return background; }
+    /** Switched on, or given a colour, strength or style of its own: whoever changes those wants to see them. */
+    public boolean hasBackground() { return background || backgroundColor != BLACK || backgroundOpacity != 50f || !STYLE_FLAT.equals(backgroundStyle); }
+
+    /** Off also forgets the colour, the strength and the style, or it would be back at once. */
+    private void setBackground(boolean on) {
+        background = on;
+        if (on) return;
+        backgroundColor = BLACK;
+        backgroundOpacity = 50f;
+        backgroundStyle = STYLE_FLAT;
+    }
+
+    private static final int BLACK = 0xFF000000;
+    private boolean usualPanel = true;
+    /** Whether the Blossom and Clean looks draw their dark box while there is no background of its own. */
+    public boolean hasUsualPanel() { return usualPanel; }
     public float getScale() { return scale; }
-    /** Same range as the Scale slider (0.5 - 2). */
-    public void setScale(float value) { this.scale = Math.max(0.5f, Math.min(2f, Math.round(value * 10f) / 10f)); }
+    public static final float LARGEST = 3f;
+    /** Same range as the Scale slider; in fine steps, for pulling a corner. */
+    public void setScale(float value) { this.scale = Math.max(0.5f, Math.min(LARGEST, Math.round(value * 50f) / 50f)); }
 
     /** Background colour with the opacity slider already applied. */
     public int getBackgroundColor() {
@@ -107,38 +112,80 @@ public abstract class HudModule extends Module implements HudRenderable {
     }
 
     public static final String STYLE_FLAT = "Flat";
-    public static final String STYLE_GLASS = "Glass (Nexora+)";
-    public static final String STYLE_NEON = "Neon (Nexora+)";
-    public static final String STYLE_PILL = "Pill (Nexora+)";
-    public static final String STYLE_GRADIENT = "Gradient (Nexora+)";
-    public static final String STYLE_SPLIT = "Split (Nexora+)";
-    public static final String STYLE_RAINBOW = "Rainbow (Nexora+)";
+    public static final String STYLE_GLASS = "Glass";
+    public static final String STYLE_NEON = "Neon";
+    public static final String STYLE_PILL = "Pill";
+    public static final String STYLE_GRADIENT = "Gradient";
+    public static final String STYLE_SPLIT = "Split";
+    public static final String STYLE_RAINBOW = "Rainbow";
 
     /**
-     * Nexora: a small dark panel with the label ("FPS") in the accent colour.
+     * Blossom: a small dark panel with the label ("FPS") in the accent colour.
      * Classic: the plain shadowed text every HUD line used before.
      */
-    public static final String LOOK_CRYSTAL = "Nexora";
+    public static final String LOOK_CRYSTAL = "Blossom";
     public static final String LOOK_CLASSIC = "Classic";
+    /** White text in a plain dark box, the unit behind the number, all boxes equally wide: "240 FPS". */
+    public static final String LOOK_CLEAN = "Clean";
     private String look = LOOK_CRYSTAL;
 
-    public boolean isCrystalLook() { return LOOK_CRYSTAL.equals(look); }
+    private boolean symbol = true;
+    /** The Blossom look's small icon in front of the line. */
+    public boolean hasSymbol() { return symbol && isCrystalLook(); }
+
+    public boolean isCrystalLook() { return LOOK_CRYSTAL.equals(look) && !isClean(); }
+
+    /** "HUD-Stil" in the Blossom menu makes every element clean that has no other look of its own. */
+    public boolean isClean() { return LOOK_CLEAN.equals(look) || LOOK_CRYSTAL.equals(look) && CrystalMenu.cleanHud(); }
+
+    /** How much larger the element is drawn for this moment: a number that just changed jumps. */
+    public float pop() { return 1f; }
+
+    /** Whether the clean look shows the value in its colour instead of white. */
+    public boolean colouredWhenClean() { return false; }
+
+    /** The panel behind an element that is drawn on its own, in its look. */
+    public int panelColor(int usual) { return hasBackground() ? getBackgroundColor() : !usualPanel ? 0 : isClean() ? CLEAN_PANEL : usual; }
+    public int panelCorners(int usual) { return isClean() ? 0 : usual; }
+    public static final int CLEAN_PANEL = 0x80000000;
+
+    private static final String ALWAYS = "Immer", FIGHT = "Nur im Kampf", PEACE = "Nur ohne Kampf";
+    private String when = ALWAYS;
+    /** Whether the element is on the screen right now ("Anzeigen"); the editor and the preview always show it. */
+    public boolean showsNow() { return ALWAYS.equals(when) || FIGHT.equals(when) == (CombatTracker.opponent() != null); }
+
+    private static final int LABEL_GREY = 0xFFC2C0C8, PINK = 0xFFFF4FAB;
+    private boolean labels = true, capitals = false, ownSymbolColor = false, border = false;
+    private String ownLabel = "";
+    private int labelColor = LABEL_GREY, symbolColor = PINK, borderColor = PINK;
+    private float padding = 0f, corners = 3f;
+
+    public boolean showsLabels() { return labels; }
+    /** What stands in place of the element's first label, or empty for its own. */
+    public String ownLabel() { return ownLabel.trim(); }
+    public boolean inCapitals() { return capitals; }
+    public int labelColor() { return labelColor; }
+    /** The symbol's own colour, or 0 for the theme's. */
+    public int symbolColor() { return ownSymbolColor ? symbolColor : 0; }
+    /** The colour of the line around the panel, or 0 for none. */
+    public int borderColor() { return border ? borderColor : 0; }
+    public int padding() { return Math.round(padding); }
+    public int corners() { return Math.round(corners); }
+
+    /** Whether this element is a line of text, for which the settings above are made. Those drawn on their own say no. */
+    protected boolean isLine() { return true; }
 
     private String backgroundStyle = STYLE_FLAT;
     private boolean chroma = false;
 
-    /** The style actually drawn. Nexora+ styles quietly fall back to flat without the rank. */
-    public String getEffectiveStyle() {
-        if (STYLE_FLAT.equals(backgroundStyle) || !CrystalProfile.hasPerks()) return STYLE_FLAT;
-        return backgroundStyle;
-    }
+    public String getEffectiveStyle() { return backgroundStyle; }
 
     /**
-     * Text colour for this frame. Nexora+ chroma cycles the hue, offset by the
+     * Text colour for this frame. Chroma cycles the hue, offset by the
      * module's position so a column of HUD lines reads as a gradient, not a blink.
      */
     public int getEffectiveTextColor() {
-        if (!chroma || !CrystalProfile.hasPerks()) return textColor;
+        if (!chroma) return textColor;
         long period = 4000;
         float hue = ((System.currentTimeMillis() + (long) (y * 12 + x * 4)) % period) / (float) period;
         return 0xFF000000 | dev.crystal.client.util.ColorUtil.hsbToRgb(hue, 0.55f, 1f);
@@ -150,6 +197,9 @@ public abstract class HudModule extends Module implements HudRenderable {
      * the text colour. Only used while "Ampelfarben" is on.
      */
     public Integer valueColor() { return null; }
+
+    /** 0 to 1 draws a small bar behind the value (memory); below 0 there is none. */
+    public float share() { return -1f; }
 
     private boolean trafficLight = true;
     public boolean trafficLight() { return trafficLight; }
@@ -168,23 +218,38 @@ public abstract class HudModule extends Module implements HudRenderable {
     @Override
     public final List<Setting<?>> getSettings() {
         List<Setting<?>> all = new ArrayList<>(getExtraSettings());
-        all.add(new EnumSetting("Look", () -> look, v -> look = v, List.of(LOOK_CRYSTAL, LOOK_CLASSIC)));
+        all.add(new EnumSetting("Look", () -> look, v -> look = v, List.of(LOOK_CRYSTAL, LOOK_CLEAN, LOOK_CLASSIC)));
+        all.add(new BooleanSetting("Symbol", () -> symbol, v -> symbol = v, true));
+        if (!(this instanceof FpsBench)) all.add(new EnumSetting("Anzeigen", () -> when, v -> when = v, List.of(ALWAYS, FIGHT, PEACE)));
         all.add(new SliderSetting("X", () -> x, v -> x = v, 0f, 1920f, 1f, 0));
         all.add(new SliderSetting("Y", () -> y, v -> y = v, 0f, 1080f, 1f, 0));
         all.add(new ColorSetting("Text Color", () -> textColor, v -> textColor = v, 0xFFE8E8EA));
-        all.add(new SliderSetting("Scale", () -> scale, v -> scale = v, 0.5f, 2f, 0.1f, 1));
+        all.add(new SliderSetting("Scale", () -> scale, v -> scale = v, 0.5f, LARGEST, 0.1f, 1));
         all.add(new BooleanSetting("Shadow", () -> shadow, v -> shadow = v, true));
-        all.add(new BooleanSetting("Background", () -> background, v -> background = v, false));
+        all.add(new BooleanSetting("Background", this::hasBackground, this::setBackground, false));
+        if (isLine()) {
+            all.add(new SliderSetting("Innenabstand", () -> padding, v -> padding = v, 0f, 8f, 1f, 0));
+            all.add(new SliderSetting("Rundung", () -> corners, v -> corners = v, 0f, 8f, 1f, 0));
+            all.add(new BooleanSetting("Rand", () -> border, v -> border = v, false));
+            all.add(new ColorSetting("Randfarbe", () -> borderColor, v -> borderColor = v, PINK));
+            all.add(new BooleanSetting("Beschriftung", () -> labels, v -> labels = v, true));
+            all.add(new TextSetting("Eigene Beschriftung", () -> ownLabel, v -> ownLabel = v, "", 20));
+            all.add(new ColorSetting("Farbe der Beschriftung", () -> labelColor, v -> labelColor = v, LABEL_GREY));
+            all.add(new BooleanSetting("Eigene Symbolfarbe", () -> ownSymbolColor, v -> ownSymbolColor = v, false));
+            all.add(new ColorSetting("Symbolfarbe", () -> symbolColor, v -> symbolColor = v, PINK));
+            all.add(new BooleanSetting("Großbuchstaben", () -> capitals, v -> capitals = v, false));
+        }
         // Only for elements that have a good/bad value (Ping, FPS, TPS).
         try {
             if (getClass().getMethod("valueColor").getDeclaringClass() != HudModule.class) {
                 all.add(new BooleanSetting("Ampelfarben", () -> trafficLight, v -> trafficLight = v, true));
             }
         } catch (NoSuchMethodException ignored) { }
-        all.add(new ColorSetting("BG Color", () -> backgroundColor, v -> backgroundColor = v, 0xFF000000));
+        all.add(new ColorSetting("BG Color", () -> backgroundColor, v -> backgroundColor = v, BLACK));
         all.add(new SliderSetting("BG Opacity", () -> backgroundOpacity, v -> backgroundOpacity = v, 0f, 100f, 5f, 0));
         all.add(new EnumSetting("BG Style", () -> backgroundStyle, v -> backgroundStyle = v, List.of(STYLE_FLAT, STYLE_GLASS, STYLE_NEON, STYLE_PILL, STYLE_GRADIENT, STYLE_SPLIT, STYLE_RAINBOW)));
-        all.add(new BooleanSetting("Chroma Text (Nexora+)", () -> chroma, v -> chroma = v, false));
+        all.add(new BooleanSetting("Dunkler Kasten vom Look", () -> usualPanel, v -> usualPanel = v, true));
+        all.add(new BooleanSetting("Chroma Text", () -> chroma, v -> chroma = v, false));
         return all;
     }
 }

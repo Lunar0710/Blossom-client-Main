@@ -13,7 +13,7 @@ public class DayCounter extends HudModule {
     private boolean showUntil = false;
 
     public DayCounter() {
-        super("DayCounter", "The in-world day, time of day and how long until night", 4, 52);
+        super("DayCounter", "Tag in der Welt, Uhrzeit und wie lange es noch bis zur Nacht ist", 4, 52);
     }
 
     @Override

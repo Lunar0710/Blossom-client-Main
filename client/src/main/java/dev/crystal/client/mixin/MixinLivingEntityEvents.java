@@ -25,6 +25,9 @@ public class MixinLivingEntityEvents {
         byte id = packet.getEventId();
         if (id != 35 && id != 3) return;
         var level = Minecraft.getInstance().level;
-        if (level != null && packet.getEntity(level) instanceof LivingEntity living) TotemPops.onEntityEvent(living, id);
+        if (level != null && packet.getEntity(level) instanceof LivingEntity living) {
+            TotemPops.onEntityEvent(living, id);
+            dev.crystal.client.module.render.PopGhost.onEntityEvent(living, id);
+        }
     }
 }

@@ -24,6 +24,9 @@ const SESSION_PROFILE = 'https://sessionserver.mojang.com/session/minecraft/prof
 export class SkinService {
   private cache = new Map<string, SkinResult>()
 
+  /** After a change of skin: ask Mojang again. */
+  forget(username: string) { this.cache.delete(username.toLowerCase().trim()) }
+
   async fetchSkin(username: string): Promise<SkinResult> {
     const key = username.toLowerCase().trim()
     if (!key) return { success: false, error: 'Kein Username angegeben' }

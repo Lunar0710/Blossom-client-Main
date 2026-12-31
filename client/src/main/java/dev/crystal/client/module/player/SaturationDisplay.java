@@ -1,48 +1,38 @@
 package dev.crystal.client.module.player;
 
+import dev.crystal.client.gui.FoodBar;
 import dev.crystal.client.module.BooleanSetting;
+import dev.crystal.client.module.Module;
 import dev.crystal.client.module.ModuleCategory;
 import dev.crystal.client.module.Setting;
-import dev.crystal.client.module.hud.HudModule;
-import net.minecraft.client.Minecraft;
-
 import java.util.List;
-import java.util.Locale;
 
 /**
- * Hunger and the hidden saturation. Saturation runs down first; when it is
- * gone, hunger drops and you soon stop regenerating: then it turns yellow,
- * and red once you can't sprint any more.
+ * The hidden saturation as a gold rim on Minecraft's own hunger bar, what the
+ * food in your hand would fill up, and the same as a line in food tooltips.
+ * Drawn by {@link FoodBar}.
  */
-public class SaturationDisplay extends HudModule {
+public class SaturationDisplay extends Module {
 
-    private boolean showHunger = true;
+    private boolean rim = true;
+    private boolean preview = true;
+    private boolean tooltip = true;
 
     public SaturationDisplay() {
-        super("Saturation", "Hunger and the hidden saturation, yellow and red when you should eat", ModuleCategory.PLAYER, 4, 220);
+        super("Saturation", "Sättigung auf der Hungerleiste und was dein Essen auffüllt", ModuleCategory.PLAYER);
         setEnabled(true);
     }
 
-    @Override
-    public Integer valueColor() {
-        var player = Minecraft.getInstance().player;
-        if (player == null) return null;
-        int food = player.getFoodData().getFoodLevel();
-        if (food <= 6) return 0xFFE5484D;
-        if (food < 18 && player.getFoodData().getSaturationLevel() <= 0f) return 0xFFE8C547;
-        return null;
-    }
+    public boolean isRim() { return rim; }
+    public boolean isPreview() { return preview; }
+    public boolean isTooltip() { return tooltip; }
 
     @Override
-    public String getText() {
-        var player = Minecraft.getInstance().player;
-        if (player == null) return "Sättigung: –";
-        String saturation = String.format(Locale.ROOT, "%.1f", player.getFoodData().getSaturationLevel());
-        return showHunger ? "Hunger: " + player.getFoodData().getFoodLevel() + "/20  Sättigung: " + saturation : "Sättigung: " + saturation;
-    }
-
-    @Override
-    protected List<Setting<?>> getExtraSettings() {
-        return List.of(new BooleanSetting("Hunger zeigen", () -> showHunger, v -> showHunger = v, true));
+    public List<Setting<?>> getSettings() {
+        return List.of(
+                new BooleanSetting("Sättigung als Goldrand", () -> rim, v -> rim = v, true),
+                new BooleanSetting("Vorschau beim Essen", () -> preview, v -> preview = v, true),
+                new BooleanSetting("Werte beim Item", () -> tooltip, v -> tooltip = v, true)
+        );
     }
 }

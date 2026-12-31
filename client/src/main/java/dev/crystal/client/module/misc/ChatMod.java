@@ -35,6 +35,7 @@ public class ChatMod extends Module {
     private float opacity = 1f;
     private float width = 1f;
     private boolean stackDuplicates = true;
+    private boolean keepHistory = true;
     private boolean timestamps = false;
     private boolean highlightName = true;
     private boolean highlightSound = true;
@@ -48,7 +49,7 @@ public class ChatMod extends Module {
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public ChatMod() {
-        super("Chat", "Chat size and opacity, stacked repeats, timestamps and name highlight", ModuleCategory.MISC);
+        super("Chat", "Größe und Deckkraft, gestapelte Nachrichten, Uhrzeit und dein Name farbig", ModuleCategory.MISC);
         setEnabled(true);
     }
 
@@ -87,6 +88,7 @@ public class ChatMod extends Module {
     }
 
     public boolean isStackDuplicates() { return stackDuplicates; }
+    public boolean isKeepHistory() { return keepHistory; }
 
     /**
      * The line as it should appear: optional time in front, a coloured marker
@@ -130,6 +132,7 @@ public class ChatMod extends Module {
     @Override
     public List<Setting<?>> getSettings() {
         return List.of(
+                new BooleanSetting("Chat beim Serverwechsel behalten", () -> keepHistory, v -> keepHistory = v, true),
                 new BooleanSetting("Stack Duplicates", () -> stackDuplicates, v -> stackDuplicates = v, true),
                 new BooleanSetting("Timestamps", () -> timestamps, v -> timestamps = v, false),
                 new BooleanSetting("Highlight Your Name", () -> highlightName, v -> highlightName = v, true),

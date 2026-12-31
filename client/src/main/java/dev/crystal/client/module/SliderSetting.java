@@ -13,6 +13,7 @@ public class SliderSetting extends Setting<Float> {
     private final float max;
     private final float step;
     private final int decimals;
+    private float curve = 1f;
 
     public SliderSetting(String name, Supplier<Float> getter, Consumer<Float> setter, float min, float max, float step) {
         this(name, getter, setter, min, max, step, step < 1f ? 1 : 0);
@@ -33,6 +34,16 @@ public class SliderSetting extends Setting<Float> {
 
     public void increment() { setValue(getValue() + step); }
     public void decrement() { setValue(getValue() - step); }
+
+    /** For a very wide range: above 1, the low values get more of the slider. */
+    public SliderSetting curved(float curve) {
+        this.curve = curve;
+        return this;
+    }
+
+    /** Where on the slider the value sits, 0 to 1, and the value at such a place. */
+    public float fraction() { return (float) Math.pow(Math.max(0f, getValue() - min) / Math.max(0.0001f, max - min), 1f / curve); }
+    public float at(float fraction) { return min + (float) Math.pow(fraction, curve) * (max - min); }
 
     public float getMin() { return min; }
     public float getMax() { return max; }

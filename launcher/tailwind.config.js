@@ -1,11 +1,13 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./src/renderer/**/*.{js,ts,jsx,tsx}'],
+  // The generated files are megabytes of picture data; searching them for class names takes minutes.
+  content: ['./src/renderer/**/*.{js,ts,jsx,tsx}', '!./src/renderer/**/*.generated.ts'],
   theme: {
     extend: {
       colors: {
         crystal: {
           bg:         'rgb(var(--c-bg) / <alpha-value>)',
+          rail:       'rgb(var(--c-rail, var(--c-panel)) / <alpha-value>)',
           panel:      'rgb(var(--c-panel) / <alpha-value>)',
           card:       'rgb(var(--c-card) / <alpha-value>)',
           border:     'rgb(var(--c-border) / <alpha-value>)',
@@ -20,6 +22,7 @@ export default {
       },
       fontFamily: {
         sans: ['Geist Variable', 'Segoe UI', 'system-ui', 'sans-serif'],
+        pixel: ['Geist Variable', 'sans-serif'],
         mono: ['Geist Mono Variable', 'Consolas', 'monospace'],
         // Headings, as on the website: Archivo set wide and heavy.
         display: ['Archivo Variable', 'Geist Variable', 'Segoe UI', 'sans-serif'],

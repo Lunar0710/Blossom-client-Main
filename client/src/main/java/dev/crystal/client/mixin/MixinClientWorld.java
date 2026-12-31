@@ -51,7 +51,8 @@ public class MixinClientWorld {
     @Inject(method = "getRainLevel", at = @At("RETURN"), cancellable = true)
     private void onGetRainGradient(float tickDelta, CallbackInfoReturnable<Float> cir) {
         String w = weatherOverride();
-        if (w != null) cir.setReturnValue(w.equals(WeatherChanger.CLEAR) ? 0f : 1f);
+        if (w != null) cir.setReturnValue(w.equals(WeatherChanger.CLEAR) ? 0f
+                : CrystalClient.getInstance().getModuleManager().get(WeatherChanger.class).getStrength());
     }
 
     /** The forced weather, or null when WeatherChanger is off or this isn't the client world. */

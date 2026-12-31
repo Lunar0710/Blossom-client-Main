@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 public class PackDisplay extends HudModule {
 
         public PackDisplay() {
-        super("PackDisplay", "Shows the name of your currently active resource pack on screen", ModuleCategory.MISC, 4, 268);
+        super("PackDisplay", "Name des aktiven Texture Packs", ModuleCategory.MISC, 4, 268);
     }
 
     @Override

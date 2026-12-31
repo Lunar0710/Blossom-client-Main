@@ -33,3 +33,7 @@ Thumbs.db
 # Stonecutter per-version build output
 client/versions/*/build/
 client/.gradle/
+launcher/dev/skin.png
+
+# Built by launcher/dev/demo.mjs; only the main branch carries it
+website/blossom/launcher/

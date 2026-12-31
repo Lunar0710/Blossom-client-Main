@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The key that opens the Nexora menu, and the accent colour the client's own
+ * The key that opens the Blossom menu, and the accent colour the client's own
  * screens use. Both work whether this module is on or off; the module only
  * exists so they have a place in the menu.
  */
@@ -35,7 +35,7 @@ public class CrystalMenu extends Module {
         ACCENTS.put("Gold", 0xFFD4AF5A);
         ACCENTS.put("Orange", 0xFFF08C3A);
         ACCENTS.put("Rot", 0xFFE5484D);
-        ACCENTS.put("Pink", 0xFFE86AA6);
+        ACCENTS.put("Pink", 0xFFFF4FAB);
         ACCENTS.put("Lila", 0xFF8E6BEF);
     }
 
@@ -46,18 +46,27 @@ public class CrystalMenu extends Module {
     private static String accent = FOLLOW_LAUNCHER;
     private static String size = "Normal";
     private static boolean menuFps = true;
+    /** The picture behind the menu; with an empty file it is the desktop's. */
+    private static boolean wallpaper, themeSync;
+    private static String wallpaperFile = "";
+    private static float dim = 60f, blur = 0f;
+    private static final String CLEAN = "Clean", BLOSSOM = "Blossom";
+    private static String hudStyle = CLEAN;
+
+    /** Whether HUD elements without a look of their own are drawn plain (HudModule.isClean). */
+    public static boolean cleanHud() { return CLEAN.equals(hudStyle); }
 
     public CrystalMenu() {
-        super("NexoraMenu", "Menu key and the accent colour of Nexora's screens", ModuleCategory.MISC);
+        super("BlossomMenu", "Menütaste, Größe, Farben und Hintergrund der Blossom-Menüs", ModuleCategory.MISC);
     }
 
-    /** The menu key; Right Shift when unbound or Escape, so the menu can never be locked out. */
-    public static int key() {
-        return menuKey == GLFW.GLFW_KEY_UNKNOWN || menuKey == GLFW.GLFW_KEY_ESCAPE ? GLFW.GLFW_KEY_RIGHT_SHIFT : menuKey;
+    /** Whether this is a menu key; Right Shift when unbound or Escape, so the menu can never be locked out. */
+    public static boolean isKey(int key) {
+        return dev.crystal.client.util.Keys.has(menuKey == GLFW.GLFW_KEY_UNKNOWN || menuKey == GLFW.GLFW_KEY_ESCAPE ? GLFW.GLFW_KEY_RIGHT_SHIFT : menuKey, key);
     }
 
     /**
-     * How much Nexora's menu is scaled on top of Minecraft's GUI scale. The menu
+     * How much Blossom's menu is scaled on top of Minecraft's GUI scale. The menu
      * aims at a fixed on-screen scale instead: twice a pixel at 1080p (what
      * Feather's menus look like, and at 720p), three times at 1440p, one step less or more
      * for Klein and Groß. Whole numbers keep the font sharp.
@@ -89,20 +98,44 @@ public class CrystalMenu extends Module {
         return ACCENTS.get(option);
     }
 
+    /** An accent by the name it has in the menu, or null. */
+    public static Integer accentNamed(String name) { return ACCENTS.get(name); }
+
+    /** Whether the menu shows a picture behind itself, and whether anything here needs one (Wallpaper). */
+    public static boolean wallpaper() { return wallpaper; }
+    public static boolean usesWallpaper() { return wallpaper || themeSync; }
+    /** The picked picture, or empty to go with the desktop. */
+    public static String wallpaperFile() { return wallpaperFile; }
+    public static int wallpaperBlur() { return Math.round(blur); }
+    /** The black laid over the picture so the menu stays readable. */
+    public static int wallpaperShade() { return Math.round(255 * dim / 100f) << 24; }
+
     /** The accent picked here, or null to use the launcher's. */
     public static Integer accentOverride() {
-        return ACCENTS.get(accent);
+        Integer wallpaper = themeSync ? dev.crystal.client.util.Wallpaper.accent() : null;
+        return wallpaper != null ? wallpaper : ACCENTS.get(accent);
     }
 
     @Override
     public List<Setting<?>> getSettings() {
         return List.of(
                 new KeybindSetting("Menu key", () -> menuKey, v -> menuKey = v, GLFW.GLFW_KEY_RIGHT_SHIFT),
+                new EnumSetting("Sprache", dev.crystal.client.util.Lang::choice, dev.crystal.client.util.Lang::choose, List.of(dev.crystal.client.util.Lang.LAUNCHER, dev.crystal.client.util.Lang.ENGLISH, dev.crystal.client.util.Lang.GERMAN)),
                 new EnumSetting("Akzentfarbe", () -> accent,
                         v -> accent = ACCENTS.containsKey(v) ? v : FOLLOW_LAUNCHER,
                         List.copyOf(ACCENTS.keySet())),
+                new dev.crystal.client.module.BooleanSetting("Hintergrundbild", () -> wallpaper, v -> { wallpaper = v; dev.crystal.client.util.Wallpaper.refresh(); }, false),
+                new dev.crystal.client.module.BooleanSetting("Farben anpassen", () -> themeSync, v -> { themeSync = v; dev.crystal.client.util.Wallpaper.refresh(); }, false),
+                new dev.crystal.client.module.SliderSetting("Abdunkeln (%)", () -> dim, v -> dim = v, 0, 95, 5),
+                new dev.crystal.client.module.SliderSetting("Unschärfe", () -> blur, v -> blur = v, 0, 20, 1),
+                new dev.crystal.client.module.HiddenTextSetting("Bilddatei", () -> wallpaperFile, v -> { wallpaperFile = v; dev.crystal.client.util.Wallpaper.refresh(); }),
+                new EnumSetting("HUD-Stil", () -> hudStyle, v -> hudStyle = BLOSSOM.equals(v) ? BLOSSOM : CLEAN, List.of(CLEAN, BLOSSOM)),
                 new EnumSetting("Menügröße", () -> size,
                         v -> size = SIZES.contains(v) ? v : "Normal", SIZES),
-                new dev.crystal.client.module.BooleanSetting("Menüs mit 60 FPS", () -> menuFps, v -> menuFps = v, true));
+                new dev.crystal.client.module.BooleanSetting("Menüs mit 60 FPS", () -> menuFps, v -> menuFps = v, true),
+                new dev.crystal.client.module.ButtonSetting("Erster Start", () -> "Noch mal zeigen",
+                        () -> net.minecraft.client.Minecraft.getInstance().setScreen(new dev.crystal.client.gui.WelcomeScreen(net.minecraft.client.Minecraft.getInstance().screen))),
+                new dev.crystal.client.module.ButtonSetting("Einrichtung mit Live-Vorschau", () -> "Öffnen",
+                        () -> net.minecraft.client.Minecraft.getInstance().setScreen(new dev.crystal.client.gui.SetupScreen(net.minecraft.client.Minecraft.getInstance().screen))));
     }
 }

@@ -17,8 +17,7 @@ public class DirectionHUD extends HudModule {
         private boolean showDegrees = true;
 
     public DirectionHUD() {
-        super("DirectionHUD", "Displays a compass showing the direction you're facing", 4, 64);
-        setEnabled(true);
+        super("DirectionHUD", "Kompass mit deiner Blickrichtung", 4, 64);
     }
 
     @Override
@@ -29,6 +28,7 @@ public class DirectionHUD extends HudModule {
         float yawDeg = Mth.wrapDegrees(player.getYRot());
         float normalized = yawDeg < 0 ? yawDeg + 360f : yawDeg;
         int index = Math.floorMod(Math.round(normalized / 45f), 8);
+        boolean german = this.german && dev.crystal.client.util.Lang.german();
         String direction = (german ? KOMPASS : COMPASS)[index];
         String label = german ? "Richtung: " : "Facing: ";
         return showDegrees ? label + direction + " (" + Math.round(normalized) + "°)" : label + direction;

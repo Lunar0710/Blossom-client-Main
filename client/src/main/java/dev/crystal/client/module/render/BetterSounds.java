@@ -29,7 +29,7 @@ public class BetterSounds extends Module {
     private float pitch = 1f;
 
     public BetterSounds() {
-        super("BetterSounds", "Plays a clear hit sound when you hit a player or mob", ModuleCategory.RENDER);
+        super("BetterSounds", "Ein klarer Ton, wenn du Spieler oder Mobs triffst", ModuleCategory.RENDER);
     }
 
     public void onAttack(Entity target) {

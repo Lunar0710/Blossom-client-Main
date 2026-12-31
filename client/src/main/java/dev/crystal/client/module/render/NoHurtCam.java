@@ -17,7 +17,7 @@ public class NoHurtCam extends Module {
     private float strength = 0f;
 
     public NoHurtCam() {
-        super("NoHurtCam", "Less or no camera shake when you take damage", ModuleCategory.RENDER);
+        super("NoHurtCam", "Weniger oder kein Wackeln, wenn du Schaden bekommst", ModuleCategory.RENDER);
     }
 
     /** Share of the normal shake that is left, 0 to 1. */

@@ -1,78 +1,58 @@
 package dev.crystal.client.module.hud;
 
-import dev.crystal.client.CrystalClient;
-import dev.crystal.client.event.events.TickEvent;
+import dev.crystal.client.module.BooleanSetting;
+import dev.crystal.client.module.ButtonSetting;
 import dev.crystal.client.module.Setting;
 import dev.crystal.client.module.SliderSetting;
+import dev.crystal.client.util.CombatTracker;
 import java.util.List;
-import java.util.function.Consumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.EntityHitResult;
 
-/**
- * Counts consecutive attack-key swings landed on the same target while it's in
- * your crosshair. This is a client-side approximation (Minecraft doesn't tell
- * the client when a hit actually connects) rather than a server-confirmed hit
- * count — good enough for an at-a-glance combo display, same approach most
- * clients use for this.
- */
+/** Hits in a row on another player that the server confirmed (see {@link CombatTracker}); being hit or missing ends it. */
 public class ComboCounter extends HudModule {
 
-        private float resetSeconds = 3f;
-    private boolean wasAttackPressed = false;
-    private int lastTargetId = -1;
-    private int combo = 0;
-    private long lastHitAt = 0;
-
-    private final Consumer<TickEvent> tickListener = this::onTick;
+    private float resetSeconds = 3f;
+    private boolean showBest = false, onlyActive = false, jump = true;
+    private int best = 0;
 
     public ComboCounter() {
-        super("ComboCounter", "Counts consecutive hits landed on the same target", 4, 172);
-    }
-
-    @Override
-    public void onEnable() {
-        combo = 0;
-        lastTargetId = -1;
-        CrystalClient.getInstance().getEventBus().subscribe(TickEvent.class, tickListener);
-    }
-
-    @Override
-    public void onDisable() {
-        CrystalClient.getInstance().getEventBus().unsubscribe(TickEvent.class, tickListener);
-    }
-
-    private void onTick(TickEvent event) {
-        Minecraft mc = event.getClient();
-        if (mc.player == null) return;
-
-        boolean pressed = mc.options.keyAttack.isDown();
-        boolean justPressed = pressed && !wasAttackPressed;
-        wasAttackPressed = pressed;
-
-        long now = System.currentTimeMillis();
-        if (now - lastHitAt > resetSeconds * 1000) {
-            combo = 0;
-            lastTargetId = -1;
-        }
-
-        if (!justPressed) return;
-        if (!(mc.hitResult instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity target)) return;
-
-        int id = target.getId();
-        combo = (id == lastTargetId) ? combo + 1 : 1;
-        lastTargetId = id;
-        lastHitAt = now;
+        super("ComboCounter", "Zählt deine Treffer in Folge, die der Server bestätigt hat", 4, 172);
     }
 
     @Override
     public String getText() {
-        return combo <= 0 ? "Combo: -" : "Combo: " + combo;
+        boolean fresh = System.currentTimeMillis() - CombatTracker.lastHitAt() <= resetSeconds * 1000;
+        int combo = fresh ? CombatTracker.combo() : 0;
+        best = Math.max(best, combo);
+        if (combo <= 0 && onlyActive) return "";
+        return "Combo: " + (combo <= 0 ? "-" : combo) + (showBest && best > 0 ? "  Rekord: " + best : "");
+    }
+
+    /** Each hit makes the number jump, the longer the combo the more. */
+    @Override
+    public float pop() {
+        long since = System.currentTimeMillis() - CombatTracker.lastHitAt();
+        if (!jump || since > 220 || CombatTracker.combo() <= 0) return 1f;
+        float left = 1f - since / 220f;
+        return 1f + (0.18f + Math.min(0.3f, CombatTracker.combo() * 0.03f)) * left * left;
+    }
+
+    /** White, then yellow from three hits, orange from five and red from eight. */
+    @Override
+    public Integer valueColor() {
+        int combo = CombatTracker.combo();
+        return combo >= 8 ? (Integer) 0xFFFF4D4D : combo >= 5 ? (Integer) 0xFFFF9A3C : combo >= 3 ? (Integer) 0xFFFFD84A : null;
     }
 
     @Override
+    public boolean colouredWhenClean() { return true; }
+
+    @Override
     protected List<Setting<?>> getExtraSettings() {
-        return List.of(new SliderSetting("Reset (s)", () -> resetSeconds, v -> resetSeconds = v, 1f, 10f, 0.5f));
+        return List.of(
+                new SliderSetting("Reset (s)", () -> resetSeconds, v -> resetSeconds = v, 1f, 10f, 0.5f),
+                new BooleanSetting("Nur bei einer Combo", () -> onlyActive, v -> onlyActive = v, false),
+                new BooleanSetting("Springt bei Treffern", () -> jump, v -> jump = v, true),
+                new BooleanSetting("Rekord zeigen", () -> showBest, v -> showBest = v, false),
+                new ButtonSetting("Rekord", () -> "Auf 0 setzen", () -> best = 0));
     }
 }

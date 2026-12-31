@@ -34,6 +34,8 @@ public class MixinPlayerEntity {
                 .filter(m -> m.isEnabled())
                 .map(m -> (NickHider) m)
                 .orElse(null);
-        return module == null ? null : Component.literal(module.getPlaceholder());
+        if (module != null) return Component.literal(module.getPlaceholder());
+        String alias = dev.crystal.client.module.misc.StreamerUtils.alias();
+        return alias == null ? null : Component.literal(alias);
     }
 }

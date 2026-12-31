@@ -65,7 +65,7 @@ public class HudPresetManager {
     }
 
     /**
-     * The Watermark and FPS display both used to default to (4, 4) and drew on
+     * An older watermark and the FPS display both used to default to (4, 4) and drew on
      * top of each other, and the icon Armor HUD grew over the compass below it.
      * Existing configs keep those old spots, so modules still sitting exactly on
      * an old default are moved to the new column. Anything the player placed

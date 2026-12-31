@@ -21,7 +21,10 @@ const http = require('http')
 const crypto = require('crypto')
 const { WebSocketServer } = require('ws')
 const { cleanLoadout, cleanCape, EMOTES } = require('./sanitize')
-const { RankBook } = require('./ranks')
+const { RankBook, shownRank } = require('./ranks')
+
+/** Community capes by id, for the world test (launcher/scripts/smoke-peer.cjs); the real ones live in worker/. */
+const community = new Map()
 
 const PORT = Number(process.env.PORT) || 8787
 const FAKE_AUTH = process.env.FAKE_AUTH === '1'
@@ -73,7 +76,7 @@ function send(ws, message) {
 }
 
 function publicState(client) {
-  return { uuid: client.uuid, name: client.name, cape: client.cape, items: client.items, emote: client.emote }
+  return { uuid: client.uuid, name: client.name, cape: client.cape, items: client.items, emote: client.emote, rank: shownRank(client.rank, client.look) }
 }
 
 function broadcast(room, except, message) {
@@ -148,7 +151,8 @@ async function handle(client, message) {
     case 'loadout': {
       if (!allow(client.loadoutTimes, LOADOUT_LIMIT, 60000)) return
       client.rank = ranks.rankOf(client.name)
-      client.cape = cleanCape(message.cape, client.rank)
+      client.look = shownRank(client.rank, message.look)
+      client.cape = community.has(message.cape) ? message.cape : cleanCape(message.cape, client.rank)
       client.items = cleanLoadout(message.items, client.rank)
       if (client.room) broadcast(client.room, client, { t: 'peer', ...publicState(client) })
       break
@@ -156,7 +160,7 @@ async function handle(client, message) {
     case 'emote': {
       if (!allow(client.emoteTimes, EMOTE_LIMIT, 10000)) return
       // Emotes are a Crystal+ perk; without it they are simply not passed on.
-      const id = EMOTES.includes(message.id) && ranks.hasPerks(client.rank) ? message.id : null
+      const id = EMOTES.includes(message.id) ? message.id : null
       client.emote = id
       if (client.room) broadcast(client.room, client, { t: 'emote', uuid: client.uuid, id })
       break
@@ -171,7 +175,7 @@ async function handle(client, message) {
 
 function start(port = PORT) {
   const server = http.createServer((req, res) => {
-    // Which of up to 100 players (dashed uuids) are playing with Nexora right
+    // Which of up to 100 players (dashed uuids) are playing with Blossom right
     // now. Only that yes or no, never where: the room stays private.
     const url = new URL(req.url || '/', 'http://localhost')
     if (url.pathname === '/presence') {
@@ -179,6 +183,15 @@ function start(port = PORT) {
       res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' })
       res.end(JSON.stringify({ online: asked.filter(u => online.has(u.toLowerCase())) }))
       return
+    }
+    if (url.pathname === '/capes') {
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+      return res.end(JSON.stringify({ capes: [...community.keys()].map(id => ({ id, name: 'Testcape', by: 'Test', at: 0 })) }))
+    }
+    if (url.pathname.startsWith('/cape/')) {
+      const picture = community.get(url.pathname.slice('/cape/'.length))
+      res.writeHead(picture ? 200 : 404, { 'content-type': 'image/png' })
+      return res.end(picture)
     }
     // Plain HTTP answers a health check; everything else is the WebSocket.
     res.writeHead(200, { 'content-type': 'application/json' })
@@ -246,4 +259,4 @@ function start(port = PORT) {
 
 if (require.main === module) start()
 
-module.exports = { start }
+module.exports = { start, community }

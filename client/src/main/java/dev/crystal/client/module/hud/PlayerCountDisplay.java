@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 public class PlayerCountDisplay extends HudModule {
 
     public PlayerCountDisplay() {
-        super("PlayerCount", "Shows how many players are online on the server", 4, 212);
+        super("PlayerCount", "Wie viele Spieler auf dem Server sind", 4, 212);
     }
 
     @Override

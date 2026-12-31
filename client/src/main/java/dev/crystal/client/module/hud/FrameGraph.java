@@ -32,7 +32,7 @@ public class FrameGraph extends HudModule {
 
     public FrameGraph() {
         // Top, next to the column of text lines on the left, where it covers nothing by default.
-        super("FrameGraph", "Frame time graph with FPS and 1% low, so stutters show up", 130, 4);
+        super("FrameGraph", "Kurve mit FPS und 1%-Tief, damit du Ruckler siehst", 130, 4);
     }
 
     /** Called by the HUD once per drawn frame. */
@@ -88,4 +88,7 @@ public class FrameGraph extends HudModule {
                 new SliderSetting("Top (ms)", () -> ceilingMs, v -> ceilingMs = v, 10f, 100f, 1f, 0),
                 new BooleanSetting("Show 1% Low", () -> showLow, v -> showLow = v, true));
     }
+
+    @Override
+    protected boolean isLine() { return false; }
 }

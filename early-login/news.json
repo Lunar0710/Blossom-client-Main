@@ -1,0 +1,20 @@
+{
+  "version": "2.0.0-beta.27",
+  "title": "Blossom 2.0 Beta 27: Profile, Emotes und mehr Tempo",
+  "points": [
+    "Eigenes Profil im Launcher: Text über dich, Links, Spielzeit, Lieblingsversion, Skin und Rang",
+    "Zwölf bewegte Rahmen, fünf Effekte und eigene Farben fürs Profil; deine Freunde sehen den Rahmen auch in ihrer Liste",
+    "Viele neue Emotes: 15 mit Gegenständen, dazu Vape, Tsundere, Peace und Neko und welche, bei denen du laufen kannst",
+    "Emotes sehen jetzt alle anderen Blossom-Spieler, auch wenn du keinen Rang hast",
+    "Vier Blossom-Skins im Skins-Tab: Katze, Nachtfuchs, Schneehase und Creator",
+    "Freunde gehen wieder: Liste, Anfragen und Status kommen an",
+    "Client und Launcher sind jetzt überall auf Englisch, wenn Englisch eingestellt ist",
+    "Die Welt-Shader sind viel kräftiger: Schatten, Sonne und Wasser mit Spiegelung",
+    "Das Spiel startet schneller",
+    "Pfeil-Zähler am Fadenkreuz, und den Abbau-Fortschritt zeigt ein Balken direkt auf dem Block",
+    "Items und Farben wählst du jetzt aus einem Fenster mit Suche, zum Beispiel bei Loot Beams",
+    "Die HUD-Module lassen sich auch im Chat verschieben, und der Zoom-Wert steht näher am Fadenkreuz",
+    "Der Installer ist nur noch 0,35 MB groß und lädt den Rest beim Installieren",
+    "Alle Module gibt es jetzt ohne Blossom+; Auto Build und das Wasserzeichen-Modul sind raus"
+  ]
+}

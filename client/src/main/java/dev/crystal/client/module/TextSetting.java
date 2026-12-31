@@ -6,7 +6,7 @@ import com.google.gson.JsonPrimitive;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/** Free text, e.g. Watermark's label or ChatFilter's blocked words. */
+/** Free text, e.g. a HUD line's own text or ChatFilter's blocked words. */
 public class TextSetting extends Setting<String> {
 
     private final int maxLength;

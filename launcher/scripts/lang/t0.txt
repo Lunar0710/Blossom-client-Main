@@ -1,0 +1,1169 @@
+0|Tint the glint
+1|Glint strength
+2|Pumpkin (%)
+3|Nausea (%)
+4|Zoom key
+5|Cherry blossom
+6|Pink clouds, petal trail, soft light
+7|Fancy
+8|Cherry blossoms
+9|Green northern lights over dark water
+10|Turquoise
+11|Stars and purple nebula, everything glows
+12|Big clouds, strong shadows
+13|The sky has cracked
+14|Your world hangs upside down
+15|White
+16|All red, not for the faint-hearted
+17|Clear for PvP
+18|No fog, clear colors, nothing that eats FPS
+19|Tint the sky too
+20|No fog in water
+21|No fog in lava
+22|Color 1
+23|Color 2
+24|Second color
+25|Color
+26|Color at the edge
+27|Your look
+28|My look
+29|✉ to {}: {}
+30|Push-ups
+31|Backflip
+32|Windmill
+33|Archer
+34|Switches right away, no restart.
+35|Minecraft restarts for this and takes
+36|Add more accounts at the top right
+37|On servers you reconnect.
+38|you back to your server.
+39|Friends
+40|Hats
+41|Wings
+42|Backpacks
+43|Needs Blossom+
+44|This cape is locked
+45|The cape is still loading
+46|Nothing to undo
+47|Undone
+48|Random outfit. Ctrl+Z undoes it
+49|At most {} outfits
+50|{} of {}
+51|No outfit yet
+52|Right-click deletes
+53|Preview only in game
+54|Drag to turn
+55|Available
+56|Start the Blossom Launcher once,
+57|then all cosmetics show up here.
+58|Click the star on a cosmetic and it shows up here.
+59|Everything taken off. Ctrl+Z undoes it
+60|{} deleted
+61|Turn on the Emotes module (Blossom+)
+62|Search
+63|No module on yet.
+64|No favorites yet. Hover a module and click the star.
+65|Through {}
+66|Click: live in game
+67|{} is installed and already does this. {} stays off so the work isn't done twice. Your settings are kept and apply again once {} is removed.
+68|{} stays off so the work isn't done twice. Your settings are kept and apply again once {} is removed.
+69|Reset
+70|Press a key...
+71|Strength
+72|Turn off and on to start
+73|Starts in {}
+74|average FPS
+75|VSync or an FPS limit was on
+76|VSync or an FPS limit is on
+77|Menus don't count
+78|Release to play
+79|Click to play
+80|·  Mouse wheel: page {} of {}
+81|Fights
+82|No fight yet.
+83|No opponent has that name.
+84|While the Fight Report module is on, every fight against players shows up here.
+85|Really delete all?
+86|Drag to move, corners to resize
+88|One click and the whole game looks different
+89|{} is on
+90|None of your own yet. Set everything up the way you like and click Save below
+91|Right-click again to delete
+92|On. Click turns it off
+93|All {} slots are taken
+94|Paste code
+95|There is no look code in the clipboard
+96|{} is added and on
+97|Copied. Send it to a friend
+98|That name is taken
+99|Your lyrics sing along here
+100|every word lights up in time
+101|the next line is waiting
+102|and then simply moves up
+103|this is how it looks in game
+104|Nothing is playing
+105|Armor
+106|Loading packs {}
+107|Applied when you close
+108|{} parts chosen
+109|{} of {} parts
+110|Is in the resourcepacks folder
+111|Still in use, not deleted
+112|Back
+113|No packs here yet
+114|Load packs from Modrinth
+115|Save your mix as a set
+116|Modrinth can't be reached right now
+117|Loading …
+118|Changes nothing that can be mixed
+119|{} is in use
+120|The community can't be reached right now
+121|No combos yet. Share the first one!
+122|Pick some parts first
+123|Save it as a set first, the name goes with it
+124|Only packs from Modrinth can be shared
+125|{} is shared
+126|{} is shared, without {} parts from your own packs
+127|{} is added
+128|Right-click again deletes {} for everyone
+129|{} for everyone
+130|Everyone sees the set name and your player name
+131|Yours, right-click deletes
+132|by {}, {}{}
+133|part from
+134|parts from
+135|{} loaded
+136|Set up the menu
+137|Search
+138|Full picture
+139|%.1f blocks
+140|Only with Blossom+
+141|Moment (running)
+142|Dragging pauses
+143|As now
+144|Drag to turn, wheel to zoom, Enter takes the picture
+145|Each one remembers all modules, their settings and your HUD.
+146|No profile yet.
+147|Set up your modules the way you like and save them below,
+148|for example as "PvP". Then do the same for "Building".
+149|New profile from the current settings
+150|All {} slots are taken.
+151|Delete?
+152|{} modules on
+153|Loads by itself on {}
+154|Open folder
+155|Blur strength
+156|In a world you see it live
+157|AFK mode: world, HUD and sound are off
+158|Search name or key
+159|Your armor and how much it can still take
+160|The arrow you shoot next and how many of it you have
+161|Only with a bow in hand
+162|Show all kinds of arrows
+163|The biome you are in
+164|Show dimension
+165|A nicer health bar for bosses
+166|Boss color
+167|Show name
+168|Height
+169|How far your bow, crossbow or trident is drawn
+170|Shows how far a block is mined and how long it still takes
+171|Mining: not possible
+172|Block name
+173|Hide when you aren't mining
+174|Tells you after a while to take a break
+175|Break: you've been playing {}
+176|Start over
+177|Counts your hits in a row that the server confirmed
+178|Only during a combo
+179|Show record
+180|Your position, direction and Nether coordinates
+181|Show direction
+182|Clicks per second, left and right
+183|Show right click
+184|Highest (10 s)
+185|How many end crystals you hit per second
+186|Show best
+187|Always show
+188|Day in the world, time and how long until night
+189|Day: –
+190|Day in
+191|Night in
+192|Show time
+193|Time until night/day
+194|Compass with your direction
+195|Distance Counter
+196|How far you have walked and flown since the start
+197|Elytra durability and your rockets
+198|Only while flying
+199|Red below durability
+200|Fall Distance
+201|How far you are falling, red as soon as it hurts
+202|Fall: {} blocks
+203|{} blocks
+204|Show from (blocks)
+205|A card after every fight with hits, accuracy and combo, plus the list of all fights and your record
+206|All fights
+207|Open
+208|Aborted fights too
+209|Counts down how long you are still "in combat". Set the time to match your server
+210|Hide when free
+211|How much food you have left
+212|Only when low
+213|Low from
+214|Measures your FPS live and compares it with the last test. Starts when switched on
+215|{} | FPS limit was on
+216|Length in seconds
+217|Frames per second
+218|Red below
+219|Yellow below
+220|Graph with FPS and 1% low so you can see stutters
+221|How many inventory slots are still free
+222|Only when almost full
+223|Almost full from
+224|Speed, jump height and hearts of the horse you look at or ride
+225|Quality:
+226|Speed (blocks per second)
+227|Jump height (blocks)
+228|Quality in percent
+229|Only in combat
+230|Only out of combat
+231|Label color
+232|Capital letters
+233|Your inventory right on screen
+234|How many of the item in your hand you have in total
+235|Always shows how many you have of a chosen item
+236|Counted item
+237|Take the item in your hand
+238|Shows after a hit whether your jump was too early, too late or perfect
+239|too early
+240|too late
+241|Shows WASD and your mouse clicks
+242|Light level where you stand. Monsters spawn at block light 0
+243|Heads, names and distance on Minecraft's locator bar
+244|Player heads
+245|Show distance
+246|Hide the bar (show XP)
+247|How much damage your fall adds to the mace right now, without enchantments and armor
+248|Shows what's playing, with lyrics: Spotify, SoundCloud, YouTube in the browser and more
+249|Words light up
+250|Show previous line
+251|Lyrics earlier/later (s)
+252|Colors from the cover
+253|Show progress
+254|Key: Play/Pause
+255|Key: Next song
+256|Key: Previous song
+257|Used memory, yellow and red when it gets tight
+258|Your opponent's armor during the fight
+259|no armor
+260|Only the weakest piece
+261|Your own line. Placeholders: {fps} {ping} {x} {y} {z} {zeit} {datum} {server} {name} {leben} {combo} {kills} {tode} {item}
+262|Your text
+263|Shows with icon and count what you just picked up
+264|Show total
+265|Your ping to the server
+266|Green up to (ms)
+267|Yellow up to (ms)
+268|How many players are on the server
+269|How long you have been playing since the start
+270|Healing potions and other supplies for the fight
+271|Golden apples:
+272|As pictures
+273|Count drinkable ones too
+274|Count soups
+275|Count totems
+276|Count ender pearls
+277|Count end crystals
+278|Count obsidian
+279|Count golden apples
+280|Count XP bottles
+281|Count cobwebs
+282|Hits, best combo and accuracy in the current or last fight
+283|Show accuracy
+284|Show hits taken
+285|Reach of your last hit, measured like the server does
+286|A nicer scoreboard at the side
+287|Height on screen (%)
+288|Address of the server you play on
+289|Your kills, deaths, K/D and streak since the game started
+290|Show K/D
+291|Show streak
+292|How fast you are, in blocks per second
+293|A stopwatch that starts when switched on
+294|Clock
+295|A card with your opponent's health, armor and distance
+296|Players only
+297|Compare with you
+298|Time until the explosion above lit TNT
+299|Green, yellow, red
+300|Warns when there is no totem in your off hand but you still have some
+301|Also on the last totem
+302|How smoothly the server runs, estimated from its time messages
+303|Move hotbar, hearts and hunger: switch on, then drag them in the HUD editor
+304|{} size
+305|Blossom lettering on screen
+306|Your level and how much XP is missing for the next
+307|A nicer look for the messages above the hotbar
+308|Higher
+309|Reconnects you after the connection is lost
+310|Wait longer each time
+311|Sends a fixed message to chat at the press of a key
+312|Type =12*64 in chat and the result appears above it. With s for stacks, k and m: =5s+3
+313|Hides spam and unwanted messages
+314|The player's head in front of their chat message
+315|Size and opacity, stacked messages, time and your name in color
+316|Keep the chat when changing servers
+317|Chest Search
+318|A search field above chests and shulkers, matches light up
+319|Search inside shulkers too
+320|Match color
+321|Green
+322|Large
+323|Menu key, size and accent color of the Blossom menus
+324|Large{}
+325|Menu size
+326|Menus at 60 FPS
+327|Setup with live preview
+328|Blossom's main menu instead of Minecraft's
+329|Bed status and team upgrades for Bed Wars on Hypixel
+330|Level, guild and stats on Hypixel
+332|Short command /bplay for the game modes on Hypixel
+333|Positional voice chat via Mumble (Windows): you hear players from where they stand
+334|Name of the active texture pack
+335|Save three texture pack sets and switch with a key
+336|Set {} is empty. Save it first.
+337|{} is empty. Save it first.
+338|Set {} loaded
+339|Set {} key
+340|{} key
+341|Move the camera around you, pick pose, look, time and format, take a photo
+342|Key
+343|Save all modules and settings as a profile and switch with a key
+344|Profile "{}" loaded
+345|{}" loaded
+346|No profile saved yet
+347|Only one profile saved
+348|Profile "{}" loaded for {}
+349|{}" loaded for {}
+350|Uploads every screenshot publicly to catbox.moe and copies the link
+351|Shows what's in a shulker box when you point at it
+352|Asks in the pause menu before you leave a server
+353|Smooth scrolling in all menus and lists
+354|For streams: hides coordinates, server address, your name and private messages
+355|Name on stream
+356|Anti-leak (all text)
+357|Your own time of day, only for you
+358|Time lapse: seconds per day
+359|Set waypoints and find them again, saved per server
+360|There is no waypoint here
+361|§b{} deleted: §f{}
+362|{} deleted: §f{}
+363|Delete nearest waypoint
+364|Delete death point on arrival
+365|Beams in the world
+366|Name and distance on the beam
+367|Death point color
+368|Beam width
+369|Beams up to (blocks, 0 = always)
+370|Jumps by itself when you walk into a block
+371|Flies 2x to 8x as fast in creative mode
+372|Look around without turning your character while you hold the key
+373|Shows where and how strongly you are moving
+374|Turns the camera to fixed angles while you hold the key
+375|Hold key
+376|Sprints by itself when you walk forward
+377|Builds your Litematica schematic layer by layer, with support blocks
+378|Litematica is not installed
+379|No filler block to pillar up (dirt, cobblestone, ...)
+380|All built, {} blocks in reach don't fit
+381|Done in reach, {} blocks don't fit
+382|{} · {} left
+383|waiting for a neighbor block
+384|don't fit
+385|Blocks per second
+386|Show only the current layer
+387|Support blocks
+388|Support block
+389|Lets you respawn right after dying
+390|Switches to the best tool when mining
+391|Pick crystal, totem, sword and more one by one from texture packs, for all instances
+392|Items on cooldown and how far your attack is charged
+393|Show attack
+394|Show seconds
+395|Cosmetics in game: hats, wings, capes, outfits, colors and emotes
+396|Tells you where you died. Click copies the coordinates
+397|Died at
+398|Tools, weapons, armor and totems only drop on the second press of Q
+399|Press Q again to drop
+400|Tools, weapons, armor
+401|Time for the second Q (seconds)
+402|Warns above the hotbar before armor or tools break
+403|Emote wheel: hold the key, aim, release. Other Blossom players see it
+404|Your own sound on every hit
+405|Higher during combos
+406|Own sound on a kill
+407|Sorts inventory and hotbar at the press of a key
+408|The screen edge beats like a heart when you are low on health
+409|Color just before death
+410|Hear the heartbeat
+411|Hides your name on screenshots and recordings
+412|Your effects with time left and a bar
+413|Show bar
+414|Blink shortly before the end
+415|Saturation on the hunger bar and what your food restores
+416|Saturation as a golden rim
+417|Preview while eating
+418|Values on the item
+419|Shows you any skin on your character, visible only to you
+420|Toggle sneak and sprint instead of holding
+421|Below the crosshair
+422|Counts every player's totems since their last death and makes the totem effect small
+423|Totem! {} left
+424|a totem
+425|{} died after {}
+426|one totem
+427|Size on screen
+428|Particle size
+429|Shows at the crosshair how far your attack is charged
+430|Color when ready
+431|Stays when ready
+432|Keeps your target FPS: leaves out far mobs, items and particles while it stutters
+433|Highest level
+434|Leave out far items, frames and signs
+435|Fewer FPS while Minecraft is in the background
+436|A clear sound when you hit players or mobs
+437|Color and thickness of the frame around the block you aim at
+438|Fill (%)
+439|Show rank as
+440|The Blossom logo next to the names of Blossom players and in chests, always on
+441|Capes flow like cloth instead of hanging stiffly
+442|Beam
+443|Shows the borders of the chunk you are in
+444|Color every 16 blocks
+445|Gloomy
+446|Black and white
+447|Ready-made color looks for the world, or every slider to your taste
+448|Warmth
+449|Green to pink
+450|Dark edges
+451|Your own crosshair instead of Minecraft's
+452|Gap
+453|Other color on enemies
+454|Color on enemies
+455|Open editor
+456|Shows above your target how much health it just lost
+457|Color for big damage
+458|Show healing
+459|Healing color
+460|Size
+461|Smooth
+462|Desert
+463|Fog and sky with a gradient, thicker, further away or off, in water and lava too
+464|No fog in powder snow
+465|Color strength
+466|Your own field of view, independent of Minecraft's slider
+467|Top to bottom
+468|Diagonal
+469|Third color
+470|Size and position of the items in your hand
+471|Further away
+472|Shows the hitboxes of mobs and players, not through walls
+473|Your own color for whoever gets hit
+474|An arc at the crosshair shows where you were hit from
+475|Distance from the center
+476|Length (degrees)
+477|Bigger with more damage
+478|Blossom
+479|A mark at the crosshair when a hit really counts. In its own color on a kill
+480|Kill color
+481|Durability and anvil cost when you hover an item
+482|Every which way
+483|Spin while falling (%)
+484|Items on the ground look flat and turn towards you
+485|Bob up and down
+486|A glowing ring spreads on the ground where you jump or land. Only you see it
+487|Fountain
+488|Particles where your opponent dies, in four shapes
+489|Full brightness, even in dark caves
+490|Everything for more FPS in one module: mobs, items, particles, light, HUD and output. Players are always visible
+491|No portal and potion particles
+492|Light off (everything bright)
+493|Draw straight to the screen
+494|Skip frames the monitor doesn't show (test)
+495|Particles up to blocks
+496|HUD redraws per second (240 = every frame)
+497|Rare and valuable
+498|A beam of light above valuable items on the ground, like netherite, diamonds and totems. Not through walls
+499|Own items (English, comma separated)
+500|Height (blocks)
+501|Up to (blocks)
+502|Blurred background behind the pause menu and inventory
+503|Motion blur when you look around quickly
+504|Your own name in third person, players' health and background
+505|Show armor
+506|Show ping
+507|Less or no shaking when you take damage
+508|Strength (%)
+509|Fire, shield, glint and everything else that blocks your view
+510|Water in front of your eyes
+511|Own particles on every hit, size of all particles, and explosions smaller or off
+512|Explosions off
+513|Explosion size
+514|Turns down expensive graphics settings for more FPS
+515|No mipmaps (reloads textures)
+516|New particles per second (max = off)
+517|Particles up to blocks (128 = off)
+518|Fill and lines
+519|Fill only
+520|Where someone loses a totem or dies, a glowing figure rises. Only you see it
+521|Death color
+522|On death too
+523|For you too
+524|Rises (blocks)
+525|Grows (%)
+526|Draws items, experience, frames and signs only up to a distance
+527|Items up to
+528|Experience up to
+529|Frames, paintings, stands up to
+530|Signs, banners, heads up to
+531|Floating text and decoration up to (300 = all)
+532|At most items (300 = all)
+533|At most mobs (300 = all)
+534|Scroll long item descriptions while holding a key
+535|Potions shimmer again like they used to
+536|A glowing trail behind pearls, arrows and everything you throw. Only you see it
+537|The outer skin layer stands out in 3D, pixel by pixel
+538|Own color
+539|Sky in your color, a preset or the fog color
+540|Color from
+541|Tint the sunset
+542|Whole skies to choose from: northern lights, galaxy, sunset, cinema clouds, thunderstorm, a shattered glass sky or your world upside down
+543|Height of the mirror world
+544|Tint the world
+545|Distance fades into the sky
+546|Doesn't draw mobs and chests behind walls
+547|Mobs and players
+548|Chests, signs and co.
+549|Colors blocks where monsters can spawn: red always, yellow only at night
+550|Also those only dark at night
+551|Radius (blocks)
+552|Up and down
+553|A glowing ring around the opponent you last hit. It can't be seen through walls
+554|Time after the hit (s)
+555|For mobs too
+556|Mark and color on the names of teammates and enemies
+557|Color names
+558|The font in chat, in the HUD and everywhere else in the game
+559|Blossom Lite: no grass
+560|A nicer look for the big server titles
+561|Show subtitle
+562|Only while sprinting
+563|Only in the air
+564|Particles behind you as you walk and a ring where you land. Only you see them
+565|Size (colors)
+566|Ring on landing
+567|Ring size
+568|Shows which block or mob you are looking at
+569|Show health
+570|Show coordinates
+571|Your own weather, only for you
+572|Shows your WorldEdit selection as a frame in the world
+573|Water reflects, light glows and the sun casts rays, without a shader pack. Costs FPS
+574|Hold the key (C) to look closer, the mouse wheel zooms further
+575|Another mod's zoom is already on C. Pick another key in the Zoom module
+576|Camera glides while zooming
+577|no answer
+578|Error: {}
+579|Not connected to the Blossom server.
+580|{} is not in your friends list.
+581|Not connected to the Blossom server
+582|The Blossom server isn't answering
+583|{} is playing now.
+584|{} wants to be your friend. Accept the request in the Blossom Launcher.
+585|{} invites you to {}
+586|Server isn't answering ({})
+587|One of these packs is no longer on Modrinth
+588|Modrinth isn't answering ({})
+589|Pack too large (over 40 MB)
+590|Download damaged
+591|No file in this pack
+592|Everything back to how it is in your packs
+593|That didn't work: {}
+594|Golden Apples
+595|Potions
+596|Netherite Armor
+597|Diamond Armor
+598|Inventory & Menus
+599|The launcher isn't answering. Is it still open?
+600|The launcher refused the switch.
+601|The switch didn't work.
+602|The game restarts for this and then returns to the same server.{}
+603|Vulkan comes from Polydium, made by Polyfrost.
+604|Menu
+605|Backspace
+606|Page Up
+607|Page Down
+608|Key {}
+612|Font
+614|Font
+618|Fire lower (%)
+619|Lower (%)
+620|Shield lower (%)
+621|Glint color
+624|Powder snow (%)
+626|Profile {}
+636|Sky
+639|Totem Ghost
+640|Accent color
+642|Cinema Clouds
+646|Polar Night
+647|Aurora
+648|Ice Cold
+650|Northern Lights
+651|Galaxy
+652|Purple
+653|Cinema
+655|Midnight
+656|Golden Hour
+657|Low sun, long rays
+659|Sunset Glow
+661|Movie
+662|Blue
+664|Ocean
+665|Broken Glass
+666|Glass Sky
+667|Lavender
+668|Mirror World
+669|Vivid
+670|Thunderstorm
+671|Black clouds, lightning, rain
+672|Storm
+675|Blood Moon
+676|Red
+677|Souls
+679|Clear View
+683|Own colors
+684|Preset
+686|Gradient
+687|Color set
+688|Three colors
+690|Rainbow
+691|Sky color
+645|Style
+697|Wave
+698|Cheer
+699|Clap
+700|Dance
+701|Bow
+703|Point
+704|Salute
+705|Shrug
+706|Think
+707|Laugh
+708|Sit
+709|Spin
+713|Robot
+715|Air Guitar
+717|Jumping Jacks
+718|Sleep
+719|Cry
+720|Chicken
+722|Heart
+723|Box
+726|Penguin
+727|Helicopter
+728|Muscles
+729|Ninja Run
+730|Superhero
+731|Swim
+732|Meditate
+734|Cartwheel
+735|Airplane
+736|Conduct
+737|Drums
+738|Sneeze
+739|Freeze
+740|Freak Out
+741|Blow a Kiss
+742|Pretty Please
+743|No
+744|Nod
+746|Basketball
+748|Snow Angel
+750|Monkey
+751|Surf
+752|Faint
+755|Rider
+756|Sprinkler
+762|Jump Rope
+763|Squats
+764|Splits
+766|Energy Beam
+769|Ballet
+770|Crab
+773|Ice Skating
+774|Catwalk
+775|One moment…
+776|Active
+777|Switch
+778|of the launcher.
+780|Modules
+783|Wardrobe
+785|Invite
+786|Really leave?
+790|Masks
+791|Auras
+794|put on, {} locked
+796|{} saved
+797|1 part
+798|{} parts
+800|Save
+801|Favorites
+802|All cosmetics
+803|Take off
+804|Random
+805|Nothing found.
+806|New
+807|Crosshair Editor
+808|Clear
+809|Invert
+810|Mirror
+811|Cross
+812|Dot
+813|Circle
+814|Cancel
+815|Crosshair
+816|Left paints, right erases
+817|Preview
+818|All
+819|Recent
+820|All modules
+821|1 module
+822|{} modules
+823|List
+824|Tiles
+825|No modules found.
+826|Nothing used yet.
+827|No modules.
+828|Blossom+ only
+829|♥ {} hearts
+830|{} hearts
+831|Diamond Chestplate 7%
+832|Mouse wheel zooms further
+833|Fixed zoom
+834|Off
+835|Before
+836|After
+837|Keybind
+838|Hold
+839|Toggle
+840|Click
+841|own text
+842|You {}
+843|Speed
+844|Keep playing normally afterwards
+845|1% low {}    0.1% low {}
+846|{}    0.1% low {}
+847|Before {} ({})
+849|Won
+850|Lost
+851|Aborted
+852|vs {}
+853|Hits
+854|Accuracy
+856|Taken
+857|Opponent
+858|Today {}
+859|{} won, {} lost{}
+860|, {} % wins
+861|{} % wins
+862|Clear list
+863|Length
+864|Wins
+865|Options
+870|Ready-made
+871|Your own
+873|Nothing found
+874|Type a name, Enter
+875|Photo Mode
+876|Copy code
+877|More FPS
+878|Fast mode
+883|Weapons
+884|Food
+885|Visuals
+888|Popular
+890|Short Swords
+892|Low Fire
+895|Applying …
+896|Right-click: original
+897|Mix
+898|Mixed again
+899|Apply now
+900|No pack found
+901|All original
+902|Save as set
+903|Saved. Type a name, Enter
+905|Searching …
+906|Used
+907|Use
+908|Load
+912|Share my mix
+913|Take
+914|%.1fM
+915|{}k
+916|Profiles
+917|Move HUD
+918|Phone 9:16
+919|Square
+920|Wide 21:9
+921|Distance
+922|Field of view
+923|Time
+925|None
+928|Guide lines
+929|Take photo
+930|Set server
+932|Copy
+933|Copied
+934|Done
+935|View
+937|Set up Blossom
+938|Lower shield
+939|Lower fire
+941|Toggle sprint
+942|Show keys
+944|Show FPS
+945|Module
+946|More: {}/{}
+973|Rounding
+974|Distance from top
+975|Bow Power
+976|Power: {}%
+977|With bar
+978|Mining: -
+979|Mining
+980|Time left
+981|Break Reminder
+984|Every (minutes)
+985|Break taken
+987|The real time on your PC
+988|Seconds
+989|12 hours (AM/PM)
+991|Record: {}
+993|Record
+994|Set to 0
+997|XYZ: hidden
+998|Decimals
+999|Convert Nether/Overworld
+1002|Crystal Speed
+1003|Crystals: {}/s{}
+1007|German compass letters
+1008|Distance: {}
+1010|From the front
+1011|Elytra Info
+1012|Elytra: {}/{}  Rockets: {}
+1013|{}/{}  Rockets: {}
+1014|{}  Rockets: {}
+1015|Fight Report
+1016|Show (seconds)
+1017|Combat: free
+1018|Combat: {}
+1019|Length (s)
+1020|No food!
+1021|Food: {}
+1024|FPS bench (%s, %d s): average %d, 1%% low %d, 0.1%% low %d
+1025|| before %s: %d (%s)
+1027|Start
+1028|Restart
+1029|Result
+1036|Inventory Space
+1037|Inventory full!
+1038|Free: {}
+1039|Horse Stats
+1040|Speed: %.1f/s
+1041|Jump: %.1f
+1042|Hearts
+1051|Always
+1053|Show
+1056|Padding
+1057|Border
+1058|Border color
+1059|Label
+1060|Own label
+1061|Own symbol color
+1062|Symbol color
+1063|Traffic light colors
+1068|Inventory
+1069|Background
+1075|Jump Reset: perfect
+1077|Shown for (s)
+1088|Mace Bonus
+1089|Mace: +{}
+1090|%.1f hearts
+1091|{} damage
+1092|In hearts
+1094|Lyrics
+1095|Lines after
+1096|Hide when paused
+1099|Helmet
+1100|Chest
+1101|Legs
+1102|Boots
+1104|Singleplayer
+1105|Lines
+1109|Average: {}
+1110|{}  Jitter: {}
+1111|Average (30 s)
+1112|Jitter (30 s)
+1121|Stays for (s)
+1122|Right
+1123|Left
+1127|Side
+1129|Server hidden
+1131|Set to zero
+1135|Unit
+1137|Stopwatch: {}
+1138|Stop
+1139|Continue
+1140|Tenths of a second
+1143|Totem Warning
+1144|Totem missing! {} left
+1145|Last totem!
+1159|{}  Missing: {} XP
+1161|Missing XP
+1164|Tries
+1167|Chat Calculator
+1168|§7(copied)
+1169|Convert to stacks
+1170|Copy result
+1178|Start typing right away
+1180|Small
+1195|Set {} saved ({})
+1196|{} saved ({})
+1200|Save set {}
+1201|Save {}
+1202|Save current
+1205|Switch profile
+1221|Hide coordinates
+1222|Hide server address
+1223|Hide own name
+1224|Hide private messages
+1227|Own time
+1228|Real time
+1229|Time lapse
+1230|Death
+1232|§cDeath point set: §f{}
+1234|Point {}
+1235|§b{} set: §f{}
+1236|{} set: §f{}
+1237|Coordinates copied
+1239|Copy coordinates
+1240|Set death point
+1245|Own Text
+1246|Own Text 2
+1247|Speed
+1262|Automatic
+1263|Dirt
+1265|Cobblestone
+1266|Stone
+1267|Deepslate
+1268|Andesite
+1269|Diorite
+1270|Granite
+1271|Glass
+1272|Oak Planks
+1276|No schematic placed (Litematica)
+1277|All built
+1278|Done in reach
+1279|Layer {}/{}
+1280|Layer Y={}
+1281|· missing:
+1282|Auto Builder: {}
+1284|Turning speed
+1285|Walk
+1292|Overworld
+1293|at {}
+1294|Copy right away
+1295|Add the time
+1296|Drop Protection
+1297|Enchanted items
+1301|Sound
+1302|Turn camera
+1308|Crystal
+1309|Crit
+1311|Drop
+1312|Bubble
+1313|Egg
+1319|Heartbeat
+1321|Effects
+1326|Center
+1327|Very bottom
+1328|{} lost {}
+1330|{} lost
+1331|{} died
+1332|Small Totem Pops
+1334|Amount of particles
+1335|In the name tag
+1336|Report in chat
+1337|Warn about your own totems
+1338|Bar
+1340|Percent
+1343|Dark track
+1349|Leave out far mobs
+1350|Fewer particles
+1354|Glide softly
+1363|No rank
+1364|Soft cloth
+1365|Thickness
+1366|Grid
+1367|Own values
+1368|Pastel
+1373|Glow
+1374|Shadows
+1375|Highlights
+1376|Cinema colors
+1377|Matte
+1385|Black border
+1388|Own Crosshair
+1391|Damage
+1392|Calm
+1393|Colors
+1394|Motion
+1395|Darker at night
+1396|Density
+1397|All around
+1398|Everything changes
+1400|Poison
+1401|Direction
+1402|Moving gradient
+1403|Gradient speed
+1404|To the center
+1407|Frame
+1408|Corners
+1411|Highlight target
+1412|Target color
+1415|Color cycle
+1416|Hit Direction
+1417|Arrows
+1418|Duration (ms)
+1419|Pop in
+1420|Dark border
+1421|Item Info
+1422|Durability: {}/{} ({} %)
+1423|Anvil: +{} levels
+1424|Durability
+1425|Anvil cost
+1426|Items lie on the ground instead of floating
+1428|On jumping
+1429|On landing
+1430|Both
+1431|When
+1432|Width
+1433|Sparks
+1434|Flames
+1435|Stars
+1437|Spiral
+1438|Wave
+1439|Shape
+1440|Amount
+1441|No enchantment glint
+1442|Important particles only
+1443|No explosion particles
+1444|No totem particles
+1445|Very rare only
+1446|Everything special
+1447|Loot Beam
+1448|Which items
+1449|Glow on the ground
+1450|Very rare
+1451|Valuable
+1452|Special
+1453|Points (20❤)
+1454|Hearts (10❤)
+1455|Percent (100%)
+1458|Health as
+1460|Dark corners
+1461|Own particles
+1471|Object view distance (%)
+1472|No smooth lighting
+1473|Fewer mining particles
+1474|No smoke
+1475|No ambient particles (rain, drips, spores)
+1476|Lines only
+1477|Line width
+1482|Shot Trail
+1483|Only your own
+1485|Depth (%)
+1486|Like fog
+1487|Deep Blue
+1489|Pink Aurora
+1490|Lightning
+1491|Hide Minecraft's clouds
+1492|Max. distance
+1493|Monster Light
+1494|Always dark
+1495|Only dark at night
+1496|Opacity (%)
+1497|On the ground
+1498|Tail
+1499|Diamond
+1500|Star
+1501|Triangle
+1502|None
+1503|Teammate mark
+1504|Enemy mark
+1513|Handwriting
+1522|Notes
+1527|Subtle
+1528|Water reflects
+1529|Glow
+1530|Sun rays
+1533|Zoom speed
+1535|Mouse wheel step (%)
+1536|Remember last zoom
+1537|Show zoom level
+1540|Connection failed: {}
+1541|Account switched
+1542|disconnected ({})
+1543|Someone
+1545|Invitation sent.
+1546|Not a Blossom server
+1552|Download failed ({})
+1564|Applied: {} files
+1569|Ender Pearl
+1570|Shield
+1571|Netherite Sword
+1572|Diamond Sword
+1573|Netherite Pickaxe
+1574|Diamond Pickaxe
+1575|Netherite Axe
+1576|Diamond Axe
+1577|Netherite Shovel
+1578|Mace
+1579|Bow
+1580|Crossbow
+1581|Trident
+1583|Fireworks
+1584|Golden Carrot
+1586|Hit Particles
+1587|Explosions
+1588|Totem Particles
+1589|Fire
+1603|Graphics API: {}
+1605|Switch to {}?
+1609|L Ctrl
+1610|R Ctrl
+1615|Space
+1620|Ins
+1621|Del
+1622|End
+1623|Up
+1624|Down
+1625|Left arrow
+1626|Right arrow
+1627|Print
+1628|Scroll
+1637|Mouse wheel
+1638|Mouse {}

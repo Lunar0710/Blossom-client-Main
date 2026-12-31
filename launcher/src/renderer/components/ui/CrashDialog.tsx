@@ -3,7 +3,7 @@ import {
   X, ArrowRight, Wand2, Loader2, Check, AlertTriangle, Upload, Copy, RotateCcw, Package, Swords,
 } from 'lucide-react'
 import { notify } from '../../store/notificationStore'
-import { LogoMark } from '../../theme/logoVariants'
+import { BlossomLogo } from '../../theme/logoVariants'
 
 const api = (window as any).crystal
 
@@ -24,6 +24,7 @@ export interface DetectedProblem {
   fix: ProblemFix | null
   sides?: [ConflictSide, ConflictSide]
   currentVersion?: string | null
+  trust?: { modFile: string; modName: string }
 }
 
 interface ConflictSide {
@@ -51,16 +52,20 @@ function crashId(): string {
 }
 
 /**
- * The window a failed launch opens: what Nexora found in the log, grouped
+ * The window a failed launch opens: what Blossom found in the log, grouped
  * into mod conflicts (keep one), mods to replace, mods to install and other
  * problems, each with its own fix and one button for all of them.
  */
 export function CrashDialog({ instanceId, problems, errorText, account, onRelaunch, onClose, onRamChanged }: Props) {
   const [state, setState] = useState<Record<string, RowState>>({})
+  // Warnings the player dismissed with "Ich vertraue dieser Mod".
+  const [trusted, setTrusted] = useState<Set<string>>(new Set())
   const [previews, setPreviews] = useState<Record<string, { label?: string; error?: string } | undefined>>({})
   const [logUrl, setLogUrl] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
   const id = useMemo(crashId, [problems])
+  // The next start overwrites the launch log; this copy keeps the id useful.
+  useEffect(() => { api?.keepCrashLog?.(instanceId, id) }, [id])
 
   const conflicts = problems.filter(p => p.group === 'conflict')
   const replacements = problems.filter(p => p.group === 'replace')
@@ -89,6 +94,13 @@ export function CrashDialog({ instanceId, problems, errorText, account, onRelaun
     return !!result?.ok
   }
 
+  async function trust(p: DetectedProblem) {
+    if (!p.trust) return
+    const result = await api?.trustMod(instanceId, p.trust.modFile)
+    if (result?.ok) setTrusted(prev => new Set(prev).add(p.id))
+    notify({ type: result?.ok ? 'success' : 'error', title: p.trust.modName, message: result?.message || 'Fehlgeschlagen' })
+  }
+
   async function keep(p: DetectedProblem, keepIndex: 0 | 1) {
     if (!p.sides) return
     const drop = p.sides[keepIndex === 0 ? 1 : 0]
@@ -102,17 +114,21 @@ export function CrashDialog({ instanceId, problems, errorText, account, onRelaun
     })
   }
 
+  /** Repairs what can be repaired; when nothing is left, the game starts right away. */
   async function fixAll() {
-    let fixed = 0
+    let fixed = 0, open = unresolvedConflicts
     for (const p of [...replacements, ...installs, ...others]) {
-      if (p.fix && state[p.id] !== 'done' && await apply(p)) fixed++
+      if (!p.fix || state[p.id] === 'done' || trusted.has(p.id)) continue
+      if (await apply(p)) fixed++
+      else open++
     }
+    if (fixed > 0 && open === 0) { onRelaunch(); return }
     notify({ type: fixed > 0 ? 'success' : 'info', title: 'Alles beheben', message: fixed > 0 ? `${fixed} Problem(e) behoben.` : 'Nichts mehr automatisch zu beheben.' })
   }
 
   async function uploadLog() {
     setUploading(true)
-    const result = await api?.uploadCrashLog(instanceId)
+    const result = await api?.uploadCrashLog(instanceId, id)
     setUploading(false)
     if (result?.ok) {
       setLogUrl(result.url)
@@ -122,7 +138,8 @@ export function CrashDialog({ instanceId, problems, errorText, account, onRelaun
     }
   }
 
-  const fixable = [...replacements, ...installs, ...others].filter(p => p.fix && state[p.id] !== 'done')
+  const fixable = [...replacements, ...installs, ...others].filter(p => p.fix && state[p.id] !== 'done' && !trusted.has(p.id))
+  const shownOthers = others.filter(p => !trusted.has(p.id))
   const unresolvedConflicts = conflicts.filter(p => state[p.id] !== 'done').length
 
   return (
@@ -136,24 +153,25 @@ export function CrashDialog({ instanceId, problems, errorText, account, onRelaun
         <div className="relative h-28 overflow-hidden rounded-t-2xl bg-gradient-to-br from-crystal-danger/50 via-crystal-accent/25 to-crystal-bg flex items-center justify-center">
           <div className="absolute inset-0 opacity-30" style={{ backgroundImage: 'repeating-linear-gradient(135deg, rgba(255,255,255,0.08) 0 2px, transparent 2px 14px)' }} />
           <div className="relative w-14 h-14 rounded-2xl bg-crystal-bg/80 border border-white/10 flex items-center justify-center shadow-lg">
-            <LogoMark variant="facet-hex" size={30} />
+            <BlossomLogo size={30} />
           </div>
         </div>
 
         <div className="px-6 pt-5 pb-4 text-center">
-          <h2 className="text-lg font-semibold text-crystal-text">{modProblems ? 'Mods passen nicht zusammen' : 'Start fehlgeschlagen'}</h2>
-          <p className="mt-1 text-[13px] text-crystal-muted">
-            {problems.length === 0
-              ? 'Nexora konnte die Ursache nicht sicher erkennen. Die Fehlermeldung steht unten.'
-              : modProblems
-                ? 'Einige deiner Mods passen nicht zum Spiel oder nicht zueinander.'
-                : 'Nexora hat die Ursache gefunden.'}
+          {/* One cause: say it. Several: say how many, the list follows. */}
+          <h2 className="text-[20px] font-semibold text-crystal-text">{problems.length === 1 ? problems[0].title : problems.length ? `${problems.length} Dinge halten den Start auf` : 'Start fehlgeschlagen'}</h2>
+          <p className="mt-1.5 text-[14px] text-crystal-muted">
+            {problems.length === 1
+              ? problems[0].detail
+              : problems.length
+                ? 'Blossom hat die Ursachen gefunden.'
+                : 'Die Ursache steht nicht eindeutig im Log. Lade den Crash-Log hoch und schick uns den Link, dann schauen wir nach.'}
           </p>
         </div>
 
         <div className="px-6 space-y-5">
           {conflicts.length > 0 && (
-            <Group icon={<Swords size={12} />} title="Konflikt · eine behalten" tone="danger">
+            <Group icon={<Swords size={12} />} title="Welche willst du behalten?" tone="danger">
               {conflicts.map(p => {
                 const done = state[p.id] === 'done'
                 return (
@@ -205,21 +223,31 @@ export function CrashDialog({ instanceId, problems, errorText, account, onRelaun
               {installs.map(p => (
                 <FixRow key={p.id} state={state[p.id]} onFix={() => apply(p)}
                   left={<Chip name={p.fix?.modName ?? p.title} version={null} />}
-                  right={<span className="text-xs text-crystal-muted">von Modrinth</span>} />
+                  right={<span className="flex-1 min-w-0 text-xs text-crystal-muted">{problems.length > 1 ? p.detail : 'von Modrinth'}</span>} />
               ))}
             </Group>
           )}
 
-          {others.length > 0 && (
+          {shownOthers.length > 0 && (
             <Group title="Sonstiges">
-              {others.map(p => (
+              {shownOthers.map(p => (
                 <div key={p.id} className="flex items-start gap-3 rounded-lg border border-crystal-border bg-crystal-card px-3 py-2.5">
                   <AlertTriangle size={14} className="text-crystal-warning shrink-0 mt-0.5" />
                   <div className="flex-1 min-w-0">
                     <p className="text-[13px] text-crystal-text">{p.title}</p>
                     <p className="text-xs text-crystal-muted mt-0.5">{p.detail}</p>
                   </div>
-                  {p.fix && <FixButton state={state[p.id]} label={p.fix.label} onClick={() => apply(p)} />}
+                  <div className="flex flex-col items-end gap-1.5 shrink-0">
+                    {p.fix && <FixButton state={state[p.id]} label={p.fix.label} onClick={() => apply(p)} />}
+                    {p.trust && state[p.id] !== 'done' && (
+                      <button
+                        onClick={() => trust(p)}
+                        className="text-xs px-2.5 py-1 rounded-md text-crystal-muted hover:text-crystal-text hover:bg-crystal-border/40 transition-colors"
+                      >
+                        Ich vertraue dieser Mod
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))}
             </Group>
@@ -228,14 +256,13 @@ export function CrashDialog({ instanceId, problems, errorText, account, onRelaun
           {(fixable.length > 0 || unresolvedConflicts > 0) && (
             <div className="flex flex-col items-center gap-2.5">
               {fixable.length > 0 && (
-                <button onClick={fixAll} className="crystal-btn-primary text-[13px] px-4">
-                  <Wand2 size={14} /> Alles beheben
+                <button onClick={fixAll} disabled={Object.values(state).includes('working')} className="crystal-btn-primary w-full justify-center py-2.5 text-[15px] disabled:opacity-60">
+                  <Wand2 size={16} /> {unresolvedConflicts > 0 ? 'Rest beheben' : 'Beheben und starten'}
                 </button>
               )}
               {modProblems && (
-                <p className="flex items-start gap-1.5 text-xs text-crystal-warning text-center">
-                  <AlertTriangle size={13} className="shrink-0 mt-px" />
-                  Das kann mehrere Starts brauchen: beheben, neu starten und wiederholen, bis das Spiel läuft.
+                <p className="text-xs text-crystal-muted text-center">
+                  Manchmal zeigt sich danach noch ein weiterer Fehler. Dann einfach nochmal beheben.
                 </p>
               )}
             </div>

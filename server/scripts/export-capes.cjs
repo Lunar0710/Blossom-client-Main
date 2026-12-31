@@ -8,7 +8,7 @@ const esbuild = require(path.join(launcher, 'node_modules/esbuild'))
 
 const out = esbuild.buildSync({
   entryPoints: [path.join(launcher, 'src/renderer/data/capes.ts')],
-  bundle: true, write: false, platform: 'node', format: 'cjs', logLevel: 'error',
+  bundle: true, write: false, loader: { '.webp': 'dataurl' }, platform: 'node', format: 'cjs', logLevel: 'error',
 })
 const mod = { exports: {} }
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, require)

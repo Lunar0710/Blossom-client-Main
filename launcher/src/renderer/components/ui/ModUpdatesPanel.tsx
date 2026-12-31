@@ -35,7 +35,7 @@ export function ModUpdatesPanel({ instanceId, onUpdated }: { instanceId: string;
     else notify({
       type: result?.failed?.length ? 'warning' : 'success',
       title: 'Mods aktualisieren',
-      message: `${result?.updated ?? 0} aktualisiert${result?.failed?.length ? `, ${result.failed.length} fehlgeschlagen` : ''}.`,
+      message: `${result?.updated ?? 0} aktualisiert${result?.failed?.length ? `, ${result.failed.length} fehlgeschlagen` : ''}.${result?.later ? ' Gilt ab dem nächsten Start.' : ''}`,
     })
     onUpdated()
     check()
@@ -45,7 +45,7 @@ export function ModUpdatesPanel({ instanceId, onUpdated }: { instanceId: string;
   return (
     <section className="crystal-card mb-4 px-4 py-3">
       <div className="flex items-center gap-3">
-        <RefreshCw size={15} strokeWidth={1.75} className="text-crystal-accent shrink-0" />
+        <RefreshCw size={18} strokeWidth={1.75} className="text-crystal-accent shrink-0" />
         <div className="flex-1 min-w-0">
           <p className="text-[13px] text-crystal-text">
             {updates.length === 1 ? '1 Mod-Update verfügbar' : `${updates.length} Mod-Updates verfügbar`}
