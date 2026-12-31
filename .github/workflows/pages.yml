@@ -28,6 +28,7 @@ jobs:
           git fetch origin gh-pages
           git worktree add _site origin/gh-pages
           cp website/index.html website/hunter.html website/icon.png website/*.webp _site/
+          rm -rf _site/blossom/launcher
           cp -r website/blossom _site/
           rm -f _site/lunar-optimizer.jpg _site/lunar-fishing.jpg
           # No longer shown on the page; kept so installed Lunar Optimizers still find updates.
