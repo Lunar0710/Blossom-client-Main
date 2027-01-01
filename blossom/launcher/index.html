@@ -118,15 +118,15 @@
   const launch = async o => {
     if (starting) return
     starting = true
-    for (const [step, percent, ms] of [['Dateien prüfen', 8, 350], ['Fabric', 24, 350], ['Mods', 46, 450], ['Blossom Client', 71, 450], ['Starten', 92, 400]]) { emit('launch:progress', { step, percent }); await wait(ms) }
-    emit('launch:started'); starting = false
+    for (const [step, percent, ms] of [['Dateien prüfen', 8, 350], ['Fabric', 24, 350], ['Mods', 46, 450], ['Blossom Client', 71, 450], ['Starten', 92, 400]]) { emit('launch:progress', { step, percent }, o.instanceId); await wait(ms) }
+    emit('launch:started', {}, o.instanceId); starting = false
     const i = find(o.instanceId)
-    running = [...running, { instanceId: i.id, instanceName: i.name, version: i.version, username: me.name, accountUuid: me.uuid, pid: 0, startedAt: Date.now(), maxRamMb: 4096, usage: { windowOpen: true, ramMb: 2350, cpuPercent: 21 } }]
+    running = [...running, { key: i.id, instanceId: i.id, instanceName: i.name, version: i.version, username: me.name, accountUuid: me.uuid, pid: 0, startedAt: Date.now(), maxRamMb: 4096, usage: { windowOpen: true, ramMb: 2350, cpuPercent: 21 } }]
     emit('games:update', running)
     hint('Minecraft would open now. To play you need the real launcher.')
   }
 
-  const settings = { language: sessionStorage.getItem('demo-language') ?? 'en', theme: 'blossom', themeBlossomMoved: true, lastSeenVersion: "2.0.0-beta.30", lastInstance: 'pvp', maxRam: 4096 }
+  const settings = { language: sessionStorage.getItem('demo-language') ?? 'en', theme: 'blossom', themeBlossomMoved: true, lastSeenVersion: "2.0.0-beta.32", lastInstance: 'pvp', maxRam: 4096 }
   let loadout = { cape: 'builtin:art-2', pet: 'md-pet-fox' }, servers = [['1', 'Friends server', 'smp.example.com'], ['2', 'PvP-Training', 'pvp.example.com'], ['3', 'Bauprojekt', 'bau.example.com']].map(([id, name, address]) => ({ id, name, address }))
   let gallery = ['Blossom', 'shiilix_1', 'Lunar_cpvp'].map(name => ({ id: 'skin' + name, name, slim: slim(name), dataUrl: skinOf(name) }))
   const PING = { 'smp.example.com': ['Welcome back', 7, 20, 18], 'pvp.example.com': ['Crystal, Sword and Mace', 143, 500, 24], 'bau.example.com': ['We are building a city', 3, 50, 31] }
@@ -159,7 +159,7 @@
     getVersionOptions: () => ['26.2', '26.1', '1.21.11', '1.21.10', '1.21.8', '1.21.5', '1.21.4', '1.20.1', '1.8.9'].map(id => ({ id, fabric: id !== '1.8.9', crystal: !['1.20.1', '1.8.9'].includes(id) })),
     getProfile: () => ({ username: me.name, uuid: me.uuid }), listAccounts: () => [{ username: me.name, uuid: me.uuid }],
     getRank: () => 'crystal_plus', getSystemMemory: () => ({ suggestedMb: 4096, totalMb: 16384 }),
-    getVersionInfo: () => ({ current: "2.0.0-beta.30", version: "2.0.0-beta.30" }), checkUpdate: () => ({ available: false }),
+    getVersionInfo: () => ({ current: "2.0.0-beta.32", version: "2.0.0-beta.32" }), checkUpdate: () => ({ available: false }),
     getInstallTarget: id => ({ instanceId: id, instanceName: find(id).name, minecraftVersion: find(id).version, loader: 'fabric', fabricLoaderVersion: '0.17.3', fabricAvailable: true, modsDir: 'mods', modsDirWritable: true, installed: [] }),
     getDataRoot: () => ({ current: 'C:\\Blossom', default: 'C:\\Blossom' }),
     // the page has no server: nobody can hand anything in here
@@ -191,7 +191,7 @@
     profileDiscord: on => { ownProfile = { bio: '', links: {}, version: '1.21.11', showTime: true, open: true, playtimeMs: summary.playtimeMs, sessions: summary.sessions, show: ['name', 'badges', 'banner'], ...ownProfile, discord: on ? { id: '1200000000000000000', name: 'Blossom', user: 'blossom', avatar: null, banner: null, color: '#ff4fab', deco: null, plate: null, plateColor: null, tag: null, flags: 4194304, boost: true, joined: now - 60 * DAY } : null }; return { ok: true, profile: ownProfile } },
     profileOpen: () => true,
     socialSnapshot: () => structuredClone(social), socialSend: send,
-    listRunningGames: () => running, closeGame: id => { running = running.filter(g => g.instanceId !== id); emit('games:update', running) },
+    listRunningGames: () => running, closeGame: id => { running = running.filter(g => g.key !== id); emit('games:update', running) },
     launchGame: launch,
   }
   const REAL = /^(addSkinFiles|wearSkin|pick|open|upload|install|login|switchAccount|removeAccount|export|import(?!Detect)|save|copy|create|download|publish|analyzePerf|tryWith|addExternal|backup|updateMods)/
@@ -204,8 +204,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Blossom Launcher</title>
-    <script type="module" crossorigin src="./assets/index-i9kwr3wJ.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DnR7JSyj.css">
+    <script type="module" crossorigin src="./assets/index-BbCLrRXb.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DP5akalv.css">
     <meta name="robots" content="noindex">
   </head>
   <body>
