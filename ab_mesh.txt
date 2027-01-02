@@ -1,0 +1,559 @@
+1986 samples in frames of 2297
+
+TREE
+ 35.0 .renderer.GameRenderer.extract
+ 30.2 ..extract.LevelExtractor.extract
+ 15.6 ...extract.LevelExtractor.extractVisibleEntities
+  7.4 ....extract.LevelExtractor.extractEntity
+  7.4 .....entity.EntityRenderDispatcher.extractEntity
+  7.2 ......entity.EntityRenderer.createRenderState
+  2.4 .......entity.ItemEntityRenderer.extractRenderState
+  2.4 ........entity.ItemEntityRenderer.extractRenderState
+  1.6 .........state.ItemClusterRenderState.extractItemGroupRenderState
+  1.3 ..........item.ItemModelResolver.updateForNonLiving
+  1.2 ...........item.ItemModelResolver.updateForTopItem
+  7.6 ....extract.LevelExtractor.isEntityVisible
+  6.9 .....entity.EntityRenderDispatcher.shouldRender
+  2.3 ......entity.EntityRenderDispatcher.getRenderer
+  4.5 ......entity.EntityRenderer.shouldRender
+  1.2 .......entity.Entity.shouldRender
+  2.8 .......entity.EntityRenderer.wrapOperation$fag000$sodium$preShouldRender
+  2.5 ........render.SodiumWorldRenderer.isEntityVisible
+  1.2 .........client.Minecraft.shouldEntityAppearGlowing
+  5.7 ...extract.LevelExtractor.handler$epe000$sodium$cullTerrain
+  5.5 ....render.SodiumWorldRenderer.setupTerrain
+  2.0 .....chunk.RenderSectionManager.cleanupAndFlip
+  1.4 ......cloned.ClonedChunkSectionCache.cleanup
+  1.4 .......util.Collection.removeIf
+  6.9 ...particle.ParticleEngine.extract
+  6.9 ....particle.QuadParticleGroup.extractRenderState
+  3.4 .....culling.Frustum.pointInFrustum
+  3.4 ......joml.FrustumIntersection.testPoint
+  3.2 .....particle.SingleQuadParticle.extract
+  2.2 ......particle.SingleQuadParticle.extractRotatedQuad
+  2.2 .......particle.SingleQuadParticle.extractRotatedQuad
+  2.8 ..gui.Gui.extractRenderState
+  1.5 ...gui.Hud.wrapMethod$ddi000$iris$handleHudHidingScreens
+  1.4 ....gui.Hud.extractRenderState$mixinextras$wrapped$237
+  1.9 ..renderer.GameRenderer.extractCamera
+  1.6 ...fog.FogRenderer.setupFog
+ 65.0 .renderer.GameRenderer.render
+  3.1 ..render.GuiRenderer.render
+  1.4 ...render.GuiRenderer.draw
+  1.3 ....render.GuiRenderer.executeDrawRange
+  1.4 ...render.GuiRenderer.prepare
+ 60.8 ..renderer.GameRenderer.renderLevel$mixinextras$wrapped$101
+  4.4 ...renderer.GameRenderer.renderItemInHand
+  2.7 ....feature.FeatureRenderDispatcher.renderAllFeatures
+  1.8 .....feature.FeatureRenderDispatcher.prepareFrame
+  1.7 ......feature.FeatureRenderDispatcher.prepareFrameWithContext
+  1.2 ....renderer.GameRenderer.redirect$cpj000$iris$disableVanillaHandRendering
+ 54.4 ...renderer.GameRenderer.wrapOperation$daj000$iris$renderLevel
+ 53.9 ....renderer.LevelRenderer.render
+ 34.9 .....feature.FeatureRenderDispatcher.prepareFrame
+ 34.9 ......feature.FeatureRenderDispatcher.prepareFrameWithContext
+ 30.6 .......feature.FeatureRenderDispatcher$PreparedGroup.prepare
+  4.2 ........feature.QuadParticleFeatureRenderer.prepareGroup
+  3.9 .........level.QuadParticleRenderState.buildLayer
+  3.8 ..........level.QuadParticleRenderState$Storage.forEachParticle
+  3.8 ...........level.QuadParticleRenderState.lambda$buildLayer$0
+  3.8 ............level.QuadParticleRenderState.handler$fam000$sodium$render
+  3.2 .............level.QuadParticleRenderState.sodium$emitVertices
+ 26.4 ........feature.RenderTypeFeatureRenderer.prepareGroup
+ 16.3 .........feature.ItemFeatureRenderer.buildGroup
+ 16.3 ..........feature.ItemFeatureRenderer.prepareSubmit
+ 16.3 ...........feature.ItemFeatureRenderer.prepareMainSubmit
+  5.8 ............feature.RenderTypeFeatureRenderer.getVertexBuilder
+  5.8 .............feature.RenderTypeFeatureRenderer$Group.getVertexBuilder
+  2.5 ..............renderer.StagedVertexBuffer.wrapMethod$dep000$iris$redirectBegin
+ 10.2 ............vertex.BufferBuilder.putBakedQuad
+  9.2 .............model.BakedModelEncoder.writeQuadVertices
+  7.8 .........feature.ModelFeatureRenderer.buildGroup
+  7.8 ..........feature.ModelFeatureRenderer.wrapMethod$dco000$iris$set
+  7.8 ...........feature.ModelFeatureRenderer.prepareModel$mixinextras$wrapped$5
+  1.9 ............feature.RenderTypeFeatureRenderer.getVertexBuilder
+  1.9 .............feature.RenderTypeFeatureRenderer$Group.getVertexBuilder
+  5.8 ............model.Model.renderToBuffer
+  5.8 .............geom.ModelPart.render
+  5.4 ..............geom.ModelPart.render
+  3.1 ...............geom.ModelPart.compile
+  2.8 ................geom.ModelPart$Cube.compile
+  2.8 .................geom.ModelPart$Cube.handler$faf000$sodium$onCompile
+  2.8 ..................model.EntityRenderer.renderCuboid
+  1.4 .........feature.ShapeOutlineFeatureRenderer.buildGroup
+  2.9 .......renderer.StagedVertexBuffer.upload
+  2.6 ........renderer.StagedVertexBuffer.uploadDrawsToBuffers
+ 10.8 .....framegraph.FrameGraphBuilder.execute
+  7.4 ......renderer.LevelRenderer.lambda$addMainPass$0
+  2.8 .......feature.FeatureRenderDispatcher$PreparedFrame.executeSolid
+  2.7 ........feature.FeatureRenderDispatcher$PreparedFrame.executePhase
+  2.7 .........feature.FeatureRenderDispatcher$PreparedGroup.execute
+  2.3 ..........feature.RenderTypeFeatureRenderer.executeGroup
+  2.3 ...........rendertype.PreparedRenderType.drawFromBuffer
+  2.3 ............rendertype.PreparedRenderType.wrapMethod$dam000$iris$wrapBuffer
+  2.0 .............rendertype.PreparedRenderType.drawFromBuffer$mixinextras$wrapped$14
+  3.3 .......renderer.LevelRenderer.wrapOperation$dac000$iris$beginTerrainLayer
+  3.2 ........chunk.ChunkSectionsToRender.handler$epb000$sodium$renderGroup
+  3.2 .........render.SodiumWorldRenderer.drawChunkLayer
+  3.2 ..........render.SodiumWorldRenderer.renderLayer
+  3.0 ...........chunk.DefaultChunkRenderer.render
+  2.0 ............batch.GLDrawBatch.draw
+  2.0 .............systems.RenderPass.multiDrawIndexed
+  2.0 ..............opengl.GlRenderPass.multiDrawIndexed
+  2.0 ...............opengl.GlCommandEncoder.executeDraws
+  2.5 ......renderer.LevelRenderer.lambda$addSkyPass$0
+  1.6 .......renderer.SkyRenderer.renderSunMoonAndStars
+  6.9 .....renderer.LevelRenderer.submitFeatures
+  6.0 ......renderer.LevelRenderer.submitEntities
+  5.9 .......entity.EntityRenderDispatcher.submit
+  3.2 ........entity.ItemEntityRenderer.submit
+  3.2 .........entity.ItemEntityRenderer.submit
+  2.6 ..........entity.ItemEntityRenderer.submitMultipleFromCount
+  2.3 ...........item.ItemStackRenderState.submit
+  2.3 ............item.ItemStackRenderState$LayerRenderState.submit
+  1.5 .............renderer.SubmitNodeStorage.submitItem
+  1.3 ..............renderer.SubmitNodeCollection.submitItem
+
+TOP OF STACK
+  8.6 %  model.BakedModelEncoder.writeQuadVertices
+  3.5 %  util.HashMap.getNode
+  3.4 %  joml.FrustumIntersection.testPoint
+  2.7 %  level.QuadParticleRenderState.sodium$emitVertices
+  2.5 %  model.EntityRenderer.renderCuboid
+  2.5 %  renderer.StagedVertexBuffer.uploadDrawsToBuffers
+  2.1 %  util.Objects.equals
+  1.9 %  particle.SingleQuadParticle.extractRotatedQuad
+  1.9 %  entity.EntityRenderDispatcher.getRenderer
+  1.8 %  feature.RenderTypeFeatureRenderer$Group.getVertexBuilder
+  1.5 %  vertex.BufferBuilder.copySlow
+  1.5 %  util.Collection.removeIf
+  1.2 %  texture.SpriteContents.handler$dei000$iris$onTailMarkActive
+  1.2 %  lang.ThreadLocal$ThreadLocalMap.set
+  1.2 %  feature.ItemFeatureRenderer$Submit.hasTranslucency
+  1.0 %  joml.Quaternionf.rotateZ
+  1.0 %  renderer.StagedVertexBuffer.wrapMethod$dep000$iris$redirectBegin
+  0.9 %  objects.Object2ReferenceOpenHashMap.get
+  0.9 %  collect.Iterators$5.computeNext
+  0.8 %  entity.Entity.shouldRender
+  0.8 %  syncher.SynchedEntityData.getItem
+  0.8 %  occlusion.SectionTree.isBoxVisible
+  0.7 %  util.HashMap$HashIterator.<init>
+  0.7 %  joml.Matrix4f.equals
+  0.7 %  longs.Long2ReferenceOpenHashMap.get
+  0.7 %  model.EntityRenderer.prepareVertices
+  0.7 %  joml.Matrix4f.rotate
+  0.7 %  util.HashMap.putVal
+  0.6 %  util.ArrayList.grow
+  0.6 %  level.QuadParticleRenderState.handler$fam000$sodium$render
+  0.6 %  util.HashMap.put
+  0.6 %  entity.Entity.bo$getRenderer
+  0.6 %  util.ArrayList.clear
+  0.6 %  lang.String.equals
+  0.6 %  state.BlockBehaviour$BlockStateBase.getRenderShape
+  0.5 %  util.HashMap$HashIterator.nextNode
+  0.5 %  entity.Leashable.getLeashHolder
+  0.5 %  component.DataComponentMap$Builder$SimpleMap.get
+  0.5 %  entity.LivingEntity.isCurrentlyGlowing
+  0.5 %  hud.HudElementRegistryImpl$RootLayer.extractRenderState
+  0.5 %  vertex.PoseStack.pushPose
+  0.5 %  model.Model.resetPose
+  0.5 %  joml.Matrix4f.rotateZYX
+  0.5 %  util.Arrays$ArrayList.get
+  0.5 %  chunk.PalettedContainer.get
+  0.4 %  joml.FrustumIntersection.intersectAab
+  0.4 %  lang.Double.isNaN
+  0.4 %  util.Map.computeIfAbsent
+  0.4 %  systems.CommandEncoder.createRenderPass
+  0.4 %  shapes.DiscreteVoxelShape.isFullWide
+  0.4 %  geom.ModelPart.compile
+  0.4 %  objects.Object2ObjectOpenHashMap.get
+  0.4 %  util.Arrays$ArrayList.size
+  0.4 %  objects.Reference2ObjectOpenHashMap.get
+  0.4 %  opengl.GlCommandEncoder.handler$cpl000$iris$bypassSetup
+  0.4 %  rendertype.PreparedRenderType.wrapMethod$dam000$iris$wrapBuffer
+  0.3 %  particle.QuadParticleGroup.extractRenderState
+  0.3 %  ints.Int2ObjectAVLTreeMap.findKey
+  0.3 %  invoke.DirectMethodHandle.allocateInstance
+  0.3 %  vertex.BufferBuilder.handler$den000$iris$cacheOffsets
+  0.3 %  extract.LevelExtractor.wrapOperation$dad000$iris$skipRenderEntities
+  0.3 %  entity.Entity.isPassenger
+  0.3 %  renderer.StagedVertexBuffer.getVertexBuilder$mixinextras$wrapped$22
+  0.3 %  entity.EntityRenderer.extractRenderState
+  0.3 %  render.SodiumWorldRenderer.setupTerrain
+  0.3 %  vertex.BufferBuilder.localvar$den000$iris$extendFormat
+  0.3 %  objects.Object2IntOpenHashMap.find
+  0.3 %  client.Camera.getFluidInCamera
+  0.3 %  objects.Reference2ReferenceOpenHashMap.get
+  0.3 %  opengl.GlStateManager._texParameter
+  0.3 %  joml.Matrix4f.rotateAffineZYX
+  0.3 %  collect.ImmutableCollection.toArray
+  0.3 %  entity.AgeableMob.isBaby
+  0.3 %  geom.ModelPart.translateAndRotate
+  0.3 %  feature.ItemFeatureRenderer.prepareMainSubmit
+  0.3 %  util.IdentityHashMap.get
+  0.3 %  feature.FeatureRenderDispatcher.prepareFrameWithContext
+  0.3 %  renderer.SubmitNodeCollection.submitModel$mixinextras$wrapped$39
+  0.3 %  shapes.VoxelShape.get
+  0.3 %  rendertype.RenderSetup.prepareTextures
+  0.2 %  renderer.GameRenderer.render
+  0.2 %  renderer.LevelRenderer.render
+  0.2 %  chunk.RenderSectionManager.wrapMethod$dfl000$iris$finalizeShadowRenderLists
+  0.2 %  extract.LevelExtractor.extract
+  0.2 %  vertex.PoseStack$Pose.set
+  0.2 %  rendering.ArmorRendererRegistryImpl.get
+  0.2 %  render.WorldRenderHandler.afterEntities
+  0.2 %  util.ArrayList.addAll
+  0.2 %  opengl.GlStateManager._bindTexture
+  0.2 %  systems.RenderPass.setPipeline
+  0.2 %  renderer.StagedVertexBuffer.upload
+  0.2 %  util.ArrayList.forEach
+  0.2 %  objects.Object2ObjectArrayMap.object2ObjectEntrySet
+  0.2 %  systems.SamplerCache.getSampler
+  0.2 %  opengl.GlStateManager._glBindBuffer
+  0.2 %  level.BlockAndLightGetter.getBrightness
+  0.2 %  entity.Entity.fireImmune
+  0.2 %  vertex.PoseStack.popPose
+  0.2 %  entity.EntityRenderDispatcher.submit
+  0.2 %  opengl.GlCommandEncoder.trySetup
+  0.2 %  geom.ModelPart.render
+  0.2 %  feature.FeatureRenderDispatcher$PhaseSubmitGrouper.acceptFeatureGroup
+  0.2 %  util.Objects.hashCode
+  0.2 %  renderer.LevelRenderer.handler$dac000$iris$setupPipeline
+  0.2 %  lang.Class.cast
+  0.2 %  iris.Iris.getPipelineManager
+  0.2 %  arena.ArenaAggregator$DataType.update
+  0.2 %  region.RenderRegionManager.update
+  0.2 %  viewport.Viewport.isBoxVisibleDirect
+  0.2 %  opengl.GlStateManager._scissorBox
+  0.2 %  model.EntityRenderer.emitQuads
+  0.2 %  client.Minecraft.shouldEntityAppearGlowing
+  0.2 %  core.TypedInstance.is
+  0.2 %  concurrent.ConcurrentHashMap.computeIfAbsent
+  0.2 %  context.GLDrawContext.updateData
+  0.2 %  joml.Matrix4f.<init>
+  0.2 %  joml.Matrix4f.invertAffine
+  0.2 %  vertex.BufferBuilder.endLastVertex
+  0.2 %  util.IdentityHashMap.containsKey
+  0.2 %  render.ItemFaces.seen
+  0.2 %  entity.Entity.getEyePosition
+  0.2 %  util.ArrayList.removeIf
+  0.2 %  util.AbstractList$Itr.hasNext
+  0.2 %  util.EnumMap.get
+  0.2 %  lang.Integer.valueOf
+  0.2 %  fog.FogRenderer.computeFogColor
+  0.2 %  longs.Long2ObjectOpenHashMap.get
+  0.2 %  collect.RegularImmutableMap.get
+  0.2 %  item.ItemStackRenderState$LayerRenderState.applyTransform
+  0.2 %  util.ImmutableCollections.listCopy
+  0.2 %  opengl.VertexArrayCache$Separate.bindVertexArray
+  0.2 %  attribute.EnvironmentAttributeProbe$ValueProbe.get
+  0.2 %  levelgen.BitRandomSource.nextFloat
+  0.2 %  state.EntityRenderState.<init>
+  0.2 %  renderer.SubmitNodeCollection.submitItem
+  0.2 %  objects.Object2ObjectArrayMap$ValuesCollection.iterator
+  0.2 %  glyphs.BakedSheetGlyph.handler$fai000$sodium$drawFast
+  0.2 %  core.AxisCycle$3.cycle
+  0.2 %  util.Arrays.copyOf
+  0.2 %  objects.Reference2IntOpenHashMap.getInt
+  0.2 %  core.BlockPos.containing
+  0.2 %  renderer.LevelRenderer.submitEntities
+  0.2 %  lang.ThreadLocal$ThreadLocalMap.cleanSomeSlots
+  0.2 %  render.GuiRenderer.addElementToMesh
+  0.2 %  entity.EntityRenderer.extractShadow
+  0.2 %  texture.AbstractTexture.handler$enj000$rrls$useMissingTextureView
+  0.2 %  util.ArrayList.hashCodeRange
+  0.2 %  util.List.of
+  0.2 %  entity.Entity.isCurrentlyGlowing
+  0.1 %  renderer.LightmapRenderStateExtractor.extract
+  0.1 %  renderer.LevelRenderer.submitFeatures
+  0.1 %  misc.Unsafe.copyMemory
+  0.1 %  entity.LivingEntityRenderer.setupRotations
+  0.1 %  buffers.GpuBufferSlice.map
+  0.1 %  renderer.SectionOcclusionGraph.expectedChunks
+  0.1 %  renderer.GameRenderer.renderLevel$mixinextras$wrapped$101
+  0.1 %  chunk.DefaultChunkRenderer.render
+  0.1 %  rendertype.PreparedRenderType$Texture.equals
+  0.1 %  renderer.LevelRenderer.wrapOperation$dac000$iris$beginTerrainLayer
+  0.1 %  gui.Hud.md2116cb$noxesium$lambda$wrapEffectsRender$0$1f
+  0.1 %  util.IdentityHashMap$IdentityHashMapIterator.hasNext
+  0.1 %  entity.Entity.isOnFire
+  0.1 %  opengl.DirectStateAccess$Core.flushMappedBufferRange
+  0.1 %  vertex.PoseStack.<init>
+  0.1 %  opengl.GlCommandEncoder.applyPipelineState
+  0.1 %  collect.Iterators$1.hasNext
+  0.1 %  opengl.GlStateManager$BooleanState.setEnabled
+  0.1 %  state.ArmedEntityRenderState.<init>
+  0.1 %  longs.Long2ReferenceLinkedOpenHashMap$MapIterator.nextEntry
+  0.1 %  joml.Matrix3f.rotateZYX
+  0.1 %  renderer.DynamicUniforms.writeTransform
+  0.1 %  phase.TranslucentFeatureRenderPhase.isEmpty
+  0.1 %  entity.EntityRenderer.extractNameTags
+  0.1 %  opengl.GlRenderPass.setVertexBuffer
+  0.1 %  phase.SimpleFeatureRenderPhase.sortFeatureInto
+  0.1 %  shapes.DiscreteVoxelShape.forAllAxisEdges
+  0.1 %  client.Camera.getCameraEntityPartialTicks
+  0.1 %  buffers.Std140Builder.align
+  0.1 %  util.HashMap.resize
+  0.1 %  util.AbstractCollection.toArray
+  0.1 %  renderer.LevelRenderer.lambda$addMainPass$0
+  0.1 %  ints.IntOpenHashSet.contains
+  0.1 %  systems.RenderSystem$AutoStorageIndexBuffer.getBuffer
+  0.1 %  time.LocalDateTime.now
+  0.1 %  collect.Lists.equalsImpl
+  0.1 %  util.IdentityHashMap.hash
+  0.1 %  gui.CrystalHUD.drawOnScreen
+  0.1 %  lang.StringLatin1.toLowerCase
+  0.1 %  entity.LivingEntityRenderer.getBoundingBoxForCulling
+  0.1 %  longs.Long2ReferenceOpenHashMap$MapIterator.nextEntry
+  0.1 %  render.ItemBounds$Entry.fits
+  0.1 %  opengl.GlStateManager._glUseProgram
+  0.1 %  feature.ShadowFeatureRenderer.renderShadowPart
+  0.1 %  collect.RegularImmutableList.size
+  0.1 %  vertex.ByteBufferBuilder.freeResult
+  0.1 %  chunk.RenderSectionManager.finalizeRenderLists$mixinextras$wrapped$91
+  0.1 %  lang.String.hashCode
+  0.1 %  scheduler.StatusAdvancingScheduler.getHolder
+  0.1 %  vertex.ByteBufferBuilder.discardResults
+  0.1 %  util.Lang.english
+  0.1 %  renderer.SkyRenderer.renderSunriseAndSunset
+  0.1 %  util.AbstractCollection.addAll
+  0.1 %  util.Arrays$ArrayItr.hasNext
+  0.1 %  util.ArraysSupport.mismatch
+  0.1 %  util.Objects.checkIndex
+  0.1 %  item.ItemModelResolver.updateForNonLiving
+  0.1 %  entity.Entity.getTeam
+  0.1 %  misc.Unsafe.allocateUninitializedArray
+  0.1 %  environment.AtmosphericFogEnvironment.getBaseColor
+  0.1 %  entity.ItemEntityRenderer.submitMultipleFromCount
+  0.1 %  opengl.GlStateManager._activeTexture
+  0.1 %  vertex.PoseStack$Pose.copy
+  0.1 %  render.GuiRenderer.executeDrawRange
+  0.1 %  chunk.RenderSectionManager.submitDeferredSectionTasks
+  0.1 %  system.MemoryStack.push
+  0.1 %  opengl.GlStateManager._glUniform1i
+  0.1 %  objects.Object2ObjectArrayMap.get
+  0.1 %  sprite.SpriteId.equals
+  0.1 %  entity.EntityRenderer.getPackedLightCoords
+  0.1 %  objects.Object2ObjectArrayMap$ValuesCollection$1.hasNext
+
+ANYWHERE
+100.0 %  client.Minecraft.renderFrame$mixinextras$wrapped$342
+100.0 %  client.Minecraft.wrapMethod$bhc000$dynamic_fps_common$renderFrame
+100.0 %  client.Minecraft.runTick
+100.0 %  client.Minecraft.run
+100.0 %  lang.Thread.run
+ 65.0 %  renderer.GameRenderer.render
+ 60.8 %  renderer.GameRenderer.renderLevel$mixinextras$wrapped$101
+ 54.4 %  renderer.GameRenderer.wrapOperation$daj000$iris$renderLevel
+ 53.9 %  renderer.LevelRenderer.render
+ 37.2 %  feature.FeatureRenderDispatcher.prepareFrame
+ 37.1 %  feature.FeatureRenderDispatcher.prepareFrameWithContext
+ 35.0 %  renderer.GameRenderer.extract
+ 35.0 %  client.Minecraft.wrapOperation$zbm000$betterblockentities$bbe$pollManagerQueue
+ 31.6 %  feature.FeatureRenderDispatcher$PreparedGroup.prepare
+ 30.2 %  extract.LevelExtractor.extract
+ 27.4 %  feature.RenderTypeFeatureRenderer.prepareGroup
+ 16.8 %  feature.ItemFeatureRenderer.buildGroup
+ 16.8 %  feature.ItemFeatureRenderer.prepareMainSubmit
+ 16.8 %  feature.ItemFeatureRenderer.prepareSubmit
+ 15.6 %  extract.LevelExtractor.extractVisibleEntities
+ 10.8 %  framegraph.FrameGraphBuilder.execute
+ 10.4 %  vertex.BufferBuilder.putBakedQuad
+  9.5 %  feature.RenderTypeFeatureRenderer$Group.getVertexBuilder
+  9.5 %  feature.RenderTypeFeatureRenderer.getVertexBuilder
+  9.4 %  model.BakedModelEncoder.writeQuadVertices
+  8.2 %  feature.ModelFeatureRenderer.prepareModel$mixinextras$wrapped$5
+  8.2 %  feature.ModelFeatureRenderer.wrapMethod$dco000$iris$set
+  8.2 %  feature.ModelFeatureRenderer.buildGroup
+  7.6 %  extract.LevelExtractor.isEntityVisible
+  7.4 %  renderer.LevelRenderer.lambda$addMainPass$0
+  7.4 %  entity.EntityRenderDispatcher.extractEntity
+  7.4 %  extract.LevelExtractor.extractEntity
+  7.2 %  entity.EntityRenderer.createRenderState
+  6.9 %  particle.ParticleEngine.extract
+  6.9 %  renderer.LevelRenderer.submitFeatures
+  6.9 %  particle.QuadParticleGroup.extractRenderState
+  6.9 %  entity.EntityRenderDispatcher.shouldRender
+  6.0 %  renderer.LevelRenderer.submitEntities
+  5.9 %  geom.ModelPart.render
+  5.9 %  model.Model.renderToBuffer
+  5.9 %  entity.EntityRenderDispatcher.submit
+  5.7 %  extract.LevelExtractor.handler$epe000$sodium$cullTerrain
+  5.5 %  render.SodiumWorldRenderer.setupTerrain
+  5.0 %  util.HashMap.getNode
+  4.5 %  entity.EntityRenderer.shouldRender
+  4.4 %  renderer.GameRenderer.renderItemInHand
+  4.4 %  feature.FeatureRenderDispatcher$PreparedFrame.executePhase
+  4.4 %  util.HashMap.get
+  4.3 %  renderer.StagedVertexBuffer.wrapMethod$dep000$iris$redirectBegin
+  4.2 %  feature.QuadParticleFeatureRenderer.prepareGroup
+  4.1 %  feature.FeatureRenderDispatcher$PreparedGroup.execute
+  3.9 %  level.QuadParticleRenderState.buildLayer
+  3.8 %  level.QuadParticleRenderState.handler$fam000$sodium$render
+  3.8 %  level.QuadParticleRenderState.lambda$buildLayer$0
+  3.8 %  level.QuadParticleRenderState$Storage.forEachParticle
+  3.7 %  geom.ModelPart.compile
+  3.5 %  opengl.GlCommandEncoder.executeDraw
+  3.4 %  renderer.StagedVertexBuffer.upload
+  3.4 %  model.EntityRenderer.renderCuboid
+  3.4 %  geom.ModelPart$Cube.handler$faf000$sodium$onCompile
+  3.4 %  geom.ModelPart$Cube.compile
+  3.4 %  joml.FrustumIntersection.testPoint
+  3.4 %  culling.Frustum.pointInFrustum
+  3.3 %  rendertype.PreparedRenderType.wrapMethod$dam000$iris$wrapBuffer
+  3.3 %  rendertype.PreparedRenderType.drawFromBuffer
+  3.3 %  feature.RenderTypeFeatureRenderer.executeGroup
+  3.3 %  renderer.LevelRenderer.wrapOperation$dac000$iris$beginTerrainLayer
+  3.3 %  feature.FeatureRenderDispatcher.renderAllFeatures
+  3.2 %  particle.SingleQuadParticle.extract
+  3.2 %  level.QuadParticleRenderState.sodium$emitVertices
+  3.2 %  entity.ItemEntityRenderer.submit
+  3.2 %  render.SodiumWorldRenderer.renderLayer
+  3.2 %  render.SodiumWorldRenderer.drawChunkLayer
+  3.2 %  chunk.ChunkSectionsToRender.handler$epb000$sodium$renderGroup
+  3.2 %  util.Objects.equals
+  3.1 %  opengl.GlRenderPass.drawIndexed
+  3.1 %  systems.RenderPass.drawIndexed
+  3.1 %  entity.EntityRenderer.extractRenderState
+  3.1 %  render.GuiRenderer.render
+  3.1 %  renderer.StagedVertexBuffer.uploadDrawsToBuffers
+  3.0 %  chunk.DefaultChunkRenderer.render
+  3.0 %  rendertype.PreparedRenderType.drawFromBuffer$mixinextras$wrapped$14
+  2.9 %  util.Collection.removeIf
+  2.9 %  opengl.GlCommandEncoder.trySetup
+  2.9 %  feature.FeatureRenderDispatcher$PreparedFrame.executeSolid
+  2.8 %  entity.LivingEntityRenderer.extractRenderState
+  2.8 %  entity.EntityRenderer.wrapOperation$fag000$sodium$preShouldRender
+  2.8 %  gui.Gui.extractRenderState
+  2.7 %  entity.EntityRenderDispatcher.getRenderer
+  2.6 %  entity.ItemEntityRenderer.submitMultipleFromCount
+  2.5 %  renderer.LevelRenderer.lambda$addSkyPass$0
+  2.5 %  render.SodiumWorldRenderer.isEntityVisible
+  2.4 %  entity.ItemEntityRenderer.extractRenderState
+  2.4 %  item.ItemStackRenderState$LayerRenderState.submit
+  2.4 %  item.ItemStackRenderState.submit
+  2.2 %  hud.HudElementRegistryImpl$RootLayer.extractRenderState
+  2.2 %  particle.SingleQuadParticle.extractRotatedQuad
+  2.2 %  feature.RenderTypeFeatureRenderer$Group.getOrAddDraw
+  2.0 %  opengl.VertexArrayCache$Separate.bindVertexArray
+  2.0 %  opengl.GlCommandEncoder.executeDraws
+  2.0 %  opengl.GlRenderPass.multiDrawIndexed
+  2.0 %  systems.RenderPass.multiDrawIndexed
+  2.0 %  batch.GLDrawBatch.draw
+  2.0 %  chunk.RenderSectionManager.cleanupAndFlip
+  1.9 %  renderer.StagedVertexBuffer.getVertexBuilder$mixinextras$wrapped$22
+  1.9 %  entity.LivingEntityRenderer.submit
+  1.9 %  renderer.GameRenderer.extractCamera
+  1.6 %  entity.EntityRenderer.getPackedLightCoords
+  1.6 %  state.ItemClusterRenderState.extractItemGroupRenderState
+  1.6 %  renderer.SkyRenderer.renderSunMoonAndStars
+  1.6 %  renderer.SubmitNodeStorage.submitItem
+  1.6 %  fog.FogRenderer.setupFog
+  1.5 %  vertex.BufferBuilder.copySlow
+  1.5 %  vertex.BufferBuilder.push
+  1.5 %  platform.Window.noxesium$whileRescaled
+  1.5 %  gui.GuiGraphicsExtractor.noxesium$whileRescaled
+  1.5 %  gui.Hud.wrapMethod$ddi000$iris$handleHudHidingScreens
+  1.5 %  vertex.BufferBuilder.<init>
+  1.5 %  feature.RenderTypeFeatureRenderer$Group.modifyExpressionValue$ddb000$iris$replaceEqualityCheck
+  1.4 %  gui.Hud.extractRenderState$mixinextras$wrapped$237
+  1.4 %  rendertype.RenderType.prepare
+  1.4 %  feature.ShapeOutlineFeatureRenderer.buildGroup
+  1.4 %  render.GuiRenderer.prepare
+  1.4 %  render.GuiRenderer.draw
+  1.4 %  lang.ThreadLocal$ThreadLocalMap.set
+  1.4 %  lang.ThreadLocal.set
+  1.4 %  cloned.ClonedChunkSectionCache.cleanup
+  1.4 %  feature.FeatureRenderDispatcher$PreparedFrame.executeTranslucent
+  1.3 %  item.ItemModelResolver.updateForTopItem
+  1.3 %  item.ItemModelResolver.updateForNonLiving
+  1.3 %  renderer.SubmitNodeCollection.submitItem
+  1.3 %  util.HashMap.put
+  1.3 %  gui.GuiRenderState.traverse
+  1.3 %  render.GuiRenderer.executeDrawRange
+  1.2 %  renderer.GameRenderer.redirect$cpj000$iris$disableVanillaHandRendering
+  1.2 %  client.Minecraft.shouldEntityAppearGlowing
+  1.2 %  texture.SpriteContents.handler$dei000$iris$onTailMarkActive
+  1.2 %  texture.SpriteContents.sodium$setActive
+  1.2 %  texture.SpriteUtilImpl.markSpriteActive
+  1.2 %  entity.Entity.shouldRender
+  1.2 %  feature.ItemFeatureRenderer$Submit.hasTranslucency
+  1.2 %  renderer.ItemInHandRenderer.submitArmWithItem
+  1.2 %  renderer.ItemInHandRenderer.submitHandsWithItems
+  1.1 %  level.BlockAndLightGetter.getBrightness
+  1.1 %  item.ItemModelResolver.appendItemLayers
+  1.1 %  systems.CommandEncoder.createRenderPass
+  1.1 %  chunk.RenderSectionManager.isBoxVisible
+  1.1 %  render.SodiumWorldRenderer.isBoxVisible
+  1.1 %  geom.ModelPart.translateAndRotate
+  1.1 %  entity.ArmorStandRenderer.submit
+  1.1 %  occlusion.SectionTree.isBoxVisible
+  1.1 %  util.AbstractList.equals
+  1.0 %  collect.Iterators$5.computeNext
+  1.0 %  collect.AbstractIterator.tryToComputeNext
+  1.0 %  collect.AbstractIterator.hasNext
+  1.0 %  render.GuiRenderer.executeDraw
+  1.0 %  joml.Quaternionf.rotateZ
+  1.0 %  scheduler.StatusAdvancingScheduler.getHolder
+  1.0 %  level.ChunkMap.getUpdatingChunkIfPresent
+  1.0 %  level.ChunkMap.getVisibleChunkIfPresent
+  1.0 %  level.ServerLevel.getAnyChunkImmediately
+  1.0 %  light.StarLightInterface.getAnyChunkNow
+  1.0 %  gui.GuiRenderState.lambda$forEachElement$0
+  1.0 %  gui.GuiRenderState.forEachElement
+  1.0 %  render.GuiRenderer.addElementsToMeshes
+  1.0 %  components.SubtitleOverlay.md2116cb$noxesium$lambda$wrapSubtitleRender$0$1
+  1.0 %  components.SubtitleOverlay.wrapMethod$elf000$noxesium$wrapSubtitleRender
+  1.0 %  gui.Hud.lambda$extractSubtitleOverlay$0
+  1.0 %  gui.Hud.extractDeferredSubtitles
+  1.0 %  chunk.RenderSectionManager.processChunkBuilds
+  1.0 %  renderer.SubmitNodeStorage.drainPhases
+  0.9 %  render.GuiRenderer.addElementToMesh
+  0.9 %  chunk.RenderSectionManager.wrapMethod$dfl000$iris$finalizeShadowRenderLists
+  0.9 %  feature.ShadowFeatureRenderer.buildGroup
+  0.9 %  module.ModuleManager.getEnabled
+  0.9 %  rendertype.RenderSetup.prepareTextures
+  0.9 %  shapes.DiscreteVoxelShape.forAllAxisEdges
+  0.9 %  shapes.DiscreteVoxelShape.forAllEdges
+  0.9 %  shapes.VoxelShape.forAllEdges
+  0.9 %  objects.Object2ReferenceOpenHashMap.get
+  0.9 %  gui.CrystalHUD.drawOnScreen
+  0.9 %  gui.CrystalHUD.render
+  0.9 %  client.CrystalClient.lambda$onInitializeClient$1
+  0.9 %  renderer.ItemInHandRenderer.renderPlayerArm
+  0.8 %  client.Camera.getFluidInCamera
+  0.8 %  vertex.PoseStack.pushPose
+  0.8 %  chunk.RenderSectionManager.processChunkBuildResults
+  0.8 %  renderer.SubmitNodeStorage.lambda$drainPhases$0
+  0.8 %  renderer.SkyRenderer.renderSun
+  0.8 %  math.MatrixHelper.rotateZYX
+  0.8 %  vertex.PoseStack$Pose.rotate
+  0.8 %  syncher.SynchedEntityData.getItem
+  0.8 %  syncher.SynchedEntityData.get
+  0.8 %  entity.EntityRenderer.extractShadow
+  0.8 %  entity.EntityRenderer.finalizeRenderState
+  0.8 %  entity.EntityRenderer.getBlockLightLevel
+  0.8 %  opengl.FrameBufferCache.getFbo
+  0.8 %  entity.LivingEntityRenderer.extractNameTags
+  0.8 %  objects.Object2ObjectArrayMap.get
+  0.8 %  vertex.VertexFormat.getElement
+  0.8 %  util.HashMap.putVal
+  0.7 %  opengl.GlCommandEncoder.createRenderPass
+  0.7 %  feature.QuadParticleFeatureRenderer.executeGroup
+  0.7 %  chunk.RenderSectionManager.finalizeRenderLists$mixinextras$wrapped$91
+  0.7 %  util.Map.computeIfAbsent
+  0.7 %  joml.Matrix4f.rotateZYX
+  0.7 %  util.HashMap$HashIterator.<init>
+  0.7 %  joml.Matrix4f.rotate
+  0.7 %  opengl.GlRenderPass.setUniform
+  0.7 %  systems.RenderPass.setUniform
+  0.7 %  entity.ArmorStandRenderer.extractRenderState
+  0.7 %  region.RenderRegionManager.uploadResults
+  0.7 %  joml.Matrix4f.equals
+  0.7 %  fog.FogRenderer.computeFogColor
+  0.7 %  feature.FeatureRenderDispatcher$PreparedFrame.close
+  0.7 %  region.RenderRegionManager.update
+  0.7 %  longs.Long2ReferenceOpenHashMap.get
+  0.7 %  model.EntityRenderer.prepareVertices
+  0.7 %  environment.AtmosphericFogEnvironment.setupFog
+  0.7 %  component.DataComponentMap$Builder$SimpleMap.get
