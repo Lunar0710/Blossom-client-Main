@@ -36,6 +36,6 @@ public class EventBus {
 
     // Ensure CrystalClient import works
     private static final class CrystalClient {
-        static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("crystal");
+        static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("Blossom");
     }
 }

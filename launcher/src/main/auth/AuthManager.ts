@@ -1,3 +1,4 @@
+import { t } from '../i18n/lang'
 import Store from 'electron-store'
 import { BrowserWindow } from 'electron'
 import { Auth, Minecraft } from 'msmc'
@@ -42,6 +43,19 @@ export interface RankGrant {
    * auto builder) in the game. A tester without a rank is a grant with rank 'member'.
    */
   tester?: boolean
+  /** Early Access, on top of the rank: gets the updates that only go to these players. */
+  early?: boolean
+}
+
+/** What a player can have besides a rank. */
+export type RankMark = 'tester' | 'early'
+
+/** Why a login failed, for the log. The login library throws plain objects; only their name and status are written, never what else is in them. */
+function reason(err: unknown): string {
+  if (!err || typeof err !== 'object' || err instanceof Error) return String(err)
+  const e = err as { name?: unknown; message?: unknown; ts?: unknown; response?: { status?: unknown } }
+  const parts = [e.name, e.ts, e.message, e.response?.status && `HTTP ${e.response.status}`].filter(p => typeof p === 'string' && p)
+  return parts.join(', ') || `unknown (${Object.keys(err).join(', ')})`
 }
 
 export class AuthManager {
@@ -79,7 +93,7 @@ export class AuthManager {
   async loginMicrosoft(win: BrowserWindow): Promise<AuthProfile | null> {
     try {
       const xboxToken = await this.auth.launch('electron', {
-        title: 'Nexora: Mit Microsoft anmelden',
+        title: t('Blossom: Mit Microsoft anmelden'),
         width: 520,
         height: 650,
         parent: win,
@@ -177,7 +191,7 @@ export class AuthManager {
       this.setActive(profile, xboxToken.save())
       return profile
     } catch (err) {
-      logger.warn('launcher', `Konto ${account.profile.username} konnte nicht aktualisiert werden`, String(err))
+      logger.warn('launcher', `Konto ${account.profile.username} konnte nicht aktualisiert werden`, reason(err))
       // Still switch to it — the user gets a clear session error on launch
       // rather than a silent no-op here.
       this.setActive(account.profile, account.xboxCache)
@@ -216,7 +230,7 @@ export class AuthManager {
       this.setActive(profile, xboxToken.save())
       return profile
     } catch (err) {
-      logger.warn('launcher', 'Auto-Login nicht moeglich, Sitzung abgelaufen?', String(err))
+      logger.warn('launcher', 'Auto-Login nicht moeglich, Sitzung abgelaufen?', reason(err))
       return null
     }
   }
@@ -265,7 +279,7 @@ export class AuthManager {
       logger.info('launcher', `Microsoft-Sitzung für ${fresh.username} erneuert`)
       return { profile: fresh }
     } catch (err) {
-      logger.warn('launcher', 'Microsoft-Sitzung konnte nicht erneuert werden', String(err))
+      logger.warn('launcher', 'Microsoft-Sitzung konnte nicht erneuert werden', reason(err))
       return {
         profile: null,
         error: 'Deine Microsoft-Anmeldung konnte nicht erneuert werden. Prüfe deine Internetverbindung oder melde dich neu an.',
@@ -304,7 +318,7 @@ export class AuthManager {
       logger.info('launcher', `Microsoft-Sitzung für ${fresh.username} erneuert`)
       return { profile: fresh }
     } catch (err) {
-      logger.warn('launcher', `Sitzung von ${account.profile.username} konnte nicht erneuert werden`, String(err))
+      logger.warn('launcher', `Sitzung von ${account.profile.username} konnte nicht erneuert werden`, reason(err))
       return { profile: null, error: `Die Anmeldung von ${account.profile.username} konnte nicht erneuert werden. Prüfe deine Internetverbindung oder melde das Konto neu an.` }
     }
   }
@@ -318,14 +332,14 @@ export class AuthManager {
     this.store.delete('auth.xboxCache')
   }
 
-  // NOTE: There is no Nexora account server yet, so this is a purely local,
+  // NOTE: There is no Blossom account server yet, so this is a purely local,
   // cosmetic preference — not a real permission system. Nothing server-side
   // verifies it, so it must never be trusted as an authorization check.
   //
   // A grant made here only ever applies on THIS install: it's keyed by
   // username and checked against whichever profile is currently logged in on
   // this machine. Granting a rank to a friend's username does nothing on
-  // their own separate install of Nexora — there's no shared backend to sync
+  // their own separate install of Blossom — there's no shared backend to sync
   // it to. It's real and useful for managing alts/testing on one device, and
   // for owner's own rank; it is not a way to remotely rank other people.
   getRank(): RankId {
@@ -333,40 +347,33 @@ export class AuthManager {
     if (profile) {
       const key = profile.username.toLowerCase()
 
-      // A locally granted rank wins over the published one, so the owner can
-      // test a rank on this machine without publishing it to everyone.
+      // Granted on this PC before 2.0 Beta 11 and not on the server yet (ipc.ts, "ranks").
       const local = this.getGrants()[key]
       if (local) return local.rank
 
       const remote = this.getRemoteGrant(key)
-      if (remote) return remote.rank
+      // 'member' only carries marks such as Early Access; it must not hide the rank set here.
+      if (remote && remote.rank !== 'member') return remote.rank
     }
     return (this.store.get('account.rank') as RankId) || 'member'
   }
 
   /** Whether the logged-in player may try test features: the owner, and anyone marked tester. */
   isTester(): boolean {
+    return this.hasMark('tester')
+  }
+
+  /** Whether the logged-in player gets updates marked "Nur für Early Access": the owner, and anyone given it. */
+  hasEarlyAccess(): boolean {
+    return this.hasMark('early')
+  }
+
+  private hasMark(mark: RankMark): boolean {
     if (this.getRank() === 'owner') return true
     const profile = this.getStoredProfile()
     if (!profile) return false
     const key = profile.username.toLowerCase()
-    return !!(this.getGrants()[key]?.tester || this.getRemoteGrant(key)?.tester)
-  }
-
-  /** Only ever call this after confirming the caller is the owner — see ipc.ts. */
-  setTester(username: string, tester: boolean): void {
-    const grants = this.getGrants()
-    const key = username.toLowerCase()
-    const grant = grants[key]
-    if (grant) {
-      if (tester) grant.tester = true
-      else delete grant.tester
-      // A tester-only entry has nothing left once the tester mark goes.
-      if (!tester && grant.rank === 'member') delete grants[key]
-    } else if (tester) {
-      grants[key] = { username, rank: 'member', grantedAt: Date.now(), tester: true }
-    }
-    this.store.set('account.rankGrants', grants)
+    return !!(this.getGrants()[key]?.[mark] || this.getRemoteGrant(key)?.[mark])
   }
 
   /** Published grants mirrored from the repo by RankSyncService — expired ones are ignored. */
@@ -396,27 +403,10 @@ export class AuthManager {
     return stored
   }
 
-  /**
-   * Only ever call this after confirming the caller's own rank is 'owner' — see ipc.ts.
-   * durationMs is optional; omit it for a permanent grant.
-   */
-  grantRank(username: string, rank: RankId, durationMs?: number): void {
+  /** A rank kept on this PC only (before 2.0 Beta 11) has reached the server. */
+  forgetLocalGrant(key: string): void {
     const grants = this.getGrants()
-    const previous = grants[username.toLowerCase()]
-    grants[username.toLowerCase()] = {
-      username,
-      rank,
-      grantedAt: Date.now(),
-      ...(durationMs ? { expiresAt: Date.now() + durationMs } : {}),
-      // A new rank keeps the tester mark.
-      ...(previous?.tester ? { tester: true } : {}),
-    }
-    this.store.set('account.rankGrants', grants)
-  }
-
-  revokeGrant(username: string): void {
-    const grants = this.getGrants()
-    delete grants[username.toLowerCase()]
+    delete grants[key]
     this.store.set('account.rankGrants', grants)
   }
 

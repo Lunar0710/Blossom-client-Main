@@ -29,7 +29,7 @@ public class ScrollableTooltips extends Module {
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public ScrollableTooltips() {
-        super("ScrollableTooltips", "Hold a key and scroll to move long item tooltips instead of them clipping off-screen", ModuleCategory.RENDER);
+        super("ScrollableTooltips", "Lange Item-Beschreibungen mit gehaltener Taste scrollen", ModuleCategory.RENDER);
         setEnabled(true);
     }
 

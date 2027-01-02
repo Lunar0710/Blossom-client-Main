@@ -63,7 +63,9 @@ public class WorldEditCUI extends Module {
     private int ticksInWorld = 0;
 
     public WorldEditCUI() {
-        super("WorldEditCUI", "Shows your WorldEdit selection as a box in the world", ModuleCategory.RENDER);
+        super("WorldEditCUI", "Zeigt deine WorldEdit-Auswahl als Rahmen in der Welt", ModuleCategory.RENDER);
+        // Blossom Lite leaves this module out: no channel, no listeners.
+        if (!runsInThisMode()) return;
         PayloadTypeRegistry.playS2C().register(CuiPayload.ID, CuiPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(CuiPayload.ID, CuiPayload.CODEC);
         ClientPlayNetworking.registerGlobalReceiver(CuiPayload.ID, (payload, context) -> handle(payload.message()));
@@ -120,7 +122,7 @@ public class WorldEditCUI extends Module {
                 default -> { /* colours, grids and other shapes aren't drawn */ }
             }
         } catch (RuntimeException e) {
-            CrystalClient.LOGGER.debug("[Nexora] Ignored WorldEdit CUI message: {}", message);
+            CrystalClient.LOGGER.debug("[Blossom] Ignored WorldEdit CUI message: {}", message);
         }
     }
 

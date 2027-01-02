@@ -22,7 +22,12 @@ import net.minecraft.util.Mth;
 
 /**
  * Draws the launcher's hats, bandanas, masks, backpacks, wings and auras on the
- * local player.
+ * local player and on other Blossom players.
+ *
+ * 3D model items (CosmeticModels) are drawn from their baked model; block
+ * items, and model items this game doesn't have, from their boxes. Hats and
+ * face items grow over a helmet and sit on it, wings and backpacks for an elytra, and
+ * a backpack moves out over a chestplate. Wings flap with the wearer's pace.
  *
  * Shapes are not defined here: the launcher sends the exact boxes its 3D
  * preview draws (cosmeticShapes.ts) in cosmetics/loadout.json, so the preview
@@ -33,6 +38,8 @@ import net.minecraft.util.Mth;
 public class CosmeticsFeatureRenderer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
     private static final Identifier WHITE = Identifier.fromNamespaceAndPath("crystal", "textures/cosmetics/white.png");
+    /** From the head's half width of 4 pixels to the helmet's 5, and a hair more against flicker. */
+    private static final float OVER_HELMET = 1.27f;
     private static final int GLOW_LIGHT = 0xF000F0;
 
     public CosmeticsFeatureRenderer(RenderLayerParent<AvatarRenderState, PlayerModel> context) {
@@ -53,13 +60,22 @@ public class CosmeticsFeatureRenderer extends RenderLayer<AvatarRenderState, Pla
     public void submit(PoseStack matrices, SubmitNodeCollector queue, int light, AvatarRenderState state, float limbAngle, float limbDistance) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || state.isInvisible) return;
-        // Your own loadout comes from the launcher's file, other Nexora
-        // players' from the Nexora server (already checked for their rank there).
+        var emote = dev.crystal.client.emote.EmotePlayer.showing(state.id);
+        if (emote != null) {
+            var held = emote.held(dev.crystal.client.emote.EmotePlayer.seconds(state.id));
+            hold(matrices, queue, light, getParentModel().rightArm, held.right);
+            hold(matrices, queue, light, getParentModel().leftArm, held.left);
+            hold(matrices, queue, light, getParentModel().head, held.head);
+            hold(matrices, queue, light, null, held.ground);
+        }
+        // Your own loadout comes from the launcher's file, other Blossom
+        // players' from the Blossom server (already checked for their rank there).
         java.util.function.Function<String, Item> itemIn;
         if (state.id == mc.player.getId()) {
             if (CosmeticLoadout.isEmpty()) return;
             itemIn = CosmeticLoadout::get;
         } else {
+            if (dev.crystal.client.module.render.CrowdBoost.hidesCosmetics(state.distanceToCameraSq)) return;
             PeerRegistry.Peer peer = PeerRegistry.forEntity(state.id);
             if (peer == null || peer.items().isEmpty()) return;
             itemIn = peer.items()::get;
@@ -67,181 +83,202 @@ public class CosmeticsFeatureRenderer extends RenderLayer<AvatarRenderState, Pla
 
         RenderType layer = RenderTypes.entityCutoutNoCull(WHITE);
         PlayerModel model = getParentModel();
+        float age = state.ageInTicks;
+        float move = Mth.clamp(state.walkAnimationSpeed, 0f, 1f);
+        // Armour, or a block or head worn as one.
+        boolean helmet = !state.headEquipment.isEmpty() || state.wornHeadType != null || !state.headItem.isEmpty();
+        boolean elytra = state.chestEquipment.is(net.minecraft.world.item.Items.ELYTRA);
+        boolean chestplate = !elytra && !state.chestEquipment.isEmpty();
 
-        for (String slot : new String[]{CosmeticLoadout.HAT, CosmeticLoadout.BANDANA, CosmeticLoadout.MASK}) {
+        for (String slot : HEAD_SLOTS) {
             Item item = itemIn.apply(slot);
-            if (item == null || item.boxes().isEmpty()) continue;
+            if (item == null) continue;
+            CosmeticModels.Model m = CosmeticModels.get(item.model());
+            if (m == null && item.boxes().isEmpty()) continue;
             matrices.pushPose();
             model.head.translateAndRotate(matrices);
             matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
             // Head-centre space: the head cuboid spans y -8..0 in model space.
             matrices.translate(0f, -4f, 0f);
-            submit(matrices, queue, layer, light, item.boxes(), 1);
+            // A helmet is a pixel thicker than the head on every side: just as much bigger, the item fits over it.
+            if (helmet) matrices.scale(OVER_HELMET, OVER_HELMET, OVER_HELMET);
+            if (m != null) CosmeticModelRenderer.render(matrices, queue, light, m, item.skin(), age, move, 0f, 1);
+            else submit(matrices, queue, layer, light, item.boxes(), 1);
             matrices.popPose();
         }
 
-        Item backpack = itemIn.apply(CosmeticLoadout.BACKPACK);
-        Item wings = itemIn.apply(CosmeticLoadout.WINGS);
-        if ((backpack != null && !backpack.boxes().isEmpty()) || (wings != null && !wings.boxes().isEmpty())) {
+        // An elytra takes the back: no wings or backpack over it.
+        Item backpack = elytra ? null : itemIn.apply(CosmeticLoadout.BACKPACK);
+        Item wings = elytra ? null : itemIn.apply(CosmeticLoadout.WINGS);
+        CosmeticModels.Model packModel = backpack == null ? null : CosmeticModels.get(backpack.model());
+        CosmeticModels.Model wingModel = wings == null ? null : CosmeticModels.get(wings.model());
+        boolean drawPack = backpack != null && (packModel != null || !backpack.boxes().isEmpty());
+        boolean drawWings = wings != null && (wingModel != null || !wings.boxes().isEmpty());
+        if (drawPack || drawWings) {
             matrices.pushPose();
             model.body.translateAndRotate(matrices);
             matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
-            if (backpack != null) submit(matrices, queue, layer, light, backpack.boxes(), 1);
-            if (wings != null) renderWings(matrices, queue, layer, light, wings, state.ageInTicks);
+            // A chestplate is a pixel thicker than the body: the pack sits on it, not in it.
+            if (chestplate) matrices.translate(0f, 0f, 1f);
+            if (drawPack) {
+                if (packModel != null) CosmeticModelRenderer.render(matrices, queue, light, packModel, backpack.skin(), age, move, 0f, 1);
+                else submit(matrices, queue, layer, light, backpack.boxes(), 1);
+            }
+            if (drawWings) renderWings(matrices, queue, layer, light, wings, wingModel, state);
             matrices.popPose();
         }
 
         Item aura = itemIn.apply(CosmeticLoadout.AURA);
         if (aura != null) renderAura(matrices, queue, layer, aura, state.ageInTicks);
 
+        // Pets are textured models now; the boxes stay for games without the model.
         Item pet = itemIn.apply(CosmeticLoadout.PET);
-        if (pet != null && !pet.boxes().isEmpty()) renderPet(matrices, queue, layer, light, model, pet, state.ageInTicks);
+        CosmeticModels.Model petModel = pet == null ? null : CosmeticModels.get(pet.model());
+        if (pet != null && (petModel != null || !pet.boxes().isEmpty())) {
+            renderPet(matrices, queue, layer, light, model, pet, petModel, state, itemIn.apply(CosmeticLoadout.HAT) != null && !helmet, helmet, move);
+        }
     }
 
-    /** Where a pet floats, in preview space (cosmeticShapes.ts PET_POS): beside the right shoulder. */
-    private static final float PET_X = -10f, PET_Y = 3f, PET_Z = 0f;
+    /** What this player wears in a slot, or null: your own from the launcher's file, others' from the server. */
+    private static Item worn(AvatarRenderState state, String slot) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && state.id == mc.player.getId()) return CosmeticLoadout.get(slot);
+        PeerRegistry.Peer peer = PeerRegistry.forEntity(state.id);
+        return peer == null ? null : peer.items().get(slot);
+    }
+
+    /** Wings or a backpack on the back: a cape has to stay flat beneath them (MixinCapeFeatureRenderer). */
+    public static boolean coversCape(AvatarRenderState state) {
+        if (state.chestEquipment.is(net.minecraft.world.item.Items.ELYTRA)) return false;
+        return worn(state, CosmeticLoadout.WINGS) != null || worn(state, CosmeticLoadout.BACKPACK) != null;
+    }
+
+    private static final String[] HEAD_SLOTS = {CosmeticLoadout.HAT, CosmeticLoadout.BANDANA, CosmeticLoadout.MASK};
 
     /**
-     * The pet beside the shoulder, bobbing and slowly looking around, the same
-     * motion as the launcher preview. It rides on the body so it turns with you.
+     * Pets walk next to you, each in its own way ({@link PetMotion}); the ones
+     * that climb sit on the shoulder, the turtle on the head (on the shoulder
+     * too when a hat is there). Nobody walks next to a swimmer, a flyer
+     * or a rider, so then every pet holds on to the shoulder.
      */
     private static void renderPet(PoseStack matrices, SubmitNodeCollector queue, RenderType layer, int light,
-                                  PlayerModel model, Item pet, float age) {
+                                  PlayerModel model, Item pet, CosmeticModels.Model petModel,
+                                  AvatarRenderState state, boolean hat, boolean helmet, float move) {
+        float age = state.ageInTicks;
+        PetMotion.Place place = PetMotion.place(pet.model());
+        boolean ground = !place.shoulder && !(state.swimAmount > 0f || state.isFallFlying || state.isPassenger);
+        float size = !place.shoulder && !ground ? place.size * 0.65f : place.size;
+
         matrices.pushPose();
-        model.body.translateAndRotate(matrices);
-        matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
-        float bob = Mth.sin(age * 0.1f) * 0.8f;
         // Preview space is y up and +z forward; model space is y down and +z back.
-        matrices.translate(PET_X, -(PET_Y + bob), -PET_Z);
-        matrices.mulPose(Axis.YP.rotation(Mth.sin(age * 0.03f) * 0.35f));
-        submit(matrices, queue, layer, light, pet.boxes(), 1);
+        if (ground) {
+            matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
+            matrices.translate(-13f, 24f, 2f);
+            PetMotion.apply(matrices, place.gait, place.trick, age, move, size, place.feet);
+        } else if (place.head && !hat) {
+            model.head.translateAndRotate(matrices);
+            matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
+            matrices.translate(0f, -((helmet ? 9.3f : 8.3f) + place.feet * size), 0f); // on top of a helmet
+            matrices.scale(size, size, size);
+        } else {
+            model.body.translateAndRotate(matrices);
+            matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
+            // A big one sits further out, clear of the head.
+            matrices.translate(size > 1f ? -8.5f : -6.4f, -(0.2f + place.feet * size), 0f);
+            matrices.mulPose(Axis.YP.rotation(Mth.sin(age * 0.03f) * 0.2f));
+            matrices.scale(size, size, size);
+        }
+        if (petModel != null) CosmeticModelRenderer.render(matrices, queue, light, petModel, pet.skin(), age, ground ? move : 0f, 0f, 1);
+        else submit(matrices, queue, layer, light, pet.boxes(), 1);
         matrices.popPose();
+    }
+
+    private static final int[] SIDES = {1, -1};
+
+    /**
+     * How far the wings swing this frame, radians around the hinge. They
+     * beat slowly while standing, faster and wider when walking, and fold in
+     * when sneaking.
+     * Same numbers as the launcher preview (SkinPreview3D).
+     */
+    static float flap(AvatarRenderState state) {
+        float move = Mth.clamp(state.walkAnimationSpeed, 0f, 1f);
+        float amp = 0.16f + move * 0.2f;
+        if (state.isCrouching) amp *= 0.35f;
+        // Two steady beats, mixed by the pace. One beat whose speed follows the pace jumps wildly: age is in the thousands.
+        return Mth.lerp(move, Mth.sin(state.ageInTicks * 0.1f), Mth.sin(state.ageInTicks * 0.21f)) * amp;
     }
 
     /**
      * Both wings from the one right-wing shape: the left is mirrored. Each is
-     * hinged on the upper back, swept backwards and flapping slowly.
+     * hinged on the upper back, swept backwards and flapping with the pace.
      */
-    private static void renderWings(PoseStack matrices, SubmitNodeCollector queue, RenderType layer, int light, Item wings, float age) {
-        float flap = Mth.sin(age * 0.12f) * 0.22f;
-        for (int side : new int[]{1, -1}) {
+    private static void renderWings(PoseStack matrices, SubmitNodeCollector queue, RenderType layer, int light,
+                                    Item wings, CosmeticModels.Model wingModel, AvatarRenderState state) {
+        float flap = flap(state);
+        // Sneaking folds them further back.
+        float rest = state.isCrouching ? 1.1f : 0.8f;
+        // Over a cape they sit on the cloth instead of in it, and swept back a little more.
+        boolean cape = state.showCape && dev.crystal.client.compat.SkinCompat.capeTexture(state.skin) != null;
+        if (cape) rest += 0.15f;
+        float move = Mth.clamp(state.walkAnimationSpeed, 0f, 1f);
+        for (int side : SIDES) {
             matrices.pushPose();
             // Hinge: upper back, just off the spine (model space: y down, +z = back).
-            matrices.translate(side * 1.5f, 2.5f, 2.6f);
+            matrices.translate(side * 1.5f, 2.5f, cape ? 4.6f : 2.6f);
             // Positive x swings toward -z (front) for a positive angle, so the
             // right wing takes a negative one to sweep back, the left a positive one.
-            matrices.mulPose(Axis.YP.rotation(-side * (0.8f + flap)));
-            submit(matrices, queue, layer, light, wings.boxes(), side);
+            matrices.mulPose(Axis.YP.rotation(-side * (rest + flap)));
+            if (wingModel != null) CosmeticModelRenderer.render(matrices, queue, light, wingModel, wings.skin(), state.ageInTicks, move, flap, side);
+            else submit(matrices, queue, layer, light, wings.boxes(), side);
             matrices.popPose();
         }
     }
 
-    /** A glowing ring of small cubes turning around the feet, bobbing gently. */
+    /**
+     * The aura's particles moving around the player, each style its own way.
+     * With the aura's pixel-art sprite in the jar (a snowflake, a flame, a
+     * heart...), every particle is two crossed planes showing that sprite; games
+     * sent an aura they don't know draw plain coloured cubes as before.
+     */
     private static void renderAura(PoseStack matrices, SubmitNodeCollector queue, RenderType layer, Item aura, float age) {
+        Identifier sprite = CosmeticPictures.auraSprite(aura.model());
+        if (sprite != null) layer = RenderTypes.entityCutoutNoCull(sprite);
         matrices.pushPose();
         matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
-        // Every style moves differently, otherwise each aura is just a recolour
-        // of the same ring. Preview space (y up); the feet are at y = -20.
-        int count = switch (aura.variant()) {
-            case "storm", "sphere" -> 18;
-            case "ring" -> 20;
-            default -> 14;
-        };
-        List<Box> boxes = new java.util.ArrayList<>(count);
-        for (int i = 0; i < count; i++) {
-            float phase = (float) (i * Math.PI * 2 / count);
-            float colorFlip = i % 2 == 0 ? 0 : 1;
-            int color = colorFlip == 0 ? aura.color() : aura.secondary();
-            switch (aura.variant()) {
-                // A flat circle on the ground, turning slowly.
-                case "ring" -> {
-                    float a = age * 0.03f + phase;
-                    float r = 12f;
-                    boxes.add(new Box(Mth.cos(a) * r, -19.5f, Mth.sin(a) * r, 2.2f, 0.5f, 2.2f, a, color, true));
-                }
-                // Sparks climbing from the feet, restarting at the top.
-                case "rising" -> {
-                    float climb = (age * 0.35f + i * 3.1f) % 26f;
-                    float a = phase + climb * 0.12f;
-                    float r = 7f - climb * 0.12f;
-                    boxes.add(new Box(Mth.cos(a) * r, -20f + climb, Mth.sin(a) * r, 1.2f, 1.2f, 1.2f, 0f, color, true));
-                }
-                // Flakes drifting down and sideways.
-                case "snow" -> {
-                    float fall = (age * 0.22f + i * 2.7f) % 24f;
-                    float a = phase + Mth.sin(age * 0.03f + i) * 0.4f;
-                    float r = 9f + Mth.sin(age * 0.05f + i * 1.7f) * 2.5f;
-                    boxes.add(new Box(Mth.cos(a) * r, 2f - fall, Mth.sin(a) * r, 1f, 1f, 1f, 0f, color, true));
-                }
-                // Petals turning around the body, tilted and flat.
-                case "petals" -> {
-                    float a = age * 0.045f + phase;
-                    float r = 10f + Mth.sin(age * 0.05f + i * 2f) * 2f;
-                    boxes.add(new Box(Mth.cos(a) * r, -16f + Mth.sin(age * 0.06f + i) * 5f, Mth.sin(a) * r,
-                            2.4f, 0.4f, 1.6f, a * 2f, color, true));
-                }
-                // A shell of sparks all around, slowly rolling.
-                case "sphere" -> {
-                    float t = phase + age * 0.02f;
-                    float y = Mth.cos(t * 1.7f + i) * 9f;
-                    float r = Mth.sqrt(Math.max(0.5f, 81f - y * y));
-                    float a = t * 2.3f;
-                    boxes.add(new Box(Mth.cos(a) * r, -10f + y, Mth.sin(a) * r, 1.1f, 1.1f, 1.1f, 0f, color, true));
-                }
-                // Fast, jittery, two heights: a storm.
-                case "storm" -> {
-                    float a = age * 0.11f + phase;
-                    float r = 8f + (i % 3) * 2.5f + Mth.sin(age * 0.3f + i) * 1.5f;
-                    float y = -18f + (i % 4) * 5f + Mth.sin(age * 0.25f + i * 2f) * 2f;
-                    boxes.add(new Box(Mth.cos(a) * r, y, Mth.sin(a) * r, 0.9f, 2.4f, 0.9f, 0f, color, true));
-                }
-                // Bubbles drifting up, wobbling as they go.
-                case "bubbles" -> {
-                    float climb = (age * 0.18f + i * 2.4f) % 24f;
-                    float a = phase + Mth.sin(age * 0.05f + i) * 0.6f;
-                    float r = 8f + Mth.sin(climb * 0.4f + i) * 2f;
-                    float size = 0.9f + (i % 3) * 0.5f;
-                    boxes.add(new Box(Mth.cos(a) * r, -19f + climb, Mth.sin(a) * r, size, size, size, 0f, color, true));
-                }
-                // Bolts: short flashes that jump between two heights.
-                case "bolts" -> {
-                    float a = age * 0.08f + phase;
-                    float r = 9f + (i % 2) * 3f;
-                    boolean high = Mth.sin(age * 0.45f + i * 3f) > 0.6f;
-                    boxes.add(new Box(Mth.cos(a) * r, (high ? -8f : -15f), Mth.sin(a) * r, 0.7f, 3.5f, 0.7f, 0f, color, true));
-                }
-                // Notes floating up, swaying sideways.
-                case "notes" -> {
-                    float climb = (age * 0.25f + i * 3.3f) % 22f;
-                    float a = phase + Mth.sin(climb * 0.25f) * 0.8f;
-                    float r = 7f + Mth.sin(age * 0.04f + i) * 1.5f;
-                    boxes.add(new Box(Mth.cos(a) * r, -14f + climb, Mth.sin(a) * r, 1.4f, 1.4f, 0.6f, climb * 0.2f, color, true));
-                }
-                // Leaves spiralling down.
-                case "leaves" -> {
-                    float fall = (age * 0.2f + i * 2.9f) % 24f;
-                    float a = phase + fall * 0.22f;
-                    float r = 9f + Mth.sin(fall * 0.3f) * 2.5f;
-                    boxes.add(new Box(Mth.cos(a) * r, 4f - fall, Mth.sin(a) * r, 2f, 0.4f, 1.4f, a, color, true));
-                }
-                // The classic ring around the legs.
-                default -> {
-                    float a = age * 0.05f + phase;
-                    float bob = Mth.sin(age * 0.09f + i * 0.9f) * 1.6f;
-                    float r = 11f + Mth.sin(age * 0.04f + i) * 1.2f;
-                    boxes.add(new Box(Mth.cos(a) * r, -18f + bob + (i % 3) * 2.5f, Mth.sin(a) * r, 1.3f, 1.3f, 1.3f, 0f, color, true));
-                }
+        submit(matrices, queue, layer, GLOW_LIGHT, AuraShape.boxes(aura.variant(), aura.color(), aura.secondary(), age, sprite != null), 1);
+        if ("bloom".equals(aura.variant())) {
+            // A whole blossom under the feet, a smaller one turning the other way on it.
+            float breath = 1f + Mth.sin(age * 0.05f) * 0.06f;
+            for (int i = 0; i < 2; i++) {
+                float size = (i == 0 ? 30f : 17f) * breath;
+                matrices.pushPose();
+                matrices.mulPose(com.mojang.math.Axis.YP.rotation(age * (i == 0 ? 0.012f : -0.02f)));
+                submit(matrices, queue, RenderTypes.entityCutoutNoCull(FLOWER), GLOW_LIGHT,
+                        List.of(new Box(0f, -19.6f + i * 0.4f, 0f, size, 0f, size, 0f, i == 0 ? aura.color() : aura.secondary(), true)), 1);
+                matrices.popPose();
             }
         }
-        submit(matrices, queue, layer, GLOW_LIGHT, boxes, 1);
         matrices.popPose();
     }
+
+    private static final Identifier FLOWER = Identifier.fromNamespaceAndPath("crystal", "textures/gui/flower.png");
 
     /**
      * Queues the boxes in one custom draw. {@code mirrorX} is -1 for the left
      * wing. Conversion from preview space: y and z flip, and so does the sign of
      * a rotation around z; mirroring x flips it once more.
      */
+    /** An emote's things: at that part of the figure, or on the ground for null. */
+    private static void hold(PoseStack matrices, SubmitNodeCollector queue, int light, net.minecraft.client.model.geom.ModelPart part, List<Box> boxes) {
+        if (boxes.isEmpty()) return;
+        matrices.pushPose();
+        if (part != null) part.translateAndRotate(matrices);
+        matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
+        submit(matrices, queue, RenderTypes.entityCutoutNoCull(WHITE), light, boxes, 1);
+        matrices.popPose();
+    }
+
     private static void submit(PoseStack matrices, SubmitNodeCollector queue, RenderType layer, int light, List<Box> boxes, int mirrorX) {
         queue.submitCustomGeometry(matrices, layer, (entry, vc) -> {
             for (Box b : boxes) {

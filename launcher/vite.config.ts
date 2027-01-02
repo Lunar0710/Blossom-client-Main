@@ -3,7 +3,8 @@ import react from '@vitejs/plugin-react'
 import path from 'path'
 
 export default defineConfig({
-  plugins: [react()],
+  // Every element goes through src/renderer/i18n, which puts its texts into the chosen language.
+  plugins: [react({ jsxImportSource: '@/i18n' })],
   root: 'src/renderer',
   base: './',
   build: {

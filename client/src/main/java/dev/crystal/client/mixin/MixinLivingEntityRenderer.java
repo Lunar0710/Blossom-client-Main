@@ -16,9 +16,11 @@ public class MixinLivingEntityRenderer {
 
     @Inject(method = "shouldShowName(Lnet/minecraft/world/entity/LivingEntity;D)Z", at = @At("RETURN"), cancellable = true)
     private void crystal$ownNametag(LivingEntity entity, double squaredDistance, CallbackInfoReturnable<Boolean> cir) {
+        if (dev.crystal.client.util.CameraView.current() != null) { cir.setReturnValue(false); return; } // no names in photos
         if (cir.getReturnValueZ()) return;
         Minecraft mc = Minecraft.getInstance();
         if (entity != mc.player || mc.options.getCameraType().isFirstPerson() || !namesVisible(mc)) return;
+        if (mc.screen instanceof dev.crystal.client.gui.CosmeticsScreen || mc.screen instanceof dev.crystal.client.gui.BlossomPauseScreen) return; // no label over the preview figure
         CrystalClient client = CrystalClient.getInstance();
         if (client == null) return;
         NameTags module = client.getModuleManager().getEnabled(NameTags.class);

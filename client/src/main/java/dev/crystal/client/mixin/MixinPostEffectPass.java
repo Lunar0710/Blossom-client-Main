@@ -27,7 +27,7 @@ import net.minecraft.client.renderer.PostPass;
 import net.minecraft.resources.Identifier;
 
 /**
- * Live uniforms for Nexora's color_grade post effect. Vanilla fills a post
+ * Live uniforms for Blossom's color_grade post effect. Vanilla fills a post
  * pass's uniform buffers once from the JSON, so the ColorSaturation sliders
  * would otherwise only apply after a resource reload. Here the buffer is
  * rewritten with the current slider values right before the pass draws, but
@@ -58,15 +58,30 @@ public class MixinPostEffectPass {
         return usage | GpuBuffer.USAGE_COPY_DST;
     }
 
+    @Shadow @Final private Identifier outputTargetId;
+
+    /** Blossom's sky reads the depth of the picture it is laid over, so that depth can't be part of the target. */
+    //? if >=26 {
+    /*@org.spongepowered.asm.mixin.injection.Redirect(method = "lambda$addToFrame$1", require = 0, at = @At(value = "INVOKE",
+    *///?} else {
+    @org.spongepowered.asm.mixin.injection.Redirect(method = "method_67884", require = 0, at = @At(value = "INVOKE",
+    //?}
+            target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;getDepthTextureView()Lcom/mojang/blaze3d/textures/GpuTextureView;"))
+    private com.mojang.blaze3d.textures.GpuTextureView crystal$noDepth(RenderTarget target) {
+        return outputTargetId.getPath().equals("main") && customUniforms.containsKey(dev.crystal.client.render.WorldEffect.BLOCK) ? null : target.getDepthTextureView();
+    }
+
     @Inject(method = "addToFrame", at = @At("HEAD"))
     private void crystal$updateColorGrade(FrameGraphBuilder builder, Map<Identifier, ResourceHandle<RenderTarget>> handles, GpuBufferSlice slice, CallbackInfo ci) {
         if (CrystalClient.getInstance() == null) return;
+        dev.crystal.client.render.WorldEffect.fill(customUniforms);
         GpuBuffer blurBuffer = customUniforms.get(BLUR_BLOCK);
         if (blurBuffer != null) {
             MotionBlur blur = CrystalClient.getInstance().getModuleManager().get(MotionBlur.class);
-            if (blur != null && changed(blurBuffer, blur.getBlend())) {
+            float[] now = blur == null ? null : blur.values();
+            if (now != null && changed(blurBuffer, now)) {
                 try (MemoryStack stack = MemoryStack.stackPush()) {
-                    var data = Std140Builder.onStack(stack, 4).putFloat(blur.getBlend()).get();
+                    var data = Std140Builder.onStack(stack, 16).putFloat(now[0]).putFloat(now[1]).putFloat(now[2]).putFloat(now[3]).get();
                     RenderSystem.getDevice().createCommandEncoder().writeToBuffer(blurBuffer.slice(), data);
                 }
             }
@@ -77,15 +92,13 @@ public class MixinPostEffectPass {
 
         ColorSaturation module = CrystalClient.getInstance().getModuleManager().get(ColorSaturation.class);
         if (module == null) return;
-        if (!changed(buffer, module.getSaturation(), module.getHue(), module.getBrightness(), module.getContrast())) return;
+        float[] values = module.values();
+        if (!changed(buffer, values)) return;
 
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            var data = Std140Builder.onStack(stack, 16)
-                    .putFloat(module.getSaturation())
-                    .putFloat(module.getHue())
-                    .putFloat(module.getBrightness())
-                    .putFloat(module.getContrast())
-                    .get();
+            Std140Builder block = Std140Builder.onStack(stack, values.length * 4);
+            for (float value : values) block.putFloat(value);
+            var data = block.get();
             RenderSystem.getDevice().createCommandEncoder().writeToBuffer(buffer.slice(), data);
         }
     }

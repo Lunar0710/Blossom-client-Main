@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.blossom.legacy.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": ["DirtAccessor", "MixinBuiltChunk", "MixinButton", "MixinCape", "MixinChunkBuilder", "MixinFigure", "MixinGLX", "MixinGameRenderer", "MixinHands", "MixinHeldItem", "MixinInGameHud", "MixinInteraction", "MixinInventory", "MixinKeyBinding", "MixinLivingRenderer", "MixinMinecraft", "MixinPlayer", "MixinPlayerRenderer", "MixinSlider", "MixinSoundSlider", "MixinVboChunks", "MixinWorld", "MixinWorldRenderer", "ViewAccessor"],
+  "injectors": { "defaultRequire": 1 }
+}

@@ -4,9 +4,9 @@
  * compare version ids at all (26.1 comes after 1.21.11).
  */
 
-/** Oldest and newest release Nexora supports. */
+/** Oldest and newest release Blossom supports. */
 export const OLDEST_VERSION = '1.8.9'
-export const NEWEST_VERSION = '26.2'
+export const NEWEST_VERSION = '26.4.1'
 
 /** Numeric compare of "1.8.9", "1.21.11", "26.1"; negative if a < b. */
 export function compareVersions(a: string, b: string): number {

@@ -1,6 +1,5 @@
 package dev.crystal.client.module.player;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.crystal.client.CrystalClient;
 import dev.crystal.client.event.events.TickEvent;
 import dev.crystal.client.module.KeybindSetting;
@@ -44,7 +43,7 @@ public class InventoryCleanup extends Module {
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public InventoryCleanup() {
-        super("InventoryCleanup", "Sorts your main inventory and hotbar by item type on a keypress", ModuleCategory.PLAYER);
+        super("InventoryCleanup", "Sortiert Inventar und Hotbar auf Tastendruck", ModuleCategory.PLAYER);
     }
 
     @Override
@@ -64,7 +63,7 @@ public class InventoryCleanup extends Module {
             return;
         }
 
-        boolean pressed = InputConstants.isKeyDown(mc.getWindow(), sortKey);
+        boolean pressed = dev.crystal.client.util.Keys.down(mc, sortKey);
         if (pressed && !wasPressed) sort(mc);
         wasPressed = pressed;
     }

@@ -4,6 +4,8 @@ import { logger } from '../logs/Logger'
 
 /** A game the launcher started and that is still running. */
 export interface RunningGame {
+  /** Its own name in the list: an instance can run several times (gameKey). */
+  key: string
   instanceId: string
   instanceName: string
   version: string
@@ -20,6 +22,9 @@ export interface RunningGame {
   adopted?: boolean
 }
 
+/** The first game of an instance goes by the instance's id, the ones beside it by id#2, id#3... */
+export const gameKey = (instanceId: string, copy: number): string => copy > 1 ? `${instanceId}#${copy}` : instanceId
+
 /** ps's etime ("[[dd-]hh:]mm:ss") in seconds; 0 when it can't be read. */
 export function elapsedSeconds(etime: string): number {
   const m = etime.match(/^(?:(\d+)-)?(?:(\d+):)?(\d+):(\d+)$/)
@@ -32,8 +37,8 @@ export function elapsedSeconds(etime: string): number {
  * Marks the launcher puts on the game's command line, so a launcher started
  * later can tell its games apart from any other Java program.
  */
-export function gameMarkers(instanceId: string, accountUuid: string, username: string, maxRamMb: number): string[] {
-  return [`-Dnexora.instance=${instanceId}`, `-Dnexora.account=${accountUuid}`, `-Dnexora.user=${username}`, `-Dnexora.ram=${maxRamMb}`]
+export function gameMarkers(instanceId: string, accountUuid: string, username: string, maxRamMb: number, copy = 1): string[] {
+  return [...(copy > 1 ? [`-Dnexora.copy=${copy}`] : []), `-Dnexora.instance=${instanceId}`, `-Dnexora.account=${accountUuid}`, `-Dnexora.user=${username}`, `-Dnexora.ram=${maxRamMb}`]
 }
 
 /** What a game is using right now. */
@@ -78,22 +83,30 @@ export class RunningGames {
   private pendingReply: ((line: string) => void) | null = null
   private shellBuffer = ''
 
-  constructor(private readonly onChange: (games: RunningGameWithUsage[]) => void) {}
+  /** {@code onAdoptedEnd}: a game taken over from an earlier launcher is gone. */
+  constructor(private readonly onChange: (games: RunningGameWithUsage[]) => void, private readonly onAdoptedEnd: (key: string) => void = () => {}) {}
 
   list(): RunningGameWithUsage[] {
     return [...this.games.values()].map(g => ({ ...g, usage: this.usage.get(g.pid) ?? null }))
   }
 
   /** Average CPU and RAM over the session so far, and the most RAM it held. */
-  sessionUsage(instanceId: string): { cpuAvg: number; ramAvgMb: number; ramPeakMb: number } | null {
-    const game = this.games.get(instanceId)
+  sessionUsage(key: string): { cpuAvg: number; ramAvgMb: number; ramPeakMb: number } | null {
+    const game = this.games.get(key)
     const t = game && this.totals.get(game.pid)
     if (!t || t.n === 0) return null
     return { cpuAvg: Math.round((t.cpu / t.n) * 10) / 10, ramAvgMb: Math.round(t.ram / t.n), ramPeakMb: t.peak }
   }
 
   isInstanceRunning(instanceId: string): boolean {
-    return this.games.has(instanceId)
+    return [...this.games.values()].some(g => g.instanceId === instanceId)
+  }
+
+  /** Which copy of the instance the next start is: 1 when none runs, otherwise the lowest free number. */
+  nextCopy(instanceId: string): number {
+    let copy = 1
+    while (this.games.has(gameKey(instanceId, copy))) copy++
+    return copy
   }
 
   /** The running game that plays on this account, if any. */
@@ -105,15 +118,15 @@ export class RunningGames {
   private closing = new Set<number>()
 
   add(game: RunningGame) {
-    this.games.set(game.instanceId, game)
+    this.games.set(game.key, game)
     this.start()
     this.onChange(this.list())
   }
 
-  remove(instanceId: string) {
-    const game = this.games.get(instanceId)
+  remove(key: string) {
+    const game = this.games.get(key)
     if (!game) return
-    this.games.delete(instanceId)
+    this.games.delete(key)
     this.usage.delete(game.pid)
     this.totals.delete(game.pid)
     this.lastCpu.delete(game.pid)
@@ -125,8 +138,8 @@ export class RunningGames {
    * Asks a game to close the way the window's X button does, so Minecraft
    * saves the world first. Not a kill: that would lose what was not saved.
    */
-  close(instanceId: string): boolean {
-    const game = this.games.get(instanceId)
+  close(key: string): boolean {
+    const game = this.games.get(key)
     if (!game) return false
     if (process.platform === 'win32') {
       // One close at a time: repeated clicks only add log noise.
@@ -134,18 +147,30 @@ export class RunningGames {
       this.closing.add(game.pid)
       const force = () => execFile('taskkill', ['/F', '/T', '/PID', String(game.pid)], err => {
         this.closing.delete(game.pid)
-        if (err && this.games.has(instanceId)) logger.warn('launcher', `Spiel ${game.instanceName} ließ sich nicht beenden`, String(err))
+        if (err && this.games.get(key) === game) logger.warn('launcher', `Spiel ${game.instanceName} ließ sich nicht beenden`, String(err))
       })
       execFile('taskkill', ['/PID', String(game.pid)], err => {
         // A game still starting up (no window yet) refuses a friendly close:
         // then it has nothing to save and is simply ended.
         if (err) { force(); return }
         // Asked nicely; if it is still there after 20 seconds (hung on saving), end it.
-        setTimeout(() => { if (this.games.has(instanceId)) force(); else this.closing.delete(game.pid) }, 20000)
+        setTimeout(() => { if (this.games.get(key) === game) force(); else this.closing.delete(game.pid) }, 20000)
       })
     } else {
       try { process.kill(game.pid, 'SIGTERM') } catch { return false }
     }
+    return true
+  }
+
+  /** Brings the game's window to the front, also when it was minimized. */
+  show(key: string): boolean {
+    const game = this.games.get(key)
+    if (!game || process.platform !== 'win32') return false
+    const script = `Add-Type -Namespace Blossom -Name Front -MemberDefinition '[DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h); [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr h, int how); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);'; ` +
+      `$h = (Get-Process -Id ${Math.trunc(game.pid)}).MainWindowHandle; if ([Blossom.Front]::IsIconic($h)) { [void][Blossom.Front]::ShowWindowAsync($h, 9) }; [void][Blossom.Front]::SetForegroundWindow($h)`
+    execFile('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true }, err => {
+      if (err) logger.debug('launcher', 'Fenster des Spiels nicht nach vorn geholt', String(err))
+    })
     return true
   }
 
@@ -184,10 +209,13 @@ export class RunningGames {
     for (const { pid, cmd, started } of found) {
       const mark = (key: string) => cmd.match(new RegExp(`-Dnexora\\.${key}=(\\S+)`))?.[1]
       const instanceId = mark('instance')
-      if (!instanceId || this.games.has(instanceId)) continue
+      if (!instanceId) continue
+      const key = gameKey(instanceId, Number(mark('copy')) || 1)
+      if (this.games.has(key)) continue
       const instance = lookup(instanceId)
       if (!instance) continue
-      this.games.set(instanceId, {
+      this.games.set(key, {
+        key,
         instanceId,
         instanceName: instance.name,
         version: instance.version,
@@ -271,7 +299,7 @@ export class RunningGames {
       }
       // Adopted games send no exit event: they leave once their process is gone.
       for (const game of [...this.games.values()]) {
-        if (game.adopted && !raw.has(game.pid)) this.remove(game.instanceId)
+        if (game.adopted && !raw.has(game.pid)) { this.onAdoptedEnd(game.key); this.remove(game.key) }
       }
       this.onChange(this.list())
     } catch (err) {

@@ -35,8 +35,7 @@ public class ArmorDisplay extends HudModule {
     private boolean colorByDurability = true;
 
     public ArmorDisplay() {
-        super("ArmorDisplay", "Shows your armor and its durability", 4, 80);
-        setEnabled(true);
+        super("ArmorDisplay", "Deine Rüstung und wie viel sie noch aushält", 4, 80);
     }
 
     public boolean isIconStyle() { return STYLE_ICONS.equals(style); }

@@ -1,0 +1,1962 @@
+(leer)	(empty)
+, {} % Siege	, {} % wins
+0,1%-Tief {}	0.1% low {}
+1 Modul	1 module
+1 Teil	1 part
+1%-Tief {}	1% low {}
+1%-Tief {}    0,1%-Tief {}	1% low {}    0.1% low {}
+12 Stunden (AM/PM)	12 hours (AM/PM)
+9000 Ping und ein Balken	9000 ping and one bar
+AFK-Modus: Welt, HUD und Ton sind aus	AFK mode: world, HUD and sound are off
+AN	ON
+AUS	OFF
+Ab so vielen Stapeln	From this many stacks
+Ab so vielen in der Leiste	From this many in the hotbar
+Abbau	Mining
+Abbau: -	Mining: -
+Abbau: geht nicht	Mining: not possible
+Abbrechen	Cancel
+Abdunkeln (%)	Darken (%)
+Abendrot	Sunset Glow
+Abgebrochen	Aborted
+Ablegen	Take off
+Abstand	Distance
+Abstand nach rechts	Distance to the right
+Abstand nach unten	Distance down
+Abstand oben	Distance from top
+Abstand zur Mitte	Distance from the center
+Acht Blüten gehen um dich auf	Eight blossoms open around you
+Adresse des Servers, auf dem du spielst	Address of the server you play on
+Affe	Monkey
+Ahornsirup	Maple Syrup
+Airhorn	Airhorn
+Aktiv	Active
+Aktuelle speichern	Save current
+Akzentfarbe	Accent color
+Allahu Akbar Kopftuch	Allahu Akbar Headscarf
+Alle	All
+Alle (Minuten)	Every (minutes)
+Alle Cosmetics	All cosmetics
+Alle Kämpfe	All fights
+Alle Module	All modules
+Alle Module und Einstellungen als Profil speichern und mit einer Taste wechseln	Save all modules and settings as a profile and switch with a key
+Alle Pfeilsorten zeigen	Show all kinds of arrows
+Alle ansehen	See all
+Alle auswählen	Select all
+Alle sehen den Set-Namen und deinen Spielernamen	Everyone sees the set name and your player name
+Alle {} Plätze sind belegt	All {} slots are taken
+Alle {} Plätze sind belegt.	All {} slots are taken.
+Alles Besondere	Everything special
+Alles Original	All original
+Alles abgelegt. Strg+Z macht es rückgängig	Everything taken off. Ctrl+Z undoes it
+Alles für mehr FPS in einem Modul: Mobs, Items, Partikel, Licht, HUD und Bildausgabe. Spieler sind immer zu sehen	Everything for more FPS in one module: mobs, items, particles, light, HUD and output. Players are always visible
+Alles gebaut	All built
+Alles gebaut, {} Blöcke in Reichweite passen nicht	All built, {} blocks in reach don't fit
+Alles lässt sich später im Menü ändern.	You can change all of it later in the menu.
+Alles rot, nichts für Angsthasen	All red, not for the faint-hearted
+Alles wechselt	Everything changes
+Alles wieder wie in deinen Packs	Everything back to how it is in your packs
+Als Bilder	As pictures
+Als Set speichern	Save as set
+Am Boden	On the ground
+Am Fadenkreuz	At the crosshair
+Am Handy	On the Phone
+Amboss-Aufschlag	Anvil cost
+Amboss: +{} Level	Anvil: +{} levels
+Ampelfarben	Traffic light colors
+An	On
+An. Klick macht ihn aus	On. Click turns it off
+Andere Farbe auf Gegnern	Other color on enemies
+Andesit	Andesite
+Angeln	Fishing
+Angewendet: {} Dateien	Applied: {} files
+Angriff zeigen	Show attack
+Anhalten	Stop
+Anschleichen	Tiptoe
+Ansehen	View
+Anstoßen	Cheers
+Anti-Leak (alle Texte)	Anti-leak (all text)
+Antrag	Proposal
+Antworten mit /bmsg {} <Text>	Reply with /bmsg {} <text>
+Anzeige	Display
+Anzeigedauer (s)	Shown for (s)
+Anzeigen	Show
+Apfel-Timer	Apple Timer
+Apfel: {}	Apple: {}
+Arktis	Arctic
+Armbrust	Crossbow
+Art	Type
+Auch Höhlen sind hell	Even caves are bright
+Auch abgebrochene Kämpfe	Aborted fights too
+Auch auf Tieren und Monstern	On animals and monsters too
+Auch bei Mobs	For mobs too
+Auch bei dir	For you too
+Auch beim Laufen	Works while walking too
+Auch beim Tod	On death too
+Auch beim letzten Totem	Also on the last totem
+Auch in Shulkern suchen	Search inside shulkers too
+Auch mein eigener Schild	My own shield too
+Auch nur nachts dunkle	Also those only dark at night
+Auf 0 setzen	Set to 0
+Auf C liegt schon der Zoom einer anderen Mod. Such dir im Zoom-Modul eine andere Taste aus	Another mod's zoom is already on C. Pick another key in the Zoom module
+Auf Servern verbindest du dich neu.	On servers you reconnect.
+Auf die Knie, Fußvolk!	On your knees, peasants!
+Auf jeder Schulter sitzt einer	One on each shoulder
+Auf null stellen	Set to zero
+Auf und ab	Up and down
+Auf und ab schweben	Bob up and down
+Auf {} wechseln?	Switch to {}?
+Aufblühen	In Bloom
+Aufspringen	Pop in
+Aura farmen	Aura Farming
+Auren	Auras
+Aus	Off
+Aus der Asche, mit Flügeln	From the ashes, with wings
+Aus- und einschalten zum Starten	Turn off and on to start
+Ausblenden nach (s)	Hide after (s)
+Ausblenden, wenn du nicht abbaust	Hide when you aren't mining
+Ausblenden, wenn frei	Hide when free
+Ausgewählt	Selected
+Ausprobieren	Try it
+Ausrasten	Freak Out
+Aussehen	Look
+Auswählen	Choose
+Auto-Builder: {}	Auto Builder: {}
+Automatisch	Automatic
+Ba Dum Tss	Ba Dum Tss
+Baby-Drache	Baby Dragon
+Balken	Bar
+Balken am Block	Bar on the block
+Balken zeigen	Show bar
+Ballett	Ballet
+Bananenschale	Banana Peel
+Bauen	Building
+Baut deinen Litematica-Bauplan Schicht für Schicht, mit Stützblöcken	Builds your Litematica schematic layer by layer, with support blocks
+Bedienung	Controls
+Beides	Both
+Beim Landen	On landing
+Beim Springen	On jumping
+Beitreten	Join
+Beißt nichts, beißt nichts, doch!	No bite, no bite, got one!
+Belegter Arbeitsspeicher, gelb und rot, wenn es eng wird	Used memory, yellow and red when it gets tight
+Beliebt	Popular
+Benutzen	Use
+Benutzt	Used
+Bergpanorama	Mountain View
+Bergsteiger	Mountaineer
+Bernstein	Amber
+Beschriftung	Label
+Besonders	Special
+Bestand zeigen	Show total
+Beste Combo	Best combo
+Bestwert zeigen	Show best
+Bettlaken-Geist	Bedsheet Ghost
+Bettstatus und Team-Upgrades für Bed Wars auf Hypixel	Bed status and team upgrades for Bed Wars on Hypixel
+Beute-Strahl	Loot Beam
+Bewegung	Motion
+Bewegungen ziehen weich nach	Movement leaves a soft trail
+Bewegungsunschärfe, wenn du dich schnell umsiehst	Motion blur when you look around quickly
+Bewegungsunschärfe: 1 ist das Original, 2 folgt der Kamera, 3 kommt mit dem Tempo	Motion blur: 1 is the original, 2 follows the camera, 3 comes with speed
+Bienchen	Little Bee
+BigDrops	Big Drops
+Bild ab	Page Down
+Bild auf	Page Up
+Bilder pro Sekunde	Frames per second
+Bilder weglassen, die der Monitor nicht zeigt (Test)	Skip frames the monitor doesn't show (test)
+Bis (Blöcke)	Up to (blocks)
+Bitte bitte	Pretty Please
+Bitte nimm ihn an!	Please take it!
+Blase	Bubble
+Blau	Blue
+Blau & Weiß	Blue & White
+Blaubeere	Blueberry
+Blaue Wolken	Blue Clouds
+Blaues Feuer	Blue Fire
+Bleibt stehen (s)	Stays for (s)
+Bleibt wenn bereit	Stays when ready
+Blendet Spam und ungewollte Nachrichten aus	Hides spam and unwanted messages
+Blinken kurz vor Ende	Blink shortly before the end
+Blitze	Lightning
+Blockwelt	Block World
+Blossom Lite: ohne Gras	Blossom Lite: no grass
+Blossom einrichten	Set up Blossom
+Blossom ist bereit	Blossom is ready
+Blossom+ benötigt	Needs Blossom+
+Blossom-Menü mit allen Modulen	Blossom menu with every module
+Blossom-Schriftzug im Bild	Blossom lettering on screen
+Blumenkette	Flower Lei
+Blur Stärke	Blur strength
+Blut	Blood
+Blutmond	Blood Moon
+Blöcke	blocks
+Blöcke pro Sekunde	Blocks per second
+Blöcke/s	blocks/s
+Blüte	Blossom
+Blütenband	Blossom Ribbon
+Blütenfuchs	Blossom Fox
+Blütenkreis	Blossom Circle
+Blütennacht	Blossom Night
+Blütenregen	Petal Rain
+Blütenring	Blossom Ring
+Blütensonne	Blossom Sun
+Bogen	Bow
+Bogen-Kraft	Bow Power
+Bogenschütze	Archer
+Boing, boing, Salto	Boing, boing, somersault
+Bonk	Bonk
+Boxen	Box
+Braun	Brown
+Braun & Mandarine	Brown & Tangerine
+Breit 21:9	Wide 21:9
+Breite	Width
+Breite der Säule	Beam width
+Breite des Balkens	Bar width
+Breitschwert	Broadsword
+Brille hoch, Blick aus Eis	Glasses up, eyes of ice
+Bruchstein	Cobblestone
+Bruh	Bruh
+Brust	Chest
+Bubble Tea	Bubble Tea
+Buh!	Boo!
+Bunt	Colourful
+Böse Gans	Evil Goose
+CPS auf den Maustasten	CPS on the mouse buttons
+Capes wehen wie Stoff, statt steif zu hängen	Capes flow like cloth instead of hanging stiffly
+Chat beim Serverwechsel behalten	Keep the chat when changing servers
+Chat öffnen zum Ansehen	Open chat to view
+Chat-Rechner	Chat Calculator
+Chef's Kiss	Chef's Kiss
+Choker & Ohrringe	Choker & Earrings
+Clown	Clown
+Code einfügen	Paste code
+Code kopieren	Copy code
+Comic	Comic
+Copium	Copium
+Cosmetics im Spiel: Hüte, Flügel, Capes, Outfits, Farben und Emotes	Cosmetics in game: hats, wings, capes, outfits, colors and emotes
+Cosmetics und Freunde	Cosmetics and friends
+Creeper	Creeper
+Creme & Pfirsich	Cream & Peach
+Creme & Pink	Cream & Pink
+Crystal, Totem, Schwert und mehr einzeln aus Texture Packs wählen, für alle Instanzen	Pick crystal, totem, sword and more one by one from texture packs, for all instances
+DJ	DJ
+Da ist eine Wand. Wirklich.	There is a wall. Really.
+Da stimmt doch was nicht	Something is off here
+Danach normal weiterspielen	Keep playing normally afterwards
+Dandere	Dandere
+Das Bild wird wirklich fertig	The picture really gets finished
+Das Biom, in dem du stehst	The biome you are in
+Das Blossom-Logo neben den Namen von Blossom-Spielern und in Kisten, immer an	The Blossom logo next to the names of Blossom players and in chests, always on
+Das Cape lädt noch	The cape is still loading
+Das Hauptmenü von Blossom statt dem von Minecraft	Blossom's main menu instead of Minecraft's
+Das Kopieren ging nicht. Ist die Festplatte voll?	Copying didn't work. Is the disk full?
+Das Lachen der feinen Dame	The noble lady laughs
+Das Siegel bricht	The seal is breaking
+Das Spiel startet dafür neu und kommt danach auf denselben Server zurück.{}	The game restarts for this and then returns to the same server.{}
+Das kann ein paar Minuten dauern. Sie steht in der Liste, sobald alles da ist.	This can take a few minutes. It shows up in the list as soon as everything is there.
+Dauer	Length
+Dauer (ms)	Duration (ms)
+Dauer (s)	Length (s)
+Dauer in Sekunden	Length in seconds
+Dauer nach dem Treffer (s)	Time after the hit (s)
+Davon kann man nie genug haben	You can never have enough
+Davor {} ({})	Before {} ({})
+Dazu fällt einem nichts ein	There are no words for this
+Deckkraft (%)	Opacity (%)
+Dein Desktop hinter den Modulen	Your desktop behind the modules
+Dein HUD	Your HUD
+Dein Inventar direkt im Bild	Your inventory right on screen
+Dein Level und wie viel XP zum nächsten fehlt	Your level and how much XP is missing for the next
+Dein Look	Your look
+Dein Ping zum Server	Your ping to the server
+Dein Schild: {}	Your shield: {}
+Dein Spielgefühl	Your game feel
+Dein Text	Your text
+Dein eigener Name in der Außensicht, Leben der Spieler und Hintergrund	Your own name in third person, players' health and background
+Dein eigenes Fadenkreuz statt dem von Minecraft	Your own crosshair instead of Minecraft's
+Deine Effekte mit Restzeit und Balken	Your effects with time left and a bar
+Deine Farben	Your colors
+Deine Kills, Tode, K/D und Serie seit dem Spielstart	Your kills, deaths, K/D and streak since the game started
+Deine Klicks	Your clicks
+Deine Position	Your position
+Deine Position, die Blickrichtung und die Nether-Koordinaten	Your position, direction and Nether coordinates
+Deine Rüstung	Your armor
+Deine Rüstung und wie viel sie noch aushält	Your armor and how much it can still take
+Deine Tasten	Your keys
+Deine Treffer	Your hits
+Deine Welt hängt kopfüber	Your world hangs upside down
+Deine alte Grafik	Your old graphics
+Deine eigene Zeile. Platzhalter: {fps} {ping} {x} {y} {z} {zeit} {datum} {server} {name} {leben} {combo} {kills} {tode} {item}	Your own line. Placeholders: {fps} {ping} {x} {y} {z} {zeit} {datum} {server} {name} {leben} {combo} {kills} {tode} {item}
+Den Namen gibt es schon	That name is taken
+Denkt, bis es abhebt	Thinks until it takes off
+Der Bildrand schlägt wie ein Herz	The screen edge beats like a heart
+Der Bildrand schlägt wie ein Herz, wenn du wenig Leben hast	The screen edge beats like a heart when you are low on health
+Der Blossom-Server antwortet nicht	The Blossom server isn't answering
+Der Himmel ist gesprungen	The sky has cracked
+Der Hut war leer, ehrlich	The hat was empty, honest
+Der Kopf des Spielers vor seiner Nachricht im Chat	The player's head in front of their chat message
+Der Käse zieht Fäden	Extra stretchy cheese
+Der Launcher antwortet nicht. Ist er noch offen?	The launcher isn't answering. Is it still open?
+Der Launcher hat den Wechsel abgelehnt.	The launcher refused the switch.
+Der Pfeil, den du als Nächstes schießt, und wie viele du davon hast	The arrow you shoot next and how many of it you have
+Der Preis ist ihm zu niedrig	Your price is too low
+Der Spur nach, mit Lupe	On the trail, magnifier in hand
+Der Wechsel hat nicht geklappt.	The switch didn't work.
+Der Wecker hat verloren	The alarm clock lost
+Der Wurm	The Worm
+Deredere	Deredere
+Design	Design
+Detektiv	Detective
+Deutsche Himmelsrichtungen	German compass letters
+Dezent	Subtle
+Diamant- und Netherit-Ausrüstung	Diamond and netherite gear
+Diamant-Axt	Diamond Axe
+Diamant-Rüstung	Diamond Armor
+Diamant-Schwert	Diamond Sword
+Diamant-Spitzhacke	Diamond Pickaxe
+Diamantbrustplatte 7%	Diamond Chestplate 7%
+Diamanten!	Diamonds!
+Dichte	Density
+Dicke	Thickness
+Dicke Katze	Chonky Cat
+Die Community ist gerade nicht erreichbar	The community can't be reached right now
+Die Karte, die alles umdreht	The card that turns it all around
+Die Lok bist du, auch beim Laufen	You are the engine, even while walking
+Die Schrift im Chat, im HUD und überall sonst im Spiel	The font in chat, in the HUD and everywhere else in the game
+Die Spielerliste im Blossom-Stil: Köpfe, Ping als Zahl, Freunde oben	The player list in Blossom's style: heads, ping as a number, friends on top
+Die Tastatur kann nichts dafür	Not the keyboard's fault
+Die echte Uhrzeit deines PCs	The real time on your PC
+Die schönste von allen	The most beautiful of them all
+Die äußere Skin-Schicht steht räumlich ab, Pixel für Pixel	The outer skin layer stands out in 3D, pixel by pixel
+Diese Instanz startet gerade schon. Warte, bis das Spiel da ist, dann kannst du sie noch mal starten.	This instance is already starting. Wait until the game is there, then you can start it once more.
+Diese Karte steht auch in deinem Profil.	This card is also shown on your profile.
+Diese Tasten solltest du kennen.	These are the keys to know.
+Dieses Cape ist gesperrt	This cape is locked
+Diesmal ist es wirklich Gold	This time it really is gold
+Dimension zeigen	Show dimension
+Diorit	Diorite
+Direkt auf den Bildschirm zeichnen	Draw straight to the screen
+Direkt lostippen	Start typing right away
+Dirigieren	Conduct
+Discokugel	Disco Ball
+Doppel-Kill	Double Kill
+Download beschädigt	Download damaged
+Download fehlgeschlagen ({})	Download failed ({})
+Drache	Dragon
+Drache 3D	Dragon 3D
+Dreh dich, 800 Watt, Ping!	Round and round, 800 watts, ding!
+Drehgeschwindigkeit	Turning speed
+Dreht die Kamera auf feste Winkel, solange du die Taste hältst	Turns the camera to fixed angles while you hold the key
+Drehung	Spin
+Drehung im Fallen (%)	Spin while falling (%)
+Drei Farben	Three colors
+Drei Texture-Pack-Sets speichern und mit einer Taste wechseln	Save three texture pack sets and switch with a key
+Drei kurze, ein langer	Three short ones, one long
+Dreieck	Triangle
+Dreifach-Kill	Triple Kill
+Dreizack	Trident
+Dritte Farbe	Third color
+Drop-Schutz	Drop Protection
+Druck	Print
+Du bist da! Umarmung!	You are here! Hug!
+Du bist das Auge des Sturms	You are the eye of the storm
+Du schreibst zu schnell. Der Rest geht gleich raus.	You are typing too fast. The rest goes out in a moment.
+Du {}	You {}
+Dun Dun Duuun	Dun Dun Duuun
+Dunkel & Zitrone	Dark & Lemon
+Dunkelblau & Pink	Navy & Pink
+Dunkle Ecken	Dark corners
+Dunkle Macht	Dark Power
+Dunkle Ränder	Dark edges
+Dunkle Spur	Dark track
+Dunkler Kasten vom Look	Dark box from the look
+Dunkler Rand	Dark border
+Dunst	Haze
+Durchschnitt zeigen	Show average
+Dämmerung	Dusk
+Düster	Gloomy
+E-Gitarre	Electric Guitar
+Echte Uhrzeit	Real time
+Ecken	Corners
+Editor öffnen	Open editor
+Effekte	Effects
+Ei	Egg
+Eichenbretter	Oak Planks
+Eigene	Your own
+Eigene Beschriftung	Own label
+Eigene Farbe	Own color
+Eigene Farbe, in der Getroffene aufleuchten	Your own color for whoever gets hit
+Eigene Farben	Own colors
+Eigene Items (englisch, mit Komma)	Own items
+Eigene Partikel	Own particles
+Eigene Partikel bei jedem Schlag, Größe aller Partikel und Explosionen kleiner oder aus	Own particles on every hit, size of all particles, and explosions smaller or off
+Eigene Symbolfarbe	Own symbol color
+Eigene Tageszeit, nur für dich	Your own time of day, only for you
+Eigene Totems warnen	Warn about your own totems
+Eigene Uhrzeit	Own time
+Eigene Werte	Own values
+Eigenen Namen verstecken	Hide own name
+Eigener Text	Own Text
+Eigener Text 2	Own Text 2
+Eigener Ton bei jedem Treffer	Your own sound on every hit
+Eigener Ton beim Kill	Own sound on a kill
+Eigenes Fadenkreuz	Own Crosshair
+Eigenes Sichtfeld, unabhängig vom Regler in Minecraft	Your own field of view, independent of Minecraft's slider
+Eigenes Wetter, nur für dich	Your own weather, only for you
+Ein Balken auf dem Block füllt sich beim Abbauen. Auf Wunsch auch als Text mit Restzeit	A bar on the block fills up while you mine. Also as text with the time left, if you like
+Ein Bogen am Fadenkreuz zeigt, aus welcher Richtung du getroffen wurdest	An arc at the crosshair shows where you were hit from
+Ein Klick, und das ganze Spiel sieht anders aus	One click and the whole game looks different
+Ein Knicks und ein Stück Kuchen	A curtsy and a piece of cake
+Ein Leuchtring breitet sich am Boden aus, wo du abspringst oder landest. Nur du siehst ihn	A glowing ring spreads on the ground where you jump or land. Only you see it
+Ein Leuchtring um den Gegner, den du zuletzt getroffen hast. Durch Wände sieht man ihn nicht	A glowing ring around the opponent you last hit. It can't be seen through walls
+Ein Lichtstrahl über wertvollen Items am Boden, zum Beispiel Netherit, Diamanten und Totems. Nicht durch Wände	A beam of light above valuable items on the ground, like netherite, diamonds and totems. Not through walls
+Ein Pack davon gibt es auf Modrinth nicht mehr	One of these packs is no longer on Modrinth
+Ein halbes Herz, dann zurück	Half a heart, then back
+Ein klarer Ton, wenn du Spieler oder Mobs triffst	A clear sound when you hit players or mobs
+Eine andere Mod hatte ihren Zoom auf derselben Taste, jetzt zoomt Blossom	Another mod had its zoom on the same key, now Blossom zooms
+Eine ganze Dose auf ex	A whole can in one go
+Eine leuchtende Spur hinter Perlen, Pfeilen und allem, was du wirfst. Nur du siehst sie	A glowing trail behind pearls, arrows and everything you throw. Only you see it
+Einer fliegt hoch	One goes flying
+Einfg	Ins
+Eingabe spielt ab	Enter plays it
+Eingefroren	Frozen
+Einheit	Unit
+Einkaufswagen	Shopping Cart
+Einladen	Invite
+Einladung verschickt.	Invitation sent.
+Einmal drücken statt festhalten	Press once instead of holding
+Einmal durch den Staub	Once through the dust
+Einmal um die Welt	Once around the world
+Einrichtung mit Live-Vorschau	Setup with live preview
+Eins auf die Melone	One on the melon
+Einzelspieler	Singleplayer
+Eis	Ice
+Eisblau	Ice Blue
+Eisen & Rot	Iron & Red
+Eiskalt	Ice Cold
+Eislaufen	Ice Skating
+Eissonne	Ice Sun
+Elytra-Anzeige	Elytra Info
+Elytra: {}/{}  Raketen: {}	Elytra: {}/{}  Rockets: {}
+Emojis (:gg:, :heart:)	Emojis (:gg:, :heart:)
+Emote suchen	Search emotes
+Emote-Rad: Taste halten, zielen, loslassen. Andere Blossom-Spieler sehen es	Emote wheel: hold the key, aim, release. Other Blossom players see it
+Emotes gehen nur in einer Welt	Emotes only work in a world
+End-Kristall	End Crystal
+End-Kristalle zählen	Count end crystals
+Ende	End
+Enderperle	Ender Pearl
+Enderperlen	Ender pearls
+Enderperlen zählen	Count ender pearls
+Energiewelle	Energy Beam
+Engel	Angel
+Engel 3D	Angel 3D
+Engel und Teufel	Angel and Devil
+Entf	Del
+Entfernung zeigen	Show distance
+Entführt	Abducted
+Erdaufgang	Earthrise
+Erdbeer	Strawberry
+Erdbeere	Strawberry
+Erde	Dirt
+Erfahrung bis	Experience up to
+Ergebnis	Result
+Ergebnis kopieren	Copy result
+Erleuchtung	Ascension
+Erst die Flosse, dann der Sprung	First the fin, then the jump
+Erst leise, dann mit Wucht	Soft at first, then with force
+Erster Start	First start
+Es geht nur nach oben	It only goes up
+Es war nur der Lag	It was just the lag
+Essen	Food
+Essen: {}	Food: {}
+Eule	Owl
+Explosionen	Explosions
+Explosionen aus	Explosions off
+Explosionsgröße	Explosion size
+FPS anzeigen	Show FPS
+FPS im Schnitt	average FPS
+FPS-Bench ({}, {} s): Schnitt {}, 1%-Tief {}, 0,1%-Tief {}	FPS bench ({}, {} s): average {}, 1% low {}, 0.1% low {}
+Fadenkreuz	Crosshair
+Fadenkreuz-Editor	Crosshair Editor
+Fadenkreuz-Vorlagen	Crosshair presets
+Fall: {} Blöcke	Fall: {} blocks
+Fallhöhe	Fall Distance
+Farbe	Color
+Farbe 1	Color 1
+Farbe 2	Color 2
+Farbe alle 16 Blöcke	Color every 16 blocks
+Farbe am Rand	Color at the edge
+Farbe auf Freunden	Colour on friends
+Farbe auf Gegnern	Color on enemies
+Farbe auf Tieren und Monstern	Colour on animals and monsters
+Farbe bei viel Schaden	Color for big damage
+Farbe beim Kill	Kill color
+Farbe beim Tod	Death color
+Farbe der Beschriftung	Label color
+Farbe der Blüte	Blossom colour
+Farbe der Heilung	Healing color
+Farbe der Treffer	Match color
+Farbe kurz vor dem Tod	Color just before death
+Farbe und Dicke des Rahmens um den anvisierten Block	Color and thickness of the frame around the block you aim at
+Farbe vom Boss	Boss color
+Farbe vom Design	Theme colour
+Farbe vom Todespunkt	Death point color
+Farbe von	Color from
+Farbe wenn bereit	Color when ready
+Farbe wählen	Choose a color
+Farben	Colors
+Farben anpassen	Match colors
+Farben vom Cover	Colors from the cover
+Farben vom Hintergrundbild	Colors from your wallpaper
+Farbsatz	Color set
+Farbstärke	Color strength
+Farbwechsel	Color cycle
+Fast voll ab	Almost full from
+Favoriten	Favorites
+Fee	Fairy
+Fehlende XP	Missing XP
+Fehler: {}	Error: {}
+Fehlt: {} XP	Missing: {} XP
+Feiern bei 10k, 100k und 1M	Celebrate at 10k, 100k and 1M
+Fein	Fine
+Fein mit Punkt	Fine with dot
+Ferne Items, Rahmen und Schilder weglassen	Leave out far items, frames and signs
+Ferne Mobs weglassen	Leave out far mobs
+Ferne ohne Items in der Hand	Far players without held items
+Ferne ohne Rüstung	Far players without armour
+Ferne ohne Schatten	Far players without shadow
+Ferne ohne Umhang und Cosmetics	Far players without cape and cosmetics
+Ferne ohne zweite Skin-Schicht	Far players without second skin layer
+Ferne verblasst in den Himmel	Distance fades into the sky
+Fertig	Done
+Fertige	Ready-made
+Fertige Farblooks für die Welt oder jeder Regler nach deinem Geschmack	Ready-made color looks for the world, or every slider to your taste
+Fester Zoom	Fixed zoom
+Feuer	Fire
+Feuer tiefer	Lower fire
+Feuer tiefer (%)	Fire lower (%)
+Feuer, Schild, Glanz und alles andere, was dir im Bild liegt	Fire, shield, glint and everything else that blocks your view
+Feuerwerk	Fireworks
+Feuerwerksflügel	Firework Wings
+Filmkamera	Film Camera
+Finsternis	Eclipse
+Flammen	Flames
+Fledermaus	Bat
+Fliegender Teppich	Magic Carpet
+Fliegenpilz	Toadstool
+Fliegerkappe	Aviator Cap
+Fliegt im Kreativmodus 2x bis 8x so schnell	Flies 2x to 8x as fast in creative mode
+Fliegt noch immer	Still flying
+Fließend	Smooth
+Flugzeug	Airplane
+Fläche und Linien	Fill and lines
+Flügel	Wings
+Fontäne	Fountain
+Form	Shape
+Fortschritt zeigen	Show progress
+Foto machen	Take photo
+Fotomodus	Photo Mode
+Frack	Tuxedo
+Fragt im Pausemenü nach, bevor du einen Server verlässt	Asks in the pause menu before you leave a server
+Frei: {}	Free: {}
+Freunde	Friends
+Freunde extra	Friends get their own
+Freunde oben	Friends on top
+Freunde sehen deinen Server	Friends see your server
+Frieren	Freeze
+Froschmütze	Frog Beanie
+Fröschlein	Little Frog
+Fuchsschweif	Fox Tail
+Funken	Sparks
+Fährt, rummst, dreht um	Drives, bumps, turns around
+Färbt Blöcke, auf denen Monster entstehen können: rot immer, gelb nur nachts	Colors blocks where monsters can spawn: red always, yellow only at night
+Förster	Forester
+Füchschen	Little Fox
+Füllung (%)	Fill (%)
+Fünf Minuten noch	Five More Minutes
+Für Streams: versteckt Koordinaten, Serveradresse, deinen Namen und private Nachrichten	For streams: hides coordinates, server address, your name and private messages
+Für das Menü und alles, was Blossom zeichnet.	For the menu and everything Blossom draws.
+Für schlechte Witze	For bad jokes
+GESUCHT	WANTED
+GG	GG
+Galaxie	Galaxy
+Ganz ruhig bleiben. Nein.	Stay calm. No.
+Ganz unten	Very bottom
+Ganze Himmel zum Aussuchen: Polarlicht, Galaxie, Abendrot, Kino-Wolken, Gewitter, ein zerbrochener Glashimmel oder deine Welt kopfüber	Whole skies to choose from: northern lights, galaxy, sunset, cinema clouds, thunderstorm, a shattered glass sky or your world upside down
+Ganze Himmel zum Aussuchen: Polarlicht, Galaxie, Abendrot, Riesenmond, Ringplanet, Schwarzes Loch, dicke Wolken, Gewitter oder deine Welt kopfüber	Whole skies to pick from: aurora, galaxy, dusk, giant moon, ringed planet, black hole, big clouds, storm or your world upside down
+Ganze Himmel zum Aussuchen: Polarlicht, Galaxien, Kirschblüten, Regenbogen, Sonnenfinsternis, Retro-Sonne, Erdaufgang, Schwarzes Loch, Gewitter oder deine Welt kopfüber	Whole skies to pick from: aurora, galaxies, cherry blossoms, rainbow, solar eclipse, retro sun, earthrise, black hole, storm or your world upside down
+Ganzes Bild	Full picture
+Garderobe	Wardrobe
+Gefleckt	Spotted
+Gegner	Opponent
+Geh erst in eine Welt, dann sind alle Items da	Join a world first, then all items are here
+Geht auch beim Laufen	Works while walking
+Geht beim Laufen auf	Opens up while moving
+Geht gut, bis einer platzt	Fine until one pops
+Geladen	Charged
+Gelb bis (ms)	Yellow up to (ms)
+Gelb unter	Yellow below
+Gelbe Herzen nach einem Goldapfel und wie lange sie noch halten	Yellow hearts after a golden apple and how long they last
+Geldregen	Make It Rain
+Gespeichert. Namen tippen, Enter	Saved. Type a name, Enter
+Gespenst	Ghost
+Gestorben bei	Died at
+Getränkeautomat	Vending Machine
+Gewichtheben	Weightlifting
+Gewitter	Storm
+Gewitterhammer	Storm Hammer
+Gewittersturm	Thunderstorm
+Gewitterwolke	Storm Cloud
+Gewonnen	Won
+Gezähltes Item	Counted item
+Ghettoblaster	Boombox
+Gift	Poison
+Giftgrün	Toxic Green
+Gilt für alle Blossom-Menüs	Applies to all Blossom menus
+Gitter	Grid
+Glanz Stärke	Glint strength
+Glanz färben	Tint the glint
+Glanzfarbe	Glint color
+Glas	Glass
+Glasbruch	Broken Glass
+Glashimmel	Glass Sky
+Gleich kommt die gute Stelle	The good part is coming up
+Gleich kopieren	Copy right away
+Gletscher	Glacier
+Glibber	Slimy
+Glut	Ember
+Gluthörner	Ember Horns
+Glückskatze	Calico
+Gold	Gold
+Goldene Karotte	Golden Carrot
+Goldene Stunde	Golden Hour
+Goldene Äpfel	Golden Apples
+Goldkette	Gold Chain
+Goldregen	Golden Rain
+Goldäpfel	Golden apples
+Goldäpfel zählen	Count golden apples
+Goldäpfel, Köpfe und Tränke	Golden apples, heads and potions
+Goldäpfel:	Golden apples:
+Goldäpfel: {}	Golden apples: {}
+Grafik auf FPS	Graphics set for FPS
+Grafik-API: {}	Graphics API: {}
+Granit	Granite
+Gras anfassen	Touch Grass
+Grau getigert	Grey Tabby
+Grillenzirpen	Crickets
+Grillmeister	Grill Master
+Groß	Large
+Großbuchstaben	Capital letters
+Große Wolken, kräftige Schatten	Big clouds, strong shadows
+Groß{}	Large{}
+Größe	Size
+Größe (Farben)	Size (colors)
+Größe auf dem Bildschirm	Size on screen
+Größe des Rings	Ring size
+Größe und Deckkraft, gestapelte Nachrichten, Uhrzeit und dein Name farbig	Size and opacity, stacked messages, time and your name in color
+Größe und Position der Items in deiner Hand	Size and position of the items in your hand
+Größer bei mehr Schaden	Bigger with more damage
+Grün	Green
+Grün & Weiß	Green & White
+Grün bis (ms)	Green up to (ms)
+Grün bis Pink	Green to pink
+Grün, Gelb, Rot	Green, yellow, red
+Grünes Polarlicht über dunklem Wasser	Green northern lights over dark water
+Gutes Spiel, mit Schild und Konfetti	Good game, with sign and confetti
+Güte in Prozent	Quality in percent
+Güte:	Quality:
+Güte: {}	Quality: {}
+HUD neu pro Sekunde (240 = jedes Bild)	HUD redraws per second (240 = every frame)
+HUD verschieben	Move HUD
+HUD-Stil	HUD style
+Hai	Shark
+Hai-Alarm	Shark Alert
+Haltbarkeit	Durability
+Haltbarkeit der Elytra und deine Raketen	Elytra durability and your rockets
+Haltbarkeit und Amboss-Aufschlag, wenn du über ein Item fährst	Durability and anvil cost when you hover an item
+Haltbarkeit: {}/{} ({} %)	Durability: {}/{} ({} %)
+Halten	Hold
+Hampelmann	Jumping Jacks
+Handschrift	Handwriting
+Handy 9:16	Phone 9:16
+Haselnuss	Hazelnut
+Hat das Spiel durchgespielt	Has finished the game
+Hat eine Aufgabe für dich	Has a quest for you
+Hat keine Bremsen	Has no brakes
+Hat nicht geklappt: {}	That didn't work: {}
+Hawaii	Hawaii
+Heilige Kartoffel	Holy Potato
+Heiltränke	Healing potions
+Heiltränke und andere Vorräte für den Kampf	Healing potions and other supplies for the fight
+Heilung zeigen	Show healing
+Hell	Light
+Hellblau	Light Blue
+Helm	Helmet
+Herz	Heart
+Herz links, Herz rechts, Kyun!	Heart left, heart right, kyun!
+Herzen	Hearts
+Herzen (10❤)	Hearts (10❤)
+Herzen: {}	Hearts: {}
+Herzschlag	Heartbeat
+Herzschlag hören	Hear the heartbeat
+Heute {}	Today {}
+Hier gibt es keinen Wegpunkt	There is no waypoint here
+Hier ist niemand	Nobody in here
+Hier läuft dein Songtext mit	Your lyrics sing along here
+Hier stehen deine letzten Farben	Your last colors show up here
+Hilfsgeist	Allay
+Hilfslinien	Guide lines
+Himedere	Himedere
+Himmel	Sky
+Himmel in deiner Farbe, einer Vorlage oder der Nebelfarbe	Sky in your color, a preset or the fog color
+Himmel mitfärben	Tint the sky too
+Himmelsfarbe	Sky color
+Hinsetzen	Sit
+Hintergrund	Background
+Hintergrundbild	Wallpaper
+Hintergrundbild im Menü	Wallpaper in the menu
+Hintergrundbild nicht an das Spiel gegeben	Could not hand the wallpaper to the game
+Hinterhof	Backyard
+Hmm	Hmm
+Hoch	High
+Homerun	Home Run
+Honig	Honey
+Honk. Sie will deinen Loot	Honk. It wants your loot
+Hopserlauf	Skip
+Hose	Legs
+Hotbar, Herzen und Hunger verschieben: einschalten, dann im HUD-Editor ziehen	Move hotbar, hearts and hunger: switch on, then drag them in the HUD editor
+Hubschrauber	Helicopter
+Huhn	Chicken
+Hält deine Ziel-FPS: lässt ferne Mobs, Items und Partikel weg, solange es ruckelt	Keeps your target FPS: leaves out far mobs, items and particles while it stutters
+Hände und Kamera bewegen sich wie in 1.7 und 1.8. Nur Optik, kein Vorteil beim Treffen	Hands and camera move like in 1.7 and 1.8. Looks only, no advantage in a fight
+Häschen	Bunny
+Höchste Stufe	Highest level
+Höchstens Items (300 = alle)	At most items (300 = all)
+Höchstens Mobs (300 = alle)	At most mobs (300 = all)
+Höchstens Namen (100 = alle)	Most names shown (100 = all)
+Höchstens {} Outfits	At most {} outfits
+Höchstwert (10 s)	Highest (10 s)
+Höhe	Height
+Höhe (Blöcke)	Height (blocks)
+Höhe auf dem Bildschirm (%)	Height on screen (%)
+Höhe der Spiegelwelt	Height of the mirror world
+Höhe des Balkens	Bar height
+Höher	Higher
+Höher bei Combos	Higher during combos
+Hüte	Hats
+Ich war das nicht	That wasn't me
+Idol-Fan	Idol Fan
+Igel	Hedgehog
+Im Chat melden	Report in chat
+Im Namensschild	In the name tag
+Immer	Always
+Immer dunkel	Always dark
+Immer volle Details bis (Blöcke)	Always full detail up to (blocks)
+Immer zeigen	Always show
+In Herzen	In hearts
+In Reichweite fertig	Done in reach
+In Reichweite fertig, {} Blöcke passen nicht	Done in reach, {} blocks don't fit
+In Stacks umrechnen	Convert to stacks
+In der Zwischenablage ist kein Look-Code	There is no look code in the clipboard
+In einer Welt siehst du es live	In a world you see it live
+Innenabstand	Padding
+Instanz wird kopiert	Copying instance
+Inventar	Inventory
+Inventar & Menüs	Inventory & Menus
+Inventar voll!	Inventory full!
+Inventar-Platz	Inventory Space
+Item bleibt nach dem Schlag oben	Item stays up after a hit
+Item in der Hand nehmen	Take the item in your hand
+Item-Haufen	Item Piles
+Item-Infos	Item Info
+Items am Boden sehen flach aus und drehen sich zu dir	Items on the ground look flat and turn towards you
+Items auswählen	Choose items
+Items bis	Items up to
+Items in den Händen	Items in their hands
+Items liegen am Boden, statt zu schweben	Items lie on the ground instead of floating
+Items mit Abklingzeit und wie weit dein Schlag geladen ist	Items on cooldown and how far your attack is charged
+Jahrmarkt	Funfair
+Jeder braucht mal Liebe	Everyone needs some love
+Jedes Mal länger warten	Wait longer each time
+Jedes merkt sich alle Module, ihre Einstellungen und dein HUD.	Each one remembers all modules, their settings and your HUD.
+Jemand	Someone
+Jetpack	Jetpack
+Jetzt anwenden	Apply now
+Jo-Jo	Yo-Yo
+Jonglieren	Juggling
+Jubeln	Cheer
+Jump Reset: perfekt	Jump Reset: perfect
+Jumpscare	Jumpscare
+K/D zeigen	Show K/D
+Kacheln	Tiles
+Kaffeepause	Coffee Break
+Kaiser	Emperor
+Kaktus im Topf	Potted Cactus
+Kaktus-Umarmung	Cactus Hug
+Kamera	Camera
+Kamera drehen	Turn camera
+Kamera gleitet beim Zoomen	Camera glides while zooming
+Kamera um dich herum, Pose, Look, Uhrzeit und Format wählen, Foto machen	Move the camera around you, pick pose, look, time and format, take a photo
+Kampf: frei	Combat: free
+Kampf: {}	Combat: {}
+Kampfband	Battle Band
+Kampfbericht	Fight Report
+Kann gerade nicht reden	Can't talk right now
+Karamell	Caramel
+Karaoke	Karaoke
+Karte mit Leben, Rüstung und Entfernung deines Gegners	A card with your opponent's health, armor and distance
+Karte nach jedem Kampf mit Treffern, Quote und Combo, dazu die Liste aller Kämpfe und deine Bilanz	A card after every fight with hits, accuracy and combo, plus the list of all fights and your record
+Karte ändern oder teilen	Change or share card
+Kasatschok	Kazotsky
+Kassiert	Taken
+Kassierte Treffer zeigen	Show hits taken
+Katzenpfote	Cat Paws
+Kaut. Kaut. SCHREIT.	Chews. Chews. SCREAMS.
+Kein Blossom-Server	Not a Blossom server
+Kein Emote gefunden	No emote found
+Kein Essen!	No food!
+Kein Füllblock zum Hochbauen (Erde, Bruchstein, ...)	No filler block to pillar up (dirt, cobblestone, ...)
+Kein Gegner heißt so.	No opponent has that name.
+Kein Item gefunden	No item found
+Kein Nebel im Pulverschnee	No fog in powder snow
+Kein Nebel im Wasser	No fog in water
+Kein Nebel in Lava	No fog in lava
+Kein Nebel, klare Farben, keine FPS-Fresser	No fog, clear colors, nothing that eats FPS
+Kein Pack gefunden	No pack found
+Kein Rauch	No smoke
+Kein Ton, 30 FPS, kleinste Sichtweite, hell, ohne Schmuck-Grafik. Gilt ab dem nächsten Start, danach sind deine Einstellungen wieder da.	No sound, 30 FPS, shortest view distance, bright, no fancy graphics. Applies from the next start, and your settings come back afterwards.
+Kein Verzauberungs-Glanz	No enchantment glint
+Kein weiches Licht	No smooth lighting
+Keine	None
+Keine Datei bei diesem Pack	No file in this pack
+Keine Explosions-Partikel	No explosion particles
+Keine Mipmaps (lädt Texturen neu)	No mipmaps (reloads textures)
+Keine Module gefunden.	No modules found.
+Keine Module.	No modules.
+Keine Portal- und Trank-Partikel	No portal and potion particles
+Keine Schematic platziert (Litematica)	No schematic placed (Litematica)
+Keine Totem-Partikel	No totem particles
+Keine Umgebungs-Partikel (Regen, Tropfen, Sporen)	No ambient particles (rain, drips, spores)
+Keine Welt, kein HUD, kein Ton, 5 FPS, 2 Chunks, höchstens 1,5 GB RAM. Gilt ab dem nächsten Start.	No world, no HUD, no sound, 5 FPS, 2 chunks, at most 1.5 GB RAM. Applies from the next start.
+Keine auswählen	Select none
+Keins	None
+Keule: +{}	Mace: +{}
+Keulen-Bonus	Mace Bonus
+Kill-Banner	Kill Banner
+Kilometerzähler	Distance Counter
+Kino	Cinema
+Kino-Wolken	Cinema Clouds
+Kinofarben	Cinema colors
+Kinofilm	Movie
+Kirschbaum	Cherry Tree
+Kirschblüte	Cherry blossom
+Kirschblüten	Cherry blossoms
+Kirschblütenhimmel	Cherry Blossom Sky
+Kirschblütenkranz	Cherry Blossom Wreath
+Kirschdrache	Cherry Dragon
+Kirsche	Cherry
+Kirschmond	Cherry Moon
+Kisten-Suche	Chest Search
+Klammern	Braces
+Klar für PvP	Clear for PvP
+Klare Sicht	Clear View
+Klassisch	Classic
+Klatschen	Clap
+Klavier	Piano
+Klein	Small
+Kleine Hörner	Small Horns
+Kleine Totem-Pops	Small Totem Pops
+Kleinste Geige	Tiny Violin
+Klemmt. Treten hilft.	Stuck. Kicking helps.
+Klick auf den Stern an einem Cosmetic, dann steht es hier.	Click the star on a cosmetic and it shows up here.
+Klick eins an. Farbe und Größe stellst du danach ein	Click one. Colour and size can be changed afterwards
+Klick: live im Spiel	Click: live in game
+Klicken	Click
+Klicken spielt ab	Click to play
+Klicks pro Sekunde, links und rechts	Clicks per second, left and right
+Klinge	Blade
+Klingenflügel	Blade Wings
+Kniebeugen	Squats
+Knochen	Bone
+Knochenregen	Bone Rain
+Kompass mit deiner Blickrichtung	Compass with your direction
+Konto gewechselt	Account switched
+Koordinaten kopieren	Copy coordinates
+Koordinaten kopiert	Coordinates copied
+Koordinaten verstecken	Hide coordinates
+Koordinaten zeigen	Show coordinates
+Kopf im Takt, Kopfhörer auf	Headphones on, head to the beat
+Kopieren	Copy
+Kopiert	Copied
+Kopiert. Schick ihn einem Freund	Copied. Send it to a friend
+Korbwurf	Basketball
+Korn für Korn, mit viel Stil	Grain by grain, with a lot of style
+Kraft {}	Power {}
+Kraft: {}	Power: {}
+Kraft: {}%	Power: {}%
+Krebs	Crab
+Kreis	Circle
+Kreisende Splitter	Orbiting Shards
+Kreuz	Cross
+Kreuz und quer	Every which way
+Kristall	Crystal
+Kristall 3D	Crystal 3D
+Kristall-Magie	Crystal Magic
+Kristall-Tempo	Crystal Speed
+Kristalle, Obsidian und Anker	Crystals, obsidian and anchors
+Kristalle: {}	Crystals: {}
+Kristalle: {}/s{}	Crystals: {}/s{}
+Kristallkrone	Crystal Crown
+Krit	Crit
+Kräftig	Bold
+Kurve mit FPS und 1%-Tief, damit du Ruckler siehst	Graph with FPS and 1% low so you can see stutters
+Kurze Schwerter	Short Swords
+Kurzer Befehl /bplay für die Spielmodi auf Hypixel	Short command /bplay for the game modes on Hypixel
+Kuudere	Kuudere
+Kälbchen	Calf
+Kämpfe	Fights
+Kätzchen	Kitten
+Königspinguin	King Penguin
+Köpfe	Heads
+Köpfe, Namen und Entfernung auf der Ortungsleiste von Minecraft	Heads, names and distance on Minecraft's locator bar
+Küken	Chick
+Kürbis (%)	Pumpkin (%)
+L Strg	L Ctrl
+Lachen	Laugh
+Lachs	Salmon
+Laden	Load
+Lag	Lag
+Lagerfeuer	Campfire
+Lange Haare	Long Hair
+Lange Item-Beschreibungen mit gehaltener Taste scrollen	Scroll long item descriptions while holding a key
+Laubfrosch	Tree Frog
+Laufen	Walk
+Laufsteg	Catwalk
+Lautstärke	Volume
+Lautstärke (%)	Volume (%)
+Lavendel	Lavender
+Leben als	Health as
+Leben zeigen	Show health
+Lebendig	Vivid
+Leer	Space
+Leere	Void
+Leeren	Clear
+Leertaste	Space bar
+Leiste ausblenden (XP zeigen)	Hide the bar (show XP)
+Lesen	Reading
+Letzten Zoom merken	Remember last zoom
+Letztes Totem!	Last totem!
+Leuchten	Glow
+Leuchten am Boden	Glow on the ground
+Leuchtkraft	Glow
+Leuchtpilz	Glow Mushroom
+Leuchtstäbe in der ersten Reihe	Light sticks in the first row
+Level, Gilde und Statistiken auf Hypixel	Level, guild and stats on Hypixel
+Licht aus (alles hell)	Light off (everything bright)
+Licht, Juwelen und eine Krone	Light, gems and a crown
+Lichter	Highlights
+Lichtergeweih	Fairy Light Antlers
+Lichtlevel an deiner Position. Bei Blocklicht 0 erscheinen Monster	Light level where you stand. Monsters spawn at block light 0
+Lichtschwert	Laser Sword
+Liebesbrief	Love Letter
+Liegestütze	Push-ups
+Liegt im Ordner resourcepacks	Is in the resourcepacks folder
+Lila	Purple
+Lila Wirbel	Purple Vortex
+Liniendicke	Line width
+Links	Left
+Links malt, rechts radiert	Left paints, right erases
+Liste	List
+Liste leeren	Clear list
+Litematica ist nicht installiert	Litematica is not installed
+Logs ansehen	View logs
+Lootbox	Loot Box
+Los geht's	Let's go
+Loslassen spielt ab	Release to play
+Luftballons	Balloons
+Luftgitarre	Air Guitar
+Luftkuss	Blow a Kiss
+Lunte an, Kopf einziehen, Bumm	Light the fuse, duck, boom
+Lädt Packs {}	Loading packs {}
+Lädt jeden Screenshot öffentlich auf catbox.moe hoch und kopiert den Link	Uploads every screenshot publicly to catbox.moe and copies the link
+Lädt noch	Still loading
+Lädt von selbst auf {}	Loads by itself on {}
+Lädt …	Loading …
+Länge (Grad)	Length (degrees)
+Lässt dich nach dem Tod sofort neu starten	Lets you respawn right after dying
+Läuft schon, startet noch eins daneben	Already running, starts another one beside it
+Läuft {}×	Running {}×
+Löschen?	Delete?
+Lücke	Gap
+Magical Girl	Magical Girl
+Malen	Painting
+Marionette	Puppet
+Marshmallow, leicht verbrannt	Marshmallow, slightly burnt
+Masken	Masks
+Matt	Matte
+Maus {}	Mouse {}
+Mausrad	Mouse wheel
+Mausrad zoomt weiter	Mouse wheel zooms further
+Mausrad-Schritt (%)	Mouse wheel step (%)
+Mausrad: Seite {} von {}	Mouse wheel: page {} of {}
+Max. Entfernung	Max. distance
+Meditieren	Meditate
+Meer	Sea
+Meeresgurken	Sea Pickles
+Mehr Drama geht nicht	It can't get more dramatic
+Mehr FPS	More FPS
+Mehr FPS in vollen Lobbys: nur die nächsten Spieler haben alle Details, alle anderen bleiben einfacher zu sehen	More FPS in full lobbies: only the nearest players have every detail, everyone else stays visible in a simpler form
+Mehr: {}/{}	More: {}/{}
+Mein Look	My look
+Meine Mischung teilen	Share my mix
+Menge	Amount
+Menschliche Kanonenkugel	Human Cannonball
+Menü	Menu
+Menü einstellen	Set up the menu
+Menügröße	Menu size
+Menüs mit 60 FPS	Menus at 60 FPS
+Menüs zählen nicht mit	Menus don't count
+Menütaste, Größe und Akzentfarbe der Blossom-Menüs	Menu key, size and accent color of the Blossom menus
+Menütaste, Größe, Farben und Hintergrund der Blossom-Menüs	Menu key, size, colors and wallpaper of the Blossom menus
+Messing	Brass
+Mewing	Mewing
+Mic Drop	Mic Drop
+Mikrowelle	Microwave
+Minecraft Bedrock läuft schon, Windows lässt es nur einmal laufen.	Minecraft Bedrock is already running, Windows only lets it run once.
+Minecraft startet dafür neu und bringt	Minecraft restarts for this and takes
+Minecraft wurde gestartet. Du kannst jetzt noch eins starten, auch dieselbe Instanz.	Minecraft has started. You can start another one now, even the same instance.
+Minecraft-Wolken ausblenden	Hide Minecraft's clouds
+Minecrafts eigenes Menü	Minecraft's own menu
+Mini	Mini
+Mini-Creeper	Mini Creeper
+Mini-Drache	Mini Dragon
+Minze	Mint
+Mischen	Mix
+Misst deine FPS live und vergleicht sie mit dem Test davor. Startet beim Einschalten	Measures your FPS live and compares it with the last test. Starts when switched on
+Mit Balken	With bar
+Mit Grabstein, Blume und Geist	With gravestone, flower and ghost
+Mit Hut, Schal und Karotte	With hat, scarf and carrot
+Mit Mods, Einstellungen, Packs und Welten	With mods, settings, packs and worlds
+Mit Quietscheente	With a rubber duck
+Mit Ton	With sound
+Mit Zeitung und Spülung	With a newspaper and a flush
+Mit dir vergleichen	Compare with you
+Mit eigener Regenwolke	With a rain cloud of its own
+Mit extra Perlen	With extra pearls
+Mitte	Center
+Mittel	Medium
+Mitternacht	Midnight
+Mitternachtsuhr	Midnight Clock
+Mobs und Spieler	Mobs and players
+Modrinth antwortet nicht ({})	Modrinth isn't answering ({})
+Modrinth ist gerade nicht erreichbar	Modrinth can't be reached right now
+Modul	Module
+Module	Modules
+Module und Cosmetics bleiben	Modules and cosmetics stay
+Moe Moe Kyun	Moe Moe Kyun
+Moment (läuft)	Moment (running)
+Moment…	One moment…
+Mondlicht	Moonlight
+Mondsichel	Crescent Moon
+Monster-Licht	Monster Light
+Morgentau	Morning Dew
+Motte	Moth
+Musik auf der Schulter	Music on your shoulder
+Muskeln	Muscles
+Möp möp	Honk honk
+NPC	NPC
+Nach jedem Kill blüht eine Blüte auf, mit einem Blatt mehr für jeden Kill ohne Tod	After every kill a blossom opens, with one more petal for each kill without dying
+Nachdenken	Think
+Nachfüllen	Refill Reminder
+Nachfüllen! Noch {} im Inventar	Refill! {} left in your inventory
+Nachher	After
+Nachkommastellen	Decimals
+Nacht	Night
+Nacht in	Night in
+Nacht in {}	Night in {}
+Nachtblau	Midnight Blue
+Nachtflug	Night Flight
+Nachts	At Night
+Nachts dunkler	Darker at night
+Nachtschicht	Night Shift
+Name des Blocks	Block name
+Name des Capes	Cape name
+Name des Gegners	Opponent's name
+Name des aktiven Texture Packs	Name of the active texture pack
+Name im Stream	Name on stream
+Name oder Taste suchen	Search name or key
+Name und Entfernung an der Säule	Name and distance on the beam
+Name zeigen	Show name
+Namen färben	Color names
+Namen tippen, Enter	Type a name, Enter
+Nebel	Mist
+Nebel und Himmel mit Farbverlauf, dichter, weiter weg oder ganz aus, auch in Wasser und Lava	Fog and sky with a gradient, thicker, further away or off, in water and lava too
+Nehmen	Take
+Nein	No
+Nether/Oberwelt umrechnen	Convert Nether/Overworld
+Netherite-Axt	Netherite Axe
+Netherite-Rüstung	Netherite Armor
+Netherite-Schaufel	Netherite Shovel
+Netherite-Schwert	Netherite Sword
+Netherite-Spitzhacke	Netherite Pickaxe
+Netze: {}	Cobwebs: {}
+Neu	New
+Neu gemischt	Mixed again
+Neu starten	Restart
+Neu zählen	Start over
+Neue Partikel pro Sekunde (max = aus)	New particles per second (max = off)
+Neues Profil aus den jetzigen Einstellungen	New profile from the current settings
+Nicht mit dem Blossom-Server verbunden	Not connected to the Blossom server
+Nicht mit dem Blossom-Server verbunden.	Not connected to the Blossom server.
+Nichts gefunden	Nothing found
+Nichts gefunden.	Nothing found.
+Nichts läuft gerade	Nothing is playing
+Nichts rückgängig zu machen	Nothing to undo
+Nicken	Nod
+Niedrig	Low
+Niesen	Sneeze
+Ninja-Lauf	Ninja Run
+Noch kein Kampf.	No fight yet.
+Noch kein Modul an.	No module on yet.
+Noch kein Outfit	No outfit yet
+Noch kein Profil gespeichert	No profile saved yet
+Noch kein Profil.	No profile yet.
+Noch keine Combos. Teil die erste!	No combos yet. Share the first one!
+Noch keine Favoriten. Fahr über ein Modul und klick den Stern.	No favorites yet. Hover a module and click the star.
+Noch keine Packs da	No packs here yet
+Noch keine eigenen. Stell alles ein, wie du magst, und klick unten auf Speichern	None of your own yet. Set everything up the way you like and click Save below
+Noch mal	Again
+Noch mal starten	Start once more
+Noch mal zeigen	Show again
+Noch nichts ausgewählt	Nothing selected yet
+Noch nichts benutzt.	Nothing used yet.
+Nochmal Q drücken zum Wegwerfen	Press Q again to drop
+Nochmal Rechtsklick löscht	Right-click again to delete
+Nochmal Rechtsklick löscht {} für alle	Right-click again deletes {} for everyone
+Nordlicht	Northern Lights
+Normal spielen.	Play normally.
+Noten	Notes
+Nudeln, Ei und die ganze Brühe	Noodles, egg and all of the broth
+Nur Blossom+	Blossom+ only
+Nur Fläche	Fill only
+Nur Linien	Lines only
+Nur Packs von Modrinth kann man teilen	Only packs from Modrinth can be shared
+Nur Spieler	Players only
+Nur aktuelle Schicht zeigen	Show only the current layer
+Nur bei einer Combo	Only during a combo
+Nur beim Fliegen	Only while flying
+Nur beim Sprinten	Only while sprinting
+Nur das schwächste Teil	Only the weakest piece
+Nur deine Mods	Only your mods
+Nur der Kopf schaut noch raus	Only the head still sticks out
+Nur eigene	Only your own
+Nur ein Karton	Just a Box
+Nur ein Profil gespeichert	Only one profile saved
+Nur ich darf dich ansehen	Only I may look at you
+Nur im Kampf	Only in combat
+Nur in der Luft	Only in the air
+Nur mein Gegner	Only my opponent
+Nur mit Blossom+	Only with Blossom+
+Nur mit Bogen in der Hand	Only with a bow in hand
+Nur nachts dunkel	Only dark at night
+Nur ohne Kampf	Only out of combat
+Nur sehr seltene	Very rare only
+Nur wenn fast voll	Only when almost full
+Nur wenn wenig	Only when low
+Nur wichtige Partikel	Important particles only
+Nächsten Wegpunkt löschen	Delete nearest waypoint
+Nähmaschine	Sewing Machine
+Oben nach unten	Top to bottom
+Oberwelt	Overworld
+Objekt-Sichtweite (%)	Object view distance (%)
+Obsidian zählen	Count obsidian
+Offener Ring	Open Halo
+Ohne Rang	No rank
+Ohohoho!	Ohohoho!
+Oktopus	Octopus
+OldAnimations	Old Animations
+Oliv	Olive
+Oni-Halbmaske	Oni Half Mask
+Optik	Visuals
+Optionen	Options
+Orchidee	Orchid
+Ordner öffnen	Open folder
+Ozean	Ocean
+Pack zu groß (über 40 MB)	Pack too large (over 40 MB)
+Packs von Modrinth laden	Load packs from Modrinth
+Panda	Panda
+Pantomime	Mime
+Papierlaternen	Paper Lanterns
+Papierschirm	Paper Umbrella
+Partikel	Particles
+Partikel an der Stelle, an der dein Gegner stirbt, in fünf Formen	Particles where your opponent dies, in five shapes
+Partikel an der Stelle, an der dein Gegner stirbt, in vier Formen	Particles where your opponent dies, in four shapes
+Partikel bis Blöcke	Particles up to blocks
+Partikel bis Blöcke (128 = aus)	Particles up to blocks (128 = off)
+Partikel hinter dir beim Laufen und ein Ring, wo du landest. Nur du siehst sie	Particles behind you as you walk and a ring where you land. Only you see them
+Partikelgröße	Particle size
+Partikelmenge	Amount of particles
+Pastell	Pastel
+Pause gemacht	Break taken
+Pause: Du spielst schon {}	Break: you've been playing {}
+Pause: {}	Break: {}
+Pausen-Erinnerung	Break Reminder
+Pausiert ausblenden	Hide when paused
+Peace	Peace
+Performance-Mods	Performance mods
+Perlen: {}	Pearls: {}
+Pfeil hoch	Up
+Pfeil links	Left arrow
+Pfeil rechts	Right arrow
+Pfeil runter	Down
+Pfeile	Arrows
+Pfeilgift	Poison Dart
+Pfeilspitze	Arrowhead
+Pferde-Werte	Horse Stats
+Phönix	Phoenix
+Phönix 3D	Phoenix 3D
+Ping als Zahl	Ping as a number
+Ping zeigen	Show ping
+Ping zum Server	Server ping
+Pinguin	Penguin
+Pinke Wolken	Pink Clouds
+Pixelbrille	Pixel Glasses
+Pizza	Pizza
+Plagegeist	Vex
+Planetensystem	Planet System
+Plüschkatze	Plush Cat
+Polar	Polar
+Polarfuchs	Arctic Fox
+Polarlicht	Aurora
+Polarnacht	Polar Night
+Polonaise	Conga Line
+Popcorn	Popcorn
+Pot-Treffer	Pot Accuracy
+Pot: daneben	Pot: missed
+Pot: daneben{}	Pot: missed{}
+Prise Salz	Pinch of Salt
+Private Nachrichten verstecken	Hide private messages
+Privatregen	Private Rain
+Profil "{}" für {} geladen	Profile "{}" loaded for {}
+Profil "{}" geladen	Profile "{}" loaded
+Profil wechseln	Switch profile
+Profil {}	Profile {}
+Profile	Profiles
+Propellermütze	Propeller Cap
+Prost auf alle	A toast to everyone
+Prozent	Percent
+Prozent (100%)	Percent (100%)
+Pulverschnee (%)	Powder snow (%)
+Punkt	Dot
+Punkt {}	Point {}
+Punkte	Score
+Punkte (20❤)	Points (20❤)
+Pups	Fart
+Quadrat	Square
+Qualität	Quality
+Quietsch. Quietsch.	Squeak. Squeak.
+Quietscheente	Squeaky Duck
+Quote	Accuracy
+Quote: {}	Accuracy: {}
+R Strg	R Ctrl
+R.I.P.	R.I.P.
+Rabe	Raven
+Radschlag	Cartwheel
+Rage Quit	Rage Quit
+Rahmen	Frame
+Rahmen, Bilder, Ständer bis	Frames, paintings, stands up to
+Rakete	Rocket
+Raketen	Rockets
+Raketen: {}	Rockets: {}
+Raketenbündel	Rocket Bundle
+Ramen	Ramen
+Ramen-Schüssel	Ramen Bowl
+Rand	Border
+Randfarbe	Border color
+Rang zeigen als	Show rank as
+Rasensprenger	Sprinkler
+Raute	Diamond
+Rechts	Right
+Rechtsklick löscht	Right-click deletes
+Rechtsklick zeigen	Show right click
+Rechtsklick: Original	Right-click: original
+Regenbogen	Rainbow
+Regeneration zeigen	Show regeneration
+Regenschirm	Umbrella
+Regnet nur auf dich, mit Blitz	Rains on you only, with lightning
+Reichweite deines letzten Treffers, gemessen wie auf dem Server	Reach of your last hit, measured like the server does
+Reiter	Rider
+Rekord	Record
+Rekord zeigen	Show record
+Rekord: {}	Record: {}
+Restzeit	Time left
+Retro-Sonne	Retro Sun
+Richtung	Direction
+Richtung zeigen	Show direction
+Riesenblüte 3D	Giant Blossom 3D
+Riesenhirn	Big Brain
+Riesenmond	Giant Moon
+Riff	Reef
+Ring	Ring
+Ring beim Landen	Ring on landing
+Ringplanet	Ringed Planet
+Ritterhelm	Knight's Helmet
+Roboter	Robot
+Rollen	Scroll
+Rosa	Pink
+Rosa & Kirsche	Pink & Cherry
+Rosa & Weinrot	Pink & Burgundy
+Rosa & Weiß	Pink & White
+Rosa Polarlicht	Pink Aurora
+Rosa Wolken, Blütenspur, weiches Licht	Pink clouds, petal trail, soft light
+Rosenglas	Rose Glass
+Rosenquarz	Rose Quartz
+Roségold	Rose Gold
+Rot	Red
+Rot & Gold	Red & Gold
+Rot & Weiß	Red & White
+Rot ab Haltbarkeit	Red below durability
+Rot unter	Red below
+Roter Panda	Red Panda
+Rotfuchs	Red Fox
+Rotkater	Ginger Cat
+Rubin	Ruby
+Rucksäcke	Backpacks
+Ruhig	Calm
+Rundherum	All around
+Rundung	Rounding
+Runter zu Fuß, hoch mit dem Lift	Down on foot, up by lift
+Räumlicher Sprachchat über Mumble (Windows): Du hörst Spieler von da, wo sie stehen	Positional voice chat via Mumble (Windows): you hear players from where they stand
+Rückgängig gemacht	Undone
+Rücktaste	Backspace
+Rückwärtssalto	Backflip
+Rülpser	Burp
+Rüstung	Armor
+Rüstung deines Gegners während des Kampfes	Your opponent's armor during the fight
+Rüstung zeigen	Show armor
+Sagt Bescheid, wenn die Schnellleiste leer wird, du aber noch Tränke im Inventar hast	Tells you when your hotbar runs low while you still have potions in your inventory
+Sagt dir nach einer Weile, dass du mal Pause machen sollst	Tells you after a while to take a break
+Sagt dir, wo du gestorben bist. Klick kopiert die Koordinaten	Tells you where you died. Click copies the coordinates
+Salutieren	Salute
+Sammelkarte	Trading Card
+Sand & Braun	Sand & Brown
+Sattelbraun	Saddle Brown
+Saugroboter	Robot Vacuum
+Schaden	Damage
+Schaden anzeigen	Show damage
+Schalte das Emotes-Modul ein	Turn on the Emotes module
+Schalte das Emotes-Modul ein (Blossom+)	Turn on the Emotes module (Blossom+)
+Schaltet teure Grafik-Einstellungen für mehr FPS herunter	Turns down expensive graphics settings for more FPS
+Scharf	Armed
+Schatten	Shadows
+Schatten, warmes Sonnenlicht, spiegelndes Wasser, Leuchten und Strahlen, ohne Shaderpack. Kostet FPS	Shadows, warm sunlight, mirroring water, glow and rays, without a shader pack. Costs FPS
+Schattenband	Shadow Band
+Schatzkiste	Treasure Chest
+Schau doch mal her	Notice me already
+Schaumbad	Bubble Bath
+Scheine für alle	Notes for everyone
+Schicht Y={}	Layer Y={}
+Schicht {}/{}	Layer {}/{}
+Schickt auf Tastendruck eine feste Nachricht in den Chat	Sends a fixed message to chat at the press of a key
+Schild	Shield
+Schild tiefer	Lower shield
+Schild tiefer (%)	Shield lower (%)
+Schild weg: {}	Shield down: {}
+Schild, Feuer und Blur stellst du live in der ersten Welt ein.	You set shield, fire and blur live in your first world.
+Schild-Bruch	Shield Break
+Schilder, Banner, Köpfe bis	Signs, banners, heads up to
+Schildkröte	Turtle
+Schlafen	Sleep
+Schlafmütze	Nightcap
+Schlagen beim Essen und Blocken	Swing while eating and blocking
+Schlagzeug	Drums
+Schleichen und Sprinten zum Umschalten statt Gedrückthalten	Toggle sneak and sprint instead of holding
+Schleimblock	Slime Block
+Schmaler Köcher	Slim Quiver
+Schmetterling	Butterfly
+Schmollen	Sulk
+Schneeball	Snowball
+Schneeengel	Snow Angel
+Schneeeule	Snowy Owl
+Schneefuchs	Snow Fox
+Schneekugel	Snow Globe
+Schneemann	Snowman
+Schneemann bauen	Build a Snowman
+Schneller Modus	Fast mode
+Schneller. Schneller. Schwindlig.	Faster. Faster. Dizzy.
+Schnelligkeit	Speed
+Schnitt (30 s)	Average (30 s)
+Schnitt der letzten 10 Treffer	Average of the last 10 hits
+Schnitt: {}	Average: {}
+Schoko	Chocolate
+Schreib =12*64 in den Chat und das Ergebnis steht darüber. Mit s für Stacks, k und m: =5s+3	Type =12*64 in chat and the result appears above it. With s for stacks, k and m: =5s+3
+Schreiziege	Screaming Goat
+Schrift	Font
+Schriftart	Font
+Schritt {} von {}	Step {} of {}
+Schräg	Diagonal
+Schuhe	Boots
+Schultasche	School Bag
+Schulterzucken	Shrug
+Schwankung (30 s)	Jitter (30 s)
+Schwankung: {}	Jitter: {}
+Schwarz & Gold	Black & Gold
+Schwarz & Lila	Black & Purple
+Schwarz & Pink	Black & Pink
+Schwarz & Rot	Black & Red
+Schwarz & Weiß	Black & White
+Schwarz-pink	Black and pink
+Schwarz-weiß	Black and white
+Schwarze Wolken, Blitze, Regen	Black clouds, lightning, rain
+Schwarzer Rand	Black border
+Schwarzer Ritter	Black Knight
+Schwarzes Loch	Black Hole
+Schwarzweiß	Black and white
+Schwebeklingen	Floating Blades
+Schwebende Texte und Deko bis (300 = alle)	Floating text and decoration up to (300 = all)
+Schwebt mit dir mit	Hovers along with you
+Schwebt, leuchtet, explodiert nicht	Floats, glows, doesn't explode
+Schweif	Tail
+Schweinchen	Piglet
+Schwert blockt statt Schild	Sword blocks instead of shield
+Schwimmen	Swim
+Schwung	Swing
+Schäfchen	Lamb
+Schön	Fancy
+Schönere Darstellung der Meldungen über der Hotbar	A nicer look for the messages above the hotbar
+Schönere Darstellung der großen Server-Titel	A nicer look for the big server titles
+Schönere Lebensleiste für Bosse	A nicer health bar for bosses
+Schönere Punktetafel am Rand	A nicer scoreboard at the side
+Schönwetter	Fair Weather
+Sculk	Sculk
+Sculk-Flügel	Sculk Wings
+Seele	Soul
+Seelen	Souls
+Seelenfeuer	Soul Fire
+Seelensense	Soul Scythe
+Sehr selten	Very rare
+Seilspringen	Jump Rope
+Seite	Side
+Seiten	Sides
+Sekunden	Seconds
+Sekunden zeigen	Show seconds
+Seltene und wertvolle	Rare and valuable
+Senpai!	Senpai!
+Serie zeigen	Show streak
+Serie: {}	Streak: {}
+Server antwortet nicht ({})	Server isn't answering ({})
+Server festlegen	Set server
+Server versteckt	Server hidden
+Serveradresse verstecken	Hide server address
+Set {} Taste	Set {} key
+Set {} geladen	Set {} loaded
+Set {} gespeichert ({})	Set {} saved ({})
+Set {} ist leer. Erst speichern.	Set {} is empty. Save it first.
+Set {} speichern	Save set {}
+Shulker-Rucksack	Shulker Backpack
+Siam	Siamese
+Sichtfeld	Field of view
+Sie kommen in Frieden. Angeblich.	They come in peace. Allegedly.
+Siege	Wins
+Silber	Silver
+Silber & Amethyst	Silver & Amethyst
+Silber & Grün	Silver & Green
+Silberfuchs	Silver Fox
+Silvester	New Year
+Silvesterbrille	New Year Glasses
+Sitzen, kauen, umkippen	Sit, chew, roll over
+Skibrille	Ski Goggles
+Slim-Maske	Slim Mask
+Sofort ducken	Instant sneak
+Solange das Modul Kampfbericht an ist, steht hier jeder Kampf gegen Spieler.	While the Fight Report module is on, every fight against players shows up here.
+Songtext	Lyrics
+Songtext früher/später (s)	Lyrics earlier/later (s)
+Sonnenaufgang	Sunrise
+Sonnenfinsternis	Solar Eclipse
+Sonnenlicht	Sunlight
+Sonnenscheibe	Sun Disc
+Sonnenstrahlen	Sun rays
+Sonnenuntergang färben	Tint the sunset
+Sortiert Inventar und Hotbar auf Tastendruck	Sorts inventory and hotbar at the press of a key
+Spagat	Splits
+Speeeen	Speeeen
+Speichere deine Mischung als Set	Save your mix as a set
+Speichere sie erst als Set, der Name kommt mit	Save it as a set first, the name goes with it
+Speichern	Save
+Spiegeln	Mirror
+Spiegelwelt	Mirror World
+Spielerköpfe	Player heads
+Spinnennetze zählen	Count cobwebs
+Spirale	Spiral
+Spiralgalaxie	Spiral Galaxy
+Splittermaske	Shard Mask
+Sprache	Language
+Springt bei Treffern	Jumps on every hit
+Springt von selbst, wenn du gegen einen Block läufst	Jumps by itself when you walk into a block
+Sprint umschalten	Toggle sprint
+Sprintet von selbst, wenn du vorwärts läufst	Sprints by itself when you walk forward
+Sprung: {}	Jump: {}
+Sprunghöhe (Blöcke)	Jump height (blocks)
+Stahl	Steel
+Start in {}	Starts in {}
+Starte den Blossom Launcher einmal,	Start the Blossom Launcher once,
+Starten	Start
+Steckbrief	Wanted Poster
+Steht ganz ruhig da. Noch.	Standing very still. For now.
+Steigt (Blöcke)	Rises (blocks)
+Stein	Stone
+Stell deine Module ein, wie du sie magst, und speichere sie unten	Set up your modules the way you like and save them below,
+Stern	Star
+Sterne	Stars
+Sterne und lila Nebel, alles leuchtet	Stars and purple nebula, everything glows
+Sternenhut	Star Hat
+Sternschnuppen	Shooting Stars
+Stil	Style
+Stilles Örtchen	Throne Room
+Stonks	Stonks
+Stoppuhr, die beim Einschalten losläuft	A stopwatch that starts when switched on
+Stoppuhr: {}	Stopwatch: {}
+Strecke: {}	Distance: {}
+Streitkolben	Mace
+Stroh & Rot	Straw & Red
+Stufe {}	Level {}
+Sturm	Storm
+Stärke	Strength
+Stärke (%)	Strength (%)
+Stärke {}	Strength {}
+Stützblock	Support block
+Stützblöcke	Support blocks
+Such dir erst Teile aus	Pick some parts first
+Suche	Search
+Suche in allen Items	Searching all items
+Suchen	Search
+Suchen...	Search...
+Suchfeld über Kisten und Shulkern, Treffer leuchten	A search field above chests and shulkers, matches light up
+Sucht	Pinging
+Sucht …	Searching …
+Superheld	Superhero
+Suppen	Soups
+Suppen zählen	Count soups
+Suppen: {}	Soups: {}
+Surfen	Surf
+Sus	Sus
+Swagger	Swagger
+Symbolfarbe	Symbol color
+Sättigung als Goldrand	Saturation as a golden rim
+Sättigung auf der Hungerleiste und was dein Essen auffüllt	Saturation on the hunger bar and what your food restores
+Säule	Beam
+Säulen bis (Blöcke, 0 = immer)	Beams up to (blocks, 0 = always)
+Säulen in der Welt	Beams in the world
+T-Form	T shape
+T-Rex	T-Rex
+TNT	TNT
+TNT-Hut	TNT Hat
+Tag in	Day in
+Tag in der Welt, Uhrzeit und wie lange es noch bis zur Nacht ist	Day in the world, time and how long until night
+Tag in {}	Day in {}
+Tag {}	Day {}
+Tag: {}	Day: {}
+Tag: –	Day: –
+Tanzen	Dance
+Tarnkappe	Camo Cap
+Taste	Key
+Taste drücken...	Press a key...
+Taste halten	Hold key
+Taste halten (C) und du siehst näher heran, das Mausrad zoomt weiter	Hold the key (C) to look closer, the mouse wheel zooms further
+Taste {}	Key {}
+Taste: Nächster Song	Key: Next song
+Taste: Play/Pause	Key: Play/Pause
+Taste: Voriger Song	Key: Previous song
+Tasten anzeigen	Show keys
+Tastenbelegung	Keybind
+Taumeln	Stagger
+Teichgrün	Pond Green
+Teil aus	part from
+Teile aus	parts from
+Tempo	Speed
+Tempo (Blöcke pro Sekunde)	Speed (blocks per second)
+Tempo, Sprunghöhe und Herzen vom Pferd, das du ansiehst oder reitest	Speed, jump height and hearts of the horse you look at or ride
+Tempo: {}	Speed: {}
+Tempo: {}/s	Speed: {}/s
+Terrakotta	Terracotta
+Text	Text
+Thron	Throne
+Thunfisch	Tuna
+Ticket	Ticket
+Tiefblau	Deep Blue
+Tiefe (%)	Depth (%)
+Tiefe Sonne, lange Strahlen	Low sun, long rays
+Tiefenschiefer	Deepslate
+Tiefer (%)	Lower (%)
+Tiefes Feuer	Low Fire
+Tigerhai	Tiger Shark
+Tippen sucht	Type to search
+Tischwurf	Table Flip
+Tod	Death
+Tode: {}	Deaths: {}
+Todespunkt am Ziel löschen	Delete death point on arrival
+Todespunkt setzen	Set death point
+Ton	Sound
+Ton von anderen	Sound of others
+Tonni der Waschbär	Tonni the Raccoon
+Totem	Totem
+Totem fehlt! Noch {}	Totem missing! {} left
+Totem! Noch {} übrig	Totem! {} left
+Totem-Geist	Totem Ghost
+Totem-Partikel	Totem Particles
+Totem-Warnung	Totem Warning
+Totems zählen	Count totems
+Totems, Perlen und Elytren	Totems, pearls and elytras
+Totenkopf	Skull
+Traube	Grape
+Traurige Posaune	Sad Trombone
+Treffer	Hits
+Treffer, beste Combo und Trefferquote im laufenden oder letzten Kampf	Hits, best combo and accuracy in the current or last fight
+Treffer-Partikel	Hit Particles
+Treffer-Richtung	Hit Direction
+Treffer: {}	Hits: {}
+Trefferquote	Accuracy
+Trefferquote zeigen	Show accuracy
+Trinkbare mitzählen	Count drinkable ones too
+Tropfen	Drop
+Truhen, Schilder und Co.	Chests, signs and co.
+Tränke	Potions
+Tränke schimmern wieder wie früher	Potions shimmer again like they used to
+Tschu Tschu	Choo Choo
+Tssssss …	Tssssss …
+Tsundere	Tsundere
+Türkis	Turquoise
+Uhr	Clock
+Uhrzeit	Time
+Uhrzeit dazu	Add the time
+Uhrzeit zeigen	Show time
+Umbenennen	Rename
+Umfallen	Faint
+Umkehren	Invert
+Umkreis (Blöcke)	Radius (blocks)
+Umschalten	Toggle
+Umsehen, ohne dass sich deine Figur dreht, solange du die Taste hältst	Look around without turning your character while you hold the key
+Unscharfer Hintergrund hinter Pausenmenü und Inventar	Blurred background behind the pause menu and inventory
+Unschärfe	Blur
+Unsichtbare Treppe	Invisible Stairs
+Unter dem Fadenkreuz	Below the crosshair
+Untertitel zeigen	Show subtitle
+Unwetter	Thunderstorm
+VSync oder FPS-Grenze ist an	VSync or an FPS limit is on
+VSync oder FPS-Grenze war an	VSync or an FPS limit was on
+Vapen	Vape
+Verbeugen	Bow
+Verbindet dich nach einem Verbindungsabbruch wieder	Reconnects you after the connection is lost
+Verbindung fehlgeschlagen: {}	Connection failed: {}
+Verfügbar	Available
+Verlauf	Gradient
+Verlauf wandert	Moving gradient
+Verlauf-Tempo	Gradient speed
+Verloren	Lost
+Versteckt deinen Namen auf Screenshots und Aufnahmen	Hides your name on screenshots and recordings
+Versuche	Tries
+Verwandlung mit Zauberstab	Transformation with a wand
+Verzaubertes	Enchanted items
+Vibende Katze	Vibing Cat
+Viel zu schüchtern	Far too shy
+Viele gleiche Items an einem Ort werden ein großes mit Zahl. Bringt FPS, und bei 10k und 100k passiert was	Many equal items in one place become one big item with a number. Saves FPS, and something happens at 10k and 100k
+Vier Hiebe und eine Deckung	Four cuts and a guard
+Vier Schläge bis zum Fund	Four swings to the find
+Vier kurze Fragen, dann kannst du spielen.	Four quick questions, then you can play.
+Vierfach-Kill	Quadruple Kill
+Violett	Violet
+Visier	Sight
+Voll-AFK	Full AFK
+Voll-AFK: Es wird nichts gezeichnet	Full AFK: nothing is being drawn
+Volle Blüte	Full Blossom
+Volle Details für die nächsten Spieler (100 = alle)	Full detail for the nearest players (100 = all)
+Volle Helligkeit, auch in dunklen Höhlen	Full brightness, even in dark caves
+Volles Licht, auch in dunklen Höhlen	Full light, even in dark caves
+Von dir, Rechtsklick löscht	Yours, right-click deletes
+Von vorne	From the front
+Vorführen	Show
+Vorher	Before
+Vorige Zeile zeigen	Show previous line
+Vorlage	Preset
+Vorlagen	Presets
+Vorschau	Preview
+Vorschau beim Essen	Preview while eating
+Vorschau nur im Spiel	Preview only in game
+Vulkan kommt von Polydium, gemacht von Polyfrost.	Vulkan comes from Polydium, made by Polyfrost.
+Waffen	Weapons
+Wah wah wah waaaah	Wah wah wah waaaah
+Waldkauz	Tawny Owl
+Waldläufer	Ranger
+Wanderhut	Wanderer's Hat
+Wann	When
+Warnt über der Hotbar, bevor Rüstung oder Werkzeug kaputtgeht	Warns above the hotbar before armor or tools break
+Warnt, wenn kein Totem in der Nebenhand ist, du aber noch welche hast	Warns when there is no totem in your off hand but you still have some
+Warnung bei wenig Leben	Low health warning
+Warte auf den Drop	Wait for the drop
+Warum blinkt das denn?	Why is it blinking?
+Was willst du beim Spielen sehen?	What do you want to see while playing?
+Wasser spiegelt	Water reflects
+Wasser spiegelt, Licht leuchtet und die Sonne wirft Strahlen, ohne Shaderpack. Kostet FPS	Water reflects, light glows and the sun casts rays, without a shader pack. Costs FPS
+Wasser vor den Augen	Water in front of your eyes
+Wechseln	Switch
+Wechselt beim Abbauen zum besten Werkzeug	Switches to the best tool when mining
+Wechselt sofort, ohne Neustart.	Switches right away, no restart.
+Weg. Da. Wieder weg.	Gone. There. Gone again.
+Wegpunkte setzen und wiederfinden, für jeden Server gespeichert	Set waypoints and find them again, saved per server
+Weich ausblenden	Fade out softly
+Weich gleiten	Glide softly
+Weicher Stoff	Soft cloth
+Weiches Scrollen in allen Menüs und Listen	Smooth scrolling in all menus and lists
+Weinen	Cry
+Weit	Wide
+Weiter	Continue
+Weiter weg	Further away
+Weitere Konten fügst du im Launcher	Add more accounts at the top right
+Weiß	White
+Weiß & Blau	White & Blue
+Weiß & Gold	White & Gold
+Weiß & Rot	White & Red
+Weiß-gold	White and gold
+Weißer Hai	Great White
+Welche Items	Which items
+Welle	Wave
+Welpe	Puppy
+Welt einfärben	Tint the world
+Wenig ab	Low from
+Weniger Abbau-Partikel	Fewer mining particles
+Weniger FPS, solange Minecraft im Hintergrund ist	Fewer FPS while Minecraft is in the background
+Weniger Partikel	Fewer particles
+Weniger oder kein Wackeln, wenn du Schaden bekommst	Less or no shaking when you take damage
+Wenn keiner über den Witz lacht	When nobody laughs at the joke
+Wer hat die denn da hingelegt?	Who left that there?
+Wer zieht hier die Fäden?	Who is pulling the strings?
+Werkzeug, Waffen, Rüstung	Tools, weapons, armor
+Werkzeug, Waffen, Rüstung und Totems erst beim zweiten Mal Q wegwerfen	Tools, weapons, armor and totems only drop on the second press of Q
+Werte beim Item	Values on the item
+Wertvoll	Valuable
+Wichtige Items am Boden sind größer: Goldäpfel, Totems, Kristalle, gute Ausrüstung	Important items on the ground are bigger: golden apples, totems, crystals, good gear
+Wie AFK, aber ganz ohne Bild: Gezeichnet wird nur, wenn du ein Menü oder den Chat offen hast. Was weiter weg ist, steht still. Gilt ab dem nächsten Start.	Like AFK, but with no picture at all: it only draws while you have a menu or the chat open. Anything further away stands still. Applies from the next start.
+Wie AFK. Wechselst du 10 Sekunden lang in ein anderes Fenster, geht Bedrock nach unten, zeichnet nichts mehr und läuft im Sparmodus. Klick es an und es ist wieder da.	Like AFK. Once you've been in another window for 10 seconds, Bedrock minimizes, draws nothing and runs in power saving mode. Click it and it is back.
+Wie Nebel	Like fog
+Wie auf dem Desktop	Same as desktop
+Wie dein Desktop	Same as your desktop
+Wie flüssig der Server läuft, geschätzt aus seinen Zeitmeldungen	How smoothly the server runs, estimated from its time messages
+Wie jetzt	As now
+Wie lange du seit dem Start schon spielst	How long you have been playing since the start
+Wie schnell du bist, in Blöcken pro Sekunde	How fast you are, in blocks per second
+Wie tief du gerade fällst, rot sobald es weh tut	How far you are falling, red as soon as it hurts
+Wie viel Essen du noch dabei hast	How much food you have left
+Wie viel Schaden dein Fall der Keule gerade dazugibt, ohne Verzauberungen und Rüstung	How much damage your fall adds to the mace right now, without enchantments and armor
+Wie viel deine geworfenen Heiltränke dir wirklich bringen	How much your thrown healing potions really give you
+Wie viele Endkristalle du pro Sekunde schlägst	How many end crystals you hit per second
+Wie viele Plätze im Inventar noch frei sind	How many inventory slots are still free
+Wie viele Spieler auf dem Server sind	How many players are on the server
+Wie viele du vom Item in deiner Hand insgesamt hast	How many of the item in your hand you have in total
+Wie weit Bogen, Armbrust oder Dreizack gespannt sind	How far your bow, crossbow or trident is drawn
+Wie weit du seit dem Start gelaufen und geflogen bist	How far you have walked and flown since the start
+Willkommen bei Blossom	Welcome to Blossom
+Windmühle	Windmill
+Windows-Hintergrund	Windows wallpaper
+Windschal	Wind Scarf
+Winken	Wave
+Winkt nur müde zurück	Only waves back wearily
+Winter	Winter
+Winterwald	Winter Forest
+Wirbelsturm	Tornado
+Wird angewendet …	Applying …
+Wird beim Schließen angewendet	Applied when you close
+Wird noch benutzt, nicht gelöscht	Still in use, not deleted
+Wirklich alle löschen?	Really delete all?
+Wirklich verlassen?	Really leave?
+Wo jemand ein Totem verliert oder stirbt, steigt eine leuchtende Figur auf. Nur du siehst sie	Where someone loses a totem or dies, a glowing figure rises. Only you see it
+Wunderkerze	Sparklers
+Wurf-Spur	Shot Trail
+Wächst (%)	Grows (%)
+Wächst mit der Menge	Grows with the amount
+Wärme	Warmth
+Wörter leuchten mit	Words light up
+Wüste	Desert
+XP-Anzeige	XP Display
+XP-Flaschen zählen	Count XP bottles
+XYZ: versteckt	XYZ: hidden
+Yandere	Yandere
+Zackenkrone	Spiked Crown
+Zahl zeigen	Show number
+Zahlen über deinem Ziel	Numbers above your target
+Zahnradzylinder	Cogwheel Top Hat
+Zauberpilz	Magic Mushroom
+Zaubertrick	Magic Trick
+Zehntelsekunden	Tenths of a second
+Zeichen Gegner	Enemy mark
+Zeichen Mitspieler	Teammate mark
+Zeichen am Fadenkreuz, wenn ein Treffer wirklich zählt. Beim Kill in eigener Farbe	A mark at the crosshair when a hit really counts. In its own color on a kill
+Zeichen und Farbe am Namen von Mitspielern und Gegnern	Mark and color on the names of teammates and enemies
+Zeichnet Items, Erfahrung, Rahmen und Schilder nur bis zu einer Entfernung	Draws items, experience, frames and signs only up to a distance
+Zeichnet keine Mobs und Kisten, die hinter Wänden stehen	Doesn't draw mobs and chests behind walls
+Zeigen	Point
+Zeigen (Sekunden)	Show (seconds)
+Zeigen ab (Blöcke)	Show from (blocks)
+Zeigt WASD und deine Mausklicks	Shows WASD and your mouse clicks
+Zeigt am Fadenkreuz, wie weit dein Schlag geladen ist	Shows at the crosshair how far your attack is charged
+Zeigt beim Abbauen, wie weit der Block ist und wie lange es noch dauert	Shows how far a block is mined and how long it still takes
+Zeigt deine WorldEdit-Auswahl als Rahmen in der Welt	Shows your WorldEdit selection as a frame in the world
+Zeigt den Inhalt einer Shulkerkiste, wenn du mit der Maus darauf zeigst	Shows what's in a shulker box when you point at it
+Zeigt die Grenzen des Chunks, in dem du stehst	Shows the borders of the chunk you are in
+Zeigt die Trefferflächen von Mobs und Spielern, nicht durch Wände	Shows the hitboxes of mobs and players, not through walls
+Zeigt dir jeden Skin an deiner Figur, nur für dich sichtbar	Shows you any skin on your character, visible only to you
+Zeigt immer, wie viele du von einem gewählten Item hast	Always shows how many you have of a chosen item
+Zeigt mit Symbol und Anzahl, was du gerade aufgehoben hast	Shows with icon and count what you just picked up
+Zeigt nach einem Treffer, ob dein Sprung zu früh, zu spät oder perfekt war	Shows after a hit whether your jump was too early, too late or perfect
+Zeigt über deinem Ziel, wie viel Leben es gerade verloren hat	Shows above your target how much health it just lost
+Zeigt, was gerade läuft, mit Songtext: Spotify, SoundCloud, YouTube im Browser und mehr	Shows what's playing, with lyrics: Spotify, SoundCloud, YouTube in the browser and more
+Zeigt, welchen Block oder Mob du gerade ansiehst	Shows which block or mob you are looking at
+Zeigt, wessen Schild gerade von einer Axt ausgeschaltet wurde und wie lange noch	Shows whose shield an axe just disabled and for how much longer
+Zeigt, wohin und wie stark du dich gerade bewegst	Shows where and how strongly you are moving
+Zeilen	Lines
+Zeilen danach	Lines after
+Zeit bis Nacht/Tag	Time until night/day
+Zeit bis zur Explosion über gezündetem TNT	Time until the explosion above lit TNT
+Zeit fürs zweite Q (Sekunden)	Time for the second Q (seconds)
+Zeitlupe	Slow Motion
+Zeitraffer	Time lapse
+Zeitraffer: Sekunden pro Tag	Time lapse: seconds per day
+Ziehen dreht, Mausrad geht näher, Enter knipst	Drag to turn, wheel to zoom, Enter takes the picture
+Ziehen hält an	Dragging pauses
+Ziehen zum Drehen	Drag to turn
+Ziehen, an den Ecken die Größe	Drag to move, corners to resize
+Zieht alles an, sogar das Schaf	Pulls in everything, even the sheep
+Ziel hervorheben	Highlight target
+Ziel-FPS	Target FPS
+Zielfarbe	Target color
+Zittert, aber hält	Shaky, but it holds
+Zoom, mit dem Mausrad noch näher	Zoom, scroll to get even closer
+Zoom-Stufe anzeigen	Show zoom level
+Zoom-Taste	Zoom key
+Zoom-Tempo	Zoom speed
+Zu Diensten	At Your Service
+Zuckerstange	Candy Cane
+Zuckerwatte	Cotton Candy
+Zufall	Random
+Zufälliges Outfit. Strg+Z macht es rückgängig	Random outfit. Ctrl+Z undoes it
+Zuletzt	Recent
+Zum Spiel	Go to game
+Zum ersten Mal seit Wochen	For the first time in weeks
+Zur Mitte	To the center
+Zurück	Back
+Zurück an dich	Right Back at You
+Zurücksetzen	Reset
+Zwei Katanas	Twin Katanas
+Zweimal dasselbe Konto	The same account twice
+Zweite Farbe	Second color
+Zwillingsklingen	Twin Blades
+Zählt deine Treffer in Folge, die der Server bestätigt hat	Counts your hits in a row that the server confirmed
+Zählt die Totems jedes Spielers seit seinem letzten Tod und macht den Totem-Effekt klein	Counts every player's totems since their last death and makes the totem effect small
+Zählt herunter, wie lange du noch als „im Kampf“ giltst. Die Dauer stellst du wie auf deinem Server ein	Counts down how long you are still "in combat". Set the time to match your server
+[Beitreten]	[Join]
+angelegt, {} gesperrt	put on, {} locked
+dann stehen hier alle Cosmetics.	then all cosmetics show up here.
+dich zurück auf deinen Server.	you back to your server.
+die nächste Zeile wartet schon	the next line is waiting
+eigener text	own text
+ein Totem	a totem
+einem Totem	one totem
+fehlt: {}	missing: {}
+gegen {}	vs {}
+getrennt ({})	disconnected ({})
+hat dich besiegt	defeated you
+jedes Wort leuchtet im Takt	every word lights up in time
+keine Antwort	no answer
+keine Rüstung	no armor
+leer	empty
+oben rechts hinzu.	of the launcher.
+passen nicht	don't fit
+so sieht das im Spiel aus	this is how it looks in game
+um {}	at {}
+und rückt dann einfach nach	and then simply moves up
+versteckt	hidden
+von {}, {} Teil aus {} Pack	by {}, {} part from {} pack
+von {}, {} Teile aus {} Pack	by {}, {} parts from {} pack
+von {}, {} Teile aus {} Packs	by {}, {} parts from {} packs
+von {}, {}{}	by {}, {}{}
+warten auf Nachbarblock	waiting for a neighbor block
+zu früh	too early
+zu spät	too late
+zum Beispiel als "PvP". Dann das Gleiche nochmal für "Bauen".	for example as "PvP". Then do the same for "Building".
+{}    0,1%-Tief {}	{}    0.1% low {}
+{}  Fehlt: {} XP	{}  Missing: {} XP
+{}  Raketen: {}	{}  Rockets: {}
+{}  Schwankung: {}	{}  Jitter: {}
+{}  ·  Tippen sucht	{}  ·  Type to search
+{} % Siege	{} % wins
+{} (Oberwelt)	{} (Overworld)
+{} (kopiert)	{} (copied)
+{} Blöcke	{} blocks
+{} Blöcke/s	{} blocks/s
+{} Größe	{} size
+{} Herzen	{} hearts
+{} Kills in Folge	{} kills in a row
+{} Mio.	{}M
+{} Module	{} modules
+{} Module an	{} modules on
+{} Schaden	{} damage
+{} Taste	{} key
+{} Teile	{} parts
+{} Teile gewählt	{} parts chosen
+{} Tsd.	{}k
+{} angelegt	{} put on
+{} angelegt, {} gesperrt	{} put on, {} locked
+{} auf einem Haufen!	{} in one pile!
+{} bleibt deshalb aus, damit die Arbeit nicht doppelt läuft. Deine Einstellungen bleiben gespeichert und gelten wieder, sobald {} entfernt ist.	{} stays off so the work isn't done twice. Your settings are kept and apply again once {} is removed.
+{} für alle	{} for everyone
+{} gefunden	{} found
+{} geladen	{} loaded
+{} gelöscht	{} deleted
+{} gelöscht: §f{}	{} deleted: §f{}
+{} gesetzt: §f{}	{} set: §f{}
+{} gespeichert	{} saved
+{} gespeichert ({})	{} saved ({})
+{} gestorben	{} died
+{} gewonnen, {} verloren{}	{} won, {} lost{}
+{} hat {} verloren	{} lost {}
+{} ist an	{} is on
+{} ist drin	{} is added
+{} ist drin und an	{} is added and on
+{} ist geteilt	{} is shared
+{} ist geteilt, ohne {} Teile aus eigenen Packs	{} is shared, without {} parts from your own packs
+{} ist installiert und übernimmt das schon. {} bleibt deshalb aus, damit die Arbeit nicht doppelt läuft. Deine Einstellungen bleiben gespeichert und gelten wieder, sobald {} entfernt ist.	{} is installed and already does this. {} stays off so the work isn't done twice. Your settings are kept and apply again once {} is removed.
+{} ist leer. Erst speichern.	{} is empty. Save it first.
+{} ist nach {} gestorben	{} died after {}
+{} ist nicht in deiner Freundesliste.	{} is not in your friends list.
+{} lädt dich auf {} ein	{} invites you to {}
+{} möchte dein Freund sein. Nimm die Anfrage im Blossom-Launcher an.	{} wants to be your friend. Accept the request in the Blossom Launcher.
+{} passen nicht	{} do not fit
+{} speichern	Save {}
+{} spielt jetzt.	{} is playing now.
+{} spielt schon. Auf demselben Server fliegt das erste Spiel raus, dafür brauchst du ein zweites Konto.	{} is already playing. On the same server the first game gets kicked, for that you need a second account.
+{} umbenennen	Rename {}
+{} verloren	{} lost
+{} von {}	{} of {}
+{} von {} Teilen	{} of {} parts
+{} warten auf Nachbarblock	{} waiting for a neighbour block
+{} wird benutzt	{} is in use
+{} | FPS-Grenze war an	{} | FPS limit was on
+{} §7(kopiert)	{} §7(copied)
+{} · {} übrig	{} · {} left
+{} übrig	{} left
+{}" für {} geladen	{}" loaded for {}
+{}" geladen	{}" loaded
+{}/{}  Raketen: {}	{}/{}  Rockets: {}
+| davor {}: {} ({})	| before {}: {} ({})
+§7(kopiert)	§7(copied)
+§b{} gelöscht: §f{}	§b{} deleted: §f{}
+§b{} gesetzt: §f{}	§b{} set: §f{}
+§cTodespunkt gesetzt: §f{}	§cDeath point set: §f{}
+·  Mausrad: Seite {} von {}	·  Mouse wheel: page {} of {}
+· fehlt:	· missing:
+Ändert nichts, was man mischen kann	Changes nothing that can be mixed
+Öffnen	Open
+Übelkeit (%)	Nausea (%)
+Über {}	Through {}
+Überspringen	Skip
+♥ {} Herzen	♥ {} hearts
+✉ an {}: {}	✉ to {}: {}

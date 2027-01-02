@@ -1,9 +1,8 @@
 // Crystal server part of the world test: a local Crystal server (server/,
-// Mojang check skipped) and a second "player" that wears a Crystal+ cape and
+// Mojang check skipped) and a second "player" that wears a community cape and
 // a hat and dances. The game under test should see all three on the stand-in
 // SmokeTest.java spawns for it.
 const path = require('path')
-const fs = require('fs')
 const zlib = require('zlib')
 const crypto = require('crypto')
 
@@ -11,17 +10,16 @@ const serverDir = path.resolve(__dirname, '..', '..', 'server')
 /** Same room the game computes for -Dcrystal.net.testRoom=smoke (CrystalNet.currentRoom). */
 const ROOM = crypto.createHash('sha256').update('crystal:smoke').digest('hex').slice(0, 32)
 const PEER = 'PeerBot'
-const CAPE = 'plus-0'
 
-/** A 64x32 cape texture in loud stripes, so it is unmistakable in the screenshot. */
+/** A community cape in loud stripes, so it is unmistakable in the screenshot. The game has to fetch it itself. */
 function stripedCapePng() {
-  const w = 64, h = 32
+  const w = 160, h = 256
   const raw = Buffer.alloc((w * 4 + 1) * h)
   for (let y = 0; y < h; y++) {
     raw[y * (w * 4 + 1)] = 0
     for (let x = 0; x < w; x++) {
       const i = y * (w * 4 + 1) + 1 + x * 4
-      const stripe = Math.floor(y / 3) % 2 === 0
+      const stripe = Math.floor(y / 24) % 2 === 0
       raw[i] = stripe ? 255 : 30; raw[i + 1] = stripe ? 40 : 230; raw[i + 2] = stripe ? 200 : 60; raw[i + 3] = 255
     }
   }
@@ -52,14 +50,14 @@ async function startPeerTest(dataRoot, log) {
   process.env.OWNERS = PEER
   // No network in the test: an unreachable ranks.json just keeps the owner list.
   process.env.RANKS_URL = 'http://127.0.0.1:9/ranks.json'
-  const { start } = require(path.join(serverDir, 'server.js'))
+  const { start, community } = require(path.join(serverDir, 'server.js'))
+  const { capeId, readCape } = require(path.join(serverDir, 'capes.js'))
+  const picture = stripedCapePng(), CAPE = await capeId(picture)
+  if (!readCape(picture.toString('base64'))) throw new Error('the test cape is not one the real server would take')
+  community.set(CAPE, picture)
   const WebSocket = require(path.join(serverDir, 'node_modules', 'ws'))
   const srv = await start(0)
   const url = `ws://127.0.0.1:${srv.server.address().port}`
-
-  const cacheDir = path.join(dataRoot, 'cosmetics', 'cape-cache')
-  fs.mkdirSync(cacheDir, { recursive: true })
-  fs.writeFileSync(path.join(cacheDir, `${CAPE}.png`), stripedCapePng())
 
   const bot = new WebSocket(url)
   bot.on('message', data => {

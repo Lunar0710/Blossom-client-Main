@@ -22,11 +22,10 @@
             "output": "blended",
             "uniforms": {
                 "CrystalMotionBlur": [
-                    {
-                        "name": "Strength",
-                        "type": "float",
-                        "value": 0.5
-                    }
+                    { "name": "Strength", "type": "float", "value": 0.5 },
+                    { "name": "Kind", "type": "float", "value": 0.0 },
+                    { "name": "MoveX", "type": "float", "value": 0.0 },
+                    { "name": "MoveY", "type": "float", "value": 0.0 }
                 ]
             }
         },

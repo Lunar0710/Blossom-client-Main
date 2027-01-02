@@ -2,6 +2,7 @@ package dev.crystal.client.mixin;
 
 import dev.crystal.client.CrystalClient;
 import dev.crystal.client.module.misc.ChatFilter;
+import dev.crystal.client.module.misc.ChatHeads;
 import dev.crystal.client.module.misc.ChatMod;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -11,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 import net.minecraft.client.GuiMessage;
@@ -32,6 +34,12 @@ public class MixinChatHud {
     private static final String ADD_MESSAGE = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V";
     //?}
 
+    @Inject(method = "getScale", at = @At("RETURN"), cancellable = true)
+    private void crystal$biggerChat(CallbackInfoReturnable<Double> cir) {
+        double own = cir.getReturnValueD(), drawn = ChatMod.scale(own);
+        if (drawn != own) cir.setReturnValue(drawn);
+    }
+
     @Shadow @Final private List<GuiMessage.Line> trimmedMessages;
     @Shadow @Final private List<GuiMessage> allMessages;
 
@@ -50,11 +58,15 @@ public class MixinChatHud {
             at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private Component crystal$decorate(Component message) {
         crystal$rowsBefore = trimmedMessages.size();
+        // Before anything dresses the line up.
+        dev.crystal.client.gui.ScreenshotToast.onChat(message);
+        message = dev.crystal.client.module.misc.StreamerUtils.cover(message);
+        message = dev.crystal.client.util.Emoji.replace(message);
         CrystalClient client = CrystalClient.getInstance();
         ChatMod chat = client == null ? null : client.getModuleManager().getEnabled(ChatMod.class);
         if (chat == null) {
             crystal$lastPlain = null;
-            return message;
+            return crystal$head(message.getString(), message);
         }
         String plain = message.getString();
         if (chat.isStackDuplicates() && plain.equals(crystal$lastPlain) && !allMessages.isEmpty()
@@ -67,7 +79,22 @@ public class MixinChatHud {
             crystal$lastPlain = plain;
             crystal$repeat = 1;
         }
-        return chat.decorate(message, crystal$repeat);
+        return crystal$head(plain, chat.decorate(message, crystal$repeat));
+    }
+
+    @Unique
+    private static Component crystal$head(String plain, Component line) {
+        CrystalClient client = CrystalClient.getInstance();
+        ChatHeads heads = client == null ? null : client.getModuleManager().getEnabled(ChatHeads.class);
+        return heads == null ? line : heads.decorate(plain, line);
+    }
+
+    /** Leaving a server clears the chat with true; F3+D passes false and still clears. */
+    @Inject(method = "clearMessages(Z)V", at = @At("HEAD"), cancellable = true)
+    private void crystal$keepHistory(boolean leaving, CallbackInfo ci) {
+        CrystalClient client = CrystalClient.getInstance();
+        ChatMod chat = client == null ? null : client.getModuleManager().getEnabled(ChatMod.class);
+        if (leaving && chat != null && chat.isKeepHistory()) ci.cancel();
     }
 
     @Inject(method = ADD_MESSAGE, at = @At("TAIL"))
@@ -86,6 +113,11 @@ public class MixinChatHud {
     private void onAddMessage(Component message, MessageSignature signature, GuiMessageTag indicator, CallbackInfo ci) {
     //?}
         if (CrystalClient.getInstance() == null) return;
+
+        if (dev.crystal.client.module.misc.StreamerUtils.hidesMessage(message.getString())) {
+            ci.cancel();
+            return;
+        }
 
         ChatFilter filter = CrystalClient.getInstance().getModuleManager().getModuleByName("ChatFilter")
                 .filter(m -> m.isEnabled())

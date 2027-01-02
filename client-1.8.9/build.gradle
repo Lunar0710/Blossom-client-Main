@@ -1,0 +1,53 @@
+// Blossom for Minecraft 1.8.9: its own small mod, since 1.8.9 (Java 8, LWJGL 2,
+// OpenGL 1) shares almost no code with the versions in ../client.
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.16-SNAPSHOT'
+    id 'legacy-looming' version '1.16-SNAPSHOT'
+}
+
+// The mod version is the big client's, so both always go out together.
+def shared = new Properties()
+file('../client/gradle.properties').withInputStream { shared.load(it) }
+
+version = "${shared.mod_version}+1.8.9"
+group = 'dev.blossom'
+base { archivesName = 'blossom' }
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.8.9'
+    mappings(legacy.yarn('1.8.9', '604'))
+    modImplementation "net.fabricmc:fabric-loader:${shared.loader_version}"
+}
+
+// Emotes, pets and auras are the big client's own sources. The few classes of the newer game they
+// use exist here under the same names in one package, so they lose their imports and move in with them.
+def shared189 = tasks.register('sharedSources', Copy) {
+    from('../client/src/main/java/dev/crystal/client') {
+        include 'emote/Emote.java', 'emote/EmoteParticles.java', 'render/PetMotion.java', 'render/AuraShape.java'
+        eachFile { it.path = "dev/blossom/legacy/wear/${it.name}" }
+    }
+    includeEmptyDirs = false
+    filteringCharset = 'UTF-8'
+    into layout.buildDirectory.dir('shared-sources')
+    filter { line -> line.startsWith('package ') ? 'package dev.blossom.legacy.wear;' : line ==~ /import (static )?(net\.minecraft|com\.mojang|dev\.crystal)\..*/ ? '' : line }
+}
+sourceSets.main.java.srcDir(shared189)
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand version: project.version }
+    // The big client's typeface and pictures, so there is only one copy of each.
+    from('../client/src/main/resources/assets/crystal') {
+        into 'assets/blossom'
+        include 'font/geist-medium.ttf', 'font/geist-semibold.ttf', 'font/Geist-OFL.txt'
+    }
+    from('../client/src/main/resources/assets/crystal/textures/gui') {
+        into 'assets/blossom/textures'
+        include 'logo.png', 'flower.png', 'loose_petal.png', 'cherry_grove.jpg', 'night_near.png', 'icon/*.png'
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 8
+}

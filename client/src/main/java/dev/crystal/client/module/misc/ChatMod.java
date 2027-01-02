@@ -35,6 +35,8 @@ public class ChatMod extends Module {
     private float opacity = 1f;
     private float width = 1f;
     private boolean stackDuplicates = true;
+    private boolean keepHistory = true;
+    private boolean emojis = true;
     private boolean timestamps = false;
     private boolean highlightName = true;
     private boolean highlightSound = true;
@@ -48,7 +50,7 @@ public class ChatMod extends Module {
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public ChatMod() {
-        super("Chat", "Chat size and opacity, stacked repeats, timestamps and name highlight", ModuleCategory.MISC);
+        super("Chat", "Größe und Deckkraft, gestapelte Nachrichten, Uhrzeit und dein Name farbig", ModuleCategory.MISC);
         setEnabled(true);
     }
 
@@ -78,15 +80,26 @@ public class ChatMod extends Module {
         apply();
     }
 
+    /** The size the chat is drawn in; above 1 the game would refuse it. */
+    public static double scale(double own) {
+        CrystalClient client = CrystalClient.getInstance();
+        ChatMod chat = client == null ? null : client.getModuleManager().getEnabled(ChatMod.class);
+        return chat != null && chat.scale > 1f ? chat.scale : own;
+    }
+
     private void apply() {
         var options = Minecraft.getInstance().options;
         if (options == null) return;
-        options.chatScale().set((double) scale);
+        // The game's own option ends at 1; what is bigger comes from scale(). Changing it twice wraps the lines anew.
+        options.chatScale().set(0.5);
+        options.chatScale().set(Math.min(1.0, scale));
         options.chatOpacity().set((double) opacity);
         options.chatWidth().set((double) width);
     }
 
     public boolean isStackDuplicates() { return stackDuplicates; }
+    public boolean isEmojis() { return emojis; }
+    public boolean isKeepHistory() { return keepHistory; }
 
     /**
      * The line as it should appear: optional time in front, a coloured marker
@@ -130,6 +143,8 @@ public class ChatMod extends Module {
     @Override
     public List<Setting<?>> getSettings() {
         return List.of(
+                new BooleanSetting("Emojis (:gg:, :heart:)", () -> emojis, v -> emojis = v, true),
+                new BooleanSetting("Chat beim Serverwechsel behalten", () -> keepHistory, v -> keepHistory = v, true),
                 new BooleanSetting("Stack Duplicates", () -> stackDuplicates, v -> stackDuplicates = v, true),
                 new BooleanSetting("Timestamps", () -> timestamps, v -> timestamps = v, false),
                 new BooleanSetting("Highlight Your Name", () -> highlightName, v -> highlightName = v, true),

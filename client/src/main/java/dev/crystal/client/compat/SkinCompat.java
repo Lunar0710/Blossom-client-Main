@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.PlayerSkin;
 
 /**
  * Player skins by texture id. 1.21.9 turned the skin's textures into assets
- * and moved the class; everything Nexora does with skins goes through here.
+ * and moved the class; everything Blossom does with skins goes through here.
  */
 public final class SkinCompat {
 
@@ -65,7 +65,7 @@ public final class SkinCompat {
 
     /**
      * `base` with another cape texture. Without an elytra texture of its own,
-     * the game paints the elytra with the cape texture; a Nexora cape isn't laid
+     * the game paints the elytra with the cape texture; a Blossom cape isn't laid
      * out for that (it is wider, with no elytra part), so the wings came out
      * bulky and smeared. Those get the normal elytra texture instead.
      */
@@ -80,7 +80,7 @@ public final class SkinCompat {
     }
 
     //? if >=1.21.9 {
-    /** A texture Nexora registered itself, as a skin asset. */
+    /** A texture Blossom registered itself, as a skin asset. */
     private record Texture(Identifier texturePath) implements ClientAsset.Texture {
         @Override
         public Identifier id() { return texturePath; }

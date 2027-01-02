@@ -10,6 +10,8 @@ public enum SettingType {
     COLOR,
     KEYBIND,
     TEXT,
+    /** Items ticked in a list; see {@link ItemsSetting}. */
+    ITEMS,
     /** A button that runs an action; see {@link ButtonSetting}. */
     ACTION
 }

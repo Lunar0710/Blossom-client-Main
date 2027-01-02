@@ -28,7 +28,7 @@ public final class HudProfiler {
     /** Once per frame, after the HUD is drawn. */
     public static void frame() {
         if (++frames < 300) return;
-        StringBuilder out = new StringBuilder("[Nexora] HUD profile (µs per frame):");
+        StringBuilder out = new StringBuilder("[Blossom] HUD profile (µs per frame):");
         TOTALS.entrySet().stream()
                 .sorted((a, b) -> Long.compare(b.getValue()[0], a.getValue()[0]))
                 .limit(12)

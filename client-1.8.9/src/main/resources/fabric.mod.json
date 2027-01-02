@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "blossom",
+  "version": "${version}",
+  "name": "Blossom",
+  "description": "Blossom Client for Minecraft 1.8.9",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.blossom.legacy.Blossom"] },
+  "mixins": ["blossom.mixins.json"],
+  "depends": { "fabricloader": ">=0.15.0", "minecraft": "1.8.9" }
+}

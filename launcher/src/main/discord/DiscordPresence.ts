@@ -1,13 +1,29 @@
+import fs from 'fs'
 import { Client } from '@xhayper/discord-rpc'
 import Store from 'electron-store'
 import { logger } from '../logs/Logger'
 
+/** Blossom Helper's application id (public, not a secret). The status itself is named "Blossom" below. */
+const APPLICATION_ID = '1585407841894932612'
+const SITE = 'https://lunar0710.github.io/Blossom-client-Main/'
+
 /**
- * Discord Application ID. Not a secret — every client using Rich Presence
- * ships its own ID publicly. Create the app at discord.com/developers, upload
- * the Nexora logo as an art asset named "crystal", and paste the ID here.
+ * Servers named in the status. Any other address may be a friend's private server or somebody's
+ * home connection, so for those the status only says "Multiplayer".
  */
-const APPLICATION_ID = process.env.CRYSTAL_DISCORD_APP_ID || ''
+const SERVERS: Record<string, string> = {
+  'hypixel.net': 'Hypixel', 'gommehd.net': 'GommeHD', 'cubecraft.net': 'CubeCraft', 'hugosmp.net': 'HugoSMP', 'donutsmp.net': 'DonutSMP',
+  'opsucht.net': 'OPSUCHT', 'minemen.club': 'Minemen Club', 'pvplegacy.net': 'PvP Legacy', 'mcpvp.club': 'MCPVP', 'stray.gg': 'Stray',
+}
+
+/** Where the game's log says the player went last, or null when it says nothing about it. */
+export function placeIn(log: string): string | null {
+  const last = [...log.matchAll(/Connecting to ([^,\s]+), \d+|Starting integrated minecraft server/g)].pop()
+  if (!last) return null
+  if (!last[1]) return 'Einzelspieler'
+  const host = last[1].toLowerCase().replace(/\.$/, ''), known = Object.keys(SERVERS).find(d => host === d || host.endsWith('.' + d))
+  return known ? `Auf ${SERVERS[known]}` : 'Multiplayer'
+}
 
 export interface PresenceState {
   /** Short line, e.g. "Spielt Minecraft 1.21.11". */
@@ -33,6 +49,7 @@ export class DiscordPresence {
   private connected = false
   private lastState: PresenceState | null = null
   private store: Store
+  private watcher: NodeJS.Timeout | null = null
 
   constructor(store: Store) {
     this.store = store
@@ -95,11 +112,13 @@ export class DiscordPresence {
 
     try {
       await this.client?.user?.setActivity({
+        name: 'Blossom',
         details: state.details,
         state: state.state,
         startTimestamp: state.startedAt,
-        largeImageKey: 'crystal',
-        largeImageText: 'Nexora Client',
+        largeImageKey: SITE + 'icon.png',
+        largeImageText: 'Blossom',
+        buttons: [{ label: 'Blossom ansehen', url: SITE }],
         instance: false,
       })
     } catch (err) {
@@ -120,14 +139,34 @@ export class DiscordPresence {
 
   /** Back to the default "sitting in the launcher" line. */
   idle(): Promise<void> {
+    this.unwatch()
     return this.update({ details: 'Im Launcher', startedAt: Date.now() })
   }
 
-  playing(instanceName: string, gameVersion: string): Promise<void> {
-    return this.update({
-      details: `Spielt Minecraft ${gameVersion}`,
-      state: instanceName,
-      startedAt: Date.now(),
-    })
+  /** A game is running; its log tells which server the player is on. */
+  playing(what: string, logFile: string): Promise<void> {
+    this.unwatch()
+    const startedAt = Date.now()
+    let at = 0, place = ''
+    this.watcher = setInterval(() => {
+      const before = place
+      try {
+        const size = fs.statSync(logFile).size
+        if (size < at) at = 0
+        // Only what is new, with a little overlap for a line cut in half.
+        const from = Math.max(0, at - 200), chunk = Buffer.alloc(size - from), fd = fs.openSync(logFile, 'r')
+        try { fs.readSync(fd, chunk, 0, chunk.length, from) } finally { fs.closeSync(fd) }
+        at = size
+        place = placeIn(chunk.toString('utf8')) ?? place
+      } catch { /* no log yet */ }
+      // Also when Discord was opened after the game.
+      if (place !== before || !this.connected) void this.update({ details: what, state: place || undefined, startedAt })
+    }, 15_000)
+    return this.update({ details: what, startedAt })
+  }
+
+  private unwatch(): void {
+    if (this.watcher) clearInterval(this.watcher)
+    this.watcher = null
   }
 }

@@ -27,7 +27,7 @@ public class MenuBlur extends Module {
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public MenuBlur() {
-        super("MenuBlur", "Blurs the background behind pause and inventory menus", ModuleCategory.RENDER);
+        super("MenuBlur", "Unscharfer Hintergrund hinter Pausenmenü und Inventar", ModuleCategory.RENDER);
         setEnabled(true);
     }
 
@@ -44,6 +44,13 @@ public class MenuBlur extends Module {
         options.menuBackgroundBlurriness().set(previousBlurriness);
     }
 
+    /** What is drawn: the game's own option ends at 10 and falls back to 5 above that. */
+    public static int strength(int own) {
+        CrystalClient client = CrystalClient.getInstance();
+        MenuBlur blur = client == null ? null : client.getModuleManager().getEnabled(MenuBlur.class);
+        return blur != null && blur.strength > 10f ? Math.round(blur.strength) : own;
+    }
+
     private void onTick(TickEvent event) {
         if (capturedPrevious) return;
         var options = event.getClient().options;
@@ -51,7 +58,7 @@ public class MenuBlur extends Module {
         var option = options.menuBackgroundBlurriness();
         previousBlurriness = option.get();
         capturedPrevious = true;
-        option.set(Math.round(strength));
+        option.set(Math.min(10, Math.round(strength)));
     }
 
     @Override
@@ -59,7 +66,7 @@ public class MenuBlur extends Module {
         return List.of(new SliderSetting("Strength", () -> strength, v -> {
             strength = v;
             var options = Minecraft.getInstance().options;
-            if (isEnabled() && options != null) options.menuBackgroundBlurriness().set(Math.round(strength));
+            if (isEnabled() && options != null) options.menuBackgroundBlurriness().set(Math.min(10, Math.round(strength)));
         }, 0f, 30f, 1f, 0));
     }
 }

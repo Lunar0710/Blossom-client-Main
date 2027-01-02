@@ -1,3 +1,4 @@
+import { locale } from '@/i18n'
 import React, { useEffect, useMemo, useState, useCallback } from 'react'
 import { Images, Copy, FolderOpen, Trash2, X, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react'
 import { Page, PageHeader, EmptyState } from '../ui/Page'
@@ -16,7 +17,7 @@ const api = (window as any).crystal
 const key = (s: Screenshot) => `${s.instanceId}/${s.fileName}`
 
 function fmtDate(ms: number) {
-  return new Date(ms).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+  return new Date(ms).toLocaleString(locale(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
 export function Screenshots() {

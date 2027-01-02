@@ -1,0 +1,48 @@
+# Builds Blossom for Minecraft 1.8.9 and starts it once in a test world.
+# Log and pictures go to the branches blossom-189-out-<java>. Nothing is published.
+name: Blossom 1.8.9
+on: { push: { branches: [blossom-189] } }
+permissions: { contents: write }
+concurrency: { group: blossom-189, cancel-in-progress: true }
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      # 21: the same with Pylon (LGPL), which swaps LWJGL 2 for 3.
+      matrix: { java: ["8", "21"] }
+    defaults: { run: { working-directory: client-1.8.9 } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "8\n21" }
+      - uses: actions/cache@v4
+        with: { path: ~/.gradle, key: blossom-189-1 }
+      - name: Display
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 x11-xserver-utils libxrandr2 libxxf86vm1
+      - name: Build
+        run: bash ./gradlew build --no-daemon 2>&1 | tee ../log.txt; exit ${PIPESTATUS[0]}
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: launcher/package-lock.json }
+      # Through the launcher itself, the way players start it.
+      - name: Play
+        working-directory: launcher
+        env: { CRYSTAL_SMOKE_VERSION: "1.8.9", CRYSTAL_SMOKE_PLAY: "1", CRYSTAL_SMOKE_JAVA: "${{ matrix.java }}", CRYSTAL_SMOKE_ROOT: /tmp/blossom }
+        run: |
+          mkdir -p ../client/build/libs /tmp/blossom && cp ../client-1.8.9/build/libs/blossom-*+1.8.9.jar ../client/build/libs/
+          mkdir -p /tmp/blossom/instances/smoke/mods
+          if [ ${{ matrix.java }} = 8 ]; then unset CRYSTAL_SMOKE_JAVA; else curl -sfL -o /tmp/blossom/instances/smoke/mods/pylon.jar "$(curl -sf "https://api.modrinth.com/v2/project/pylon/version/0.3.3" | jq -r ".files[0].url")"; fi
+          # The big client's jar, as far as the cosmetics need it, and something put on in the launcher.
+          V=$(grep -oP "^mod_version=\K.*" ../client/gradle.properties | tr -d "\r"); (cd ../client/src/main/resources && zip -qr0 ../../../build/libs/blossom-$V+1.21.11.jar assets)
+          node ../client-1.8.9/smoke-loadout.cjs /tmp/blossom
+          npm ci --ignore-scripts --no-audit --no-fund && npm run -s build:main
+          unset JAVA_HOME
+          timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" node scripts/smoke-launch.cjs 2>&1 | tee ../play.txt; exit ${PIPESTATUS[0]}
+      - name: Hand over
+        if: always()
+        run: |
+          mkdir -p ../out && cd ../out && cp ../log.txt ../play.txt /tmp/blossom/instances/smoke/screenshots/*.png /tmp/blossom/instances/smoke/crash-reports/* /tmp/blossom/instances/smoke/blossom-launch.log . 2>/dev/null || true
+          echo "$GITHUB_SHA" > commit && git init -q -b blossom-189-out-${{ matrix.java }}
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Test run" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" blossom-189-out-${{ matrix.java }}

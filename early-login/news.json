@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0-beta.35",
+  "title": "Blossom 2.0 Beta 35: 8 neue Emotes, 6 neue Cosmetics und weniger Abstürze",
+  "points": [
+    "8 neue Emotes: Engel, Automat, Schatz, Schneemann, Rückwärts, Schwarzes Loch, Hai und Tornado",
+    "6 neue Cosmetics: Meeresgurken, TNT-Hut, Shulker-Rucksack, Sculk-Flügel, Hilfsgeist und Mini-Creeper, jeweils in vier Farben",
+    "Absturz behoben: Weit entfernte Feuerwerksraketen beenden das Spiel mit Lite oder Performance-Modus nicht mehr",
+    "Mehr FPS auf 26.2, wenn viele HUD-Module an sind",
+    "Große Chat-Schrift und starke Menü-Unschärfe wirken jetzt wirklich"
+  ]
+}

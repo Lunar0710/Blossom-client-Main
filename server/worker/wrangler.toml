@@ -1,4 +1,4 @@
-# Nexora server on Cloudflare Workers (free plan: SQLite-backed Durable Objects).
+# Blossom server on Cloudflare Workers (free plan: SQLite-backed Durable Objects).
 # Deploy: npx wrangler login (once), then npx wrangler deploy
 name = "nexora-server"
 main = "src/index.js"
@@ -15,3 +15,5 @@ new_sqlite_classes = ["Hub"]
 [vars]
 # Minecraft names with the owner rank, comma separated.
 OWNERS = "Lunar_cpvp"
+# The Discord bot (early-login/).
+HELPER = "https://blossom-helper.blossomclient.workers.dev"

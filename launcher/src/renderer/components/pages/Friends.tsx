@@ -1,12 +1,18 @@
+import { locale } from '@/i18n'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { UserPlus, Users, X, Check, Send, MessageCircle, UserMinus, RefreshCw, Gamepad2, LogIn, MailPlus } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { UserPlus, Users, X, Check, Send, UserMinus, UserRound, RefreshCw, Gamepad2, LogIn, MailPlus } from 'lucide-react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { notify } from '../../store/notificationStore'
+import { type RankId } from '../../data/ranks'
+import { AvatarFrame } from '../ui/AvatarFrame'
+import { PlayerHead } from '../ui/PlayerHead'
+import { MiniProfile, NamePlate, Note, ServerTag, StyledName, type DiscordCard } from '../ui/ProfileLooks'
+import { JoinButton, STATUS_DOT, doing, type Status } from '../ui/FriendStatus'
+import { BlossomLogo } from '../../theme/logoVariants'
 import { Page, PageHeader, EmptyState } from '../ui/Page'
 
-type Status = 'offline' | 'launcher' | 'game'
 interface Person { uuid: string; name: string | null }
-interface Friend extends Person { status: Status }
+interface Friend extends Person { status: Status; server?: string | null; rank?: RankId; frame?: string; deco?: string; plate?: string; dcPlate?: string; nameStyle?: string; note?: string; emoji?: string; tag?: DiscordCard['tag'] }
 interface ChatMessage { id: string; from: string; to: string; name: string; text: string; at: number }
 interface Invite { from: Person; server: string; at: number }
 type NetState = 'no-server' | 'offline-account' | 'no-account' | 'connecting' | 'online' | 'error'
@@ -21,22 +27,21 @@ interface Snapshot {
 
 const api = (window as any).crystal
 
-const STATUS_LABEL: Record<Status, string> = { game: 'Spielt gerade', launcher: 'Im Launcher', offline: 'Offline' }
-const STATUS_DOT: Record<Status, string> = { game: 'bg-crystal-success', launcher: 'bg-sky-400', offline: 'bg-crystal-muted/40' }
 const STATE_TEXT: Record<Exclude<NetState, 'online'>, string> = {
-  'no-server': 'Der Nexora-Server ist gerade nicht erreichbar. Prüf deine Internetverbindung, es wird gleich erneut versucht.',
+  'no-server': 'Der Blossom-Server ist gerade nicht erreichbar. Prüf deine Internetverbindung, es wird gleich erneut versucht.',
   'offline-account': 'Freunde und Chat brauchen ein Microsoft-Konto. Mit einem Offline-Konto geht das nicht.',
   'no-account': 'Melde dich an, dann siehst du hier deine Freunde.',
-  connecting: 'Verbinde mit dem Nexora-Server…',
-  error: 'Der Nexora-Server ist gerade nicht erreichbar. Nexora versucht es gleich wieder.',
+  connecting: 'Verbinde mit dem Blossom-Server…',
+  error: 'Der Blossom-Server ist gerade nicht erreichbar. Blossom versucht es gleich wieder.',
 }
 
-function Avatar({ name, status, size = 32 }: { name: string | null; status?: Status; size?: number }) {
+function Avatar({ name, status, frame, deco, size = 36 }: { name: string | null; status?: Status; frame?: string; deco?: string; size?: number }) {
   return (
-    <span className="relative shrink-0 rounded-full bg-crystal-accent/12 ring-1 ring-inset ring-white/10 flex items-center justify-center text-crystal-text font-semibold"
-      style={{ width: size, height: size, fontSize: size * 0.38 }}>
-      {(name ?? '?').charAt(0).toUpperCase()}
-      {status && <span className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-crystal-card ${STATUS_DOT[status]}`} aria-hidden="true" />}
+    <span className="relative shrink-0">
+      <AvatarFrame frame={frame} discord={deco} className={`align-top ${status === 'offline' ? 'grayscale opacity-60' : ''}`}>
+        <PlayerHead name={name} size={size} className="!rounded-[10px]" />
+      </AvatarFrame>
+      {status && <span className={`absolute -right-1 -bottom-1 h-3 w-3 rounded-full ring-[3px] ring-crystal-panel ${STATUS_DOT[status]}`} aria-hidden="true" />}
     </span>
   )
 }
@@ -44,15 +49,17 @@ function Avatar({ name, status, size = 32 }: { name: string | null; status?: Sta
 function time(at: number) {
   const d = new Date(at)
   const today = new Date().toDateString() === d.toDateString()
-  return today ? d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
-    : d.toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+  return today ? d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
+    : d.toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
 }
 
 export function Friends() {
   const [snap, setSnap] = useState<Snapshot | null>(null)
   const [adding, setAdding] = useState(false)
   const [newName, setNewName] = useState('')
-  const [open, setOpen] = useState<string | null>(null)
+  // A profile's "Nachricht" opens the conversation right away.
+  const [open, setOpen] = useState<string | null>(useSearchParams()[0].get('chat'))
+  const [mini, setMini] = useState(false)
   const [history, setHistory] = useState<Record<string, ChatMessage[]>>({})
   const [draft, setDraft] = useState('')
   const [invites, setInvites] = useState<Invite[]>([])
@@ -72,7 +79,10 @@ export function Friends() {
           setSnap(s => s && { ...s, friends: m.friends, incoming: m.incoming, outgoing: m.outgoing, unread: m.unread })
           break
         case 'presence':
-          setSnap(s => s && { ...s, friends: s.friends.map(f => (f.uuid === m.uuid ? { ...f, status: m.status } : f)) })
+          setSnap(s => s && { ...s, friends: s.friends.map(f => (f.uuid === m.uuid ? { ...f, status: m.status, server: m.server ?? null } : f)) })
+          break
+        case 'friend-server':
+          setSnap(s => s && { ...s, friends: s.friends.map(f => (f.uuid === m.uuid ? { ...f, server: m.server ?? null } : f)) })
           break
         case 'unread':
           setSnap(s => s && { ...s, unread: m.unread })
@@ -104,6 +114,7 @@ export function Friends() {
           notify({ type: 'success', message: `${m.by?.name ?? 'Jemand'} ist jetzt dein Freund.` })
           break
         case 'error':
+          asked.current = null
           notify({ type: 'error', message: m.message })
           break
       }
@@ -113,6 +124,7 @@ export function Friends() {
 
   // Opening a conversation loads its history and marks it read.
   useEffect(() => {
+    setMini(false)
     if (!open) return
     api?.socialSend({ t: 'chat-history', with: open })
     api?.socialSend({ t: 'chat-read', with: open })
@@ -128,19 +140,49 @@ export function Friends() {
   const online = snap?.state === 'online'
   const openFriend = friends.find(f => f.uuid === open) ?? null
 
-  function addFriend() {
-    const name = newName.trim()
-    if (!name) return
-    api?.socialSend({ t: 'friend-add', name })
-    notify({ type: 'info', message: `Anfrage an ${name} gesendet.` })
+  // The server answers with the new list: only when the name is in it was the request really sent.
+  const asked = useRef<string | null>(null)
+  useEffect(() => {
+    const name = asked.current?.toLowerCase()
+    if (!name || !snap) return
+    const has = (list: { name: string | null }[]) => list.some(p => p.name?.toLowerCase() === name)
+    if (!has(snap.outgoing) && !has(snap.friends)) return
+    asked.current = null
+    notify({ type: 'success', message: has(snap.friends) ? `${newName.trim() || name} ist dein Freund.` : `Anfrage an ${newName.trim() || name} gesendet.` })
     setNewName('')
     setAdding(false)
+  }, [snap])
+
+  async function addFriend() {
+    const name = newName.trim()
+    if (!name) return
+    asked.current = name
+    if (await api?.socialSend({ t: 'friend-add', name }) !== true) {
+      asked.current = null
+      notify({ type: 'error', message: 'Keine Verbindung zum Blossom-Server. Versuch es gleich nochmal.' })
+    }
+  }
+
+  // The server takes only so many messages in ten seconds. What is too fast waits its turn here, nothing gets lost.
+  const waiting = useRef<{ to: string; text: string }[]>([]), sentAt = useRef<number[]>([]), pump = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [tooFast, setTooFast] = useState(false)
+  function sendWaiting() {
+    pump.current = null
+    const now = Date.now()
+    sentAt.current = sentAt.current.filter(at => now - at < 10500)
+    while (waiting.current.length && sentAt.current.length < 9) {
+      sentAt.current.push(now)
+      api?.socialSend({ t: 'chat-send', ...waiting.current.shift()! })
+    }
+    setTooFast(waiting.current.length > 0)
+    if (waiting.current.length) pump.current = setTimeout(sendWaiting, Math.max(50, sentAt.current[0] + 10500 - now))
   }
 
   function sendChat() {
     const text = draft.trim()
-    if (!text || !open) return
-    api?.socialSend({ t: 'chat-send', to: open, text })
+    if (!text || !open || waiting.current.length >= 20) return
+    waiting.current.push({ to: open, text })
+    if (!pump.current) sendWaiting()
     setDraft('')
   }
 
@@ -187,14 +229,14 @@ export function Friends() {
           <div className="space-y-6">
             {invites.length > 0 && (
               <section>
-                <h2 className="nexora-display text-[15px] text-crystal-text mb-3 px-0.5">Einladungen</h2>
+                <h2 className="nexora-display text-[19px] text-crystal-text mb-3">Einladungen</h2>
                 <div className="crystal-card divide-y divide-white/[0.06] overflow-hidden">
                   {invites.map(inv => (
                     <div key={inv.from.uuid + inv.at} className="flex items-center gap-3 px-3.5 py-2.5">
                       <Avatar name={inv.from.name} size={28} />
                       <div className="flex-1 min-w-0">
                         <p className="text-[13px] text-crystal-text truncate">{inv.from.name}</p>
-                        <p className="text-[11px] text-crystal-muted truncate">lädt dich auf {inv.server} ein</p>
+                        <p className="text-[11px] text-crystal-muted truncate">{`lädt dich auf ${inv.server} ein`}</p>
                       </div>
                       <button onClick={() => navigate(`/launch?join=${encodeURIComponent(inv.server)}&autostart=1`)}
                         className="crystal-btn-primary text-[12px] px-3 py-1.5"><LogIn size={12} /> Beitreten</button>
@@ -207,14 +249,14 @@ export function Friends() {
             )}
             {requests > 0 && (
               <section>
-                <h2 className="nexora-display text-[15px] text-crystal-text mb-3 px-0.5">Anfragen</h2>
+                <h2 className="nexora-display text-[19px] text-crystal-text mb-3">Anfragen</h2>
                 <div className="crystal-card divide-y divide-white/[0.06] overflow-hidden">
                   {snap!.incoming.map(p => (
                     <div key={p.uuid} className="flex items-center gap-3 px-3.5 py-2.5">
                       <Avatar name={p.name} size={28} />
                       <p className="flex-1 min-w-0 text-[13px] text-crystal-text truncate">{p.name ?? 'Unbekannt'}</p>
                       <button onClick={() => api?.socialSend({ t: 'friend-accept', uuid: p.uuid })} aria-label={`${p.name} annehmen`}
-                        className="p-1.5 rounded-full bg-crystal-accent text-crystal-bg hover:brightness-110 nexora-ease"><Check size={13} /></button>
+                        className="p-1.5 rounded-full bg-crystal-accent text-on-accent hover:brightness-110 nexora-ease"><Check size={13} /></button>
                       <button onClick={() => api?.socialSend({ t: 'friend-decline', uuid: p.uuid })} aria-label={`${p.name} ablehnen`}
                         className="p-1.5 rounded-full text-crystal-muted hover:text-crystal-text hover:bg-white/[0.06] nexora-ease"><X size={13} /></button>
                     </div>
@@ -235,7 +277,7 @@ export function Friends() {
             )}
 
             <section>
-              <h2 className="nexora-display text-[15px] text-crystal-text mb-3 px-0.5">
+              <h2 className="nexora-display text-[19px] text-crystal-text mb-3">
                 Freunde <span className="text-crystal-muted font-normal">{friends.filter(f => f.status !== 'offline').length} online</span>
               </h2>
               {friends.length === 0 ? (
@@ -249,13 +291,16 @@ export function Friends() {
                     const unread = snap!.unread[f.uuid] ?? 0
                     return (
                       <button key={f.uuid} onClick={() => setOpen(f.uuid)}
-                        className={`w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-left nexora-ease ${open === f.uuid ? 'nexora-nav-active' : 'hover:bg-white/[0.04]'}`}>
-                        <Avatar name={f.name} status={f.status} />
-                        <span className="flex-1 min-w-0">
-                          <span className="block text-[13px] text-crystal-text truncate">{f.name ?? 'Unbekannt'}</span>
-                          <span className={`block text-[11px] ${f.status === 'game' ? 'text-crystal-success' : 'text-crystal-muted'}`}>{STATUS_LABEL[f.status]}</span>
+                        className={`relative overflow-hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-[12px] text-left nexora-ease ${open === f.uuid && (f.plate || f.dcPlate) ? 'ring-2 ring-inset ring-crystal-accent' : ''} ${open === f.uuid ? 'bg-crystal-accent/15' : 'hover:bg-white/[0.04]'}`}>
+                        <NamePlate plate={f.plate} discord={f.dcPlate} />{(f.plate || f.dcPlate) && <span aria-hidden="true" className="absolute inset-y-0 left-0 w-3/4 pointer-events-none bg-gradient-to-r from-black/75 via-black/50 to-transparent" />}
+                        <Avatar name={f.name} status={f.status} frame={f.frame} deco={f.deco} />
+                        <span className="relative flex-1 min-w-0">
+                          <span className="flex items-center gap-1.5 text-[15px] font-medium">{f.name ? <StyledName name={f.name} rank={f.rank} style={f.nameStyle} className="truncate" /> : 'Unbekannt'}{f.tag && <ServerTag tag={f.tag} />}</span>
+                          {(f.note || f.emoji) && f.status !== 'offline' ? <Note of={f} className={`max-w-full text-[13px] ${f.plate || f.dcPlate ? 'text-white/85' : 'text-crystal-muted'}`} />
+                            : null}
+                          {(!(f.note || f.emoji) || f.status === 'offline' || (f.status === 'game' && f.server)) && <span className={`block truncate text-[13px] ${f.plate || f.dcPlate ? 'text-white/90' : f.status === 'game' ? 'text-crystal-success' : 'text-crystal-muted'}`}>{doing(f)}</span>}
                         </span>
-                        {unread > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-crystal-accent text-crystal-bg text-[11px] font-semibold flex items-center justify-center tabular">{unread}</span>}
+                        {unread > 0 && <span className="relative min-w-[20px] h-5 px-1.5 rounded-full bg-crystal-accent text-on-accent text-[11px] font-semibold flex items-center justify-center tabular">{unread}</span>}
                       </button>
                     )
                   })}
@@ -264,23 +309,26 @@ export function Friends() {
             </section>
           </div>
 
-          <section className="crystal-card flex flex-col h-[520px] overflow-hidden">
+          <section className="crystal-card relative flex flex-col h-[max(420px,calc(100vh-270px))] overflow-hidden">
             {!openFriend ? (
               <div className="flex-1 flex flex-col items-center justify-center text-center px-8">
-                <MessageCircle size={26} strokeWidth={1.5} className="text-crystal-muted/70 mb-3" />
-                <p className="text-[13px] text-crystal-text font-medium">Wähl einen Freund</p>
-                <p className="text-xs text-crystal-muted mt-1 max-w-[40ch]">Nachrichten kommen auch an, wenn er gerade offline ist, und erscheinen im Spiel als Hinweis.</p>
+                <BlossomLogo size={92} className="opacity-20 mb-5" />
+                <p className="nexora-display text-[20px] text-crystal-text">Wähl einen Freund</p>
+                <p className="text-[14px] text-crystal-muted mt-1.5 max-w-[40ch]">Nachrichten kommen auch an, wenn er gerade offline ist, und erscheinen im Spiel als Hinweis.</p>
               </div>
             ) : (
               <>
                 <header className="flex items-center gap-3 px-4 py-3 border-b border-white/[0.06]">
-                  <Avatar name={openFriend.name} status={openFriend.status} />
+                  <button onClick={() => setMini(m => !m)} aria-label={`Profil von ${openFriend.name}`} title="Kleines Profil" className="shrink-0"><Avatar name={openFriend.name} status={openFriend.status} frame={openFriend.frame} deco={openFriend.deco} /></button>
+                  {mini && openFriend.name && <MiniProfile name={openFriend.name} onClose={() => setMini(false)} />}
                   <div className="flex-1 min-w-0">
-                    <p className="text-[13.5px] font-medium text-crystal-text truncate">{openFriend.name}</p>
-                    <p className="text-[11px] text-crystal-muted flex items-center gap-1">
-                      {openFriend.status === 'game' && <Gamepad2 size={11} />}{STATUS_LABEL[openFriend.status]}
+                    <p className="text-[13.5px] font-medium truncate"><StyledName name={openFriend.name} rank={openFriend.rank} style={openFriend.nameStyle} /></p>
+                    <p className={`text-[12px] flex items-center gap-1 ${openFriend.status === 'game' ? 'text-crystal-success' : 'text-crystal-muted'}`}>
+                      {openFriend.status === 'game' && <Gamepad2 size={12} className="shrink-0" />}<span className="truncate">{doing(openFriend)}</span>
                     </p>
                   </div>
+                  <JoinButton of={openFriend} />
+                  <button onClick={() => navigate(`/profile/${openFriend.name}`)} className="crystal-btn-ghost text-[12px]"><UserRound size={13} /> Profil</button>
                   {openFriend.status !== 'offline' && (
                     <button onClick={() => api?.socialSend({ t: 'invite', to: openFriend.uuid })}
                       className="crystal-btn-ghost text-[12px]" title="Auf den Server einladen, auf dem du gerade spielst"><MailPlus size={13} /> Einladen</button>
@@ -296,15 +344,16 @@ export function Friends() {
                     const mine = msg.from === snap!.me?.uuid
                     return (
                       <div key={msg.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-                        <div className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-[13px] leading-snug ${mine ? 'bg-crystal-accent text-crystal-bg rounded-br-md' : 'bg-white/[0.06] text-crystal-text rounded-bl-md'}`}>
-                          <p className="whitespace-pre-wrap break-words">{msg.text}</p>
-                          <p className={`text-[10px] mt-0.5 ${mine ? 'text-crystal-bg/60' : 'text-crystal-muted'}`}>{time(msg.at)}</p>
+                        <div className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-[13px] leading-snug ${mine ? 'bg-crystal-accent text-on-accent rounded-br-md' : 'bg-white/[0.06] text-crystal-text rounded-bl-md'}`}>
+                          <p translate="no" className="whitespace-pre-wrap break-words">{msg.text}</p>
+                          <p className={`text-[10px] mt-0.5 ${mine ? 'text-on-accent opacity-60' : 'text-crystal-muted'}`}>{time(msg.at)}</p>
                         </div>
                       </div>
                     )
                   })}
                   <div ref={listEnd} />
                 </div>
+                {tooFast && <p role="status" className="px-4 pb-1.5 text-[12px] text-crystal-muted">Du schreibst zu schnell. Der Rest geht gleich raus.</p>}
                 <div className="flex gap-2 p-3 border-t border-white/[0.06]">
                   <input value={draft} maxLength={500} onChange={e => setDraft(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && !e.shiftKey && sendChat()}

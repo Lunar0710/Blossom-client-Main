@@ -1,7 +1,6 @@
 package dev.crystal.client.module.misc;
 
 import dev.crystal.client.event.events.TickEvent;
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.crystal.client.CrystalClient;
 import dev.crystal.client.module.ButtonSetting;
 import dev.crystal.client.module.HiddenTextSetting;
@@ -35,7 +34,7 @@ public class PackOrganizer extends Module {
     private final Consumer<TickEvent> tickListener = e -> checkKeys();
 
     public PackOrganizer() {
-        super("PackOrganizer", "Save up to three resource pack sets and switch between them with one click or key", ModuleCategory.MISC);
+        super("PackOrganizer", "Drei Texture-Pack-Sets speichern und mit einer Taste wechseln", ModuleCategory.MISC);
         setEnabled(true);
     }
 
@@ -87,7 +86,7 @@ public class PackOrganizer extends Module {
     private void checkKeys() {
         if (mc.screen != null) return;
         for (int i = 0; i < SLOTS; i++) {
-            boolean down = slotKeys[i] > 0 && InputConstants.isKeyDown(mc.getWindow(), slotKeys[i]);
+            boolean down = slotKeys[i] > 0 && dev.crystal.client.util.Keys.down(mc, slotKeys[i]);
             if (down && !keyWasDown[i]) load(i);
             keyWasDown[i] = down;
         }
@@ -95,7 +94,7 @@ public class PackOrganizer extends Module {
 
     private void notify(String message) {
         Minecraft client = Minecraft.getInstance();
-        if (client.player != null) client.player.displayClientMessage(Component.literal("[Nexora] " + message), true);
+        if (client.player != null) client.player.displayClientMessage(dev.crystal.client.util.Lang.literal("[Blossom] " + message), true);
     }
 
     @Override
