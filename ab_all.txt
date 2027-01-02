@@ -1,0 +1,529 @@
+745 samples in frames of 830
+
+TREE
+100.0 .minecraft.class_757.method_3192
+  4.3 ..minecraft.class_329.method_72738
+  4.3 ...minecraft.class_329.method_72739
+  4.3 ....minecraft.class_359.wrapMethod$eff001$noxesium$wrapSubtitleRender
+  4.3 .....minecraft.class_332.noxesium$whileRescaled
+  4.3 ......minecraft.class_1041.noxesium$whileRescaled
+  4.3 .......minecraft.class_359.mdf3a227$noxesium$lambda$wrapSubtitleRender$0$1
+  4.3 ........hud.HudElementRegistryImpl$RootLayer.render
+  4.3 .........client.CrystalClient.lambda$onInitializeClient$1
+  4.3 ..........gui.CrystalHUD.render
+  4.3 ...........gui.CrystalHUD.drawOnScreen
+  3.6 ............gui.CrystalHUD.drawModule
+  3.6 .............gui.CrystalHUD.draw
+  3.4 ..............gui.CrystalHUD.drawStyledText
+  3.2 ...............gui.CrystalHUD.hudText
+  3.2 ................minecraft.class_332.method_51433
+  1.6 .................minecraft.class_1078.method_30934
+  1.6 ..................minecraft.class_5491.method_30922
+  1.6 .................minecraft.class_332.method_51430
+  1.6 ..................minecraft.class_11246.method_70921
+  1.3 ...................minecraft.class_11246.method_71531
+ 95.0 ..minecraft.class_757.method_3188$mixinextras$wrapped$113
+ 93.8 ...minecraft.class_761.method_22710
+ 31.1 ....minecraft.class_702.method_74283
+ 30.9 .....minecraft.class_11940.method_74276
+ 17.9 ......minecraft.class_3940.method_3074
+  1.2 .......joml.Quaternionf.rotateZ
+ 16.0 .......minecraft.class_3940.method_60373
+ 14.2 ........minecraft.class_3940.method_60375
+  8.9 .........minecraft.class_703.method_3068
+  8.5 ..........minecraft.class_761.method_23794
+  8.2 ...........minecraft.class_761.method_23793
+  8.2 ............minecraft.class_761$class_10948.method_68890
+  8.2 .............minecraft.class_1920.method_8314
+  1.5 ..............light.StarLightInterface$1.method_15543
+  6.7 ..............light.StarLightInterface$2.method_15543
+  1.7 ...............light.StarLightInterface.getAnyChunkNow
+  1.7 ................minecraft.class_3218.getAnyChunkImmediately
+  1.7 .................minecraft.class_3898.method_17216
+  1.7 ..................minecraft.class_3898.method_17255
+  1.7 ...................scheduler.StatusAdvancingScheduler.getHolder
+ 12.9 ......minecraft.class_4604.method_74404
+ 12.9 .......joml.FrustumIntersection.testPoint
+ 22.3 ....minecraft.class_761.method_72917
+ 13.0 .....minecraft.class_761.method_72914
+ 13.0 ......minecraft.class_898.method_72977
+ 13.0 .......minecraft.class_897.method_62425
+  1.6 ........minecraft.class_877.method_62354
+  1.6 .........minecraft.class_877.method_62375
+  1.7 ........minecraft.class_897.method_73154
+  1.7 .........minecraft.class_897.method_72979
+  3.0 ........minecraft.class_916.method_62354
+  2.8 .........minecraft.class_916.method_62470
+  1.7 ..........minecraft.class_10428.method_65581
+  1.5 ...........minecraft.class_10442.method_65595
+  1.5 ............minecraft.class_10442.method_65598
+  8.7 .....minecraft.class_898.method_3950
+  6.7 ......minecraft.class_897.method_3933
+  4.3 .......minecraft.class_897.wrapOperation$ejp000$sodium$preShouldRender
+  3.6 ........render.SodiumWorldRenderer.isEntityVisible
+  2.7 .........render.SodiumWorldRenderer.isBoxVisible
+  1.7 ..........chunk.RenderSectionManager.isSectionVisible
+  1.7 ...........chunk.RenderSectionManager.getRenderSection
+  1.7 ............longs.Long2ReferenceOpenHashMap.get
+  1.3 .......minecraft.class_922.method_62358
+  1.3 ........minecraft.class_922.method_62463
+  1.9 ......minecraft.class_898.method_3953
+  1.7 ....minecraft.class_761.method_74752
+  1.7 .....render.SodiumWorldRenderer.setupTerrain
+ 34.1 ....minecraft.class_9909.method_61910
+  5.2 .....minecraft.class_761.method_62213
+  5.2 ......minecraft.class_761.wrapOperation$dbf000$iris$renderTranslucentParticles
+  5.2 .......minecraft.class_11684.method_73002
+  5.0 ........minecraft.class_11977.method_74407
+  5.0 .........minecraft.class_11977.wrapOperation$dbe000$iris$overrideCode
+  4.8 ..........minecraft.class_11944.method_74755
+  4.4 ...........minecraft.class_11944$class_11946.method_74328
+  4.4 ............minecraft.class_11944.method_74753
+  4.4 .............minecraft.class_11944.handler$ekg000$sodium$render
+  3.6 ..............minecraft.class_11944.sodium$emitVertices
+  3.6 ...............system.MemoryStack.stackPush
+  3.6 ................system.MemoryStack.stackGet
+  3.6 .................lang.ThreadLocal.get
+  3.6 ..................lang.ThreadLocal.get
+  3.6 ...................lang.ThreadLocal$ThreadLocalMap.getEntry
+  3.6 ....................lang.ThreadLocal$ThreadLocalMap.getEntryAfterMiss
+ 27.5 .....minecraft.class_761.method_62214
+  8.7 ......minecraft.class_761.method_72916
+  8.2 .......minecraft.class_898.method_72976
+  1.7 ........minecraft.class_877.method_3936
+  1.7 .........minecraft.class_877.method_62376
+  1.7 ..........minecraft.class_922.method_4054
+  2.8 ........minecraft.class_916.method_3936
+  2.8 .........minecraft.class_916.method_3996
+  1.3 ..........minecraft.class_10444.method_72173
+  1.2 ...........minecraft.class_10444.method_67991
+ 17.4 ......minecraft.class_761.wrapOperation$dbf000$iris$renderMainParticles
+ 17.3 .......minecraft.class_11684.method_73002
+  9.9 ........minecraft.class_11687.method_73010
+  9.9 .........minecraft.class_918.method_62476
+  9.5 ..........minecraft.class_918.wrapOperation$ekf000$sodium$renderModelFast
+  9.5 ...........minecraft.class_918.renderBakedItemQuads
+  8.3 ............model.BakedModelEncoder.writeQuadVertices
+  7.8 .............minecraft.class_777.getZ
+  7.8 ..............minecraft.class_777.method_76648
+  5.2 ........minecraft.class_11977.method_74407
+  5.2 .........minecraft.class_11977.wrapOperation$dbe000$iris$overrideCode
+  5.2 ..........minecraft.class_11944.method_74755
+  5.0 ...........minecraft.class_11944$class_11946.method_74328
+  5.0 ............minecraft.class_11944.method_74753
+  5.0 .............minecraft.class_11944.handler$ekg000$sodium$render
+  3.8 ..............minecraft.class_11944.sodium$emitVertices
+  3.8 ...............system.MemoryStack.stackPush
+  3.8 ................system.MemoryStack.stackGet
+  3.8 .................lang.ThreadLocal.get
+  3.8 ..................lang.ThreadLocal.get
+  3.8 ...................lang.ThreadLocal$ThreadLocalMap.getEntry
+  3.8 ....................lang.ThreadLocal$ThreadLocalMap.getEntryAfterMiss
+
+TOP OF STACK
+ 12.9 %  joml.FrustumIntersection.testPoint
+  8.3 %  lang.ThreadLocal$ThreadLocalMap.getEntryAfterMiss
+  7.8 %  minecraft.class_777.method_76648
+  5.4 %  light.StarLightInterface$2.method_15543
+  4.0 %  minecraft.class_3940.method_60375
+  2.7 %  mesh.MutableMeshImpl.<init>
+  2.4 %  scheduler.StatusAdvancingScheduler.getHolder
+  2.0 %  minecraft.class_11944.handler$ekg000$sodium$render
+  1.7 %  longs.Long2ReferenceOpenHashMap.get
+  1.7 %  minecraft.class_898.method_3953
+  1.7 %  minecraft.class_3940.method_60373
+  1.6 %  light.StarLightInterface$1.method_15543
+  1.3 %  minecraft.class_9323$class_9324$class_9325.method_58694
+  1.3 %  minecraft.class_922.method_62463
+  1.2 %  util.HashMap.getNode
+  1.2 %  joml.Quaternionf.rotateZ
+  1.2 %  collect.RegularImmutableMap.get
+  1.1 %  joml.Vector3f.mulPosition
+  1.1 %  minecraft.class_918.method_65569
+  0.9 %  render.SodiumWorldRenderer.isBoxVisible
+  0.8 %  objects.Object2ObjectOpenHashMap.get
+  0.8 %  objects.Reference2ObjectOpenHashMap.get
+  0.8 %  minecraft.class_1309.method_5851
+  0.7 %  cloned.ClonedChunkSectionCache.lambda$cleanup$0
+  0.7 %  minecraft.class_897.method_72979
+  0.7 %  longs.Long2ObjectOpenHashMap.get
+  0.7 %  minecraft.class_3940.method_3074
+  0.7 %  minecraft.class_1297.method_5640
+  0.7 %  minecraft.class_898.method_72976
+  0.7 %  minecraft.class_3610.method_15767
+  0.7 %  gui.CrystalHUD.drawOnScreen
+  0.7 %  minecraft.class_1937.method_22336
+  0.5 %  minecraft.class_761.method_72916
+  0.5 %  minecraft.class_9909.method_61908
+  0.5 %  minecraft.class_2841.method_12331
+  0.5 %  util.HashMap.putVal
+  0.4 %  minecraft.class_10197$class_10198.equals
+  0.4 %  minecraft.class_287.localvar$dbg000$iris$extendFormat
+  0.4 %  util.Arrays.hashCode
+  0.4 %  util.ArrayList.grow
+  0.4 %  minecraft.class_897.wrapOperation$ejp000$sodium$preShouldRender
+  0.4 %  minecraft.class_7764.handler$dap000$iris$onTailMarkActive
+  0.4 %  sorting.RadixSort.sortIndirect
+  0.4 %  arena.GlBufferArena.isEmpty
+  0.4 %  minecraft.class_703.method_3068
+  0.4 %  util.BitSet.expandTo
+  0.4 %  minecraft.class_11788.wrapOperation$cpl000$iris$capture4
+  0.4 %  minecraft.class_922.method_4054
+  0.4 %  util.EnumMap.isValidKey
+  0.4 %  minecraft.class_4970$class_4971.method_26217
+  0.4 %  text.Bidi.setPara
+  0.4 %  minecraft.class_1297.method_5727
+  0.4 %  util.HashMap.computeIfAbsent
+  0.4 %  minecraft.class_11944.method_74323
+  0.3 %  minecraft.class_922.method_62355
+  0.3 %  minecraft.class_804.method_23075
+  0.3 %  joml.Matrix4f.equals
+  0.3 %  lang.ThreadLocal$ThreadLocalMap.cleanSomeSlots
+  0.3 %  minecraft.class_10442.method_65598
+  0.3 %  render.SodiumWorldRenderer.extractBlockEntities
+  0.3 %  minecraft.class_327$class_5232.accept
+  0.3 %  concurrent.ConcurrentHashMap.computeIfAbsent
+  0.3 %  minecraft.class_4970$class_4971.method_26172
+  0.3 %  minecraft.class_11719$class_11721.equals
+  0.3 %  util.Map.computeIfAbsent
+  0.3 %  joml.Matrix3f.rotate
+  0.3 %  minecraft.class_4597$class_4598.writeIndexBufferShort
+  0.3 %  joml.FrustumIntersection.intersectAab
+  0.3 %  minecraft.class_9909$class_9914.<init>
+  0.3 %  light.StarLightEngine.setNibblesForChunkInCache
+  0.3 %  minecraft.class_3940.method_18134
+  0.3 %  light.StarLightEngine.postLightUpdate
+  0.3 %  minecraft.class_918.method_23181
+  0.3 %  minecraft.class_761.handler$bhl000$entityculling$extractEntityRedir
+  0.3 %  minecraft.class_2945.method_12783
+  0.3 %  util.ArrayList.addAll
+  0.1 %  minecraft.class_10442.handler$cpe000$iris$changeId
+  0.1 %  minecraft.class_757.method_3172
+  0.1 %  misc.Waypoints.nearest
+  0.1 %  gui.CrystalHUD.draw
+  0.1 %  minecraft.class_329.method_70837
+  0.1 %  minecraft.class_9799.method_60807
+  0.1 %  chunk.DefaultChunkRenderer.render
+  0.1 %  minecraft.class_761.method_62214
+  0.1 %  minecraft.class_1920.method_8314
+  0.1 %  minecraft.class_916.method_62354
+  0.1 %  minecraft.class_9975.method_62306
+  0.1 %  minecraft.class_761.method_3269
+  0.1 %  util.ImmutableCollections$SetN.probe
+  0.1 %  minecraft.class_10428.method_65581
+  0.1 %  minecraft.class_9975.method_74925
+  0.1 %  minecraft.class_377$class_11641.method_72736
+  0.1 %  text.ArabicShaping.normalize
+  0.1 %  chunk.RenderSectionManager.scheduleRebuild
+  0.1 %  minecraft.class_251.method_1051
+  0.1 %  math.CompactSineLUT.sin
+  0.1 %  minecraft.class_5348$2.method_27658
+  0.1 %  minecraft.class_897.method_62354
+  0.1 %  objects.Object2ObjectLinkedOpenHashMap.shiftKeys
+  0.1 %  joml.Matrix4f.invertAffine
+  0.1 %  minecraft.class_7172.method_41753
+  0.1 %  occlusion.OcclusionCuller.visitNeighbors
+  0.1 %  util.TimSort.countRunAndMakeAscending
+  0.1 %  minecraft.class_9975.method_74926
+  0.1 %  iris.Iris.getPipelineManager
+  0.1 %  gui.CrystalHUD.drawStyledText
+  0.1 %  minecraft.class_630$class_628.handler$ejo000$sodium$onCompile
+  0.1 %  util.Objects.hashCode
+  0.1 %  lang.ThreadLocal.get
+  0.1 %  joml.Matrix4f.rotateZYX
+  0.1 %  minecraft.class_5223.method_27477
+  0.1 %  minecraft.class_761.method_22710
+  0.1 %  util.IdentityHashMap.get
+  0.1 %  minecraft.class_156$3.apply
+  0.1 %  minecraft.class_10009.<init>
+  0.1 %  minecraft.class_11279.method_71095
+  0.1 %  minecraft.class_913.method_3885
+  0.1 %  light.StarLightEngine.performLightDecrease
+  0.1 %  minecraft.class_9978.method_74927
+  0.1 %  objects.Object2ObjectLinkedOpenHashMap.containsKey
+  0.1 %  util.HashMap.newNode
+  0.1 %  minecraft.class_1309.method_18401
+  0.1 %  joml.Matrix4f.rotate
+  0.1 %  minecraft.class_332.<init>
+  0.1 %  minecraft.class_11246.method_71531
+  0.1 %  chunk.RenderSectionManager.submitSectionTasks
+  0.1 %  minecraft.class_9322.method_58695
+  0.1 %  minecraft.class_877.method_62375
+  0.1 %  util.HashMap$HashIterator.<init>
+  0.1 %  minecraft.class_10444.method_72173
+  0.1 %  minecraft.class_1661.modifyReturnValue$eef000$noxesium$modifySelectedItem
+  0.1 %  minecraft.class_9909.method_61915
+  0.1 %  fast_gui_layer_lookup.ScreenRectangleQuadTree$Node.intersects
+  0.1 %  minecraft.class_11940.method_74276
+  0.1 %  collect.Iterators$1.hasNext
+  0.1 %  core.BatchableBufferSource.method_73477
+  0.1 %  minecraft.class_11661.method_73480
+  0.1 %  render.ItemFaces.world
+  0.1 %  minecraft.class_11246.method_71066
+  0.1 %  minecraft.class_970.method_17157
+  0.1 %  minecraft.class_572.method_17087
+  0.1 %  minecraft.class_11977.method_74831
+  0.1 %  minecraft.class_11247.comp_4274
+  0.1 %  util.ArrayDeque.addLast
+  0.1 %  text.ArabicShaping.shapeUnicode
+  0.1 %  minecraft.class_10859$class_11269.close
+  0.1 %  fast_gui_layer_lookup.SpatialArrayList.add
+  0.1 %  minecraft.class_1297.bo$getRenderer
+  0.1 %  gui.SetupScreen.about
+  0.1 %  minecraft.class_927.method_74933
+  0.1 %  minecraft.class_897.method_24088
+  0.1 %  util.ArrayList.clear
+  0.1 %  util.BitSet.recalculateWordsInUse
+  0.1 %  util.IdentityHashMap.containsKey
+  0.1 %  minecraft.class_1297.method_5851
+  0.1 %  minecraft.class_863.method_23099
+  0.1 %  viewport.Viewport.isBoxVisible
+  0.1 %  text.ArabicShaping.invertBuffer
+  0.1 %  minecraft.class_2960.method_29184
+  0.1 %  minecraft.class_3879.method_63514
+  0.1 %  util.IdentityHashMap.hash
+  0.1 %  longs.Long2ReferenceMaps$SynchronizedMap.computeIfAbsent
+  0.1 %  render.WorldEffect.sky
+  0.1 %  minecraft.class_897.method_62425
+  0.1 %  minecraft.class_11246.method_71532
+  0.1 %  util.Arrays.copyOf
+  0.1 %  text.Bidi.<init>
+  0.1 %  minecraft.class_10444$class_10446.method_65614
+  0.1 %  text.ArabicShaping.internalShape
+  0.1 %  minecraft.class_9909.method_61905
+  0.1 %  minecraft.class_10427.<init>
+  0.1 %  minecraft.class_761.wrapOperation$dbf000$iris$renderMainParticles
+  0.1 %  minecraft.class_922.method_24302
+  0.1 %  minecraft.class_327$class_5232.wrapOperation$ebm000$noxesium$redirectGetX
+  0.1 %  minecraft.class_884.method_67475
+  0.1 %  minecraft.class_1297.method_5836
+  0.1 %  ints.Int2ObjectMap.computeIfAbsent
+  0.1 %  minecraft.class_11246$class_11276.method_71081
+  0.1 %  objects.Object2IntOpenHashMap$MapEntrySet.iterator
+  0.1 %  ints.IntOpenHashSet.contains
+  0.1 %  ints.Int2ObjectLinkedOpenHashMap$MapIterator.nextEntry
+  0.1 %  minecraft.class_1297.method_5809
+  0.1 %  minecraft.class_11683$class_12048.method_74820
+  0.1 %  minecraft.class_979.method_17161
+
+ANYWHERE
+100.0 %  minecraft.class_757.method_3192
+100.0 %  minecraft.class_310.method_1523
+100.0 %  minecraft.class_310.method_1514
+100.0 %  lang.Thread.run
+ 95.0 %  minecraft.class_757.method_3188$mixinextras$wrapped$113
+ 93.8 %  minecraft.class_761.method_22710
+ 34.1 %  minecraft.class_9909.method_61910
+ 31.1 %  minecraft.class_702.method_74283
+ 30.9 %  minecraft.class_11940.method_74276
+ 27.5 %  minecraft.class_761.method_62214
+ 23.0 %  minecraft.class_11684.method_73002
+ 22.3 %  minecraft.class_761.method_72917
+ 17.9 %  minecraft.class_3940.method_3074
+ 17.4 %  minecraft.class_761.wrapOperation$dbf000$iris$renderMainParticles
+ 16.0 %  minecraft.class_3940.method_60373
+ 14.2 %  minecraft.class_3940.method_60375
+ 13.0 %  minecraft.class_897.method_62425
+ 13.0 %  minecraft.class_898.method_72977
+ 13.0 %  minecraft.class_761.method_72914
+ 12.9 %  joml.FrustumIntersection.testPoint
+ 12.9 %  minecraft.class_4604.method_74404
+ 10.2 %  minecraft.class_11977.wrapOperation$dbe000$iris$overrideCode
+ 10.2 %  minecraft.class_11977.method_74407
+ 10.1 %  minecraft.class_1920.method_8314
+ 10.1 %  minecraft.class_11944.method_74755
+  9.9 %  minecraft.class_918.method_62476
+  9.9 %  minecraft.class_11687.method_73010
+  9.5 %  minecraft.class_918.renderBakedItemQuads
+  9.5 %  minecraft.class_918.wrapOperation$ekf000$sodium$renderModelFast
+  9.4 %  minecraft.class_11944.handler$ekg000$sodium$render
+  9.4 %  minecraft.class_11944.method_74753
+  9.4 %  minecraft.class_11944$class_11946.method_74328
+  9.1 %  minecraft.class_703.method_3068
+  8.7 %  minecraft.class_761.method_72916
+  8.7 %  minecraft.class_898.method_3950
+  8.7 %  minecraft.class_761.method_23794
+  8.5 %  minecraft.class_761$class_10948.method_68890
+  8.5 %  minecraft.class_761.method_23793
+  8.5 %  lang.ThreadLocal.get
+  8.5 %  system.MemoryStack.stackGet
+  8.5 %  system.MemoryStack.stackPush
+  8.3 %  lang.ThreadLocal$ThreadLocalMap.getEntryAfterMiss
+  8.3 %  lang.ThreadLocal$ThreadLocalMap.getEntry
+  8.3 %  model.BakedModelEncoder.writeQuadVertices
+  8.2 %  minecraft.class_898.method_72976
+  7.8 %  minecraft.class_777.method_76648
+  7.8 %  minecraft.class_777.getZ
+  7.4 %  light.StarLightInterface$2.method_15543
+  7.4 %  minecraft.class_11944.sodium$emitVertices
+  6.7 %  minecraft.class_897.method_3933
+  5.2 %  minecraft.class_761.wrapOperation$dbf000$iris$renderTranslucentParticles
+  5.2 %  minecraft.class_761.method_62213
+  4.4 %  hud.HudElementRegistryImpl$RootLayer.render
+  4.4 %  minecraft.class_332.noxesium$whileRescaled
+  4.3 %  gui.CrystalHUD.drawOnScreen
+  4.3 %  gui.CrystalHUD.render
+  4.3 %  client.CrystalClient.lambda$onInitializeClient$1
+  4.3 %  minecraft.class_359.mdf3a227$noxesium$lambda$wrapSubtitleRender$0$1
+  4.3 %  minecraft.class_1041.noxesium$whileRescaled
+  4.3 %  minecraft.class_359.wrapMethod$eff001$noxesium$wrapSubtitleRender
+  4.3 %  minecraft.class_329.method_72739
+  4.3 %  minecraft.class_329.method_72738
+  4.3 %  minecraft.class_897.wrapOperation$ejp000$sodium$preShouldRender
+  3.8 %  minecraft.class_922.method_4054
+  3.6 %  minecraft.class_922.method_62355
+  3.6 %  gui.CrystalHUD.draw
+  3.6 %  gui.CrystalHUD.drawModule
+  3.6 %  render.SodiumWorldRenderer.isEntityVisible
+  3.4 %  gui.CrystalHUD.drawStyledText
+  3.2 %  minecraft.class_897.method_62354
+  3.2 %  minecraft.class_332.method_51433
+  3.2 %  gui.CrystalHUD.hudText
+  3.0 %  minecraft.class_916.method_62354
+  2.8 %  minecraft.class_916.method_62470
+  2.8 %  minecraft.class_916.method_3996
+  2.8 %  minecraft.class_916.method_3936
+  2.7 %  render.SodiumWorldRenderer.isBoxVisible
+  2.7 %  mesh.MutableMeshImpl.<init>
+  2.7 %  minecraft.class_10444$class_10446.<init>
+  2.7 %  minecraft.class_10444.<init>
+  2.4 %  scheduler.StatusAdvancingScheduler.getHolder
+  2.4 %  minecraft.class_3898.method_17255
+  2.4 %  minecraft.class_3898.method_17216
+  2.4 %  minecraft.class_3218.getAnyChunkImmediately
+  2.4 %  light.StarLightInterface.getAnyChunkNow
+  2.1 %  minecraft.class_9323$class_9324$class_9325.method_58694
+  2.1 %  minecraft.class_9335.method_58694
+  1.9 %  minecraft.class_897.method_24088
+  1.9 %  minecraft.class_898.method_3953
+  1.9 %  light.StarLightInterface$1.method_15543
+  1.7 %  render.SodiumWorldRenderer.setupTerrain
+  1.7 %  minecraft.class_761.method_74752
+  1.7 %  minecraft.class_10428.method_65581
+  1.7 %  minecraft.class_877.method_62376
+  1.7 %  minecraft.class_877.method_3936
+  1.7 %  longs.Long2ReferenceOpenHashMap.get
+  1.7 %  chunk.RenderSectionManager.getRenderSection
+  1.7 %  chunk.RenderSectionManager.isSectionVisible
+  1.7 %  minecraft.class_897.method_72979
+  1.7 %  minecraft.class_897.method_73154
+  1.6 %  minecraft.class_10442.method_65598
+  1.6 %  core.BatchableBufferSource.drawDirect
+  1.6 %  core.BatchableBufferSource.method_22994
+  1.6 %  minecraft.class_11246.method_70921
+  1.6 %  minecraft.class_332.method_51430
+  1.6 %  minecraft.class_5491.method_30922
+  1.6 %  minecraft.class_1078.method_30934
+  1.6 %  minecraft.class_877.method_62375
+  1.6 %  minecraft.class_877.method_62354
+  1.5 %  minecraft.class_10442.method_65595
+  1.5 %  minecraft.class_4597$class_4598.method_60893
+  1.3 %  minecraft.class_897.method_24087
+  1.3 %  minecraft.class_11246.method_71531
+  1.3 %  minecraft.class_10444.method_72173
+  1.3 %  minecraft.class_10042.<init>
+  1.3 %  minecraft.class_922.method_62463
+  1.3 %  minecraft.class_922.method_62358
+  1.2 %  concurrent.ConcurrentHashMap.computeIfAbsent
+  1.2 %  util.HashMap.getNode
+  1.2 %  core.BatchableBufferSource.method_73477
+  1.2 %  minecraft.class_11683.method_73249
+  1.2 %  minecraft.class_11683.method_73001
+  1.2 %  minecraft.class_310.method_27022
+  1.2 %  minecraft.class_10444.method_67991
+  1.2 %  minecraft.class_9322.method_58694
+  1.2 %  joml.Quaternionf.rotateZ
+  1.2 %  collect.RegularImmutableMap.get
+  1.1 %  chunk.RenderSectionManager.cleanupAndFlip
+  1.1 %  minecraft.class_970.method_17157
+  1.1 %  minecraft.class_970.method_4199
+  1.1 %  minecraft.class_941.method_62522
+  1.1 %  minecraft.class_941.method_62354
+  1.1 %  minecraft.class_9322.method_58695
+  1.1 %  minecraft.class_10444$class_10446.method_65614
+  1.1 %  minecraft.class_10444.method_65604
+  1.1 %  minecraft.class_916.method_72986
+  1.1 %  joml.Vector3f.mulPosition
+  1.1 %  minecraft.class_918.method_65569
+  1.1 %  minecraft.class_1297.method_5727
+  0.9 %  minecraft.class_10197.method_64078
+  0.9 %  minecraft.class_10197.method_64077
+  0.9 %  minecraft.class_970.method_4169
+  0.9 %  core.BatchableBufferSource.endDeferredDynamicBuffers
+  0.9 %  core.BatchableBufferSource.method_37104
+  0.9 %  minecraft.class_11684.handler$ckp000$immediatelyfast$drawBatch
+  0.9 %  minecraft.class_10442.method_65596
+  0.9 %  minecraft.class_4184.method_19334
+  0.9 %  minecraft.class_9473.method_58695
+  0.9 %  minecraft.class_9975.method_74926
+  0.9 %  minecraft.class_5223.method_27477
+  0.9 %  minecraft.class_11247.comp_4274
+  0.9 %  util.HashMap.get
+  0.9 %  minecraft.class_5492.method_30943
+  0.9 %  render.SodiumWorldRenderer.extractBlockEntities
+  0.9 %  minecraft.class_761.handler$eja000$sodium$extractVisibleBlockEntities
+  0.9 %  minecraft.class_922.method_24302
+  0.9 %  minecraft.class_1309.method_5851
+  0.9 %  minecraft.class_909.method_62461
+  0.9 %  minecraft.class_897.method_72978
+  0.8 %  util.Collection.removeIf
+  0.8 %  objects.Object2ObjectOpenHashMap.get
+  0.8 %  minecraft.class_5131.method_26852
+  0.8 %  minecraft.class_1309.method_55693
+  0.8 %  minecraft.class_4597$class_4598.acceleratedSort
+  0.8 %  minecraft.class_4597$class_4598.wrapOperation$ekc000$sodium$redirectSortQuads
+  0.8 %  minecraft.class_3610.method_15767
+  0.8 %  objects.Reference2ObjectOpenHashMap.get
+  0.8 %  minecraft.class_9975.method_74925
+  0.8 %  minecraft.class_327$class_5232.accept
+  0.8 %  minecraft.class_5223.method_27474
+  0.8 %  minecraft.class_5481.method_30753
+  0.8 %  minecraft.class_327.method_71795
+  0.8 %  minecraft.class_11247.method_71837
+  0.8 %  light.StarLightEngine.blocksChangedInChunk
+  0.8 %  light.StarLightInterface.handleUpdateInternal
+  0.8 %  light.StarLightInterface.propagateChanges
+  0.8 %  minecraft.class_3568.method_15516
+  0.8 %  minecraft.class_630.method_22699
+  0.8 %  minecraft.class_3879.method_62100
+  0.8 %  minecraft.class_11683.method_73000
+  0.8 %  minecraft.class_156$3.apply
+  0.8 %  minecraft.class_12249.method_75969
+  0.8 %  minecraft.class_12249.method_75994
+  0.8 %  minecraft.class_10428.<init>
+  0.8 %  minecraft.class_10039.<init>
+  0.8 %  minecraft.class_916.method_62469
+  0.8 %  minecraft.class_916.method_55269
+  0.8 %  minecraft.class_9909.method_61905
+  0.8 %  minecraft.class_11944.method_74323
+  0.7 %  cloned.ClonedChunkSectionCache.lambda$cleanup$0
+  0.7 %  cloned.ClonedChunkSectionCache.cleanup
+  0.7 %  minecraft.class_1799.method_7958
+  0.7 %  minecraft.class_10430.method_65584
+  0.7 %  minecraft.class_1921.method_60895
+  0.7 %  minecraft.class_11690.handler$eka000$sodium$renderShadowPartFast
+  0.7 %  longs.Long2ObjectOpenHashMap.get
+  0.7 %  render.SodiumWorldRenderer.extractBlockEntity
+  0.7 %  minecraft.class_630$class_628.handler$ejo000$sodium$onCompile
+  0.7 %  minecraft.class_630$class_628.method_32089
+  0.7 %  minecraft.class_630.method_22702
+  0.7 %  minecraft.class_9990.method_4054
+  0.7 %  minecraft.class_9990.method_3936
+  0.7 %  module.ModuleManager.getEnabled
+  0.7 %  minecraft.class_922.method_3936
+  0.7 %  util.HashMap.putVal
+  0.7 %  util.HashMap.put
+  0.7 %  minecraft.class_898.method_68832
+  0.7 %  minecraft.class_898.wrapOperation$ehc000$rrls$workaroundEntityCrash
+  0.7 %  minecraft.class_1297.method_5640
+  0.7 %  minecraft.class_9909.method_61908
+  0.7 %  minecraft.class_1937.method_22336
+  0.7 %  minecraft.class_638$class_5271.handler$dad000$iris$getHorizonHeight
+  0.5 %  minecraft.class_963.method_62567
+  0.5 %  minecraft.class_963.method_62354
+  0.5 %  minecraft.class_156$2.apply
+  0.5 %  text.ArabicShaping.internalShape
+  0.5 %  text.ArabicShaping.shape
+  0.5 %  minecraft.class_5491.method_30921
+  0.5 %  minecraft.class_3879.method_23500
+  0.5 %  model.EntityRenderer.renderCuboid
