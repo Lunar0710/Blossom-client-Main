@@ -1,5 +1,6 @@
 import fs from 'fs'
 import path from 'path'
+import crypto from 'crypto'
 import { crystalRoot } from '../paths'
 import { JarReader } from '../util/jarReader'
 
@@ -52,4 +53,29 @@ export function panoramaFor(versionId: string): string[] | null {
   // Only a hit is kept: the version may be downloaded later in this session.
   if (urls) cache.set(versionId, urls)
   return urls
+}
+
+/** The cherry grove of 1.20's title screen, by content hash. The launcher shows it whatever version is chosen. */
+const GROVE = [
+  'f228a4964175f885b334033c5e5cf12bf62421d0', '28389e89137ba4ed2578c6748b23543759580b06',
+  '28ed5175e545a92757ec60a2cc05e4599dd3e96a', '29ef924f1bb2a66ec35aa032ca8ab59431a2ebf6',
+  'dbd2a426590ecbbbe2ee416d8fa00e1cac800008', '344a480830217004a601358cb2bdbb4ccccf88a9',
+]
+let grove: Promise<string[] | null> | null = null
+
+/** Kept in the normal asset store, so it is fetched from Mojang once (2 MB). Null when offline on the first start. */
+export function groveFaces(): Promise<string[] | null> {
+  grove ??= Promise.all(GROVE.map(async hash => {
+    const file = path.join(crystalRoot(), 'assets', 'objects', hash.slice(0, 2), hash)
+    let data = fs.existsSync(file) ? fs.readFileSync(file) : null
+    if (!data) {
+      const res = await fetch(`https://resources.download.minecraft.net/${hash.slice(0, 2)}/${hash}`, { signal: AbortSignal.timeout(15000) })
+      data = Buffer.from(await res.arrayBuffer())
+      if (crypto.createHash('sha1').update(data).digest('hex') !== hash) throw new Error('panorama hash')
+      fs.mkdirSync(path.dirname(file), { recursive: true })
+      fs.writeFileSync(file, data)
+    }
+    return `data:image/png;base64,${data.toString('base64')}`
+  })).catch(() => { grove = null; return null })
+  return grove
 }

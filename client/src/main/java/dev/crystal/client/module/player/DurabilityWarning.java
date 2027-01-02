@@ -21,11 +21,12 @@ public class DurabilityWarning extends Module {
     };
 
     private float thresholdPercent = 10f;
-    private boolean includeHands = true;
+    private boolean includeHands = true, sound = false;
+    /** What the sound was last played for, so it comes once per item. */
+    private net.minecraft.world.item.Item warned;
 
     public DurabilityWarning() {
-        super("DurabilityWarning", "Warns above the hotbar when armor or your tool is about to break", ModuleCategory.PLAYER);
-        setEnabled(true);
+        super("DurabilityWarning", "Warnt über der Hotbar, bevor Rüstung oder Werkzeug kaputtgeht", ModuleCategory.PLAYER);
     }
 
     /** The most worn item under the threshold, or null when everything is fine. */
@@ -44,6 +45,11 @@ public class DurabilityWarning extends Module {
                 worstFraction = left;
             }
         }
+        if (worst == null) warned = null;
+        else if (worst.getItem() != warned) {
+            warned = worst.getItem();
+            if (sound) player.playSound(net.minecraft.sounds.SoundEvents.ANVIL_LAND, 0.4f, 1.6f);
+        }
         return worst;
     }
 
@@ -51,7 +57,8 @@ public class DurabilityWarning extends Module {
     public List<Setting<?>> getSettings() {
         return List.of(
                 new SliderSetting("Warn Below %", () -> thresholdPercent, v -> thresholdPercent = v, 2f, 50f, 1f, 0),
-                new BooleanSetting("Include Held Items", () -> includeHands, v -> includeHands = v, true)
+                new BooleanSetting("Include Held Items", () -> includeHands, v -> includeHands = v, true),
+                new BooleanSetting("Ton", () -> sound, v -> sound = v, false)
         );
     }
 }

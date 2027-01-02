@@ -1,30 +1,30 @@
 package dev.crystal.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import dev.crystal.client.CrystalClient;
-import dev.crystal.client.module.render.LowFire;
+import dev.crystal.client.module.render.Overlays;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** LowFire: the burning overlay drawn lower on the screen. */
+/** Overlays: the fire drawn lower on the screen, the water left out. */
 @Mixin(ScreenEffectRenderer.class)
 public class MixinFireOverlay {
 
-    private static LowFire crystal$lowFire() {
-        CrystalClient client = CrystalClient.getInstance();
-        return client == null ? null : client.getModuleManager().getEnabled(LowFire.class);
+    @Inject(method = /*? if >=26 {*//*"submitWater"*//*?} else {*/"renderWater"/*?}*/, at = @At("HEAD"), cancellable = true, require = 0)
+    private static void crystal$water(CallbackInfo ci) {
+        Overlays module = Overlays.active();
+        if (module != null && !module.water()) ci.cancel();
     }
 
     //? if >=26 {
     /*@Inject(method = "submitFire", at = @At("HEAD"))
     private static void crystal$lower(PoseStack pose, net.minecraft.client.renderer.SubmitNodeCollector queue,
                                       net.minecraft.client.renderer.texture.TextureAtlasSprite sprite, CallbackInfo ci) {
-        LowFire module = crystal$lowFire();
+        Overlays module = Overlays.active();
         pose.pushPose();
-        if (module != null) pose.translate(0f, -module.offset(), 0f);
+        if (module != null) pose.translate(0f, -module.fireOffset(), 0f);
     }
 
     @Inject(method = "submitFire", at = @At("RETURN"))
@@ -36,9 +36,9 @@ public class MixinFireOverlay {
     @Inject(method = "renderFire", at = @At("HEAD"))
     private static void crystal$lower(PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers,
                                       net.minecraft.client.renderer.texture.TextureAtlasSprite sprite, CallbackInfo ci) {
-        LowFire module = crystal$lowFire();
+        Overlays module = Overlays.active();
         pose.pushPose();
-        if (module != null) pose.translate(0f, -module.offset(), 0f);
+        if (module != null) pose.translate(0f, -module.fireOffset(), 0f);
     }
 
     @Inject(method = "renderFire", at = @At("RETURN"))
@@ -49,9 +49,9 @@ public class MixinFireOverlay {
     //?} else {
     /*@Inject(method = "renderFire", at = @At("HEAD"))
     private static void crystal$lower(PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, CallbackInfo ci) {
-        LowFire module = crystal$lowFire();
+        Overlays module = Overlays.active();
         pose.pushPose();
-        if (module != null) pose.translate(0f, -module.offset(), 0f);
+        if (module != null) pose.translate(0f, -module.fireOffset(), 0f);
     }
 
     @Inject(method = "renderFire", at = @At("RETURN"))

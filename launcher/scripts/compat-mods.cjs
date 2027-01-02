@@ -1,5 +1,5 @@
 // Downloads the mod set for the compatibility test: popular mods that bring
-// native code or load code of their own. Nexora has to start a world with all
+// native code or load code of their own. Blossom has to start a world with all
 // of them before a release. Prints the jars as a ';'-separated list for
 // CRYSTAL_SMOKE_EXTRA_MODS. Usage: node compat-mods.cjs <mcVersion> <cacheDir>
 const fs = require('fs')
@@ -12,7 +12,7 @@ const MODS = [
   'iris', // shaders, needs Sodium (the performance pack brings it)
   'modmenu',
 ]
-const HEADERS = { 'User-Agent': 'Nexora-Launcher compat-test' }
+const HEADERS = { 'User-Agent': 'Blossom-Launcher compat-test' }
 
 async function main() {
   const [mc = '1.21.11', cache = 'D:/crystal-tests/compat-mods'] = process.argv.slice(2)

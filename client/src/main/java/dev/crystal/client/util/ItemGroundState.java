@@ -4,4 +4,6 @@ package dev.crystal.client.util;
 public interface ItemGroundState {
     void crystal$setOnGround(boolean onGround);
     boolean crystal$isOnGround();
+    void crystal$setScale(float scale);
+    float crystal$getScale();
 }

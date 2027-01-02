@@ -6,7 +6,7 @@ const ICONS = { crown: Crown, shield: Shield, 'shield-check': ShieldCheck, code:
 
 /** Tinted label in the rank's own colour rather than a glossy gradient pill. */
 export function RankBadge({ rank, size = 'sm' }: { rank?: RankId | null; size?: 'sm' | 'md' }) {
-  if (!rank || rank === 'member') return null
+  if (!rank || rank === 'member' || !RANKS[rank]) return null
   const def = RANKS[rank]
   const Icon = def.icon ? ICONS[def.icon] : null
   const color = def.colors[0]

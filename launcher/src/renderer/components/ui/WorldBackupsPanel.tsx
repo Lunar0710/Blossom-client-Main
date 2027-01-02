@@ -1,3 +1,4 @@
+import { locale } from '@/i18n'
 import React, { useState } from 'react'
 import { Archive, ChevronDown, RotateCcw } from 'lucide-react'
 import { notify } from '../../store/notificationStore'
@@ -12,11 +13,11 @@ interface WorldInfo {
 const api = (window as any).crystal
 
 function when(ms: number): string {
-  return new Date(ms).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })
+  return new Date(ms).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' })
 }
 
 function size(mb: number): string {
-  return mb >= 1024 ? `${(mb / 1024).toLocaleString('de-DE', { maximumFractionDigits: 1 })} GB` : `${Math.max(1, mb)} MB`
+  return mb >= 1024 ? `${(mb / 1024).toLocaleString(locale(), { maximumFractionDigits: 1 })} GB` : `${Math.max(1, mb)} MB`
 }
 
 /** The instance's singleplayer worlds: back one up, or put an older state back. */
@@ -55,7 +56,7 @@ export function WorldBackupsPanel({ instanceId }: { instanceId: string }) {
   return (
     <section className="crystal-card mb-4">
       <button onClick={toggle} aria-expanded={open} className="w-full flex items-center gap-3 px-4 py-3 text-left">
-        <Archive size={15} strokeWidth={1.75} className="text-crystal-muted shrink-0" />
+        <Archive size={18} strokeWidth={1.75} className="text-crystal-accent shrink-0" />
         <span className="flex-1">
           <span className="block text-[13px] text-crystal-text">Welten sichern</span>
           <span className="block text-xs text-crystal-muted">Einzelspieler-Welten kopieren und ältere Stände wiederherstellen.</span>

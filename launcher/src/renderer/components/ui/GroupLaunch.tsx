@@ -105,7 +105,7 @@ export function GroupLaunch({ instances, accounts, profile, running, maxRam, dis
       <button
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
-        className="flex items-center gap-2 px-0.5 mb-2 text-[13px] font-semibold text-crystal-text"
+        className="flex items-center gap-2.5 mb-2 text-[15px] font-semibold text-crystal-text"
       >
         <Layers size={14} strokeWidth={1.75} className="text-crystal-muted" />
         Mehrere auf einmal starten

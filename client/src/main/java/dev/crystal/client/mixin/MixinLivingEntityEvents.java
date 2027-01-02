@@ -23,8 +23,24 @@ public class MixinLivingEntityEvents {
     @Inject(method = "handleEntityEvent", at = @At("RETURN"))
     private void crystal$entityEvent(ClientboundEntityEventPacket packet, CallbackInfo ci) {
         byte id = packet.getEventId();
+        //? if <1.21.5 {
+        /*if (id == 30 && Minecraft.getInstance().level != null && packet.getEntity(Minecraft.getInstance().level) instanceof LivingEntity living)
+            dev.crystal.client.module.hud.ShieldBreak.disabled(living);
+        *///?}
         if (id != 35 && id != 3) return;
         var level = Minecraft.getInstance().level;
-        if (level != null && packet.getEntity(level) instanceof LivingEntity living) TotemPops.onEntityEvent(living, id);
+        if (level != null && packet.getEntity(level) instanceof LivingEntity living) {
+            TotemPops.onEntityEvent(living, id);
+            dev.crystal.client.module.render.PopGhost.onEntityEvent(living, id);
+        }
     }
+
+    //? if >=1.21.5 {
+    /** Since 1.21.5 a disabled shield (ShieldBreak) is only a sound, no entity event any more. Commands and plugins send a copy of it, so not ==. */
+    @Inject(method = "handleSoundEvent", at = @At("RETURN"))
+    private void crystal$shield(net.minecraft.network.protocol.game.ClientboundSoundPacket packet, CallbackInfo ci) {
+        if (net.minecraft.sounds.SoundEvents.SHIELD_BREAK.value().equals(packet.getSound().value()))
+            dev.crystal.client.module.hud.ShieldBreak.heard(packet.getX(), packet.getY(), packet.getZ());
+    }
+    //?}
 }

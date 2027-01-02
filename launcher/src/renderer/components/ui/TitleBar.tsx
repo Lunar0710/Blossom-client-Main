@@ -1,23 +1,11 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import { Minus, Square, X } from 'lucide-react'
 import { CrystalWordmark } from '../../theme/CrystalWordmark'
 
 const api = (window as any).crystal
 const isMac = api?.platform === 'darwin'
 
-/** Fired by the settings page when the own logo changes. */
-export const LOGO_CHANGED = 'crystal:logo-changed'
-
 export function TitleBar() {
-  const [logo, setLogo] = useState<string | null>(null)
-
-  useEffect(() => {
-    const load = () => api?.getLogo?.().then((l: string | null) => setLogo(l ?? null))
-    load()
-    window.addEventListener(LOGO_CHANGED, load)
-    return () => window.removeEventListener(LOGO_CHANGED, load)
-  }, [])
-
   return (
     <div
       className={`flex items-stretch justify-between h-9 bg-crystal-bg/40 border-b border-white/[0.06] select-none ${isMac ? 'pl-[78px]' : 'pl-3.5'}`}
@@ -26,18 +14,24 @@ export function TitleBar() {
       onDoubleClick={isMac ? () => api?.maximize() : undefined}
     >
       <div className="flex items-center">
-        {logo
-          ? <img src={logo} alt="Logo" className="h-5 max-w-[160px] object-contain" draggable={false} />
-          : <CrystalWordmark size={13} className="text-crystal-text" />}
+        <CrystalWordmark size={13} className="text-crystal-text" />
       </div>
 
       {/* Full-height, square-edged buttons like the native Windows caption controls.
           macOS draws its own traffic lights on the left instead. */}
-      {!isMac && <div className="flex" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
-        <CaptionButton onClick={() => api?.minimize()} label="Minimieren"><Minus size={14} strokeWidth={1.5} /></CaptionButton>
-        <CaptionButton onClick={() => api?.maximize()} label="Maximieren"><Square size={11} strokeWidth={1.5} /></CaptionButton>
-        <CaptionButton onClick={() => api?.close()} label="Schließen" danger><X size={15} strokeWidth={1.5} /></CaptionButton>
-      </div>}
+      <WindowControls />
+    </div>
+  )
+}
+
+/** Minimise, maximise and close; macOS draws its own. */
+export function WindowControls() {
+  if (isMac) return null
+  return (
+    <div className="flex h-9" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
+      <CaptionButton onClick={() => api?.minimize()} label="Minimieren"><Minus size={15} strokeWidth={1.5} /></CaptionButton>
+      <CaptionButton onClick={() => api?.maximize()} label="Maximieren"><Square size={12} strokeWidth={1.5} /></CaptionButton>
+      <CaptionButton onClick={() => api?.close()} label="Schließen" danger><X size={16} strokeWidth={1.5} /></CaptionButton>
     </div>
   )
 }

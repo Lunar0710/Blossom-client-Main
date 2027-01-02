@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Occlusion culling for entities and block entities, done by Nexora itself.
+ * Occlusion culling for entities and block entities, done by Blossom itself.
  *
  * The render thread only asks "is this hidden?" and gets the last known
  * answer at once. A background thread keeps those answers fresh: for every
@@ -37,7 +37,7 @@ public final class OcclusionCuller {
     /** Camera movement below this (blocks) counts as standing still. */
     private static final double STILL_DISTANCE = 0.05;
 
-    private record Target(AABB box, long lastAsked) {}
+    private record Target(AABB box, long lastAsked, boolean fine) {}
 
     /** Box each key had when it was last checked from the current camera position. */
     private static final Map<Long, AABB> CHECKED = new ConcurrentHashMap<>();
@@ -48,6 +48,10 @@ public final class OcclusionCuller {
     private static final Map<Long, Boolean> HIDDEN = new ConcurrentHashMap<>();
     private static volatile Vec3 camera = Vec3.ZERO;
     private static volatile boolean enabled = false;
+    /** Displays are asked about whether SmartCulling is on or not: EntityCulling leaves them all standing. */
+    private static volatile boolean displays = false;
+    /** Displays reaching further than this are always drawn: too much of them to look at every corner. */
+    private static final double MOST_DISPLAY = 4.5;
     private static volatile double maxDistanceSq = 128 * 128;
     private static Thread worker;
 
@@ -62,8 +66,12 @@ public final class OcclusionCuller {
             CHECKED.clear();
             return;
         }
+        start();
+    }
+
+    private static synchronized void start() {
         if (worker == null || !worker.isAlive()) {
-            worker = new Thread(OcclusionCuller::run, "Nexora-Culling");
+            worker = new Thread(OcclusionCuller::run, "Blossom-Culling");
             worker.setDaemon(true);
             worker.setPriority(Thread.NORM_PRIORITY - 1);
             worker.start();
@@ -93,9 +101,25 @@ public final class OcclusionCuller {
         return isHidden(-1L - pos.asLong(), new AABB(pos));
     }
 
+    /**
+     * A floating text, item or block whose whole reach is known. Looked at closely enough that a gap of one block
+     * in front of it is found.
+     */
+    public static boolean isDisplayHidden(int entityId, AABB box, double camX, double camY, double camZ) {
+        if (Math.max(box.getXsize(), Math.max(box.getYsize(), box.getZsize())) > MOST_DISPLAY) return false;
+        Vec3 known = camera;
+        if (known.x != camX || known.y != camY || known.z != camZ) camera = new Vec3(camX, camY, camZ);
+        if (!displays) {
+            displays = true;
+            start();
+        }
+        TARGETS.put((long) entityId, new Target(box, System.currentTimeMillis(), true));
+        return HIDDEN.getOrDefault((long) entityId, Boolean.FALSE);
+    }
+
     private static boolean isHidden(long key, AABB box) {
         if (!enabled) return false;
-        TARGETS.put(key, new Target(box, System.currentTimeMillis()));
+        TARGETS.put(key, new Target(box, System.currentTimeMillis(), false));
         return HIDDEN.getOrDefault(key, Boolean.FALSE);
     }
 
@@ -105,10 +129,10 @@ public final class OcclusionCuller {
         while (true) {
             long started = System.currentTimeMillis();
             try {
-                if (enabled) pass(started);
+                if (enabled || displays) pass(started);
             } catch (RuntimeException e) {
                 // A chunk unloading mid-read, for example. The next pass starts fresh.
-                CrystalClient.LOGGER.debug("[Nexora] Culling pass skipped: {}", e.toString());
+                CrystalClient.LOGGER.debug("[Blossom] Culling pass skipped: {}", e.toString());
             }
             long wait = PASS_INTERVAL_MS - (System.currentTimeMillis() - started);
             try {
@@ -153,7 +177,7 @@ public final class OcclusionCuller {
             // A mob walking out from behind a wall moves its box: that always gets rays.
             AABB checkedBox = CHECKED.get(key);
             if (still && checkedBox != null && sameBox(checkedBox, target.box())) continue;
-            boolean hidden = !eyeInBlock && isOccluded(level, eye, target.box());
+            boolean hidden = !eyeInBlock && isOccluded(level, eye, target.box(), target.fine());
             if (hidden) HIDDEN.put(key, Boolean.TRUE); else HIDDEN.remove(key);
             CHECKED.put(key, target.box());
         }
@@ -164,13 +188,20 @@ public final class OcclusionCuller {
                 && Math.abs(a.minZ - b.minZ) < STILL_DISTANCE;
     }
 
-    private static boolean isOccluded(ClientLevel level, Vec3 eye, AABB box) {
+    private static boolean isOccluded(ClientLevel level, Vec3 eye, AABB box, boolean fine) {
         Vec3 center = box.getCenter();
         double distSq = center.distanceToSqr(eye);
         if (distSq < ALWAYS_VISIBLE_DISTANCE * ALWAYS_VISIBLE_DISTANCE || distSq > maxDistanceSq) return false;
         if (box.contains(eye)) return false;
 
         if (clearLine(level, eye, center)) return false;
+        if (fine) {
+            int nx = (int) Math.ceil(box.getXsize() / 0.8), ny = (int) Math.ceil(box.getYsize() / 0.8), nz = (int) Math.ceil(box.getZsize() / 0.8);
+            for (int i = 0; i <= nx; i++) for (int j = 0; j <= ny; j++) for (int k = 0; k <= nz; k++) {
+                if (clearLine(level, eye, new Vec3(box.minX + box.getXsize() * i / nx, box.minY + box.getYsize() * j / ny, box.minZ + box.getZsize() * k / nz))) return false;
+            }
+            return true;
+        }
         // The corners, pulled in slightly so they sit inside the box.
         double ex = Math.min(0.05, box.getXsize() / 4), ey = Math.min(0.05, box.getYsize() / 4), ez = Math.min(0.05, box.getZsize() / 4);
         for (int i = 0; i < 8; i++) {

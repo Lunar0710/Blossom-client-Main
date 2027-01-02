@@ -1,5 +1,7 @@
+import { gameKey } from '../minecraft/RunningGames'
 import fs from 'fs'
 import path from 'path'
+import { launchLog, modDir } from '../paths'
 import Store from 'electron-store'
 
 /** One game session, as the launcher saw it. */
@@ -12,16 +14,21 @@ export interface SessionRecord {
   crystal: boolean
   /** Time on each server during the session, in ms ("Einzelspieler" for local worlds). */
   servers: Record<string, number>
-  /** How the game ran, when it was measured (Nexora instances, launcher 1.5 and later). */
+  /** How the game ran, when it was measured (Blossom instances, launcher 1.5 and later). */
   perf?: SessionPerf
 }
+
+/** A session that has begun: kept on disk, so it still counts when the launcher is closed before the game. */
+type OpenSession = Omit<SessionRecord, 'servers' | 'perf' | 'end'> & { dir: string; copy?: number }
 
 export interface SessionPerf {
   /** Frame rate in a world: average and 1% low, from the client's perf-session.json. */
   avgFps?: number
   lowFps?: number
-  /** Nexora version the session ran on, so a drop after an update shows. */
+  /** Blossom version the session ran on, so a drop after an update shows. */
   nexora?: string
+  /** Played in Blossom Lite (the FPS-first start mode). */
+  lite?: boolean
   cpuAvg?: number
   ramAvgMb?: number
   ramPeakMb?: number
@@ -74,8 +81,55 @@ export class StatsService {
     return Array.isArray(raw) ? raw as SessionRecord[] : []
   }
 
-  record(session: Omit<SessionRecord, 'servers' | 'perf'>, gameDir: string, usage?: { cpuAvg: number; ramAvgMb: number; ramPeakMb: number } | null): void {
-    const servers = this.serversFromLog(path.join(gameDir, 'crystal-launch.log'), session.start, session.end)
+  private open(): Record<string, OpenSession> {
+    const raw = this.store.get('stats.open')
+    return raw && typeof raw === 'object' ? raw as Record<string, OpenSession> : {}
+  }
+
+  /** A game has started, or one from an earlier launcher is still running. */
+  begin(session: OpenSession): void {
+    const key = gameKey(session.instanceId, session.copy ?? 1), open = this.open()
+    this.store.set('stats.open', { ...open, [key]: open[key]?.start === session.start ? open[key] : session })
+  }
+
+  has(key: string): boolean {
+    return !!this.open()[key]
+  }
+
+  /** The game is over: its session goes into the log. */
+  finish(key: string, end = Date.now(), usage?: { cpuAvg: number; ramAvgMb: number; ramPeakMb: number } | null): void {
+    const { [key]: session, ...rest } = this.open()
+    if (!session) return
+    this.store.set('stats.open', rest)
+    const { dir, copy, ...begun } = session
+    if (end > begun.start) this.record({ ...begun, end }, dir, usage, copy)
+  }
+
+  /** Games that ended while no launcher was open: the last line in their log says when. */
+  recover(running: string[]): void {
+    for (const [id, { dir, copy = 1 }] of Object.entries(this.open())) {
+      if (running.includes(id)) continue
+      const ends = [launchLog(dir, copy), path.join(dir, copy > 1 ? `blossom-rust-${copy}.log` : 'blossom-rust.log')].map(f => { try { return fs.statSync(f).mtimeMs } catch { return 0 } })
+      this.finish(id, Math.max(...ends))
+    }
+  }
+
+  /** What was played, with the games running right now. */
+  private withRunning(now = Date.now()): SessionRecord[] {
+    return [...this.records(), ...Object.values(this.open()).map(({ dir, copy, ...s }) => ({ ...s, end: now, servers: this.serversFromLog(launchLog(dir, copy), s.start, now) }))]
+  }
+
+  /** All the time ever played and how many sessions, with the games running right now. */
+  totals(now = Date.now()): { playtimeMs: number; sessions: number } {
+    const open = Object.values(this.open())
+    return {
+      playtimeMs: (Number(this.store.get('stats.playtimeMs')) || 0) + open.reduce((sum, s) => sum + Math.max(0, now - s.start), 0),
+      sessions: (Number(this.store.get('stats.sessions')) || 0) + open.length,
+    }
+  }
+
+  private record(session: Omit<SessionRecord, 'servers' | 'perf'>, gameDir: string, usage?: { cpuAvg: number; ramAvgMb: number; ramPeakMb: number } | null, copy = 1): void {
+    const servers = this.serversFromLog(launchLog(gameDir, copy), session.start, session.end)
     const fps = this.fpsFromClient(gameDir, session.start)
     const perf: SessionPerf | undefined = fps || usage ? { ...fps, ...(usage ?? {}) } : undefined
     const next = [...this.records(), { ...session, servers, ...(perf ? { perf } : {}) }].slice(-MAX_RECORDS)
@@ -85,16 +139,21 @@ export class StatsService {
   }
 
   /**
-   * The frame rate the Nexora client wrote for this session. The file is
+   * The frame rate the Blossom client wrote for this session. The file is
    * rewritten each session, so one that started before this launch is left
    * over from an earlier one and ignored.
    */
-  private fpsFromClient(gameDir: string, start: number): Pick<SessionPerf, 'avgFps' | 'lowFps' | 'nexora'> | null {
+  private fpsFromClient(gameDir: string, start: number): Pick<SessionPerf, 'avgFps' | 'lowFps' | 'nexora' | 'lite'> | null {
     try {
-      const json = JSON.parse(fs.readFileSync(path.join(gameDir, '.crystal', 'perf-session.json'), 'utf8'))
+      const json = JSON.parse(fs.readFileSync(path.join(modDir(gameDir), 'perf-session.json'), 'utf8'))
       if (typeof json?.startedAt !== 'number' || json.startedAt < start - 60_000) return null
       if (typeof json.avgFps !== 'number') return null
-      return { avgFps: json.avgFps, lowFps: typeof json.lowFps === 'number' ? json.lowFps : undefined, nexora: typeof json.nexora === 'string' ? json.nexora : undefined }
+      return {
+        avgFps: json.avgFps,
+        lowFps: typeof json.lowFps === 'number' ? json.lowFps : undefined,
+        nexora: typeof json.nexora === 'string' ? json.nexora : undefined,
+        ...(json.lite === true ? { lite: true } : {}),
+      }
     } catch {
       return null
     }
@@ -127,14 +186,14 @@ export class StatsService {
   }
 
   /** The sessions that ended after `since`, for the Rückblick page. */
-  sessionsSince(since: number): Pick<SessionRecord, 'start' | 'end' | 'version' | 'instanceName' | 'servers'>[] {
-    return this.records()
+  sessionsSince(since: number): Pick<SessionRecord, 'start' | 'end' | 'version' | 'instanceId' | 'instanceName' | 'servers'>[] {
+    return this.withRunning()
       .filter(r => r.end >= since)
-      .map(r => ({ start: r.start, end: r.end, version: r.version, instanceName: r.instanceName, servers: r.servers ?? {} }))
+      .map(r => ({ start: r.start, end: r.end, version: r.version, instanceId: r.instanceId, instanceName: r.instanceName, servers: r.servers ?? {} }))
   }
 
   summary(now = Date.now()): StatsSummary {
-    const records = this.records()
+    const records = this.withRunning(now)
     const add = (map: Map<string, number>, key: string, ms: number) => map.set(key, (map.get(key) ?? 0) + ms)
     const perDay = new Map<string, number>()
     const perVersion = new Map<string, number>()
@@ -171,8 +230,7 @@ export class StatsService {
       [...map.entries()].map(([name, ms]) => ({ name, ms })).sort((a, b) => b.ms - a.ms).slice(0, n)
 
     return {
-      playtimeMs: Number(this.store.get('stats.playtimeMs')) || 0,
-      sessions: Number(this.store.get('stats.sessions')) || 0,
+      ...this.totals(now),
       longestSessionMs: longest,
       streakDays: streak,
       days,

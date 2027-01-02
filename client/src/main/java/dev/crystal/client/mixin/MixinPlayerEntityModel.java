@@ -19,6 +19,10 @@ public class MixinPlayerEntityModel {
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)V", at = @At("TAIL"))
     private void crystal$emote(AvatarRenderState state, CallbackInfo ci) {
         EmotePlayer.applyTo((PlayerModel) (Object) this, state.id);
+        // The hands are full: the sword is away while an emote holds something. Runs before the items are drawn.
+        if (!EmotePlayer.holdsSomething(state.id)) return;
+        state.rightHandItemState.clear();
+        state.leftHandItemState.clear();
     }
 
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)V", at = @At("TAIL"))

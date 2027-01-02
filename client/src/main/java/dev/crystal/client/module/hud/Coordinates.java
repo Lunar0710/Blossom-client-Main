@@ -19,14 +19,14 @@ public class Coordinates extends HudModule {
     private boolean otherDimension = false;
 
     public Coordinates() {
-        super("Coordinates", "Your position, the direction you face and nether coordinates", 4, 40);
-        setEnabled(true);
+        super("Coordinates", "Deine Position, die Blickrichtung und die Nether-Koordinaten", 4, 40);
     }
 
     @Override
     public String getText() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return "XYZ: –";
+        if (dev.crystal.client.module.misc.StreamerUtils.hidesCoordinates()) return "XYZ: versteckt";
         double x = mc.player.getX(), y = mc.player.getY(), z = mc.player.getZ();
         StringBuilder out = new StringBuilder("XYZ: ");
         out.append(decimals ? String.format(Locale.ROOT, "%.1f %.1f %.1f", x, y, z)
@@ -44,6 +44,7 @@ public class Coordinates extends HudModule {
 
     private static String direction(float yaw) {
         String[] names = {"S", "SW", "W", "NW", "N", "NO", "O", "SO"};
+        if (!dev.crystal.client.util.Lang.german()) names = new String[]{"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
         int i = Math.floorMod(Math.round(yaw / 45f), 8);
         return names[i];
     }

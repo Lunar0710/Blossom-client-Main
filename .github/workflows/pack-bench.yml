@@ -1,0 +1,43 @@
+# How long resource packs take to load with different mods (launcher/scripts/pack-bench.cjs).
+# The result of each run is a note on the run.
+name: Pack bench
+
+on:
+  push:
+    branches: [blossom-packs]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        mods: ["", "quick-pack", "packforge", "quick-pack,packforge", "pack", "pack,packforge", "pack,packforge,resourcepackcached"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - name: Build client mod
+        working-directory: client
+        run: bash ./gradlew :1.21.11:build --no-daemon
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: launcher/package-lock.json }
+      - working-directory: launcher
+        run: npm ci && npm run build:main
+      - run: sudo apt-get update && sudo apt-get install -y xvfb zip unzip libgl1-mesa-dri libglx-mesa0
+      - name: Measure
+        working-directory: launcher
+        env:
+          CRYSTAL_SMOKE_ROOT: ${{ runner.temp }}/packs
+          CRYSTAL_BENCH_MODS: ${{ matrix.mods }}
+        run: |
+          mkdir -p "$CRYSTAL_SMOKE_ROOT"
+          xvfb-run -a -s "-screen 0 1280x720x24" node scripts/pack-bench.cjs 2>&1 | tee ../log.txt; code=${PIPESTATUS[0]}
+          echo "::notice::$(grep -E '^(RESULT|BAD|FAIL|packs:)' ../log.txt | head -c 1500 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
+          [ $code = 0 ] || echo "::error::$(tail -c 2500 ../log.txt | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
+          exit $code

@@ -1,3 +1,4 @@
+import { locale } from '@/i18n'
 import { useEffect, useState } from 'react'
 
 export interface Release {
@@ -43,7 +44,7 @@ export function relativeDate(iso: string): string {
   if (hours < 24) return `vor ${hours} Std.`
   const days = Math.round(hours / 24)
   if (days < 30) return days === 1 ? 'gestern' : `vor ${days} Tagen`
-  return new Date(iso).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' })
+  return new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 /** Release notes are Markdown; this keeps the text readable without rendering it. */

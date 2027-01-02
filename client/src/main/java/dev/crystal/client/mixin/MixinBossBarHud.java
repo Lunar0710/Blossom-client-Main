@@ -35,22 +35,23 @@ public class MixinBossBarHud {
 
         var mc = net.minecraft.client.Minecraft.getInstance();
         int width = context.guiWidth();
-        int barWidth = 200;
-        int y = 12;
+        int barWidth = module.getWidth(), barHeight = module.getHeight(), corners = module.getCorners();
+        int y = module.getTop();
 
         for (LerpingBossEvent bar : events.values()) {
             int x = width / 2 - barWidth / 2;
 
-            GuiRender.roundedRect(context, x, y, x + barWidth, y + 8, module.getBackgroundColor());
+            GuiRender.roundedRect(context, x, y, x + barWidth, y + barHeight, corners, module.getBackgroundColor());
             int filled = Math.round(barWidth * Math.max(0f, Math.min(1f, bar.getProgress())));
-            if (filled > 0) GuiRender.roundedRect(context, x, y, x + filled, y + 8, module.getBarColor());
+            if (filled > 0) GuiRender.roundedRect(context, x, y, x + filled, y + barHeight, corners, module.isBossColor() ? BossBar.colorOf(bar.getColor()) : module.getBarColor());
 
-            String label = bar.getName().getString();
-            if (module.isShowPercent()) label += " " + Math.round(bar.getProgress() * 100) + "%";
+            String label = module.isShowName() ? bar.getName().getString() + " " : "";
+            if (module.isShowPercent()) label += Math.round(bar.getProgress() * 100) + "%";
+            label = label.trim();
             int textWidth = mc.font.width(label);
-            context.drawString(mc.font, label, width / 2 - textWidth / 2, y - 10, 0xFFFFFFFF);
+            context.drawString(mc.font, label, width / 2 - textWidth / 2, y - 10, module.getTextColor() | 0xFF000000);
 
-            y += 20;
+            y += barHeight + (label.isEmpty() ? 4 : 12);
         }
     }
 }

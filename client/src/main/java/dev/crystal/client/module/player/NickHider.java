@@ -13,7 +13,7 @@ public class NickHider extends Module {
     private String placeholder = "Player";
 
     public NickHider() {
-        super("NickHider", "Replaces your own displayed username in screenshots/recordings with a placeholder", ModuleCategory.PLAYER);
+        super("NickHider", "Versteckt deinen Namen auf Screenshots und Aufnahmen", ModuleCategory.PLAYER);
     }
 
     public String getPlaceholder() { return placeholder.isBlank() ? "Player" : placeholder; }

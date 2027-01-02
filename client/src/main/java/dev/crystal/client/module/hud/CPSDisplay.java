@@ -13,11 +13,12 @@ import java.util.List;
  */
 public class CPSDisplay extends HudModule {
 
-    private boolean showRight = true;
+    private boolean showRight = true, showPeak = false;
+    private int peak = 0;
+    private long peakAt = 0;
 
     public CPSDisplay() {
-        super("CPS", "Displays clicks per second, left and right", 4, 28);
-        setEnabled(true);
+        super("CPS", "Klicks pro Sekunde, links und rechts", 4, 28);
     }
 
     @Override
@@ -25,11 +26,18 @@ public class CPSDisplay extends HudModule {
         // HUD text is built on the render thread, where the counter can hook in.
         ClickCounter.install();
         int left = ClickCounter.cps(true);
-        return showRight ? "CPS: " + left + " | " + ClickCounter.cps(false) : "CPS: " + left;
+        long now = System.currentTimeMillis();
+        if (left >= peak || now - peakAt > 10_000) {
+            peak = left;
+            peakAt = now;
+        }
+        return "CPS: " + left + (showRight ? " | " + ClickCounter.cps(false) : "") + (showPeak ? "  Max: " + peak : "");
     }
 
     @Override
     protected List<Setting<?>> getExtraSettings() {
-        return List.of(new BooleanSetting("Rechtsklick zeigen", () -> showRight, v -> showRight = v, true));
+        return List.of(
+                new BooleanSetting("Rechtsklick zeigen", () -> showRight, v -> showRight = v, true),
+                new BooleanSetting("Höchstwert (10 s)", () -> showPeak, v -> showPeak = v, false));
     }
 }

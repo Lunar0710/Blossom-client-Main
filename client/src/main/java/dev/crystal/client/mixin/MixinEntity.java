@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * While Freelook is holding its key, mouse deltas stop turning the player's
@@ -18,22 +19,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Entity.class)
 public class MixinEntity {
 
+    /** Burning, as far as your own screen goes, while the fire's height is being set. */
+    @Inject(method = "isOnFire", at = @At("HEAD"), cancellable = true)
+    private void crystal$showFire(CallbackInfoReturnable<Boolean> cir) {
+        if ((Object) this == Minecraft.getInstance().player && dev.crystal.client.gui.SetupScreen.showsOverlays()) cir.setReturnValue(true);
+    }
+
     @Inject(method = "turn", at = @At("HEAD"), cancellable = true)
     private void onChangeLookDirection(double cursorDeltaX, double cursorDeltaY, CallbackInfo ci) {
         if (CrystalClient.getInstance() == null) return;
         if ((Object) this != Minecraft.getInstance().player) return;
 
-        // The auto builder turned the player for a placement; the mouse waits
-        // until the server has that look and the look back (a few ticks).
-        if (dev.crystal.client.module.player.AutoBuilder.holdsLook()) {
-            ci.cancel();
-            return;
-        }
-
-        Freelook freelook = CrystalClient.getInstance().getModuleManager().getModuleByName("Freelook")
-                .filter(m -> m.isEnabled())
-                .map(m -> (Freelook) m)
-                .orElse(null);
+        Freelook freelook = CrystalClient.getInstance().getModuleManager().getEnabled(Freelook.class);
         if (freelook == null || !freelook.isActive()) return;
 
         freelook.accumulate(cursorDeltaX, cursorDeltaY);

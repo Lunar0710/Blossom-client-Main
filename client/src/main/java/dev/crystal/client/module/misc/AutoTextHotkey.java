@@ -1,6 +1,5 @@
 package dev.crystal.client.module.misc;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.crystal.client.CrystalClient;
 import dev.crystal.client.event.events.TickEvent;
 import dev.crystal.client.module.KeybindSetting;
@@ -23,7 +22,7 @@ public class AutoTextHotkey extends Module {
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public AutoTextHotkey() {
-        super("AutoTextHotkey", "Binds a key to send a preset chat message", ModuleCategory.MISC);
+        super("AutoTextHotkey", "Schickt auf Tastendruck eine feste Nachricht in den Chat", ModuleCategory.MISC);
     }
 
     @Override
@@ -44,7 +43,7 @@ public class AutoTextHotkey extends Module {
             return;
         }
 
-        boolean pressed = InputConstants.isKeyDown(mc.getWindow(), hotkey);
+        boolean pressed = dev.crystal.client.util.Keys.down(mc, hotkey);
         if (pressed && !wasPressed) {
             if (message.startsWith("/")) {
                 mc.getConnection().sendCommand(message.substring(1));

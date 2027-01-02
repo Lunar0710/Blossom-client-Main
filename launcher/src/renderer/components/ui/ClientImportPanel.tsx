@@ -5,7 +5,7 @@ import { notify } from '../../store/notificationStore'
 
 const api = (window as any).crystal
 
-type Source = 'lunar' | 'feather'
+type Source = 'lunar' | 'dawn' | 'oneclient' | 'norisk' | 'badlion'
 interface Detected { source: Source; name: string; profiles: string[]; active: string }
 interface Item { from: string; to: string; enabled: boolean; moved: boolean }
 interface Preview {
@@ -18,8 +18,8 @@ interface Result extends Preview { optionsCopied: number; serversCopied: boolean
 interface InstanceInfo { id: string; name: string; version: string }
 
 /**
- * "Von Lunar oder Feather umziehen": finds the other client on this PC and
- * takes its mods, HUD layout, keys, options, servers and packs into a Nexora
+ * "Von einem anderen Client umziehen": finds the other client on this PC and
+ * takes its mods, HUD layout, keys, options, servers and packs into a Blossom
  * instance in one click (main/import/ClientImport.ts does the work).
  */
 export function ClientImportPanel() {
@@ -71,11 +71,11 @@ export function ClientImportPanel() {
 
   return (
     <Section
-      title="Von Lunar oder Feather umziehen"
+      title="Von einem anderen Client umziehen"
       description="Übernimmt deine Mods, wo deine HUD-Anzeigen sitzen, deine Tasten, Minecraft-Einstellungen, Serverliste und Resource Packs. Dein alter Client bleibt, wie er ist."
     >
       {clients.length === 0 ? (
-        <p className="px-4 py-3 text-xs text-crystal-muted">Auf diesem PC ist weder Lunar Client noch Feather eingerichtet.</p>
+        <p className="px-4 py-3 text-xs text-crystal-muted">Auf diesem PC ist kein Client gefunden worden. Es gehen Lunar, Dawn, OneClient, NoRisk und Badlion.</p>
       ) : (
         <div className="p-4 flex flex-col gap-3">
           <div className="flex flex-wrap gap-2">
@@ -101,7 +101,7 @@ export function ClientImportPanel() {
               </select>
             </label>
             <label className="flex flex-col gap-1 text-[11px] text-crystal-muted">
-              In diese Nexora-Instanz
+              In diese Blossom-Instanz
               <select value={instanceId} onChange={e => setInstanceId(e.target.value)} className="crystal-input text-[13px] cursor-pointer">
                 {instances.map(i => <option key={i.id} value={i.id}>{i.name} ({i.version})</option>)}
               </select>
@@ -115,7 +115,7 @@ export function ClientImportPanel() {
               {preview.extras.servers && <li>Deine Serverliste</li>}
               {preview.extras.packs > 0 && <li>{preview.extras.packs} Resource Packs</li>}
               {preview.unmatched.length > 0 && (
-                <li className="text-crystal-muted">Gibt es in Nexora nicht: {preview.unmatched.join(', ')}</li>
+                <li className="text-crystal-muted">Gibt es in Blossom nicht: {preview.unmatched.join(', ')}</li>
               )}
             </ul>
           )}

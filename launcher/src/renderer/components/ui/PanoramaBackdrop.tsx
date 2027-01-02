@@ -6,16 +6,14 @@ const api = (window as any).crystal
 /**
  * The title-screen panorama of a Minecraft version, drawn the way the game
  * draws it: a camera in the middle of a cube with the six panorama images
- * on its inside, as a still view (main/minecraft/Panorama.ts reads them from
+ * on its inside (main/minecraft/Panorama.ts reads them from
  * the game files). WebGL rather than CSS 3D: Chromium drops a CSS face as
- * soon as part of it is behind the camera. Falls back to the Nexora backdrop
+ * soon as part of it is behind the camera. Falls back to the Blossom backdrop
  * for a version that was never started.
  */
 export function PanoramaBackdrop({ version, shade = 'from-black/90 via-black/55 to-black/25' }: {
   version: string | null | undefined
   shade?: string
-  /** Kept for older callers; the view fills the box. */
-  faceSize?: number
 }) {
   const [faces, setFaces] = useState<string[] | null>(null)
   const host = useRef<HTMLDivElement | null>(null)
@@ -39,7 +37,7 @@ export function PanoramaBackdrop({ version, shade = 'from-black/90 via-black/55 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(62, 1, 0.05, 10)
     // A still view, turned a little to the side like the title screen's first frame.
-    camera.rotation.set(0, -0.35, 0, 'YXZ')
+    camera.rotation.set(0, 0.56, 0, 'YXZ')
 
     // Only drawn when something changed: an image finished loading or the box resized.
     let frame = 0
@@ -57,7 +55,7 @@ export function PanoramaBackdrop({ version, shade = 'from-black/90 via-black/55 
       texture.colorSpace = THREE.SRGBColorSpace
       texture.magFilter = THREE.LinearFilter
       // Seen from inside the box, each face is mirrored; flip it back.
-      texture.wrapS = THREE.RepeatWrapping
+      texture.offset.x = 1
       texture.repeat.x = -1
       return new THREE.MeshBasicMaterial({ map: texture, side: THREE.BackSide })
     })
@@ -89,6 +87,9 @@ export function PanoramaBackdrop({ version, shade = 'from-black/90 via-black/55 
   return (
     <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
       <div ref={host} className="absolute inset-0" />
+      {/* Pulls the picture towards the accent colour. */}
+      <div className="absolute inset-0 bg-crystal-accent mix-blend-color opacity-[0.85]" />
+      <div className="absolute inset-0 bg-black/20" />
       <div className={`absolute inset-0 bg-gradient-to-r ${shade}`} />
     </div>
   )

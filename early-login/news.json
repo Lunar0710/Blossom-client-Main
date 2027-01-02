@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0-beta.34",
+  "title": "Blossom 2.0 Beta 34: 7 neue Himmel und mehr FPS",
+  "points": [
+    "7 neue Himmel: Sonnenfinsternis, Retro-Sonne, Spiralgalaxie, Erdaufgang, Lila Wirbel, Regenbogen und Kirschblütenhimmel",
+    "Mehr FPS auf 1.21.11: Das HUD wird zwischen zwei Updates nicht mehr neu gebaut. Je mehr HUD-Module an sind, desto mehr bringt es",
+    "Laufende Spiele haben im Launcher jetzt eine eigene, größere Karte",
+    "Vulkan ausschalten: Deine Mods bleiben an, und das Spiel startet wieder",
+    "Neu für Bedrock: Voll-AFK. Und Essential zeigt im Pausemenü wieder seine eigene Seitenleiste"
+  ]
+}

@@ -1,8 +1,8 @@
 package dev.crystal.client.module.movement;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.crystal.client.CrystalClient;
 import dev.crystal.client.event.events.TickEvent;
+import dev.crystal.client.module.BooleanSetting;
 import dev.crystal.client.module.KeybindSetting;
 import dev.crystal.client.module.Module;
 import dev.crystal.client.module.ModuleCategory;
@@ -19,12 +19,12 @@ public class Snaplook extends Module {
 
     private int key = GLFW.GLFW_KEY_UNKNOWN;
     private float stepDegrees = 45f;
-    private boolean active = false;
+    private boolean active = false, hold = true, keyDown = false;
 
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public Snaplook() {
-        super("Snaplook", "Snaps your camera to fixed angles while a key is held", ModuleCategory.MOVEMENT);
+        super("Snaplook", "Dreht die Kamera auf feste Winkel, solange du die Taste hältst", ModuleCategory.MOVEMENT);
     }
 
     @Override
@@ -40,8 +40,10 @@ public class Snaplook extends Module {
 
     private void onTick(TickEvent event) {
         Minecraft mc = event.getClient();
-        active = key != GLFW.GLFW_KEY_UNKNOWN && mc.player != null && mc.screen == null
-                && InputConstants.isKeyDown(mc.getWindow(), key);
+        boolean down = mc.player != null && mc.screen == null && dev.crystal.client.util.Keys.down(mc, key);
+        if (hold || mc.player == null || key == GLFW.GLFW_KEY_UNKNOWN) active = down;
+        else if (down && !keyDown) active = !active;
+        keyDown = down;
     }
 
     public boolean isActive() { return active; }
@@ -54,6 +56,7 @@ public class Snaplook extends Module {
     public List<Setting<?>> getSettings() {
         return List.of(
                 new KeybindSetting("Snap Key", () -> key, v -> key = v),
+                new BooleanSetting("Taste halten", () -> hold, v -> hold = v, true),
                 new SliderSetting("Step (°)", () -> stepDegrees, v -> stepDegrees = v, 15f, 90f, 15f)
         );
     }

@@ -9,7 +9,7 @@ public class BiomeDisplay extends HudModule {
     private boolean showDimension = false;
 
     public BiomeDisplay() {
-        super("BiomeDisplay", "Shows the biome you are standing in", 4, 188);
+        super("BiomeDisplay", "Das Biom, in dem du stehst", 4, 188);
     }
 
     @Override

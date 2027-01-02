@@ -2,6 +2,7 @@ package dev.crystal.client.module.hud;
 
 import dev.crystal.client.module.BooleanSetting;
 import dev.crystal.client.module.Setting;
+import dev.crystal.client.module.render.Lighting;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -14,10 +15,17 @@ import net.minecraft.world.level.LightLayer;
 public class LightLevelDisplay extends HudModule {
 
     private boolean showSkyLight = false;
+    private boolean fullbright = false;
 
     public LightLevelDisplay() {
-        super("LightLevel", "Shows the light level where you stand (mobs spawn at block light 0)", 4, 200);
+        super("LightLevel", "Lichtlevel an deiner Position. Bei Blocklicht 0 erscheinen Monster", 4, 200);
     }
+
+    /** Full brightness, switched on right here instead of in the Fullbright module. */
+    public boolean fullbright() { return fullbright; }
+
+    @Override public void onEnable() { Lighting.refresh(); }
+    @Override public void onDisable() { Lighting.refresh(); }
 
     @Override
     public String getText() {
@@ -32,6 +40,10 @@ public class LightLevelDisplay extends HudModule {
 
     @Override
     protected List<Setting<?>> getExtraSettings() {
-        return List.of(new BooleanSetting("Show Sky Light", () -> showSkyLight, v -> showSkyLight = v, false));
+        return List.of(new BooleanSetting("Show Sky Light", () -> showSkyLight, v -> showSkyLight = v, false),
+                new BooleanSetting("Fullbright", () -> fullbright, v -> {
+                    fullbright = v;
+                    Lighting.refresh();
+                }, false));
     }
 }

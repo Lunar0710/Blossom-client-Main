@@ -3,7 +3,8 @@ import path from 'path'
 import os from 'os'
 import { dialog, BrowserWindow } from 'electron'
 import { InstanceManager } from './InstanceManager'
-import { crystalPath, isPlainFileName } from '../paths'
+import { crystalPath, isPlainFileName, modProfilesFile } from '../paths'
+import { mustWait, pendingIn, pendingRemove, pendingRename } from './PendingContent'
 
 export type ContentType = 'mod' | 'resourcepack' | 'shader'
 
@@ -12,6 +13,8 @@ export interface ContentFile {
   sizeBytes: number
   enabled: boolean
   installedAt: number
+  /** Changed while the game runs: as listed only from the next start on. */
+  pending?: boolean
 }
 
 const FOLDERS: Record<ContentType, string> = {
@@ -27,10 +30,9 @@ const EXTENSIONS: Record<ContentType, string[]> = {
 }
 
 const DISABLED_SUFFIX = '.disabled'
-const PROFILES_FILE = 'crystal-mod-profiles.json'
-/** The launcher adds and removes the Nexora jar itself; profiles leave it alone. */
-// Nexora's own jar; "crystal-client-" is its name before 1.6, still found in older instances.
-const MANAGED_MOD = /^(?:nexora|crystal-client)-\d/
+/** The launcher adds and removes the Blossom jar itself; profiles leave it alone. */
+// Blossom's own jar; "crystal-client-" is its name before 1.6, still found in older instances.
+const MANAGED_MOD = /^(?:blossom|nexora|crystal-client)-\d/
 
 export interface ModProfiles {
   active: string | null
@@ -56,7 +58,7 @@ export class ContentManager {
 
   // Imported instances live wherever the user keeps them, so the registered
   // gameDir is the only reliable answer. The homedir path is just the fallback
-  // for instances Nexora created itself.
+  // for instances Blossom created itself.
   private instanceDir(instanceId: string): string {
     const gameDir = this.instances?.get(instanceId)?.gameDir
     if (gameDir) return gameDir
@@ -71,19 +73,24 @@ export class ContentManager {
     const dir = this.contentDir(instanceId, type)
     if (!fs.existsSync(dir)) return []
 
+    const changes = pendingIn(this.instanceDir(instanceId), FOLDERS[type])
     return fs.readdirSync(dir)
       .filter(name => {
         const base = name.endsWith(DISABLED_SUFFIX) ? name.slice(0, -DISABLED_SUFFIX.length) : name
         return EXTENSIONS[type].some(ext => base.toLowerCase().endsWith(ext))
       })
-      .map(name => {
-        const stat = fs.statSync(path.join(dir, name))
-        return {
+      .flatMap(real => {
+        const change = changes.get(real), name = change ? change.becomes : real
+        if (name === null) return []
+        const file = change && fs.existsSync(change.file) ? change.file : path.join(dir, real)
+        const stat = fs.statSync(file)
+        return [{
           fileName: name,
           sizeBytes: stat.size,
           enabled: !name.endsWith(DISABLED_SUFFIX),
           installedAt: stat.mtimeMs,
-        }
+          ...(change && { pending: true }),
+        }]
       })
       .sort((a, b) => b.installedAt - a.installedAt)
   }
@@ -110,8 +117,19 @@ export class ContentManager {
     return last
   }
 
+  /** Copies one file into the instance; false when it is gone or already locked by a running game. */
+  addFile(instanceId: string, type: ContentType, src: string): boolean {
+    try {
+      const dir = this.contentDir(instanceId, type)
+      fs.mkdirSync(dir, { recursive: true })
+      fs.copyFileSync(src, path.join(dir, path.basename(src)))
+      return true
+    } catch { return false }
+  }
+
   remove(instanceId: string, type: ContentType, fileName: string): boolean {
     if (!isPlainFileName(fileName)) return false
+    if (mustWait(instanceId)) { pendingRemove(this.instanceDir(instanceId), FOLDERS[type], fileName); return true }
     const target = path.join(this.contentDir(instanceId, type), fileName)
     if (!fs.existsSync(target)) return false
     fs.unlinkSync(target)
@@ -122,7 +140,7 @@ export class ContentManager {
 
   private readProfiles(instanceId: string): ProfilesFile {
     try {
-      const raw = JSON.parse(fs.readFileSync(path.join(this.instanceDir(instanceId), PROFILES_FILE), 'utf8'))
+      const raw = JSON.parse(fs.readFileSync(modProfilesFile(this.instanceDir(instanceId)), 'utf8'))
       const profiles: Record<string, string[]> = {}
       for (const [name, mods] of Object.entries(raw?.profiles ?? {})) {
         if (isValidProfileName(name) && Array.isArray(mods)) profiles[name] = mods.filter((m): m is string => typeof m === 'string')
@@ -136,7 +154,7 @@ export class ContentManager {
   private writeProfiles(instanceId: string, data: ProfilesFile): void {
     const dir = this.instanceDir(instanceId)
     fs.mkdirSync(dir, { recursive: true })
-    fs.writeFileSync(path.join(dir, PROFILES_FILE), JSON.stringify(data, null, 2))
+    fs.writeFileSync(modProfilesFile(dir), JSON.stringify(data, null, 2))
   }
 
   listProfiles(instanceId: string): ModProfiles {
@@ -191,11 +209,12 @@ export class ContentManager {
     if (!isPlainFileName(fileName)) return null
     const dir = this.contentDir(instanceId, type)
     const current = path.join(dir, fileName)
-    if (!fs.existsSync(current)) return null
-
     const next = fileName.endsWith(DISABLED_SUFFIX)
       ? fileName.slice(0, -DISABLED_SUFFIX.length)
       : fileName + DISABLED_SUFFIX
+
+    if (mustWait(instanceId)) { pendingRename(this.instanceDir(instanceId), FOLDERS[type], fileName, next); return next }
+    if (!fs.existsSync(current)) return null
 
     fs.renameSync(current, path.join(dir, next))
     return next

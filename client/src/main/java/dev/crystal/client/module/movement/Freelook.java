@@ -1,6 +1,5 @@
 package dev.crystal.client.module.movement;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.crystal.client.CrystalClient;
 import dev.crystal.client.event.events.TickEvent;
 import dev.crystal.client.module.BooleanSetting;
@@ -50,7 +49,7 @@ public class Freelook extends Module {
     private final Consumer<TickEvent> tickListener = this::onTick;
 
     public Freelook() {
-        super("Freelook", "Hold a key to look around your character without turning it", ModuleCategory.MOVEMENT);
+        super("Freelook", "Umsehen, ohne dass sich deine Figur dreht, solange du die Taste hältst", ModuleCategory.MOVEMENT);
         setEnabled(true);
     }
 
@@ -80,7 +79,7 @@ public class Freelook extends Module {
             return;
         }
 
-        boolean down = InputConstants.isKeyDown(mc.getWindow(), key);
+        boolean down = dev.crystal.client.util.Keys.down(mc, key);
         boolean shouldBeActive = toggleMode
                 ? (down && !wasKeyDown ? !active : active)
                 : down;

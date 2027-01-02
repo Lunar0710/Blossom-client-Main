@@ -1,7 +1,7 @@
 package dev.crystal.client.mixin;
 
 import dev.crystal.client.CrystalClient;
-import dev.crystal.client.gui.NexoraBackground;
+import dev.crystal.client.gui.BlossomBackground;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Every vanilla menu outside a world (options, worlds, servers, resource packs)
  * paints the dirt texture behind itself, and only the title screen gets the
- * panorama. With Nexora's menu on they all keep the panorama, darkened, so the
+ * panorama. With Blossom's menu on they all keep the panorama, darkened, so the
  * game stays the picture behind the client instead of a flat colour.
  *
  * Inside a world nothing changes: menus there blur the world, which is what
@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MixinMenuBackground {
 
     @Inject(method = "renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", at = @At("HEAD"), cancellable = true, require = 0)
-    private void crystal$nexoraBackground(GuiGraphics ctx, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void crystal$blossomBackground(GuiGraphics ctx, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         if (CrystalClient.getInstance() == null) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null) return;
@@ -32,13 +32,14 @@ public class MixinMenuBackground {
         if (menu == null || !menu.isEnabled()) return;
 
         Screen screen = (Screen) (Object) this;
-        NexoraBackground.draw(ctx, screen.width, screen.height);
+        // These screens fill the middle, so the picture steps back behind them.
+        BlossomBackground.draw(ctx, screen.width, screen.height, 1f);
         ci.cancel();
     }
 
     /**
      * Inside a world the blurred view behind a menu can be bright enough that
-     * Nexora's rows wash out in it, so it gets a dim layer under them. The
+     * Blossom's rows wash out in it, so it gets a dim layer under them. The
      * screens that show the player's items keep vanilla's own dimming: they are
      * read against the world, not over it.
      */
@@ -54,6 +55,6 @@ public class MixinMenuBackground {
         var menu = CrystalClient.getInstance().getModuleManager().get(dev.crystal.client.module.misc.CustomMainMenu.class);
         if (menu == null || !menu.isEnabled()) return;
 
-        ctx.fill(0, 0, screen.width, screen.height, 0x99000000);
+        ctx.fill(0, 0, screen.width, screen.height, 0xB8070307);
     }
 }

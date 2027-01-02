@@ -1,0 +1,1430 @@
+1673|This account is no longer in the launcher.
+1674|The launcher couldn't sign the account in.
+1675|Your Microsoft sign-in has expired. Please sign in again.
+1676|Your Microsoft sign-in couldn't be renewed. Check your internet connection or sign in again.
+1677|The account this instance starts with is no longer signed in. Pick another account for the instance.
+1678|The sign-in of {} has expired. Please sign the account in again.
+1679|The sign-in of {} couldn't be renewed. Check your internet connection or sign the account in again.
+1680|Done. You can go back to the launcher.
+1681|That didn't work. Try again in the launcher.
+1682|Choose a picture or cape texture
+1683|Pictures
+1684|This picture can't be submitted.
+1685|Choose a skin
+1686|This is not a Minecraft skin (64 × 64 pixels).
+1687|This skin no longer exists.
+1688|You need to be signed in with your Microsoft account for this.
+1689|Minecraft doesn't allow another change right now. Wait a moment and try again.
+1690|Your sign-in has expired. Sign in again.
+1691|Minecraft didn't accept the skin (error {}).
+1692|Player "{}" not found
+1693|Profile couldn't be loaded
+1694|No textures in the profile
+1695|Please enter a name
+1696|{} is already in your list
+1697|Profile without a signature
+1698|No connection to the Blossom server. Sign in with your Minecraft account and try again in a moment.
+1699|The Blossom server isn't answering.
+1700|Your cape
+1701|Approved. Now anyone can wear it.
+1702|{} wants to be your friend.
+1703|{} accepted your request.
+1704|{} invites you to {}.
+1705|The key for {} is a mouse button; Blossom modules only work with keyboard keys.
+1706|This instance's server list stays as it is.
+1707|Resource pack "{}" couldn't be copied.
+1709|The update to version {} couldn't be started.
+1710|Version {} is being restored. Blossom restarts afterwards.
+1711|No earlier working version is known. Please download Blossom again.
+1712|Checking for updates...
+1713|Installing update...
+1714|Downloading update... {}%
+1715|Starting Blossom...
+1716|Only the owner can give out ranks.
+1717|Only the owner and co-owner can give out cosmetics.
+1718|Choose where to store Blossom files
+1719|Not found on Modrinth
+1720|Version {} not found on Modrinth
+1721|Version {} is already installed
+1722|No version for {}
+1723|Already the newest matching version
+1724|Invalid RAM value.
+1725|RAM set to {} MB.
+1726|Invalid project.
+1727|No file given.
+1728|"Less stutter" (ZGC) is off. Restart the game.
+1729|Close the instance first, it is running.
+1730|Instance not found.
+1731|Invalid value.
+1732|Memory set to
+1733|Not everything could be loaded:
+1734|This beta is only for players with Early Access.
+1735|This instance is already running. An instance can only run once at a time; use another instance for a second game.
+1736|The account {} is already playing in "{}". Switch to another account under Account at the top to start a second instance.
+1737|Refreshing Blossom Lite...
+1738|Installing performance mods for Blossom Lite...
+1739|Preparing Vulkan...
+1740|Starting with OpenGL. {}
+1741|Bedrock packs and worlds
+1742|Blossom Lite comes with Blossom+.
+1743|Close the game first, the instance is running.
+1744|These mods are still missing and come with the next start: {}
+1745|The switch didn't work.
+1746|Shortcuts are only available on Windows so far.
+1747|Starts {} with Blossom
+1748|"{} (Blossom)" is now on the desktop.
+1749|The shortcut couldn't be created.
+1750|Choose a .mrpack file
+1751|The export failed.
+1752|Instance not found
+1753|Close this instance's game first.
+1754|This pack no longer exists.
+1755|Close Bedrock first, then I can delete the pack.
+1756|The pack couldn't be deleted.
+1757|Minecraft Bedrock is only available for Windows.
+1758|Starting Minecraft Bedrock...
+1759|Minecraft Bedrock isn't installed on this PC. I opened its Microsoft Store page for you.
+1760|Minecraft Bedrock didn't open. Open it once from the start menu; it will tell you what is missing.
+1761|Choose a mod JAR
+1762|Choose a ZIP file
+1763|{} and {} don't get along
+1764|These two mods don't run together. Choose which one to keep; the other is disabled.
+1765|Another mod needs exactly this version. Blossom downloads {} {} from Modrinth and replaces the current file.
+1766|Fabric can't start the game with this mod. Disable it; you can turn it back on in the Mods tab.
+1767|{} doesn't fit your Sodium
+1768|Blossom downloads the newest matching version from Modrinth and replaces the old file.
+1769|{} is for another Minecraft version
+1770|Blossom downloads the matching version from Modrinth and replaces the old file.
+1771|{} needs another version of {}
+1772|Blossom downloads the newest matching version of {} and replaces the old file.
+1773|{} conflicts with another mod
+1774|Both change the same spot in the game, so Minecraft doesn't start with both. Choose which one to keep; the other is disabled.
+1775|Both change the same spot in the game, so Minecraft doesn't start with both.
+1776|{} crashed while loading
+1777|Usually the mod doesn't match this Minecraft version. Blossom downloads the matching version from Modrinth.
+1778|Fabric API is missing. Blossom installs it straight from Modrinth.
+1779|A mod needs {}. Blossom looks for it on Modrinth and installs it.
+1780|and {} more
+1781|Blossom downloads the matching Java version automatically at the next start. Just start again.
+1782|Java rejects your own Java arguments
+1783|This instance starts with: {}. Java couldn't start with that.
+1784|Check them on the instance's page under "Java arguments" (typo, wrong path to a -javaagent) or empty the field.
+1785|Java couldn't reserve {} MB. That is more than your system has free right now.
+1786|Windows had no free memory left
+1787|Minecraft was allowed up to {} MB, but Windows couldn't hand out any more memory.
+1788|Close other programs (browser, Discord, other Minecraft windows) or enlarge the page file
+1789|(Windows settings, "Advanced system settings", Performance, Virtual memory: manage automatically).
+1790|Drive {} is almost full ({} GB free)
+1791|Windows moves memory to this drive. If it is almost full, Minecraft gets no more memory
+1792|and closes without an error or loads forever. Free up at least 10 GB (large videos, old downloads,
+1793|games to another drive) or move the page file to another drive ("Advanced system settings",
+1794|Minecraft ran out of memory
+1795|The game started with {} MB. More RAM fixes this in most cases.
+1796|The game started with {} MB, and your PC can't safely spare more. Remove memory-hungry mods or lower the render distance.
+1797|Raise to {} MB
+1798|Damaged mod file
+1799|At least one .jar in the mods folder can't be opened, usually after an interrupted download.
+1800|Delete it in the Mods tab and install it again.
+1801|{} crashed Minecraft
+1802|Java crashed hard while this mod was running
+1803|(in {})
+1804|Disable it or get a newer version. Only take mods that load their own native code from sources you trust.
+1805|Crash with "Less stutter" (ZGC)
+1806|The crash happened in someone else's native code while ZGC was on. Some mods don't get along with ZGC.
+1807|Start without ZGC; you can turn it back on in the settings any time.
+1808|{} made Minecraft hang on exit
+1809|Minecraft waited for this mod while closing until it shut itself down.
+1810|The crash happened in this mod{}.
+1811|Disable it or get a newer version. Blossom itself wasn't involved.
+1812|Minecraft closed while loading {}
+1813|The game closed itself without an error while this mod was the last one being loaded.
+1814|Disable it and start again; if the game starts then, that was the cause.
+1815|1 file
+1816|{} contains hidden program code
+1817|This mod contains its own program ({}) and hides its code{}.
+1818|behind a license key
+1819|Mods like this often close Minecraft without an error and can do whatever they want on the PC. Only take them from a source you trust.
+1820|Invalid file name.
+1821|{} not found.
+1822|Blossom no longer warns about {}.
+1823|No matching version for Minecraft {} found
+1824|CurseForge named an invalid file
+1825|The file arrived damaged. Try again.
+1826|Unknown error
+1827|The file doesn't exist (anymore).
+1828|The chosen path is not a file.
+1829|Only .jar files can be installed as a client.
+1830|The file couldn't be read: {}
+1831|This is a Forge/NeoForge mod. Blossom instances run on Fabric.
+1832|The file has no fabric.mod.json, so it isn't a Fabric mod.
+1833|fabric.mod.json is not valid JSON: {}
+1834|fabric.mod.json has no mod ID, the file is incomplete.
+1835|Instance not found. Choose another instance.
+1836|Can't write to the mods folder: {} Is Minecraft still running, or are write permissions missing?
+1837|There is no Fabric loader for Minecraft {}. Client mods need Fabric.
+1838|Choose a client mod (.jar)
+1839|Instance not found. Was it just removed?
+1840|Can't write to the mods folder: {} {}
+1841|The existing version couldn't be backed up, so nothing was changed. {}
+1842|The file couldn't be copied: {}
+1843|The copied file was damaged ({}). The previous state was restored.
+1844|{} {} installed. The previous version is kept as a backup in {}/.
+1845|{} {} installed in "{}".
+1846|{} needs Minecraft {}, the instance runs on {}.
+1847|"{}" is not in the mods folder (anymore).
+1848|"{}" removed. A copy is kept in {}/ in case you need it back.
+1849|Choose the instance folder (the one that contains "mods")
+1850|Fabric Loader couldn't resolve the mods.
+1851|Unhandled exception at startup.
+1852|Not enough memory for the chosen RAM size.
+1853|Windows had no free memory left.
+1854|Forge isn't supported yet (only Vanilla and Fabric). Please choose Fabric or Vanilla.
+1855|Checking version...
+1856|Preparing Fabric...
+1857|There is no Fabric for Minecraft {}. Choose Vanilla or another version.
+1858|Loading Minecraft...
+1859|Loading libraries...
+1860|Loading textures and sounds...
+1861|Textures and sounds ({}/{})...
+1862|Java couldn't be started: {}
+1863|Minecraft couldn't start: {}
+1864|Minecraft closed while starting (exit code {}).
+1865|Minecraft isn't responding
+1866|The start is probably stuck. Close the game, remove your own Java arguments from the instance and start again. If that doesn't help, send us the log.
+1867|Minecraft couldn't be restarted: {}
+1868|Minecraft crashed: {} Log: {} {}
+1869|The files of Minecraft {} couldn't be loaded.
+1870|The instance no longer exists.
+1871|Check game files
+1872|Set graphics for FPS
+1873|Bring your graphics back
+1874|Windows only has {} GB of memory free right now. Minecraft starts with {} MB but may still crash.
+1875|Close other programs (browser, Discord, other games) and start again.
+1876|Windows only has {} GB of memory free right now, so Minecraft starts with {} MB instead of {} MB this time.
+1877|Your setting stays unchanged.
+1878|No Java {} for Minecraft {} could be found or downloaded.
+1879|Check your internet connection and virus scanner and start again. Otherwise install Java {} yourself (adoptium.net).
+1881|Blossom isn't available for Minecraft {} yet. The Blossom modules are added version by version.
+1882|Until then start this instance without Blossom ("Vanilla + Mods"), or pick a version with Blossom.
+1883|Blossom client mod not found.
+1884|Looked in: {}
+1885|Build the client with "gradlew build" in the client folder, or choose "Vanilla + Mods".
+1886|Fabric API (needed by Blossom) couldn't be installed.
+1887|Check your internet connection or put Fabric API into the mods folder yourself.
+1888|Unknown error while starting
+1889|Installing Fabric API (needed by Blossom)...
+1890|Java couldn't be loaded.
+1891|The game files couldn't be loaded.
+1892|No Java download available for {}/{}
+1893|The downloaded archive is incomplete
+1894|Java doesn't start ({}), maybe the virus scanner is blocking it
+1895|Faster chunk rendering, usually the biggest FPS gain
+1896|More graphics switches for Sodium, for example particles and weather off
+1897|Shaders that run with Sodium
+1898|More efficient game logic, less lag in singleplayer worlds
+1899|Mobs and blocks you can't see aren't drawn
+1900|Faster HUD, text and particles
+1901|Saves work on sky, light and colors
+1902|Chests, signs and beds cost less FPS
+1903|Inner leaves aren't drawn
+1904|High-resolution texture packs flicker less in the distance
+1905|Paintings cost less FPS
+1906|Texture packs load in the background while you keep playing
+1907|Change the language without a long reload
+1908|Chunks load and generate on several cores
+1909|Faster start and less memory
+1910|Mouse movement no longer costs FPS
+1911|Saves power while Minecraft is in the background
+1912|The loading screen when changing worlds disappears right away
+1913|Back to the menu while the world is still saving
+1914|The server list loads faster
+1915|Fixes many known Minecraft bugs
+1916|Better feel on servers that support it
+1917|Deletes old log files
+1918|Windows treats Minecraft as a game and gives it priority
+1919|Shadows in shaders are calculated faster
+1920|New chunks generate faster in singleplayer
+1921|Villages and other structures generate faster in singleplayer
+1922|Talk to people nearby, on servers that support it
+1923|No file to download found
+1924|Invalid file name in Modrinth's answer
+1925|Modrinth can't be reached
+1926|Library for {}
+1927|unknown error
+1928|Performance pack for {}: {} installed, {} already there,
+1929|{} without a matching version, {} failed
+1930|Modrinth can't be reached.
+1931|There is no library for {} on {}.
+1932|Version couldn't be loaded (HTTP {})
+1933|This version has no downloadable file
+1934|Invalid file name
+1935|Modrinth answered with HTTP {}
+1936|Modpack versions couldn't be loaded
+1937|This modpack has no published versions.
+1938|No .mrpack file found in this version.
+1939|The Fabric version couldn't be determined. Are you online?
+1940|Exported from Blossom
+1941|Saved: {} ({} files from Modrinth, {} packed in)
+1942|This modpack has no modrinth.index.json, the file is damaged.
+1943|This modpack needs NeoForge. Blossom instances run on Fabric.
+1944|The .mrpack file is damaged.
+1945|This is not a .mrpack file.
+1946|Graphics set to "Fabulous"
+1947|Fabulous draws transparent blocks and clouds in separate passes and often costs a third of your FPS. "Fancy" looks almost the same.
+1948|Set to "Fancy"
+1949|Very high render distance
+1950|Every extra chunk costs more than the one before. On servers, the server often sends no more than 10 to 12 anyway.
+1951|High simulation distance
+1952|Controls how far away mobs and redstone run in singleplayer worlds. On servers only the server's counts.
+1953|V-Sync is on
+1954|V-Sync ties the FPS to your screen's refresh rate and adds a little delay between click and picture.
+1955|V-Sync off
+1956|All particles on
+1957|Explosions, potions and rain create thousands of particles. "Decreased" saves a lot and nothing seems missing.
+1958|High biome blend
+1959|Soft color transitions between biomes slow down loading new chunks.
+1960|Essential brings its own menus, cosmetics, friends and a background service. Blossom already has most of that.
+1961|Baritone constantly caches your surroundings and writes them to disk when you leave.
+1962|ReplayMod records while recording is on, which costs CPU and disk.
+1963|Noisium only speeds up generating new worlds. It does nothing on servers.
+1964|draws the outer skin layer as small cubes
+1965|puts a color filter over the whole picture
+1966|blends every frame with the previous ones
+1967|draws menus over a blurred picture
+1968|Two mods for {}
+1969|{} and {} do the same thing. Doing it twice only costs twice, and some get in each other's way.
+1970|EntityCulling and Blossom's SmartCulling both check which entities are behind walls. One is enough.
+1971|Render limits are off
+1972|RenderLimits stops drawing items, experience, frames and signs at a distance. On farms and in PvP arenas that saves a lot of FPS; players and mobs always stay visible.
+1973|{} costs about {} ms per frame
+1974|The module {}. At 300 FPS that is about {} FPS.
+1975|Without Sodium, Minecraft draws chunks with the slow vanilla renderer. The performance pack (Sodium, Lithium, FerriteCore, EntityCulling, ImmediatelyFast) gets most of it back.
+1976|Minecraft may use {} of {} GB. That leaves Windows too little, so it swaps and the game stutters.
+1977|Little memory for this many mods
+1978|{} mods with {} GB. When memory is full, Java constantly cleans up and the game hitches.
+1979|{} is off. You can turn it back on in the Mods tab.
+1980|options.txt not found.
+1981|Setting not found.
+1982|{}: done. Applies from the next start.
+1983|Module not found.
+1984|{} is off. You can turn it back on in the mod menu in game.
+1985|Start the instance once with Blossom, then this works.
+1986|{} is on. Set the distances in the mod menu.
+1987|Blossom Rust is only available for Windows so far.
+1988|Sign in with your Microsoft account, then Blossom Rust starts.
+1989|Blossom Rust doesn't start: {}
+1990|The game was closed while it was still loading. The first start takes longer because the graphics card prepares everything once. Start it again and wait a moment.
+1991|Blossom Rust crashed ({}). {}
+1992|Downloading Blossom Rust (75 MB)...
+1993|Blossom Rust is only for players with Early Access right now.
+1994|Blossom Rust couldn't be downloaded ({}). Try again in a moment.
+1995|The Blossom Rust download is damaged. Try again or update the launcher.
+1996|An older Blossom Rust is still open:
+1997|Java 25 is needed for the setup and couldn't be loaded.
+1998|Setting up Blossom Rust (first time only)...
+1999|Copying sounds ({} of {})...
+2000|Setting up Blossom Rust didn't work.
+2001|The Blossom server isn't answering. Are you online?
+2002|The Blossom server isn't answering properly.
+2003|Modrinth isn't answering right now. Try again in a moment.
+2004|Sharing didn't work.
+2005|This is not a valid code.
+2006|This instance is damaged.
+2007|The code couldn't be opened.
+2008|Windows probably didn't have enough memory
+2009|Minecraft closed while loading without an error (no crash report, no Java crash).
+2010|With {} MB for Minecraft on a PC with {} GB, this happens when Windows can't hand out more memory,
+2011|especially with many mods. With {} MB it usually starts without problems.
+2012|If that doesn't help, close other programs or let Windows manage the page file automatically.
+2013|Vulkan needs Sodium 0.8.12 or newer, the instance has {}.
+2014|There is no VulkanMod for {}.
+2015|VulkanMod couldn't be downloaded.
+2016|World not found.
+2017|The backup failed. Is there enough free space?
+2018|"{}" is backed up.
+2019|Backup not found.
+2020|The current state couldn't be backed up, so nothing was replaced.
+2021|Restoring failed, the world is unchanged. The current state is also kept as the newest backup.
+2022|"{}" is back to how it was on {}.
+2023|Folder not writable
+2024|Invalid address
+2025|Timed out
+2026|Server not found
+2027|Answer too large
+2028|On the Mac the update is installed by hand. The download page is open now.
+2030|The file is not a valid ZIP/JAR archive.
+2031|The archive's directory is damaged.
+2032|Entry "{}" is damaged.
+2033|Entry "{}" uses an unsupported compression method ({}).
+2034|The package gets too large (over 4 GB).
+2035|Too many files for one package.
+2036|Skin couldn't be loaded
+2037|This item is reserved for {}
+2038|At most {} emotes fit on the wheel
+2039|This cape is reserved for {}
+2040|Undo the last change
+2041|Undo
+2042|Puts a random outfit on you
+2043|Player
+2044|Waiting for approval
+2045|Clear search
+2046|No cosmetic is called "
+2047|No favorites yet
+2048|Point at a cosmetic and click the star. You'll find it here and in game right away.
+2049|Loading…
+2050|Color for
+2051|Nothing in this filter
+2052|Point at something to try it on, a click puts it on. In game, J opens the same selection. Blossom only comes with its own designs. You can upload your own pictures as a cape, only you see those. To let others see and wear them, submit them under Community.
+2053|Point at an emote and your character shows it. A click puts it on the wheel. In game, hold the emote key (B by default), point at an emote and release. Other Blossom players see your emotes. Pick up to
+2054|for the first page; the mouse wheel takes you to all the others.
+2055|On the wheel, clockwise from the top
+2056|Remove from favorites
+2057|Add to favorites
+2058|Delete {}
+2059|Running
+2060|Open cosmetics
+2061|Add account
+2062|Minecraft has been loading for
+2063|minutes. This is usually due to very many mods, Minecraft files on an old hard disk, or a mod that hangs. Under
+2064|you can see what it is loading.
+2065|Choose instance
+2066|The Blossom server can't be reached right now. Check your internet connection, it will try again shortly.
+2067|Friends and chat need a Microsoft account. They don't work with an offline account.
+2068|Sign in and your friends show up here.
+2069|Connecting to the Blossom server…
+2070|The Blossom server can't be reached right now. Blossom will try again shortly.
+2071|Invitation to {} sent.
+2072|{} is now your friend.
+2073|Request sent to {}.
+2074|See who's online, accept requests and message your friends, in the launcher and in game.
+2075|Add friend
+2076|Player name
+2077|You're friends as soon as the other side accepts.
+2078|invites you to
+2079|Waiting for an answer
+2080|Withdraw request to {}
+2081|No friends yet
+2082|Send someone a request using their Minecraft name.
+2083|Pick a friend
+2084|Messages arrive even if they are offline right now and show up in game as a notice.
+2085|Invite to the server you are playing on
+2086|Remove from friends list
+2087|No messages yet. Say hi.
+2088|Message to {}
+2089|Add .jar
+2090|Add .zip
+2091|Copy "{}". Copy the worlds too? (OK = with worlds, Cancel = without)
+2092|"{}" is ready.
+2093|Copying didn't work. Is the instance running, or is the disk full?
+2094|The folder stays unchanged in its original place.
+2095|The folder with your worlds is in the trash under Settings > Storage location.
+2096|The instance was removed from the list.
+2097|Blossom only forgets the entry. Your Bedrock and your worlds stay as they are.
+2098|Blossom only forgets the entry. The folder stays where it is.
+2099|The folder goes to the trash. Your worlds aren't deleted and can be brought back from there.
+2100|No instance yet
+2101|Create an empty instance, install a modpack from Modrinth or import an existing Minecraft folder.
+2102|Copy, shortcut, remove
+2103|Desktop shortcut
+2104|Starts straight from the desktop
+2105|Full Blossom: all modules, cosmetics, friends, its own menu
+2106|Blossom Lite: the same modules and cosmetics, but mods and graphics are set for FPS
+2107|Only your mods, without Blossom
+2108|Lite is on
+2109|Performance mods are in and the graphics are all about FPS: 6 chunks, hardly any particles, no shadows or clouds. Modules and cosmetics stay. Back on Blossom, your old graphics return.
+2110|Blossom Lite comes with Blossom+
+2111|Instance couldn't be created.
+2112|Instance from code
+2113|The instance couldn't be created.
+2114|These files didn't arrive: {}{}
+2115|and {} more
+2116|{} is ready
+2117|{} files installed. Not loaded: {}{}
+2118|1.8.9 to 26.4.1, with modules, mods and cosmetics.
+2119|Minecraft without Java, rewritten. For servers from 1.20.2 to 26.4.1. A test, no mods yet. Downloads about 1 GB at the first start.
+2120|Your Bedrock from the Microsoft Store, with unlocked FPS and server join.
+2121|Kind of instance
+2122|Blossom isn't available for
+2123|yet, the modules are added version by version.
+2124|There is no Fabric for this version either, it starts as plain vanilla.
+2125|Mods through Fabric already work.
+2126|With HUD, modules and cosmetics.
+2127|Vanilla with mods
+2128|Only the mods you install yourself.
+2129|Sodium, Lithium, FerriteCore, EntityCulling and ImmediatelyFast. Much more FPS, especially on weaker PCs.
+2130|Search modpacks on Modrinth
+2131|Import a .mrpack file from disk. Name and version come from the file.
+2132|Searching…
+2133|No modpacks for
+2134|Version by
+2135|{} of {} files
+2136|Loading mods…
+2137|Create and install
+2138|Switched to {}
+2139|{} added
+2140|Shortcut
+2141|Change name and picture
+2142|1.20.2 to 26.4.1
+2143|Give it to a friend with a code
+2144|The folder stays where it is
+2145|Goes to the trash
+2146|Overview
+2147|none yet
+2148|{} of them on
+2149|Add {}
+2150|not played yet
+2151|FPS and graphics
+2152|Updates and worlds
+2153|For pros
+2154|delete?
+2155|Delete
+2156|All performance mods are installed.
+2157|{} of {} installed. The missing ones bring noticeably more FPS.
+2158|Minecraft has started. You can now start another instance with another account.
+2159|Client couldn't be started. Is the file still in the same place?
+2160|Create an instance first.
+2161|Pick an account and an instance, then you're ready to go.
+2162|After the start, straight to
+2163|is already playing in "
+2164|". Pick another account for this instance, at the instance below or here.
+2165|Puts an icon on the desktop that starts {} directly
+2166|To the desktop
+2167|Create an instance first. Mods, worlds and settings are then kept apart.
+2168|Running now
+2169|Account for {}
+2170|Always with {}
+2171|Always with the account active at the top
+2172|{} problem(s) found, view and fix
+2173|Starts an .exe or .jar directly. Blossom doesn't change its files, and the settings above don't apply to it.
+2174|Add client
+2175|(no entries yet)
+2176|Game logs
+2177|Crashes
+2178|Log copied to the clipboard
+2179|Minecraft writes game logs and crash reports itself. They can only be deleted in the folder.
+2180|Logs of the launcher and your instances. Helpful when something doesn't start.
+2181|Reload
+2182|Logs show up once an instance has been started.
+2183|No crashes. Good.
+2184|Pick a file on the left.
+2185|As soon as the launcher writes something, it shows up here.
+2186|Nothing here yet
+2187|Error
+2188|Only the last
+2189|lines. The whole log is in the folder.
+2190|No line matches.
+2191|What changed in every Blossom version.
+2192|News couldn't be loaded
+2193|GitHub can't be reached right now. Check your internet connection and open this page again later.
+2194|No versions published yet
+2195|on GitHub
+2196|Screenshot copied to the clipboard
+2197|Copying didn't work
+2198|Deleting didn't work
+2199|Moved to the trash
+2200|All screenshots from all instances in one place. F2 in game takes a new one.
+2201|No screenshots yet
+2202|Press F2 in game and the screenshot shows up here.
+2203|Show in folder
+2204|Close
+2205|The address doesn't look like a server, for example "play.example.com" or "1.2.3.4:25565".
+2206|Save your favorite servers and join with one click.
+2207|{} of {} online, {} players on them.
+2208|No servers yet
+2209|Add a server below to see its ping and players here.
+2210|Add server
+2211|Add
+2212|Can't be reached right now
+2213|Surfaces
+2214|Borders
+2215|Takes the colors from your wallpaper, from Wallpaper Engine too.
+2216|No readable wallpaper found.
+2217|No picture found
+2218|When the picture changes, the colors here and in game change with it.
+2219|Game
+2220|About Blossom
+2221|Folder not usable
+2222|Storage location changed
+2223|Settings
+2224|Changes are saved right away.
+2225|Apply to the launcher and the in-game menu.
+2226|{} are available from {}.
+2227|Memory for Minecraft
+2228|Applies to every instance. Your PC has {} GB. More than half of it usually doesn't help.
+2229|Applies to every instance. More than half of your system RAM usually doesn't help.
+2230|Memory in MB
+2231|If Windows is short on free memory at the start, Minecraft starts with less RAM instead of crashing. Off: exactly the set value is always used.
+2232|Same settings in all instances
+2233|What you change in one instance also applies in the others at the next start: keys, sound, mouse, modules, HUD, profiles and graphics. Normal and Lite instances share graphics separately so Lite stays fast. Resource packs, shaders and the server list are everywhere too. Mods and worlds stay where they are.
+2234|Back up worlds before every start
+2235|Every singleplayer world you've played since its last backup is copied before the start. Five backups per world, worlds over 1 GB are skipped. You can restore them at the instance.
+2236|Java then cleans up memory on the side instead of in short pauses, so small hitches go away. Needs a bit more RAM. From Minecraft 1.20.5.
+2237|In the launcher the mouse has a Blossom pointer, with a flower over buttons. Off: the normal Windows pointer.
+2238|Minimize the launcher when the game starts
+2239|The launcher needs hardly any power in the background. That helps mostly on weaker PCs. After the game it comes back to the front.
+2240|At the first start of a Blossom instance, Sodium, Lithium, FerriteCore, EntityCulling and ImmediatelyFast are added. That gives a lot more FPS, mostly at a high render distance and underground. Mods you remove afterwards stay removed.
+2241|Storage location for game files
+2242|New instances, Java and downloads go here. Existing instances stay where they are. Nothing is moved or deleted.
+2243|Change
+2244|Open trash (removed instances)
+2245|Doesn't work at the moment.
+2246|Shows friends on Discord that you're playing Blossom, with version and server. Private servers only appear as Multiplayer.
+2247|Discord wasn't found. The status appears as soon as Discord is running.
+2248|Ranks are given out by the Blossom team. You can't set one yourself.
+2249|not bundled
+2250|1.8.9 to 26.4.1
+2251|Blossom modules on
+2252|May try test features like the Auto Builder, in addition to their rank
+2253|Gets updates that are only uploaded for Early Access, in addition to their rank
+2254|1 day
+2255|For the launcher and the client menu.
+2256|Drawn by hand, visible in game.
+2257|Hats, masks, wings and more, in game too.
+2258|Glass, Neon, Pill, Gradient, Split and Rainbow as the background for every HUD module.
+2259|Wave, cheer, dance and more from a wheel on one key, visible to all Blossom players around you.
+2260|A gradient for HUD modules that slowly moves through.
+2261|Gap cross, circle, X and brackets, in chroma if you like.
+2262|Main menu
+2263|A Blossom+ badge next to your name and a logo that changes color.
+2264|Everything here is unlocked for you. Set the in-game extras in the module settings (Right Shift).
+2265|Blossom+ is purely cosmetic: capes, cosmetics, emotes, themes and HUD extras. No gameplay advantages.
+2266|Rank not saved
+2267|{} given to {}
+2268|{} now has {}
+2269|{} no longer has {}
+2270|{} no longer has a rank
+2271|Manage ranks
+2272|A rank applies to everyone right away. Whoever has the launcher open gets it immediately, everyone else at the next start.
+2273|No ranks given out yet.
+2274|until {}
+2275|Your playtime with Blossom, recorded since {}.
+2276|Your playtime with Blossom.
+2277|played in
+2278|, the longest lasted
+2279|You've played every day for {} days.
+2280|Not played yet
+2281|From your next round on, you'll see here when, with which version and on which servers you played.
+2282|Performance per session: from the next round with Blossom 1.5, this shows how many FPS you had, with which version, and how much CPU and RAM the game needed.
+2283|Not played on any server yet.
+2284|Playtime per day, {} in total
+2285|Playtime per day
+2286|Blossom Recap {}
+2287|Recap
+2288|{} until today
+2289|Your week or month with Blossom, on a card to share.
+2290|Save as picture
+2291|Nothing in this period yet
+2292|Play a few rounds with Blossom and your recap shows up here.
+2293|Your month
+2294|day
+2295|Playtime per day, most on {}
+2296|not played
+2297|Favorite server
+2298|Mostly with
+2299|Longest round
+2300|in a row
+2301|in the launcher
+2302|, {} new messages
+2303|No friends online
+2304|{} friends online
+2305|Instances and mods
+2306|Only for standing AFK: no world, no HUD, no sound, 5 FPS, 2 chunks, at most 1.5 GB RAM. Applies from the next start.
+2307|The file didn't open. Is Bedrock installed?
+2308|"{}" is in the trash.
+2309|Add-ons, shaders and packs
+2310|For example shaders or furniture
+2311|Download a pack in the browser. As soon as it's done, you can install it here.
+2312|The search opens in the browser. Finished downloads show up here to install.
+2313|Add file
+2314|None of your packs match the search.
+2315|No packs yet. Find one above.
+2316|Close Bedrock first
+2317|That's not a server address. It looks like this, for example: play.server.net
+2318|Not installed on this PC. "Play" opens the Microsoft Store.
+2319|Straight to a server
+2320|Starts Bedrock without sound, at 30 FPS, lowest render distance, bright and without fancy graphics. Your settings return afterwards. It needs the least when minimized.
+2321|Turns off Bedrock's V-Sync and FPS limit before every start.
+2322|Remove Bedrock from the list
+2323|Taken over from {}
+2324|Move from another client
+2325|Takes over your mods, where your HUD elements sit, your keys, Minecraft settings, server list and resource packs. Your old client stays as it is.
+2326|No client was found on this PC. Lunar, Dawn, OneClient, NoRisk and Badlion work.
+2327|Profile in
+2328|mods on,
+2329|mods taken over,
+2330|elements in their place
+2331|Minecraft settings: FOV, sensitivity, keybinds, volumes
+2332|Not available in Blossom:
+2333|of them on.
+2334|Minecraft settings taken over.
+2335|Server list taken over.
+2336|The positions of the elements were converted. Fine-tune them in game with the HUD editor.
+2337|Taking over …
+2338|Take over again
+2339|Take over from {}
+2340|The instance couldn't be read.
+2341|This instance can't be read right now
+2342|Not possible right now, expand the details.
+2343|Put a client .jar for Minecraft {} with {} into this instance.
+2344|Choose .jar
+2345|not available
+2346|Remove, a backup copy is kept
+2347|That didn't work
+2348|Name or player
+2349|You need a Microsoft account and a connection to the Blossom server for this
+2350|Submitted. The team will take a look.
+2351|Waiting for approval (
+2352|Reason when rejecting
+2353|"{}" is now there for everyone
+2354|Waiting for the team
+2355|Withdrawn
+2356|Withdraw
+2357|Community capes not loaded
+2358|The Blossom server isn't answering right now.
+2359|No community capes yet
+2360|No cape and no player is called "{}".
+2361|Submit the first one. As soon as the team approves it, anyone can wear it.
+2362|Remove {} from the community
+2363|Remove from the community
+2364|"{}" is gone
+2365|Really remove?
+2366|Picture
+2367|Cape name
+2368|Only submit pictures you're allowed to use, and nothing nude or insulting. After approval anyone can wear it, with your Minecraft name next to it. You can take it out again any time.
+2369|No matching version for this Minecraft version found.
+2370|Only available on the website. Download it there, then you can install it here.
+2371|The file couldn't be copied. Is the game still running?
+2372|Search {} on {}
+2373|CurseForge opens in the browser
+2374|Download something there. As soon as it's done, you can install it here with one click.
+2375|No results for Minecraft
+2376|Choose another version
+2377|Load more ({} of {})
+2378|Not available
+2379|Nothing left to fix automatically.
+2380|Link copied to the clipboard.
+2381|{} things are holding up the start
+2382|Blossom found the causes.
+2383|The cause isn't clear from the log. Upload the crash log and send us the link, and we'll take a look.
+2384|Which one do you want to keep?
+2385|from Modrinth
+2386|Fix and start
+2387|Sometimes another error shows up afterwards. Then just fix again.
+2388|Full error message
+2389|The log is published on mclo.gs so you can share it. Credentials and your Windows user name are removed first.
+2390|This beta is only for players with the Early Access role on our Discord.
+2391|Continue in the browser. It then carries on here by itself.
+2392|{} now has {} from you
+2393|a cosmetic
+2394|{} no longer has any given cosmetics
+2395|Permanently unlocks single cosmetics for a player, even without Blossom+. Whoever has the launcher open gets them right away.
+2396|No cosmetic has that name.
+2397|"{}" has no account. Sign in or give the instance one.
+2398|{} is already playing in "{}". Give "{}" its own account under "Starts as".
+2399|Starting {} ({} of {})…
+2400|"{}" didn't start, the remaining instances stay off.
+2401|Start several at once
+2402|Tick the instances that should run together. Each starts with its account from "Starts as", so each needs its own.
+2403|already running
+2404|no account
+2405|Choose instances
+2406|Own picture
+2407|The picture can't be opened. Use a PNG, JPG or WebP.
+2408|Name and picture
+2409|The pictures from Minecraft show up here after the first game start.
+2410|Bookshelf
+2411|Totem of Undying
+2412|Bottle o' Enchanting
+2413|Heart of the Sea
+2414|Saved, without: {}. RAM is set in the settings, the class path stays Blossom's.
+2415|Applies from the next start.
+2416|For mods that need a -javaagent or their own -D switch.
+2417|Every argument starts with "-". Put paths with spaces in quotes. RAM is set in the settings.
+2418|{} now runs with {}
+2419|The Microsoft sign-in wasn't completed.
+2420|You can add more accounts later and switch between them.
+2421|Waiting for Microsoft…
+2422|Waiting for Microsoft …
+2423|Invalid name (1 to 32 characters)
+2424|Save the mods that are on right now as a profile, e.g. "PvP" or "Building".
+2425|Delete profile {}
+2426|1 mod update available
+2427|{} mod updates available
+2428|At most {} outfits. Delete one to make room.
+2429|"{}" put on, {} item(s) aren't available with your rank
+2430|Delete outfit {}
+2431|Name for this outfit
+2432|Name for the current outfit
+2433|Performance per session
+2434|FPS of the last {} sessions
+2435|FPS per session
+2436|Checking…
+2437|Check again
+2438|Check instance
+2439|Looks for mods that do the same job twice, heavy mods, expensive Blossom modules and wrong memory settings in this instance.
+2440|Found nothing that noticeably costs FPS.
+2441|Only works once the instance is closed.
+2442|Profile card copied. Just paste it into Discord.
+2443|Copy picture
+2444|Account and quick access
+2445|Couldn't switch to {}.
+2446|capes hats pets skins emotes outfit
+2447|Nothing with "
+2448|Still loading (window appears shortly)
+2449|Closes Minecraft like the X on the window, the world is saved first.
+2450|Share of the whole CPU, as in Task Manager
+2451|of {}
+2452|What the process holds in memory, against the set memory. Java needs a bit more than the set value, so over 100% is normal.
+2453|1.21.9 and 1.21.10
+2454|1.21.7 and 1.21.8
+2455|1.21.2 and 1.21.3
+2456|1.21 and 1.21.1
+2457|1.20.5 and 1.20.6
+2458|1.20.3 and 1.20.4
+2459|Turns down everything that costs FPS: render distance 6, no distant view, no clouds or shadows. Your settings return when you switch it off. Applies from the next start.
+2460|Joins servers from 1.20.2 to 26.4.1 and detects the version by itself. Only pick one if a server doesn't let you in.
+2461|Creating the code
+2462|Your friend enters it under New instance and gets
+2463|the same file
+2464|Not included because Modrinth doesn't have it:
+2465|Send straight to a friend
+2466|Save as a file, with your settings
+2467|Code from your friend
+2468|Others see it as soon as you rejoin a server.
+2469|That didn't work.
+2470|Add skin
+2471|Skin of {} saved
+2472|Saves the skin shown on the character on the left
+2473|Your skin gallery is still empty
+2474|Add skin files, or show a player's skin above and save it.
+2475|View {} on the character
+2476|Skin name
+2477|Putting on…
+2478|Arm width
+2479|No skin loaded
+2480|Drag to turn · Scroll to zoom
+2481|new version
+2482|Downloading update,
+2483|is available
+2484|Later
+2485|World update
+2486|Exact version of {}
+2487|· vanilla only
+2488|Minecraft draws with Vulkan instead of OpenGL. Iris shaders don't work with it. Applies from the next start.
+2489|Minecraft draws with Vulkan instead of OpenGL, Sodium keeps running (with Polydium by Polyfrost). Applies from the next start; you can also switch in the video settings in game.
+2490|VulkanMod replaces Sodium and Iris, shaders don't work with it. Switching it off brings your mods back. Applies from the next start.
+2491|Blossom was updated to
+2492|. See News for what's new.
+2493|Back up world
+2494|Reset "{}" to {}? The current state is backed up first.
+2495|Reset world
+2496|Copy singleplayer worlds and restore older versions.
+2497|This instance has no singleplayer world yet.
+2498|From
+2499|Horns
+2500|Headphones
+2501|Chef's Hat
+2502|Leaf Wreath
+2503|Santa Hat
+2504|Pumpkin Head
+2505|Quiver
+2506|Leaves
+2507|Runs until you move
+2508|After a good fight
+2509|When it went wrong again
+2510|Over there!
+2511|Hand to the forehead
+2512|Holds their belly
+2513|Stays seated until you move
+2514|Twice around
+2515|Head into the elbow
+2516|Arms left, hips right
+2517|Blocky and with pauses
+2518|Solo without a guitar
+2519|Only for metal
+2520|A quick warm-up
+2521|Lies down
+2522|Both hands over the face
+2523|Once backwards
+2524|The world is upside down
+2525|Arms above the head
+2526|A kick forward
+2527|Spins faster and faster
+2528|Show dominance
+2529|Arms back
+2530|Front crawl on dry land
+2531|Floats in peace
+2532|Backwards yet forwards
+2533|Once to the side
+2534|You are the orchestra
+2535|Way too cold here
+2536|Hands folded
+2537|Arms in circles
+2538|Draw and release
+2539|Hips go round
+2540|Works without snow too
+2541|Lasso over the head
+2542|On the perfect wave
+2543|A dramatic faint
+2544|Hold your nose and dive
+2545|Swing the arms, knees to the beat
+2546|On the invisible horse, with a lasso
+2547|Around in jerks and back in one go
+2548|Running man with a spin
+2549|Hopping with the L on the forehead
+2550|Arms out, shoulders, head, hips
+2551|Round and round on the back
+2552|Down on the knees and up again
+2553|Every fourth jump crossed
+2554|The fifth one wobbles
+2555|Phone up and smile
+2556|Charge up and let it out
+2557|Lean back under everything
+2558|Pirouette on one leg
+2559|Sideways with claws
+2560|Legs up to the beat
+2561|Run-up and strike
+2562|Gliding with a swing
+2563|Hips, pose, turn
+2564|And away
+2565|Casual
+2566|Arms crossed
+2567|{} min ago
+2568|{} h ago
+2569|{} days ago
+2570|Blossom: Sign in with Microsoft
+2573|Not a Minecraft skin (64 × 64 pixels): {}
+2576|No connection to Minecraft.
+2577|No username given
+2578|No skin set
+2579|Skin download failed
+2580|Network error
+2585|To {}
+2587|View Blossom
+2588|In the launcher
+2589|No Minecraft account named "{}" found
+2590|Certificate: {}
+2591|Profile: {}
+2592|Blossom server connection:
+2595|New cape
+2596|{} submitted "{}".
+2597|Not approved: {}
+2598|Friend request
+2599|New friend
+2600|Invitation
+2604|Mouse button
+2605|Space
+2606|Left Shift
+2607|Left Ctrl
+2608|Left Alt
+2609|Right Shift
+2611|, instance
+2612|Blossom update failed
+2614|The player name is missing.
+2615|Unknown.
+2616|{} installed.
+2617|Installation failed.
+2618|Replaced with {}.
+2619|Replacing failed.
+2620|Unknown fix.
+2621|No log found.
+2622|Upload failed (HTTP {})
+2623|Upload failed.
+2624|No window.
+2625|Saved: {}
+2626|GB.
+2627|Performance pack installed.
+2628|Unknown action.
+2629|Backing up worlds...
+2630|Installing performance mods...
+2631|Installing new mods...
+2637|Unknown mode.
+2640|Instance
+2641|Save instance as .mrpack
+2642|Save profile card
+2643|Logs cleared ({})
+2647|Archive
+2648|{} needs version {}
+2649|{} has to go
+2650|Disable mod
+2651|Replace
+2652|{} is missing
+2653|Install
+2654|{}{} {} this library.
+2655|Wrong Java version ({} instead of {})
+2656|Too much RAM set
+2657|To {} MB
+2658|Lower to {} MB
+2659|Performance, Virtual memory).
+2661|Start without ZGC
+2663|{} files
+2664|{} disabled.
+2666|Download failed (HTTP {})
+2667|Expected "{}", found "{}"
+2668|Removing failed: {}
+2673|{} (copy)
+2679|Incompatible mods found.
+2680|JVM crash (native module).
+2682|Libraries ({}/{})...
+2683|Unpacking graphics libraries...
+2684|Starting Minecraft...
+2695|Exit code {}
+2704|Reason: {}
+2705|Downloading Java {} (once)...
+2706|Installing Java {}...
+2712|Uses much less memory
+2718|Faster light calculation
+2726|Adjust the text shadow
+2732|Download failed
+2734|To 12 chunks
+2735|To 8 chunks
+2736|To "Decreased"
+2737|To 3x3
+2738|Chunk renderer
+2739|Light engine
+2740|Network
+2741|Turn off {}
+2742|Entity culling twice
+2743|Turn off SmartCulling
+2744|Turn on RenderLimits
+2745|{} costs performance itself
+2746|Turn off
+2747|Sodium is missing
+2748|Install performance pack
+2749|Too much memory set
+2750|Set to {} GB
+2751|Set to 4 GB
+2752|Unknown setting.
+2753|tar failed: {}
+2768|Starting Blossom Rust...
+2771|Copying sounds...
+2776|Can't be reached
+2777|Unexpected answer
+2780|Windows wallpaper
+2783|Rollback failed
+2789|[token removed]
+2790|Locked
+2792|Cape uploaded
+2793|Community cape
+2794|Own cape
+2796|Take everything off
+2797|Profile card
+2799|Search all cosmetics
+2800|Search cosmetics
+2802|Show a player's skin
+2803|Upload cape
+2804|Move up
+2805|Move down
+2808|{}: nothing on
+2809|Take off {}
+2810|{}: favorite
+2812|Preparing
+2813|Let's go
+2814|Play
+2815|Create instance
+2817|Sign in
+2819|New instance
+2820|Playing now
+2822|Again
+2823|Minecraft name
+2824|Send request
+2825|Invitations
+2826|Join
+2827|Hide invitation
+2828|Requests
+2829|Unknown
+2830|Accept {}
+2831|Decline {}
+2832|Remove
+2833|Message
+2834|Send
+2836|Shaders
+2839|{} imported
+2840|Instance copied
+2841|Copy instance
+2842|Share instance
+2843|{} removed
+2844|Instances
+2845|Import
+2847|More
+2848|For trying out new mods
+2851|Start mode
+2854|Modpack installation failed
+2855|{} created
+2856|Performance pack
+2857|Not installed: {}
+2858|{} mods installed
+2859|{} files installed
+2860|Import failed
+2865|Minecraft version
+2866|Start as
+2867|Install the performance pack too
+2869|Creating…
+2870|Create
+2871|Switch failed
+2872|Rename
+2874|Share
+2875|Search {}
+2876|Playtime
+2877|last {}
+2878|From
+2879|Installed
+2880|Filter {}
+2881|No {} installed
+2882|Nothing matches "
+2883|{} active
+2884|Switching…
+2885|{} installed
+2887|Installing…
+2888|{} h
+2889|{} min
+2890|Little free memory
+2891|Client started
+2892|Not signed in
+2893|Please sign in first.
+2894|No instance
+2895|Starting…
+2897|your own mods
+2899|Cancel server join
+2900|Don't join directly
+2901|Account
+2902|Failed.
+2903|Manage
+2904|starts as
+2905|Active account
+2906|Start failed
+2907|View error message
+2908|Other clients
+2909|Remove {}
+2910|Game start
+2912|{} log cleared
+2913|Copy to clipboard
+2914|Clear log
+2915|No log files.
+2917|Everything
+2918|Warnings
+2919|Search the log
+2920|News
+2921|Newest version,
+2922|View on GitHub
+2923|Refresh
+2924|All (
+2925|Address
+2927|Checking…
+2929|Cards
+2930|Accent
+2931|Accent 2
+2932|Secondary text
+2934|From Wallpaper Engine.
+2935|Read again
+2936|Your colors
+2937|Move here
+2938|Connections
+2939|No write access
+2940|Sections
+2942|Adjust RAM automatically
+2943|Less stutter (ZGC)
+2944|Own mouse pointer
+2945|Install performance mods automatically
+2946|Discord status
+2947|Rank
+2949|Client mod
+2950|no version
+2953|Permanent
+2954|1 week
+2955|1 month
+2956|{} themes
+2957|{} capes
+2958|{} cosmetics
+2959|Chroma text
+2960|Crosshair shapes
+2961|Player name
+2962|Give
+2963|Take away {}
+2964|Take away
+2965|< 1 min
+2966|0 min
+2967|{} h {} min
+2968|Statistics
+2969|one round
+2970|{} rounds
+2971|Last 30 days
+2972|Total {}
+2974|Today
+2975|Week
+2976|Month
+2977|Your {}
+2978|Your month
+2979|round
+2980|rounds
+2981|days
+2982|playing now
+2983|News, something new
+2984|1 friend online
+2985|Quick search (Ctrl+K)
+2986|Ctrl K
+2991|To the start page
+2993|Resource pack
+2994|Skin pack
+2995|Search packs
+2996|Keep
+2997|Searching…
+2998|Server address
+2999|Unlock FPS
+3000|Move
+3001|Into this Blossom instance
+3002|Your server list
+3003|Resource packs copied.
+3004|Client installed
+3005|Installation failed
+3006|Removing failed
+3007|Install your own client
+3010|Target folder
+3011|Recognized with mod information
+3012|Search community capes
+3013|Submit cape
+3014|Approve
+3015|"{}" rejected
+3016|Reject
+3017|Rejected: {}
+3018|Try again
+3019|Sending…
+3020|Submit
+3021|{}M
+3023|Loading versions…
+3024|Searching
+3025|Search "{}"
+3026|Install {}
+3028|Failed
+3029|Conflict
+3030|{} disabled, {} stays.
+3031|Fix everything
+3032|{} problem(s) fixed.
+3033|Crash log uploaded
+3034|Upload failed
+3035|Keep {}
+3036|Missing
+3037|Other
+3038|I trust this mod
+3039|Fix the rest
+3041|ID copied
+3042|Account:
+3043|Upload crash log
+3044|Fix
+3045|Done
+3046|Again
+3048|Sign in again
+3049|Sign in with Discord
+3051|Not saved
+3052|Give out cosmetics
+3053|Search cosmetic
+3054|Take everything away
+3055|No account
+3056|One account twice
+3057|Group start stopped
+3058|Group start
+3059|{} instances are running.
+3060|as {}
+3061|Start {} instances
+3063|First letter
+3064|Grass Block
+3065|Crafting Table
+3066|Diamond Ore
+3067|Diamond Sword
+3068|Netherite Sword
+3069|Diamond Pickaxe
+3070|Netherite Axe
+3071|Fishing Rod
+3072|Netherite Helmet
+3073|Diamond Chestplate
+3074|Elytra
+3075|End Crystal
+3076|Eye of Ender
+3077|Golden Apple
+3078|Wind Charge
+3079|Nether Star
+3080|Diamond
+3081|Emerald
+3082|Netherite Ingot
+3083|Amethyst Shard
+3084|Slimeball
+3085|Cake
+3086|Cookie
+3087|Music Disc
+3088|Yellow
+3089|Lime
+3090|Gray
+3096|Java arguments
+3097|Cleared.
+3098|-javaagent:C:\Path\agent.jar -Dexample=true
+3099|One moment
+3100|Switching to {}
+3101|{} is moving to {}
+3102|You can start right away
+3103|Sign-in cancelled
+3104|Sign in with Microsoft
+3105|Play offline
+3106|Switching …
+3107|Remove account
+3108|Without Microsoft (offline)
+3109|Profile "{}" active
+3110|Active mods saved as "{}"
+3111|Mod profiles
+3112|{} mods
+3113|Profile name
+3114|Save active mods
+3115|Update mods
+3116|{} updated{}.
+3117|, {} failed
+3118|, of them
+3120|Hide list
+3121|Which ones?
+3122|Include betas
+3123|Updating…
+3124|Update all
+3125|Update {}
+3126|Outfit "{}" saved
+3127|"{}" put on
+3129|Average
+3130|Last session
+3132|Start
+3133|Profile card saved
+3134|Creating...
+3136|One moment…
+3137|ram gb memory
+3140|cursor mouse
+3142|folder disk
+3143|theme design look pink
+3144|import oneclient lunar dawn feather norisk badlion other client
+3145|rich presence connections
+3146|account plus
+3148|Instance, {}
+3149|play start
+3150|modpacks shaders textures
+3152|Window
+3153|error crash
+3154|Setting
+3155|Quick search
+3156|Instance, setting, cosmetic…
+3157|" found.
+3159|just started
+3160|Running games
+3161|{} games running
+3162|Total
+3165|Server version
+3166|My instance "{}": {} (Instances, New instance, Code)
+3167|Share {}
+3168|Copy code {}
+3169|the same {} files
+3170|. It is valid for
+3171|days.
+3172|Sent
+3173|Send
+3174|Searching
+3177|Skin put on
+3178|Skin saved
+3179|Save shown skin
+3180|Put on
+3182|Stop auto-rotation
+3183|Start auto-rotation
+3184|Pause animation
+3185|Play animation
+3186|Minimize
+3187|Maximize
+3188|Update failed
+3204|With Blossom
+3210|Back up worlds
+3211|Loading…
+3212|Last played
+3213|Backing up…
+3214|Back up now
+3215|Restore
+3218|Rain Window
+3219|Galaxy Sparkle
+3220|Neon Pulse
+3221|Lava Flow
+3222|Waves
+3225|Crown
+3226|Top Hat
+3227|Straw Hat
+3228|Halo
+3229|Antenna
+3230|Cat Ears
+3231|Fox Ears
+3232|Bunny Ears
+3233|Wizard Hat
+3234|Flower Crown
+3236|Viking
+3237|Party Hat
+3238|Tricorn
+3239|Cowboy Hat
+3240|Space Helmet
+3241|Mohawk
+3242|Graduation Cap
+3246|Bucket Hat
+3247|Jester Cap
+3248|Unicorn
+3254|Ninja Band
+3255|Headband
+3256|Pirate Bandana
+3257|Bow
+3258|Bandage
+3263|Scarf
+3265|Glasses
+3267|Monocle
+3268|Gas Mask
+3269|Bandit Mask
+3270|Eye Patch
+3271|Plague Mask
+3272|Hockey Mask
+3273|Clown Nose
+3274|Aviator Goggles
+3275|Mustache
+3279|Armored
+3281|Guitar
+3283|Boombox
+3284|Round Shield
+3285|Treasure Chest
+3286|Lantern
+3292|Bubbles
+3293|Autumn Leaves
+3294|Navy
+3295|Mustard
+3296|Black
+3297|Crimson
+3298|Ivory
+3303|Say hello
+3304|Both arms up
+3305|Applause
+3306|No idea
+3307|Hand on chin
+3309|Heels, arms, glasses
+3310|Finger up, finger down
+3311|Ten more
+3312|Cluck cluck
+3313|Shadow boxing
+3314|Brains ...
+3315|Waddle
+3316|Left, right, both
+3317|One fist ahead
+3318|Fasten your seat belts
+3319|Drum solo
+3320|Ah ... choo!
+3322|With plenty of swing
+3323|No way
+3324|Yes, exactly
+3325|Tee off
+3326|Nothing but net
+3327|Ooh ooh ah ah
+3328|Jump, splits, applause
+3329|Draw, cut, sheathe
+3363|Not Today
+3367|Let Him Cook
+3369|Big Fish
+3371|Fight
+3372|Sit
+3373|Run
+3374|{} min
+3375|{} h {} min
+3378|just now
+3380|Own theme

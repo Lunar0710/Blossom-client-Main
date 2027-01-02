@@ -8,7 +8,7 @@ package dev.crystal.client.module.hud;
 public class MemoryUsage extends HudModule {
 
     public MemoryUsage() {
-        super("MemoryUsage", "Memory in use, in percent and MB, yellow and red when it gets tight", 4, 196);
+        super("MemoryUsage", "Belegter Arbeitsspeicher, gelb und rot, wenn es eng wird", 4, 196);
     }
 
     private static long usedMb() {
@@ -21,8 +21,13 @@ public class MemoryUsage extends HudModule {
     }
 
     @Override
+    public float share() {
+        return usedMb() / (float) Math.max(1, maxMb());
+    }
+
+    @Override
     public Integer valueColor() {
-        double share = usedMb() / (double) Math.max(1, maxMb());
+        float share = share();
         if (share > 0.9) return 0xFFE5484D;
         if (share > 0.75) return 0xFFE8C547;
         return null;

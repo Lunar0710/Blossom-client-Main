@@ -3,6 +3,7 @@ package dev.crystal.client.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.crystal.client.CrystalClient;
+import dev.crystal.client.module.render.BigDrops;
 import dev.crystal.client.module.render.ItemPhysics;
 import dev.crystal.client.module.render.Items2D;
 import dev.crystal.client.util.ItemGroundState;
@@ -45,6 +46,7 @@ public class MixinItemEntityRenderer {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/item/ItemEntity;Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;F)V", at = @At("TAIL"))
     private void crystal$rememberGround(ItemEntity entity, ItemEntityRenderState state, float tickProgress, CallbackInfo ci) {
         ((ItemGroundState) state).crystal$setOnGround(entity.onGround());
+        ((ItemGroundState) state).crystal$setScale(Math.max(BigDrops.scale(entity.getItem()), dev.crystal.client.module.render.ItemPiles.scale(entity)));
     }
 
     @Redirect(method = DRAW, at = @At(value = "INVOKE", target = SIN))
@@ -54,7 +56,8 @@ public class MixinItemEntityRenderer {
     /*private float crystal$bob(float value) {
     *///?}
         // sin() = -1 makes vanilla's "sin * 0.1 + 0.1" bob offset exactly 0.
-        return crystal$items2D() != null || crystal$physics() != null ? -1f : Mth.sin(value);
+        Items2D flat = crystal$items2D();
+        return crystal$physics() != null || flat != null && !flat.isFloating() ? -1f : Mth.sin(value);
     }
 
     //? if >=1.21.5 {
@@ -75,16 +78,31 @@ public class MixinItemEntityRenderer {
                                 net.minecraft.client.renderer.MultiBufferSource buffers, int light) {
         org.joml.Quaternionf cameraRotation = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().rotation();
     *///?}
+        float big = ((ItemGroundState) state).crystal$getScale();
+        if (big != 1f) {
+            // It grows upwards, not into the ground.
+            matrices.translate(0f, (big - 1f) * 0.12f, 0f);
+            matrices.scale(big, big, big);
+        }
         ItemPhysics physics = crystal$physics();
         if (physics != null && ((ItemGroundState) state).crystal$isOnGround()) {
             // Lying on the ground: a fixed random turn, then tipped flat.
-            matrices.mulPose(Axis.YP.rotation(state.bobOffset));
+            if (physics.isScattered()) matrices.mulPose(Axis.YP.rotation(state.bobOffset));
             matrices.mulPose(Axis.XP.rotationDegrees(90f));
+            matrices.scale(physics.getSize(), physics.getSize(), physics.getSize());
             return;
         }
-        if (crystal$items2D() != null) {
+        Items2D flat = crystal$items2D();
+        if (flat != null) {
             matrices.mulPose(cameraRotation);
             matrices.mulPose(Axis.YP.rotationDegrees(180f));
+            matrices.scale(flat.getSize(), flat.getSize(), flat.getSize());
+            return;
+        }
+        if (physics != null) {
+            // The game turns an item by its age / 20 plus its own start.
+            matrices.mulPose(Axis.YP.rotation(state.ageInTicks / 20f * physics.getSpin() + state.bobOffset));
+            matrices.scale(physics.getSize(), physics.getSize(), physics.getSize());
             return;
         }
         matrices.mulPose(spin);

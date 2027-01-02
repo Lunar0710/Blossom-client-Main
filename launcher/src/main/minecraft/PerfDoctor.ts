@@ -3,7 +3,7 @@ import os from 'os'
 import path from 'path'
 import { InstanceManager } from './InstanceManager'
 import { JarReader } from '../util/jarReader'
-import { crystalPath, isPlainFileName } from '../paths'
+import { crystalPath, isPlainFileName, modConfig } from '../paths'
 import { logger } from '../logs/Logger'
 
 export type PerfFixKind = 'disable-mod' | 'disable-module' | 'enable-module' | 'install-perf-pack' | 'set-ram' | 'set-option'
@@ -59,8 +59,8 @@ const SAME_JOB: { job: string; ids: string[] }[] = [
 
 /** Mods known to cost frames or memory on their own, and why. */
 const HEAVY: Record<string, string> = {
-  'essential-container': 'Essential bringt eigene Menüs, Cosmetics, Freunde und einen Hintergrunddienst mit. Nexora hat das meiste davon schon.',
-  essential: 'Essential bringt eigene Menüs, Cosmetics, Freunde und einen Hintergrunddienst mit. Nexora hat das meiste davon schon.',
+  'essential-container': 'Essential bringt eigene Menüs, Cosmetics, Freunde und einen Hintergrunddienst mit. Blossom hat das meiste davon schon.',
+  essential: 'Essential bringt eigene Menüs, Cosmetics, Freunde und einen Hintergrunddienst mit. Blossom hat das meiste davon schon.',
   baritone: 'Baritone speichert laufend die Umgebung in einen Cache und schreibt ihn beim Verlassen auf die Platte.',
   'baritone-meteor': 'Baritone speichert laufend die Umgebung in einen Cache und schreibt ihn beim Verlassen auf die Platte.',
   replaymod: 'ReplayMod nimmt mit, solange die Aufnahme an ist, das kostet CPU und Platte.',
@@ -68,7 +68,7 @@ const HEAVY: Record<string, string> = {
 }
 
 /**
- * Nexora modules and what they cost per frame, measured with the world test's
+ * Blossom modules and what they cost per frame, measured with the world test's
  * frame rate run (1.21.11, 2026-09-24). Only the ones that show up clearly.
  */
 const COSTLY_MODULES: Record<string, { ms: number; note: string }> = {
@@ -112,9 +112,9 @@ export class PerfDoctor {
     return map
   }
 
-  /** The instance's Nexora module settings (.crystal/config/crystal.json), or null. */
+  /** The instance's Blossom module settings (.blossom/config/blossom.json), or null. */
   private nexoraConfig(instanceId: string): { path: string; json: any } | null {
-    const file = path.join(this.gameDir(instanceId), '.crystal', 'config', 'crystal.json')
+    const file = modConfig(this.gameDir(instanceId))
     try {
       return { path: file, json: JSON.parse(fs.readFileSync(file, 'utf8')) }
     } catch {
@@ -150,19 +150,30 @@ export class PerfDoctor {
         id: 'culling-twice',
         level: 'medium',
         title: 'Entity-Culling doppelt',
-        detail: 'EntityCulling und Nexoras SmartCulling prüfen beide, welche Entities hinter Wänden sind. Eins davon reicht.',
+        detail: 'EntityCulling und Blossoms SmartCulling prüfen beide, welche Entities hinter Wänden sind. Eins davon reicht.',
         fix: { kind: 'disable-module', label: 'SmartCulling ausschalten', module: 'SmartCulling' },
       })
     }
 
     // Farms and PvP arenas are full of dropped items and orbs; RenderLimits stops drawing the far ones.
-    if (config?.json?.modules && !enabled('RenderLimits')) {
+    if (config?.json?.modules && !instance?.lite && !enabled('RenderLimits')) {
       findings.push({
         id: 'render-limits',
         level: 'info',
         title: 'Render-Grenzen sind aus',
         detail: 'RenderLimits zeichnet Items, Erfahrung, Rahmen und Schilder in großer Entfernung nicht mehr. Auf Farmen und in PvP-Arenen spart das spürbar FPS, Spieler und Mobs bleiben immer sichtbar.',
         fix: { kind: 'enable-module', label: 'RenderLimits einschalten', module: 'RenderLimits' },
+      })
+    }
+
+    // In a full lobby the players cost the most; CrowdBoost draws the far ones simpler.
+    if (config?.json?.modules && !instance?.lite && !enabled('CrowdBoost')) {
+      findings.push({
+        id: 'crowd-boost',
+        level: 'info',
+        title: 'CrowdBoost ist aus',
+        detail: 'CrowdBoost lässt in vollen Lobbys nur bei den nächsten Spielern alle Details. Ferne Spieler bleiben zu sehen, aber ohne Umhang, Cosmetics, Items in der Hand und Schatten.',
+        fix: { kind: 'enable-module', label: 'CrowdBoost einschalten', module: 'CrowdBoost' },
       })
     }
 
@@ -260,7 +271,7 @@ export class PerfDoctor {
   }
 
   /**
-   * Switches a Nexora module off in the instance's settings. Only while the
+   * Switches a Blossom module off in the instance's settings. Only while the
    * instance is not running: the game writes this file itself when it closes
    * and would put the module back.
    */
@@ -275,12 +286,12 @@ export class PerfDoctor {
 
   /** Switches on one of the modules the doctor recommends (only those), creating its entry if needed. */
   enableModule(instanceId: string, module: string | undefined): { ok: boolean; message: string } {
-    if (module !== 'RenderLimits') return { ok: false, message: 'Modul nicht gefunden.' }
+    if (module !== 'RenderLimits' && module !== 'CrowdBoost') return { ok: false, message: 'Modul nicht gefunden.' }
     const config = this.nexoraConfig(instanceId)
-    if (!config?.json?.modules) return { ok: false, message: 'Starte die Instanz einmal mit Nexora, dann geht das.' }
+    if (!config?.json?.modules) return { ok: false, message: 'Starte die Instanz einmal mit Blossom, dann geht das.' }
     config.json.modules[module] = { ...(config.json.modules[module] ?? {}), enabled: true }
     fs.writeFileSync(config.path, JSON.stringify(config.json, null, 2))
     logger.info('client', `FPS-Doktor: Modul ${module} eingeschaltet`)
-    return { ok: true, message: `${module} ist an. Die Entfernungen stellst du im Modmenü ein.` }
+    return { ok: true, message: `${module} ist an. Einstellen kannst du es im Modmenü.` }
   }
 }

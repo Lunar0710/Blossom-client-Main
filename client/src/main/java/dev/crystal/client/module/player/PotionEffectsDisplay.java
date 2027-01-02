@@ -31,8 +31,7 @@ public class PotionEffectsDisplay extends HudModule {
     private final Map<String, Integer> longest = new HashMap<>();
 
     public PotionEffectsDisplay() {
-        super("PotionEffects", "Your active effects with time left and a draining bar", ModuleCategory.PLAYER, 4, 244);
-        setEnabled(true);
+        super("PotionEffects", "Deine Effekte mit Restzeit und Balken", ModuleCategory.PLAYER, 4, 244);
     }
 
     public boolean showBar() { return showBar; }
@@ -69,4 +68,7 @@ public class PotionEffectsDisplay extends HudModule {
                 new BooleanSetting("Balken zeigen", () -> showBar, v -> showBar = v, true),
                 new BooleanSetting("Blinken kurz vor Ende", () -> blinkEnding, v -> blinkEnding = v, true));
     }
+
+    @Override
+    protected boolean isLine() { return false; }
 }

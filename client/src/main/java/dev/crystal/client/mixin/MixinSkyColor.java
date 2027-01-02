@@ -21,7 +21,13 @@ public class MixinSkyColor {
                                   net.minecraft.client.renderer.state.SkyRenderState state,
                                   org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
         SkyColor module = module();
-        if (module == null) return;
+        if (module == null) {
+            // Without a sky of its own, FogCustomizer brings the colour above its horizon.
+            var fog = CrystalClient.getInstance() == null ? null : CrystalClient.getInstance().getModuleManager()
+                    .getEnabled(dev.crystal.client.module.render.FogCustomizer.class);
+            if (fog != null && fog.isTintSky()) state.skyColor = fog.tintSky(state.skyColor);
+            return;
+        }
         state.skyColor = module.apply(state.skyColor);
         state.sunriseAndSunsetColor = module.applySunset(state.sunriseAndSunsetColor);
     }
@@ -38,7 +44,10 @@ public class MixinSkyColor {
     private void crystal$skyColor(net.minecraft.world.phys.Vec3 pos, float partialTick,
                                   org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Integer> cir) {
         SkyColor module = CrystalClient.getInstance() == null ? null : CrystalClient.getInstance().getModuleManager().getEnabled(SkyColor.class);
-        if (module != null) cir.setReturnValue(module.apply(cir.getReturnValueI()));
+        if (module != null) { cir.setReturnValue(module.apply(cir.getReturnValueI())); return; }
+        var fog = CrystalClient.getInstance() == null ? null : CrystalClient.getInstance().getModuleManager()
+                .getEnabled(dev.crystal.client.module.render.FogCustomizer.class);
+        if (fog != null && fog.isTintSky()) cir.setReturnValue(fog.tintSky(cir.getReturnValueI()));
     }
 }
 *///?}

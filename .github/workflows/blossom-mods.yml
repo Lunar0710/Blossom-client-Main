@@ -1,0 +1,47 @@
+# Do more performance mods beside Blossom help? One machine per group, taking turns.
+# The numbers go to the branch blossom-mods-<version>-<name>. Nothing is published from here.
+name: Performance mods bench
+on: { workflow_dispatch: {}, push: { branches: ['blossom-mods'] } }
+concurrency: { group: 'blossom-mods', cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["1.21.11", "26.2"]
+        what: [{ name: particles, mod: particle-core }, { name: text, mod: tekst }, { name: log, mod: asynclogger }, { name: all, mod: particle-core+tekst+asynclogger }]
+    name: ${{ matrix.what.name }} (${{ matrix.version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - run: cd client && chmod +x gradlew && ./gradlew ":${{ matrix.version }}:build" --no-daemon
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: launcher/package-lock.json }
+      - run: cd launcher && npm ci && npm run build:main
+      - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0
+      - name: Taking turns
+        working-directory: launcher
+        env:
+          CRYSTAL_SMOKE_VERSION: ${{ matrix.version }}
+          CRYSTAL_SMOKE_ROOT: ${{ runner.temp }}/bench
+          CRYSTAL_BENCH_ROUNDS: 6
+          CRYSTAL_BENCH_SECONDS: 30
+          CRYSTAL_BENCH_MODES: full,full+${{ matrix.what.mod }}
+          CRYSTAL_BENCH_CROWD: 40
+          CRYSTAL_BENCH_SMALL: 1
+          CRYSTAL_BENCH_BUSY: 1
+        run: |
+          set -o pipefail; mkdir -p "$CRYSTAL_SMOKE_ROOT"
+          xvfb-run -a -s "-screen 0 1280x720x24" node scripts/smoke-lite-bench.cjs 2>&1 | tee ../bench.txt
+      - name: Hand over the numbers
+        if: always()
+        run: |
+          mkdir out && tail -c 150000 bench.txt > out/bench.txt
+          for m in "$RUNNER_TEMP"/bench/instances/bench-*; do cp "$m"/screenshots/*.png "out/$(basename "$m").png" || true; done
+          B="blossom-mods-${{ matrix.version }}-${{ matrix.what.name }}"; cd out && echo "$GITHUB_SHA" > commit && git init -q -b "$B"
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Mods bench" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
